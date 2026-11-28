@@ -28,7 +28,7 @@ func ListDir(ctx context.Context, c *http.Client, url string) ([]string, error) 
 		if err != nil {
 			return err
 		}
-		defer resp.Body.Close()
+		defer func() { _ = resp.Body.Close() }() // read-only body
 		page, err = io.ReadAll(io.LimitReader(retryableReader{resp.Body}, maxListing))
 		if err != nil {
 			return fmt.Errorf("read %s: %w", url, err)

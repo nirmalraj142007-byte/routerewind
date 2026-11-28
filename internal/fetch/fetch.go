@@ -139,7 +139,7 @@ func FetchWithStats(ctx context.Context, c *http.Client, entries []Entry, root s
 	if err != nil {
 		return nil, stats, fmt.Errorf("fetch: open root: %w", err)
 	}
-	defer r.Close()
+	defer func() { _ = r.Close() }() // read-side handle; nothing to flush
 
 	f := &fetcher{
 		retrier: newRetrier(log),
@@ -282,7 +282,7 @@ func (f *fetcher) download(ctx context.Context, url, p, want string) (sum string
 	if err != nil {
 		return "", 0, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }() // body fully read or abandoned; close cannot lose data
 
 	if err := f.root.MkdirAll(filepath.Dir(p), 0o750); err != nil {
 		return "", 0, fmt.Errorf("create directory: %w", err)
@@ -371,7 +371,7 @@ func hashFile(root *os.Root, p string) (string, int64, error) {
 	if err != nil {
 		return "", 0, err
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }() // opened read-only
 	h := sha256.New()
 	n, err := io.Copy(h, file)
 	if err != nil {

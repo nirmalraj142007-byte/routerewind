@@ -33,20 +33,22 @@ func sha(b []byte) string {
 	return hex.EncodeToString(s[:])
 }
 
-// archive is a test server serving body(name) at /<name>. A path can be
+// archive is a test server serving body(name) at /<name> for every name
+// registered with entry; other paths are 404. A path can be
 // given a script of statuses (one per request; the last repeats), where 0
 // means "serve the body" and -1 means "drop the connection mid-body".
 type archive struct {
 	t       *testing.T
 	srv     *httptest.Server
 	mu      sync.Mutex
+	files   map[string][]byte
 	scripts map[string][]int
 	hits    map[string]int
 	uas     []string
 }
 
 func newArchive(t *testing.T) *archive {
-	a := &archive{t: t, scripts: map[string][]int{}, hits: map[string]int{}}
+	a := &archive{t: t, files: map[string][]byte{}, scripts: map[string][]int{}, hits: map[string]int{}}
 	a.srv = httptest.NewServer(http.HandlerFunc(a.serve))
 	t.Cleanup(a.srv.Close)
 	return a
@@ -59,7 +61,12 @@ func (a *archive) serve(w http.ResponseWriter, r *http.Request) {
 	a.hits[name]++
 	a.uas = append(a.uas, r.Header.Get("User-Agent"))
 	script := a.scripts[name]
+	content, known := a.files[name]
 	a.mu.Unlock()
+	if !known {
+		http.NotFound(w, r)
+		return
+	}
 
 	status := 0
 	if len(script) > 0 {
@@ -67,11 +74,10 @@ func (a *archive) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	switch status {
 	case 0:
-		_, _ = w.Write(body(name))
+		_, _ = w.Write(content)
 	case -1:
-		b := body(name)
-		w.Header().Set("Content-Length", fmt.Sprint(len(b)))
-		_, _ = w.Write(b[:10])
+		w.Header().Set("Content-Length", fmt.Sprint(len(content)))
+		_, _ = w.Write(content[:10])
 		w.(http.Flusher).Flush()
 		conn, _, err := w.(http.Hijacker).Hijack()
 		if err == nil {
@@ -83,6 +89,9 @@ func (a *archive) serve(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *archive) entry(name string) Entry {
+	a.mu.Lock()
+	a.files[name] = body(name)
+	a.mu.Unlock()
 	return Entry{URL: a.srv.URL + "/" + name, Path: "rv/" + name}
 }
 
@@ -90,6 +99,17 @@ func (a *archive) hitCount(name string) int {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	return a.hits[name]
+}
+
+// readUnder reads rel inside dir through an os.Root, so the test cannot
+// read outside the directory it created.
+func readUnder(dir, rel string) ([]byte, error) {
+	r, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = r.Close() }()
+	return r.ReadFile(rel)
 }
 
 // leftovers lists every *.part file under root.
@@ -129,7 +149,7 @@ func TestFetchRecordsChecksumsAndSkipsExisting(t *testing.T) {
 		if e.SHA256 != sha(want) || e.Bytes != int64(len(want)) {
 			t.Errorf("%s: sha %s bytes %d, want %s %d", e.Path, e.SHA256, e.Bytes, sha(want), len(want))
 		}
-		onDisk, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(e.Path)))
+		onDisk, err := readUnder(root, filepath.FromSlash(e.Path))
 		if err != nil || !bytes.Equal(onDisk, want) {
 			t.Errorf("%s on disk: err %v, equal %v", e.Path, err, bytes.Equal(onDisk, want))
 		}
@@ -275,7 +295,7 @@ func TestFetchChecksums(t *testing.T) {
 			if h := a.hitCount("f.bz2"); h != tt.wantHits {
 				t.Errorf("hits %d, want %d", h, tt.wantHits)
 			}
-			onDisk, _ := os.ReadFile(final)
+			onDisk, _ := readUnder(root, filepath.Join("rv", "f.bz2"))
 			switch {
 			case tt.wantErr == nil && !bytes.Equal(onDisk, body("f.bz2")):
 				t.Errorf("file on disk is not the upstream body")
@@ -304,7 +324,7 @@ func TestFetchParallelLimit(t *testing.T) {
 			}
 		}
 		time.Sleep(20 * time.Millisecond)
-		_, _ = w.Write([]byte(r.URL.Path))
+		_, _ = w.Write([]byte("mrt bytes"))
 	}))
 	defer srv.Close()
 

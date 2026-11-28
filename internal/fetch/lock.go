@@ -42,7 +42,9 @@ func WriteLock(path string, l Lock) error {
 	if err != nil {
 		return fmt.Errorf("write lock: %w", err)
 	}
-	defer os.Remove(tmp.Name()) // no-op after a successful rename
+	// Clean up on failure; after a successful rename the temp name is gone
+	// and Remove's ErrNotExist is expected, so its error is ignored.
+	defer func() { _ = os.Remove(tmp.Name()) }()
 	if _, err := tmp.Write(b); err != nil {
 		_ = tmp.Close()
 		return fmt.Errorf("write lock: %w", err)

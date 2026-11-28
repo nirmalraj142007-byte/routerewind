@@ -194,8 +194,10 @@ func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger,
 	if err := fetch.WriteLock(o.lock, lock); err != nil {
 		return errors.Join(fetchErr, err)
 	}
-	printSummary(stdout, "record", stats)
-	fmt.Fprintf(stdout, "lock        %s (%d entries)\n", o.lock, len(lock.Entries))
+	out := summary("record", stats) + fmt.Sprintf("lock        %s (%d entries)\n", o.lock, len(lock.Entries))
+	if _, err := io.WriteString(stdout, out); err != nil {
+		return errors.Join(fetchErr, fmt.Errorf("write summary: %w", err))
+	}
 	return fetchErr
 }
 
@@ -204,20 +206,23 @@ func verify(ctx context.Context, client *http.Client, lock fetch.Lock, o options
 		log.Warn("verify mode checks every entry in the lock; window flags are ignored")
 	}
 	_, stats, err := fetch.FetchWithStats(ctx, client, lock.Entries, o.root, o.parallel, fetch.Verify, log)
-	printSummary(stdout, "verify", stats)
 	ok := stats.Skipped + stats.Downloaded
-	fmt.Fprintf(stdout, "verify %d/%d OK\n", ok, len(lock.Entries))
+	out := summary("verify", stats) + fmt.Sprintf("verify %d/%d OK\n", ok, len(lock.Entries))
+	if _, werr := io.WriteString(stdout, out); werr != nil {
+		return errors.Join(err, fmt.Errorf("write summary: %w", werr))
+	}
 	return err
 }
 
-func printSummary(w io.Writer, mode string, s fetch.Stats) {
-	fmt.Fprintf(w, "mode        %s\n", mode)
-	fmt.Fprintf(w, "planned     %d\n", s.Planned)
-	fmt.Fprintf(w, "downloaded  %d (%s)\n", s.Downloaded, human(s.BytesDownloaded))
-	fmt.Fprintf(w, "skipped     %d (already present and checked)\n", s.Skipped)
-	fmt.Fprintf(w, "missing     %d\n", s.Missing)
-	fmt.Fprintf(w, "failed      %d\n", s.Failed)
-	fmt.Fprintf(w, "bytes       %d (%s) present and checked\n", s.BytesTotal, human(s.BytesTotal))
+// summary renders the run summary; the caller writes it and checks the error.
+func summary(mode string, s fetch.Stats) string {
+	return fmt.Sprintf("mode        %s\n", mode) +
+		fmt.Sprintf("planned     %d\n", s.Planned) +
+		fmt.Sprintf("downloaded  %d (%s)\n", s.Downloaded, human(s.BytesDownloaded)) +
+		fmt.Sprintf("skipped     %d (already present and checked)\n", s.Skipped) +
+		fmt.Sprintf("missing     %d\n", s.Missing) +
+		fmt.Sprintf("failed      %d\n", s.Failed) +
+		fmt.Sprintf("bytes       %d (%s) present and checked\n", s.BytesTotal, human(s.BytesTotal))
 }
 
 func human(n int64) string {

@@ -23,7 +23,7 @@ func TestLockRoundTripIsByteIdentical(t *testing.T) {
 	if err := WriteLock(out, l); err != nil {
 		t.Fatal(err)
 	}
-	got, err := os.ReadFile(out)
+	got, err := readUnder(filepath.Dir(out), filepath.Base(out))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,7 +45,7 @@ func TestWriteLockIsCanonical(t *testing.T) {
 	if err := WriteLock(path, l); err != nil {
 		t.Fatal(err)
 	}
-	got, err := os.ReadFile(path)
+	got, err := readUnder(filepath.Dir(path), filepath.Base(path))
 	if err != nil {
 		t.Fatal(err)
 	}

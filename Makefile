@@ -1,0 +1,20 @@
+.PHONY: web build test up down check
+
+web:
+	cd web && npm ci && npm run build
+
+build: web
+	go build ./...
+
+test:
+	go test -race ./...
+
+up:
+	docker compose up -d --build
+
+down:
+	docker compose down
+
+check:
+	@test -z "$$(gofmt -l .)" || { echo "gofmt needed:"; gofmt -l .; exit 1; }
+	go vet ./...

@@ -1,0 +1,17 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 48rem;
+  padding: 2rem 1rem;
+}
+
+pre {
+  padding: 1rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  overflow-x: auto;
+}

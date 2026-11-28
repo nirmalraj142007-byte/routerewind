@@ -1,0 +1,15 @@
+# Data
+data/raw/
+data/store/
+
+# Frontend
+web/node_modules/
+web/dist/*
+!web/dist/.gitkeep
+
+# Go
+*.test
+*.out
+
+# Secrets
+.env*

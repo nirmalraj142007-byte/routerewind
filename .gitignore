@@ -13,3 +13,11 @@ web/dist/*
 
 # Secrets
 .env*
+
+# private: never commit
+docs/blueprint.md
+docs/AGENT_CONTEXT.md
+AGENTS.md
+CLAUDE.md
+docs/resume.md
+results/interview.md

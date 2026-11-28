@@ -1,4 +1,4 @@
-.PHONY: web build test up down check
+.PHONY: web build test up down check fuzz-short
 
 web:
 	cd web && npm ci && npm run build
@@ -19,3 +19,6 @@ down:
 check:
 	@test -z "$$(gofmt -l .)" || { echo "gofmt needed:"; gofmt -l .; exit 1; }
 	go vet ./...
+
+fuzz-short:
+	scripts/fuzz-short.sh

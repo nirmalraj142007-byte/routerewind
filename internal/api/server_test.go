@@ -81,6 +81,7 @@ func TestHandler(t *testing.T) {
 			}
 			h := NewHandler(testCfg(t), discard(), tt.ready, static)
 			resp := do(t, h, tt.path)
+			defer func() { _ = resp.Body.Close() }()
 			if resp.StatusCode != tt.wantStatus {
 				t.Errorf("status = %d, want %d", resp.StatusCode, tt.wantStatus)
 			}
@@ -105,6 +106,7 @@ func TestHeaders(t *testing.T) {
 	for _, path := range []string{"/healthz", "/readyz", "/", "/missing"} {
 		t.Run(path, func(t *testing.T) {
 			resp := do(t, h, path)
+			defer func() { _ = resp.Body.Close() }()
 			want := map[string]string{
 				"X-Content-Type-Options":  "nosniff",
 				"Referrer-Policy":         "no-referrer",
@@ -124,8 +126,11 @@ func TestHeaders(t *testing.T) {
 
 func TestRequestIDUnique(t *testing.T) {
 	h := NewHandler(testCfg(t), discard(), NotReady{}, fstest.MapFS{})
-	a := do(t, h, "/healthz").Header.Get("X-Request-ID")
-	b := do(t, h, "/healthz").Header.Get("X-Request-ID")
+	ra := do(t, h, "/healthz")
+	defer func() { _ = ra.Body.Close() }()
+	rb := do(t, h, "/healthz")
+	defer func() { _ = rb.Body.Close() }()
+	a, b := ra.Header.Get("X-Request-ID"), rb.Header.Get("X-Request-ID")
 	if a == b {
 		t.Fatalf("request IDs not unique: %s", a)
 	}

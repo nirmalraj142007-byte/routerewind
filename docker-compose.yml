@@ -9,6 +9,21 @@ services:
       RR_ENV: local
       RR_STORE: dir
       RR_DIR: /data/store
+      STORAGE_EMULATOR_HOST: fake-gcs:4443
     volumes:
       - ./data/store:/data/store
     stop_grace_period: 15s
+    depends_on:
+      fake-gcs:
+        condition: service_healthy
+
+  fake-gcs:
+    image: fsouza/fake-gcs-server:1.56.1
+    command: -scheme http -port 4443 -public-host localhost:4443 -backend memory
+    ports:
+      - "4443:4443"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:4443/storage/v1/b"]
+      interval: 2s
+      timeout: 2s
+      retries: 15

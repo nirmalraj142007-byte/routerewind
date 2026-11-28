@@ -1,0 +1,86 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # gitleaks scans history
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: gofmt
+        run: |
+          out="$(gofmt -l .)"
+          if [ -n "$out" ]; then echo "gofmt needed:"; echo "$out"; exit 1; fi
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v9.3.0
+        with:
+          version: v2.15.0
+
+      - name: govulncheck
+        run: go tool govulncheck ./...
+
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: go test -race
+        run: go test -race ./...
+
+      - name: fuzz (30s per target)
+        run: FUZZTIME=30s scripts/fuzz-short.sh
+
+      - name: web build
+        run: cd web && npm ci && npm run build
+
+      - name: docker build
+        run: docker build .
+
+  integration:
+    runs-on: ubuntu-latest
+    env:
+      STORAGE_EMULATOR_HOST: localhost:4443
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      # GitHub service containers cannot pass arguments, and this image's
+      # entrypoint defaults to https, so fake-gcs-server is started here.
+      - name: start fake-gcs-server
+        run: |
+          docker run -d --name fake-gcs -p 4443:4443 fsouza/fake-gcs-server:1.56.1 \
+            -scheme http -port 4443 -public-host localhost:4443 -backend memory
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:4443/storage/v1/b; then exit 0; fi
+            sleep 1
+          done
+          docker logs fake-gcs
+          exit 1
+
+      - name: go test -race -tags=integration
+        run: go test -race -tags=integration ./...

@@ -10,6 +10,7 @@ test:
 	go test -race ./...
 
 up:
+	mkdir -p data/store
 	docker compose up -d --build
 
 down:

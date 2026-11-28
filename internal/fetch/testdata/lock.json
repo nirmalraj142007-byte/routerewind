@@ -1,0 +1,29 @@
+{
+  "collector": "route-views2",
+  "windows": {
+    "incident": {
+      "from": "2018-04-24T08:00:00Z",
+      "to": "2018-04-24T16:00:00Z"
+    }
+  },
+  "entries": [
+    {
+      "url": "https://publicdata.caida.org/datasets/routing/routeviews-prefix2as/2018/04/routeviews-rv2-20180424-1400.pfx2as.gz",
+      "path": "caida/routeviews-rv2-20180424-1400.pfx2as.gz",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+      "bytes": 1
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2018.04/RIBS/rib.20180424.0800.bz2",
+      "path": "route-views2/2018.04/RIBS/rib.20180424.0800.bz2",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+      "bytes": 2
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2018.04/UPDATES/updates.20180424.0800.bz2",
+      "path": "route-views2/2018.04/UPDATES/updates.20180424.0800.bz2",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000003",
+      "bytes": 3
+    }
+  ]
+}

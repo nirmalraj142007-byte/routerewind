@@ -115,6 +115,11 @@ func ribPrelude(tb testing.TB) (pit, good []byte) {
 	return pit, rest[:12+binary.BigEndian.Uint32(rest[8:12])]
 }
 
+// tinyPeerIndex is a PEER_INDEX_TABLE record with one IPv4 peer
+// (192.0.2.1, AS64500, 2-byte ASN).
+var tinyPeerIndex = mrtRecord(ribDumpTime, gmrt.TABLE_DUMPv2, uint16(gmrt.PEER_INDEX_TABLE),
+	[]byte{192, 0, 2, 9, 0, 0, 0, 1, 0, 192, 0, 2, 1, 192, 0, 2, 1, 0xfb, 0xf4})
+
 func ribRecord(sub gmrt.MRTSubTypeTableDumpv2, body []byte) []byte {
 	return mrtRecord(ribDumpTime, gmrt.TABLE_DUMPv2, uint16(sub), body)
 }

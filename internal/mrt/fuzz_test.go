@@ -44,9 +44,11 @@ func FuzzReadUpdates(f *testing.F) {
 }
 
 func FuzzReadRIB(f *testing.F) {
-	pit, good := ribPrelude(f)
+	// Small seeds (a one-peer index + the malformed record): Go's
+	// minimizer is roughly quadratic in input size, and kilobyte seeds kept
+	// every worker minimizing for a whole 30 s CI run.
 	for _, in := range malformedRIBs() {
-		f.Add(cat(pit, in.rec, good))
+		f.Add(cat(tinyPeerIndex, in.rec))
 	}
 	f.Fuzz(func(t *testing.T, data []byte) {
 		if len(data) > maxFuzzInput {

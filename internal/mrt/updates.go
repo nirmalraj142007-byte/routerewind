@@ -100,6 +100,10 @@ func (d *updateDecoder) decode(h *gmrt.MRTHeader, body []byte) outcome {
 		d.state = &d.sc
 		return decoded
 	case gmrt.MESSAGE, gmrt.MESSAGE_AS4:
+		_, bgpBytes, ok := splitBGP4MP(body, h.SubType == uint16(gmrt.MESSAGE_AS4))
+		if !ok || !validBGPUpdate(bgpBytes, false) {
+			return bad
+		}
 		msg, err := gmrt.ParseMRTBody(h, body)
 		if err != nil {
 			return bad
@@ -118,7 +122,7 @@ func (d *updateDecoder) decode(h *gmrt.MRTHeader, body []byte) outcome {
 		// option, which misreads the NLRI, so split the BGP4MP header here
 		// and decode the BGP message with path identifiers enabled.
 		peer, bgpBytes, ok := splitBGP4MP(body, h.SubType == uint16(gmrt.MESSAGE_AS4_ADDPATH))
-		if !ok {
+		if !ok || !validBGPUpdate(bgpBytes, true) {
 			return bad
 		}
 		bm, err := bgp.ParseBGPMessage(bgpBytes, addPathOpt)
@@ -140,6 +144,15 @@ func (d *updateDecoder) fromBGP(t uint32, peer PeerKey, m *bgp.BGPMessage) outco
 	u, ok := m.Body.(*bgp.BGPUpdate)
 	if !ok {
 		return ignored // OPEN, KEEPALIVE, NOTIFICATION, ROUTE-REFRESH
+	}
+	for _, a := range u.PathAttributes {
+		// An unrecognized well-known attribute (optional bit clear) is an
+		// UPDATE error that resets the session (RFC 4271 §6.3), so the
+		// collector never accepted these routes. GoBGP v3 decodes it as
+		// PathAttributeUnknown without an error (cf. CVE-2026-41642).
+		if v, ok := a.(*bgp.PathAttributeUnknown); ok && v.Flags&bgp.BGP_ATTR_FLAG_OPTIONAL == 0 {
+			return bad
+		}
 	}
 	invalid := false
 	for _, w := range u.WithdrawnRoutes {

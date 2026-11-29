@@ -38,8 +38,10 @@ jobs:
         with:
           version: v2.15.0
 
+      # Fails on every called vulnerability except the ones accepted in
+      # docs/VERSIONS.md ("Accepted advisories"). jq is on ubuntu-latest.
       - name: govulncheck
-        run: go tool govulncheck ./...
+        run: scripts/govulncheck.sh
 
       - name: gitleaks
         uses: gitleaks/gitleaks-action@v3.0.0

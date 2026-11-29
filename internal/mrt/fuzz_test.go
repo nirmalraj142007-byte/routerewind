@@ -16,9 +16,13 @@ const (
 )
 
 // Seeds: testdata/fuzz/FuzzReadUpdates and testdata/fuzz/FuzzReadRIB hold
-// the first 4 KB of each fixture.
+// the first 4 KB of each fixture; the malformed advisory inputs of
+// malformed_test.go are added with f.Add.
 
 func FuzzReadUpdates(f *testing.F) {
+	for _, in := range malformedUpdates() {
+		f.Add(in.rec)
+	}
 	f.Fuzz(func(t *testing.T, data []byte) {
 		if len(data) > maxFuzzInput {
 			t.Skip()
@@ -40,6 +44,10 @@ func FuzzReadUpdates(f *testing.F) {
 }
 
 func FuzzReadRIB(f *testing.F) {
+	pit, good := ribPrelude(f)
+	for _, in := range malformedRIBs() {
+		f.Add(cat(pit, in.rec, good))
+	}
 	f.Fuzz(func(t *testing.T, data []byte) {
 		if len(data) > maxFuzzInput {
 			t.Skip()

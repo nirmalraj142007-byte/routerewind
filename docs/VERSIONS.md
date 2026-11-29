@@ -36,6 +36,41 @@ releases v4.0.0 through v4.11.0, so a stable v4 does exist. We stay on v3
 (v3.37.0, the latest v3, above the v3.35.0 CVE-2025-43970 floor) as the stack
 requires. Revisit only if v3 stops receiving security fixes.
 
+## GoBGP advisories
+
+Checked on 2026-11-29 against github.com/osrg/gobgp/v3 v3.37.0 (the latest
+v3), using the Go vulnerability database, OSV and the upstream fix commits.
+**Re-check by 2026-12-18** (Day 24, before the evidence freeze), and whenever
+a new gobgp v3 release or a new gobgp advisory appears.
+
+### Accepted advisories
+
+`scripts/govulncheck.sh` (CI step `govulncheck`, `make vuln`) fails on every
+advisory the code calls except the ones listed here.
+
+| ID | Aliases | Affected | Why accepted | Guard |
+| --- | --- | --- | --- | --- |
+| GO-2026-4736 | CVE-2026-30405, GHSA-4p9m-8gc4-rw2h | All gobgp v3 versions (no v3 fix; fixed in v4.4.0) | The crash is in the BGP server's FSM receive loop (`pkg/server`, `fsmHandler.recvMessageloop`, upstream commit 583080a): it re-validates an UPDATE that already failed to parse. RouteRewind never runs a BGP server; it only calls the `pkg/packet/mrt` and `pkg/packet/bgp` decoders. govulncheck flags it at module level because the v3 entry lists no symbols. Moving to v4 would break the fixed stack (gobgp/v3). | `TestMalformedUpdatesCountedNotFatal/CVE-2026-30405_NEXT_HOP_length_2` feeds the upstream crash input (issue #3305) through `mrt.ReadUpdates`: one counted error, the next record decodes. Same input seeds `FuzzReadUpdates`. |
+
+### Other 2026 GoBGP advisories (not reported for v3 by govulncheck)
+
+The Go database records these against gobgp/v4 only, so govulncheck does not
+flag v3. The v3.37.0 code was checked by hand:
+
+| ID | Aliases | Upstream bug | In v3.37.0? | How the MRT wrapper handles it | Regression inputs |
+| --- | --- | --- | --- | --- | --- |
+| GO-2026-5427 | CVE-2026-7736, GHSA-hj4w-qr9j-c4cf | uint16 underflow in the RIB entry path-attribute loop (`parseRibEntry`, fix 76d9110) | Yes: same loop in `RibEntry.DecodeFromBytes` (`attrLen -= uint16(p.Len())`, no bound) | `internal/mrt/precheck.go` (`validRIBBody`) rejects any RIB record whose attributes do not exactly fill each entry's declared length, before GoBGP runs; counted in `Errors` | `TestMalformedRIBsCountedNotFatal` (8 cases), also seeds of `FuzzReadRIB` |
+| (same fix series, commit 9ce8936) | — | uint16 underflow in `BGPUpdate.DecodeFromBytes` (withdrawn routes, path attributes): reads the next section as more prefixes or attributes, a silent misparse | Yes (lines with `routelen -=` and `pathlen -=`) | `validBGPUpdate` checks that withdrawn prefixes, attributes and NLRI exactly fill their sections | `TestMalformedUpdatesCountedNotFatal` (underflow cases) |
+| GO-2026-5713 | CVE-2026-37461, GHSA-wmvj-f67g-qg4g | `ParseIP6Extended` checks 8 bytes but reads 20 (fix 362cce3) | Same 8-byte check, but its only caller (`PathAttributeIP6ExtendedCommunities.DecodeFromBytes`) requires 20 bytes first, so it is unreachable from the decoders (as upstream notes) | Malformed IPv6 extended communities are a GoBGP decode error, counted in `Errors` | `..._CVE-2026-37461_IPv6_extended_communities_length_8` (UPDATE and RIB) |
+| GO-2026-5198 | CVE-2026-41642, GHSA-7235-89m6-f4px | nil dereference in the server FSM after an unrecognized well-known attribute (v4.3.0 only) | Server code not used. The v3 decoder accepts the attribute as `PathAttributeUnknown` without error | The wrapper treats an unrecognized well-known attribute as an UPDATE error (RFC 4271 §6.3: session reset, routes never accepted): counted in `Errors`, nothing emitted | `..._CVE-2026-41642_*` (upstream PoC verbatim and a well-framed variant) |
+
+Panics: GoBGP v3.37.0 also panics on some short records (e.g. a RIB body
+that ends after the prefix). Every record is decoded under `recover`
+(`safeDecode`), so a panic in any one record costs that record only
+(`TestPanicInDecodeIsContained`, `TestGoBGPPanicIsRecovered`); user callbacks
+run outside the recover. On 2026-11-29 the prechecks rejected none of the 146
+downloaded RouteViews files (34.3M records, 395.6M RIB entries, 0 errors).
+
 ## API notes
 
 ### bart v0.30.0 (`bart.Table[V]`)

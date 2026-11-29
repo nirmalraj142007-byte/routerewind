@@ -396,8 +396,9 @@ func TestBadRecordCountedAndDecodingContinues(t *testing.T) {
 
 func TestGoBGPPanicCountedAsError(t *testing.T) {
 	// A RIB_IPV4_UNICAST body of sequence number + a /0 prefix and nothing
-	// else makes GoBGP v3.37.0 slice past the end (entry count); that panic
-	// must become a counted error, not a crash.
+	// else makes GoBGP v3.37.0 slice past the end (entry count). The
+	// precheck now rejects it first; either way it must be one counted
+	// error, not a crash (TestGoBGPPanicIsRecovered covers the recover).
 	pit := mrtRecord(1, gmrt.TABLE_DUMPv2, uint16(gmrt.PEER_INDEX_TABLE),
 		[]byte{192, 0, 2, 9, 0, 0, 0, 1, 0, 192, 0, 2, 1, 192, 0, 2, 1, 0xFB, 0xF4})
 	rib := mrtRecord(1, gmrt.TABLE_DUMPv2, uint16(gmrt.RIB_IPV4_UNICAST), []byte{0, 0, 0, 0, 0})

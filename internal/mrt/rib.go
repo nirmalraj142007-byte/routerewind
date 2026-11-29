@@ -68,6 +68,15 @@ func (d *ribDecoder) decode(h *gmrt.MRTHeader, body []byte) outcome {
 		if d.peers == nil {
 			return bad
 		}
+		sub := gmrt.MRTSubTypeTableDumpv2(h.SubType)
+		maxBits := 32
+		if sub == gmrt.RIB_IPV6_UNICAST || sub == gmrt.RIB_IPV6_UNICAST_ADDPATH {
+			maxBits = 128
+		}
+		addPath := sub == gmrt.RIB_IPV4_UNICAST_ADDPATH || sub == gmrt.RIB_IPV6_UNICAST_ADDPATH
+		if !validRIBBody(body, maxBits, addPath) {
+			return bad // see precheck.go
+		}
 		msg, err := gmrt.ParseMRTBody(h, body)
 		if err != nil {
 			return bad

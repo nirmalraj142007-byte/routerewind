@@ -1,4 +1,4 @@
-.PHONY: web build test up down check fuzz-short fetch fetch-incident fetch-day2 fetch-verify
+.PHONY: web build test up down check vuln fuzz-short fetch fetch-incident fetch-day2 fetch-verify
 
 web:
 	cd web && npm ci && npm run build
@@ -19,6 +19,9 @@ down:
 check:
 	@test -z "$$(gofmt -l .)" || { echo "gofmt needed:"; gofmt -l .; exit 1; }
 	go vet ./...
+
+vuln:
+	scripts/govulncheck.sh
 
 fuzz-short:
 	scripts/fuzz-short.sh

@@ -8,7 +8,9 @@ MRT wrapper runs. Raw logs: `results/raw/fuzz/`. Runner: `scripts/fuzz-long.sh`.
 
 ## Long runs, MRT wrapper (2026-11-29)
 
-Code under test: commit `4bb3574`. Each run: `go test -fuzz` for 7 min with 12
+Code under test: commit `4bb3574` (the top-up runs logged commit `9f74c45`,
+which changes only results and scripts; the Go code is identical). Each run:
+`go test -fuzz` for 7 min (top-ups: 3 min) with 12
 workers and Go's default minimization budget (`-fuzzminimizetime=60s`, i.e.
 `FUZZMINIMIZETIME=60s`), starting from the corpus accumulated in the local
 Go fuzz cache by earlier runs. CPU time is measured by `/usr/bin/time` over
@@ -19,9 +21,21 @@ after a separate build step so compilation is not counted.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `FuzzReadRIB` | 2026-11-29 16:58:08 | 7 min 2 s | **1.254 CPU-h** (2940 s + 1574 s) | 0.817 CPU-h | 7,226,511 | 17,130 | 290 | 61 | none |
 | `FuzzReadUpdates` | 2026-11-29 17:05:11 | 7 min 2 s | **1.253 CPU-h** (2942 s + 1571 s) | 0.817 CPU-h | 17,958,934 | 42,560 | 749 | 210 | none |
+| `FuzzReadRIB` top-up | 2026-11-29 17:23:40 | 3 min 2 s | 0.522 CPU-h (1204 s + 674 s) | 0.334 CPU-h | 2,464,975 | 13,570 | 351 | 12 | none |
+| `FuzzReadUpdates` top-up | 2026-11-29 17:26:44 | 3 min 3 s | 0.539 CPU-h (1309 s + 631 s) | 0.364 CPU-h | 3,778,243 | 20,680 | 959 | 19 | none |
+
+The top-ups continue from the corpus the first runs left, so the two runs of
+a target are one campaign. Totals:
+
+| Target | CPU user + sys | of which user | Executions | New interesting | Failures |
+| --- | --- | --- | --- | --- | --- |
+| `FuzzReadRIB` | **1.776 CPU-h** | **1.151 CPU-h** | 9,691,486 | 73 | none |
+| `FuzzReadUpdates` | **1.792 CPU-h** | **1.181 CPU-h** | 21,737,177 | 229 | none |
 
 Raw logs: `results/raw/fuzz/FuzzReadRIB-20261129T165806Z.log`,
-`results/raw/fuzz/FuzzReadUpdates-20261129T170510Z.log`.
+`results/raw/fuzz/FuzzReadUpdates-20261129T170510Z.log`,
+`results/raw/fuzz/FuzzReadRIB-20261129T172339Z.log`,
+`results/raw/fuzz/FuzzReadUpdates-20261129T172642Z.log`.
 
 What each execution checks (internal/mrt/fuzz_test.go): no panic escapes
 `ReadUpdates` / `ReadRIB`; every emitted prefix is valid and canonical
@@ -36,7 +50,9 @@ Notes:
 - About 35% of the CPU time is kernel time. The allocation check calls
   `runtime.ReadMemStats`, which stops the world on every execution, and Go's
   fuzz workers exchange inputs with the coordinator through shared memory.
-  Counting user time only, each target got 0.82 CPU-hours.
+  The first runs alone gave 0.82 user CPU-hours per target, so each target
+  was topped up; with the top-ups, user CPU alone is over 1 hour (1.15 and
+  1.18 CPU-h).
 - Executions per second drop while a worker minimizes a new input (default
   60 s budget); see the CI note below.
 - A new-interesting input only adds coverage; none failed. No failing input
@@ -54,8 +70,8 @@ Notes:
 
 | Target | CI 30 s | >= 1 CPU-hour locally |
 | --- | --- | --- |
-| MRT `FuzzReadUpdates` | yes | yes, 1.253 CPU-h (2026-11-29) |
-| MRT `FuzzReadRIB` | yes | yes, 1.254 CPU-h (2026-11-29) |
+| MRT `FuzzReadUpdates` | yes | yes, 1.792 CPU-h user + sys, 1.181 user only (2026-11-29) |
+| MRT `FuzzReadRIB` | yes | yes, 1.776 CPU-h user + sys, 1.151 user only (2026-11-29) |
 | Segment loader | target not written yet | — |
 | State loader | target not written yet | — |
 | API parsers | target not written yet | — |

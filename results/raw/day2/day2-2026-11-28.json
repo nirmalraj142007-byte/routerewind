@@ -1,0 +1,1485 @@
+{
+  "Where": "local",
+  "CPU": "13th Gen Intel(R) Core(TM) i5-13450HX",
+  "GOMAXPROCS": 16,
+  "GoVersion": "go1.27.4",
+  "GeneratedAt": "2026-11-29T16:04:43Z",
+  "Collector": "route-views2",
+  "Day": "2026-11-28",
+  "FirstRIB": "rib.20261128.0000.bz2",
+  "Volume": {
+    "UpdateFiles": 96,
+    "UpdateFilesExpected": 96,
+    "RIBFiles": 12,
+    "RIBFilesExpected": 12,
+    "UpdatesCompressed": 108970603,
+    "UpdatesDecompressed": 990765701,
+    "RIBsCompressed": 963462547,
+    "RIBsDecompressed": 15872489235,
+    "Missing": null,
+    "FileErrors": null
+  },
+  "Decode": {
+    "Files": [
+      "updates.20261128.0000.bz2",
+      "updates.20261128.0015.bz2",
+      "updates.20261128.0030.bz2",
+      "updates.20261128.0045.bz2"
+    ],
+    "CompressedBytes": 3649368,
+    "DecompressedBytes": 38158019,
+    "Records": 247828,
+    "Seconds": 1.2676188640000001,
+    "Bzip2Seconds": 0.915015961,
+    "CompressedMBps": 2.8789158189744324,
+    "DecompressedMBps": 30.10212303057049,
+    "RecordsPerSec": 195506.7150215587,
+    "Bzip2Share": 0.7218383908493176,
+    "RIBFile": "rib.20261128.0000.bz2",
+    "RIBCompressedBytes": 80299669,
+    "RIBDecompressedBytes": 1324756246,
+    "RIBEntries": 18693016,
+    "RIBSeconds": 39.347669011,
+    "RIBCompressedMBps": 2.0407732152456473
+  },
+  "Peers": [
+    {
+      "addr": "185.209.108.3",
+      "asn": 42013,
+      "ipv4_prefixes": 1120431,
+      "ipv6_prefixes": 0,
+      "announcements": 308430,
+      "withdrawals": 11044,
+      "state_changes": 0,
+      "origin_changes": 2468,
+      "full_feed": true,
+      "noisy": false,
+      "chosen": true
+    },
+    {
+      "addr": "140.192.8.16",
+      "asn": 20130,
+      "ipv4_prefixes": 1105427,
+      "ipv6_prefixes": 0,
+      "announcements": 1569365,
+      "withdrawals": 38663,
+      "state_changes": 0,
+      "origin_changes": 3833,
+      "full_feed": true,
+      "noisy": false,
+      "chosen": true
+    },
+    {
+      "addr": "198.129.33.85",
+      "asn": 293,
+      "ipv4_prefixes": 1103278,
+      "ipv6_prefixes": 0,
+      "announcements": 378385,
+      "withdrawals": 26627,
+      "state_changes": 0,
+      "origin_changes": 2639,
+      "full_feed": true,
+      "noisy": false,
+      "chosen": true
+    },
+    {
+      "addr": "217.192.89.50",
+      "asn": 3303,
+      "ipv4_prefixes": 1101591,
+      "ipv6_prefixes": 0,
+      "announcements": 258557,
+      "withdrawals": 52564,
+      "state_changes": 0,
+      "origin_changes": 3658,
+      "full_feed": true,
+      "noisy": false,
+      "chosen": true
+    },
+    {
+      "addr": "64.71.137.241",
+      "asn": 6939,
+      "ipv4_prefixes": 1101393,
+      "ipv6_prefixes": 0,
+      "announcements": 790061,
+      "withdrawals": 33385,
+      "state_changes": 0,
+      "origin_changes": 3139,
+      "full_feed": true,
+      "noisy": false,
+      "chosen": true
+    },
+    {
+      "addr": "198.58.198.252",
+      "asn": 1403,
+      "ipv4_prefixes": 1089466,
+      "ipv6_prefixes": 0,
+      "announcements": 774014,
+      "withdrawals": 44884,
+      "state_changes": 0,
+      "origin_changes": 2653,
+      "full_feed": true,
+      "noisy": false,
+      "chosen": true
+    },
+    {
+      "addr": "147.28.0.3",
+      "asn": 3130,
+      "ipv4_prefixes": 1080999,
+      "ipv6_prefixes": 0,
+      "announcements": 1880376,
+      "withdrawals": 24121,
+      "state_changes": 0,
+      "origin_changes": 2581,
+      "full_feed": true,
+      "noisy": false,
+      "chosen": true
+    },
+    {
+      "addr": "202.232.0.3",
+      "asn": 2497,
+      "ipv4_prefixes": 1080486,
+      "ipv6_prefixes": 0,
+      "announcements": 441917,
+      "withdrawals": 24364,
+      "state_changes": 0,
+      "origin_changes": 2654,
+      "full_feed": true,
+      "noisy": false,
+      "chosen": true
+    },
+    {
+      "addr": "168.209.255.146",
+      "asn": 3741,
+      "ipv4_prefixes": 1078473,
+      "ipv6_prefixes": 0,
+      "announcements": 3120056,
+      "withdrawals": 84080,
+      "state_changes": 0,
+      "origin_changes": 3698,
+      "full_feed": true,
+      "noisy": false,
+      "chosen": true
+    },
+    {
+      "addr": "105.16.0.247",
+      "asn": 37100,
+      "ipv4_prefixes": 1078433,
+      "ipv6_prefixes": 0,
+      "announcements": 1293301,
+      "withdrawals": 34671,
+      "state_changes": 0,
+      "origin_changes": 4539,
+      "full_feed": true,
+      "noisy": false,
+      "chosen": true
+    },
+    {
+      "addr": "91.218.184.60",
+      "asn": 49788,
+      "ipv4_prefixes": 1077883,
+      "ipv6_prefixes": 0,
+      "announcements": 685860,
+      "withdrawals": 31148,
+      "state_changes": 0,
+      "origin_changes": 3395,
+      "full_feed": true,
+      "noisy": false,
+      "chosen": true
+    },
+    {
+      "addr": "45.61.0.85",
+      "asn": 22652,
+      "ipv4_prefixes": 1076781,
+      "ipv6_prefixes": 0,
+      "announcements": 1116172,
+      "withdrawals": 56456,
+      "state_changes": 0,
+      "origin_changes": 3560,
+      "full_feed": true,
+      "noisy": false,
+      "chosen": true
+    },
+    {
+      "addr": "37.139.139.17",
+      "asn": 57866,
+      "ipv4_prefixes": 1075829,
+      "ipv6_prefixes": 0,
+      "announcements": 731021,
+      "withdrawals": 26059,
+      "state_changes": 0,
+      "origin_changes": 2690,
+      "full_feed": true,
+      "noisy": false,
+      "chosen": true
+    },
+    {
+      "addr": "137.164.16.84",
+      "asn": 2152,
+      "ipv4_prefixes": 1074728,
+      "ipv6_prefixes": 0,
+      "announcements": 674819,
+      "withdrawals": 40879,
+      "state_changes": 0,
+      "origin_changes": 2407,
+      "full_feed": true,
+      "noisy": false,
+      "chosen": true
+    },
+    {
+      "addr": "129.250.1.71",
+      "asn": 2914,
+      "ipv4_prefixes": 1074502,
+      "ipv6_prefixes": 0,
+      "announcements": 1279852,
+      "withdrawals": 61728,
+      "state_changes": 0,
+      "origin_changes": 2663,
+      "full_feed": true,
+      "noisy": false,
+      "chosen": true
+    },
+    {
+      "addr": "208.51.134.255",
+      "asn": 3549,
+      "ipv4_prefixes": 1074206,
+      "ipv6_prefixes": 0,
+      "announcements": 352572,
+      "withdrawals": 50211,
+      "state_changes": 0,
+      "origin_changes": 2558,
+      "full_feed": true,
+      "noisy": false,
+      "chosen": true
+    },
+    {
+      "addr": "12.0.1.63",
+      "asn": 7018,
+      "ipv4_prefixes": 1072792,
+      "ipv6_prefixes": 0,
+      "announcements": 679915,
+      "withdrawals": 79929,
+      "state_changes": 0,
+      "origin_changes": 2845,
+      "full_feed": true,
+      "noisy": false,
+      "chosen": true
+    },
+    {
+      "addr": "162.251.163.2",
+      "asn": 53767,
+      "ipv4_prefixes": 182904,
+      "ipv6_prefixes": 0,
+      "announcements": 31070,
+      "withdrawals": 21105,
+      "state_changes": 0,
+      "origin_changes": 1043,
+      "full_feed": false,
+      "noisy": false,
+      "chosen": false
+    },
+    {
+      "addr": "163.253.3.14",
+      "asn": 11537,
+      "ipv4_prefixes": 23696,
+      "ipv6_prefixes": 0,
+      "announcements": 14121,
+      "withdrawals": 4733,
+      "state_changes": 0,
+      "origin_changes": 59,
+      "full_feed": false,
+      "noisy": false,
+      "chosen": false
+    },
+    {
+      "addr": "203.181.248.195",
+      "asn": 7660,
+      "ipv4_prefixes": 19718,
+      "ipv6_prefixes": 0,
+      "announcements": 37030,
+      "withdrawals": 27202,
+      "state_changes": 0,
+      "origin_changes": 55,
+      "full_feed": false,
+      "noisy": false,
+      "chosen": false
+    }
+  ],
+  "MedianUpdates": 759844,
+  "NoisyLimit": 3799220,
+  "MaxIPv4": 1120431,
+  "Top10": [
+    {
+      "addr": "185.209.108.3",
+      "asn": 42013
+    },
+    {
+      "addr": "140.192.8.16",
+      "asn": 20130
+    },
+    {
+      "addr": "198.129.33.85",
+      "asn": 293
+    },
+    {
+      "addr": "217.192.89.50",
+      "asn": 3303
+    },
+    {
+      "addr": "64.71.137.241",
+      "asn": 6939
+    },
+    {
+      "addr": "198.58.198.252",
+      "asn": 1403
+    },
+    {
+      "addr": "147.28.0.3",
+      "asn": 3130
+    },
+    {
+      "addr": "202.232.0.3",
+      "asn": 2497
+    },
+    {
+      "addr": "168.209.255.146",
+      "asn": 3741
+    },
+    {
+      "addr": "105.16.0.247",
+      "asn": 37100
+    }
+  ],
+  "Top10DailyE": 31862,
+  "Top10E28": 892136,
+  "Chosen": [
+    {
+      "addr": "105.16.0.247",
+      "asn": 37100,
+      "ipv4_prefixes": 1078433
+    },
+    {
+      "addr": "12.0.1.63",
+      "asn": 7018,
+      "ipv4_prefixes": 1072792
+    },
+    {
+      "addr": "129.250.1.71",
+      "asn": 2914,
+      "ipv4_prefixes": 1074502
+    },
+    {
+      "addr": "137.164.16.84",
+      "asn": 2152,
+      "ipv4_prefixes": 1074728
+    },
+    {
+      "addr": "140.192.8.16",
+      "asn": 20130,
+      "ipv4_prefixes": 1105427
+    },
+    {
+      "addr": "147.28.0.3",
+      "asn": 3130,
+      "ipv4_prefixes": 1080999
+    },
+    {
+      "addr": "168.209.255.146",
+      "asn": 3741,
+      "ipv4_prefixes": 1078473
+    },
+    {
+      "addr": "185.209.108.3",
+      "asn": 42013,
+      "ipv4_prefixes": 1120431
+    },
+    {
+      "addr": "198.129.33.85",
+      "asn": 293,
+      "ipv4_prefixes": 1103278
+    },
+    {
+      "addr": "198.58.198.252",
+      "asn": 1403,
+      "ipv4_prefixes": 1089466
+    },
+    {
+      "addr": "202.232.0.3",
+      "asn": 2497,
+      "ipv4_prefixes": 1080486
+    },
+    {
+      "addr": "208.51.134.255",
+      "asn": 3549,
+      "ipv4_prefixes": 1074206
+    },
+    {
+      "addr": "217.192.89.50",
+      "asn": 3303,
+      "ipv4_prefixes": 1101591
+    },
+    {
+      "addr": "37.139.139.17",
+      "asn": 57866,
+      "ipv4_prefixes": 1075829
+    },
+    {
+      "addr": "45.61.0.85",
+      "asn": 22652,
+      "ipv4_prefixes": 1076781
+    },
+    {
+      "addr": "64.71.137.241",
+      "asn": 6939,
+      "ipv4_prefixes": 1101393
+    },
+    {
+      "addr": "91.218.184.60",
+      "asn": 49788,
+      "ipv4_prefixes": 1077883
+    }
+  ],
+  "Fallback": true,
+  "PeersFile": [
+    {
+      "addr": "198.129.33.85",
+      "asn": 293
+    },
+    {
+      "addr": "198.58.198.252",
+      "asn": 1403
+    },
+    {
+      "addr": "137.164.16.84",
+      "asn": 2152
+    },
+    {
+      "addr": "202.232.0.3",
+      "asn": 2497
+    },
+    {
+      "addr": "129.250.1.71",
+      "asn": 2914
+    },
+    {
+      "addr": "147.28.0.3",
+      "asn": 3130
+    },
+    {
+      "addr": "217.192.89.50",
+      "asn": 3303
+    },
+    {
+      "addr": "208.51.134.255",
+      "asn": 3549
+    },
+    {
+      "addr": "168.209.255.146",
+      "asn": 3741
+    },
+    {
+      "addr": "64.71.137.241",
+      "asn": 6939
+    },
+    {
+      "addr": "12.0.1.63",
+      "asn": 7018
+    },
+    {
+      "addr": "140.192.8.16",
+      "asn": 20130
+    },
+    {
+      "addr": "45.61.0.85",
+      "asn": 22652
+    },
+    {
+      "addr": "105.16.0.247",
+      "asn": 37100
+    },
+    {
+      "addr": "185.209.108.3",
+      "asn": 42013
+    },
+    {
+      "addr": "91.218.184.60",
+      "asn": 49788
+    },
+    {
+      "addr": "37.139.139.17",
+      "asn": 57866
+    }
+  ],
+  "ChosenDailyE": 51980,
+  "FullDailyE": 51980,
+  "ChosenE28": 1455440,
+  "FullE28": 1455440,
+  "Scale": 1,
+  "Incident": {
+    "From": "2018-04-24T08:00:00Z",
+    "To": "2018-04-24T16:00:00Z",
+    "UpdateFiles": 32,
+    "Missing": null,
+    "Prefixes": [
+      "205.251.192.0/24",
+      "205.251.193.0/24",
+      "205.251.194.0/24",
+      "205.251.195.0/24",
+      "205.251.196.0/24",
+      "205.251.197.0/24",
+      "205.251.198.0/24",
+      "205.251.199.0/24"
+    ],
+    "Sightings": [
+      {
+        "peer": {
+          "addr": "198.129.33.85",
+          "asn": 293
+        },
+        "prefix": "205.251.192.0/24",
+        "First": "2018-04-24T11:06:19Z",
+        "Last": "2018-04-24T12:58:30Z",
+        "Count": 2,
+        "chosen_match": "exact"
+      },
+      {
+        "peer": {
+          "addr": "64.71.137.241",
+          "asn": 6939
+        },
+        "prefix": "205.251.192.0/24",
+        "First": "2018-04-24T11:05:41Z",
+        "Last": "2018-04-24T11:05:41Z",
+        "Count": 1,
+        "chosen_match": "exact"
+      },
+      {
+        "peer": {
+          "addr": "96.4.0.55",
+          "asn": 11686
+        },
+        "prefix": "205.251.192.0/24",
+        "First": "2018-04-24T11:06:06Z",
+        "Last": "2018-04-24T11:06:06Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "202.73.40.45",
+          "asn": 18106
+        },
+        "prefix": "205.251.192.0/24",
+        "First": "2018-04-24T11:05:42Z",
+        "Last": "2018-04-24T11:05:42Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "203.189.128.233",
+          "asn": 23673
+        },
+        "prefix": "205.251.192.0/24",
+        "First": "2018-04-24T11:06:07Z",
+        "Last": "2018-04-24T11:06:07Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "185.44.116.1",
+          "asn": 47872
+        },
+        "prefix": "205.251.192.0/24",
+        "First": "2018-04-24T11:05:42Z",
+        "Last": "2018-04-24T12:58:08Z",
+        "Count": 4,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "140.192.8.16",
+          "asn": 54728
+        },
+        "prefix": "205.251.192.0/24",
+        "First": "2018-04-24T11:05:42Z",
+        "Last": "2018-04-24T11:05:42Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "198.129.33.85",
+          "asn": 293
+        },
+        "prefix": "205.251.193.0/24",
+        "First": "2018-04-24T11:06:19Z",
+        "Last": "2018-04-24T12:58:30Z",
+        "Count": 2,
+        "chosen_match": "exact"
+      },
+      {
+        "peer": {
+          "addr": "64.71.137.241",
+          "asn": 6939
+        },
+        "prefix": "205.251.193.0/24",
+        "First": "2018-04-24T11:05:41Z",
+        "Last": "2018-04-24T11:05:41Z",
+        "Count": 1,
+        "chosen_match": "exact"
+      },
+      {
+        "peer": {
+          "addr": "96.4.0.55",
+          "asn": 11686
+        },
+        "prefix": "205.251.193.0/24",
+        "First": "2018-04-24T11:06:06Z",
+        "Last": "2018-04-24T11:06:06Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "202.73.40.45",
+          "asn": 18106
+        },
+        "prefix": "205.251.193.0/24",
+        "First": "2018-04-24T11:05:42Z",
+        "Last": "2018-04-24T11:05:42Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "203.189.128.233",
+          "asn": 23673
+        },
+        "prefix": "205.251.193.0/24",
+        "First": "2018-04-24T11:06:07Z",
+        "Last": "2018-04-24T11:06:07Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "185.44.116.1",
+          "asn": 47872
+        },
+        "prefix": "205.251.193.0/24",
+        "First": "2018-04-24T11:05:42Z",
+        "Last": "2018-04-24T12:58:08Z",
+        "Count": 4,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "140.192.8.16",
+          "asn": 54728
+        },
+        "prefix": "205.251.193.0/24",
+        "First": "2018-04-24T11:05:42Z",
+        "Last": "2018-04-24T11:05:42Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "198.129.33.85",
+          "asn": 293
+        },
+        "prefix": "205.251.195.0/24",
+        "First": "2018-04-24T11:06:19Z",
+        "Last": "2018-04-24T12:58:30Z",
+        "Count": 2,
+        "chosen_match": "exact"
+      },
+      {
+        "peer": {
+          "addr": "64.71.137.241",
+          "asn": 6939
+        },
+        "prefix": "205.251.195.0/24",
+        "First": "2018-04-24T11:05:41Z",
+        "Last": "2018-04-24T11:05:41Z",
+        "Count": 1,
+        "chosen_match": "exact"
+      },
+      {
+        "peer": {
+          "addr": "96.4.0.55",
+          "asn": 11686
+        },
+        "prefix": "205.251.195.0/24",
+        "First": "2018-04-24T11:06:06Z",
+        "Last": "2018-04-24T11:06:06Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "202.73.40.45",
+          "asn": 18106
+        },
+        "prefix": "205.251.195.0/24",
+        "First": "2018-04-24T11:05:42Z",
+        "Last": "2018-04-24T11:05:42Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "203.189.128.233",
+          "asn": 23673
+        },
+        "prefix": "205.251.195.0/24",
+        "First": "2018-04-24T11:06:07Z",
+        "Last": "2018-04-24T11:06:07Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "185.44.116.1",
+          "asn": 47872
+        },
+        "prefix": "205.251.195.0/24",
+        "First": "2018-04-24T11:05:42Z",
+        "Last": "2018-04-24T12:58:08Z",
+        "Count": 4,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "140.192.8.16",
+          "asn": 54728
+        },
+        "prefix": "205.251.195.0/24",
+        "First": "2018-04-24T11:05:42Z",
+        "Last": "2018-04-24T11:05:42Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "198.129.33.85",
+          "asn": 293
+        },
+        "prefix": "205.251.197.0/24",
+        "First": "2018-04-24T11:06:19Z",
+        "Last": "2018-04-24T12:58:30Z",
+        "Count": 2,
+        "chosen_match": "exact"
+      },
+      {
+        "peer": {
+          "addr": "64.71.137.241",
+          "asn": 6939
+        },
+        "prefix": "205.251.197.0/24",
+        "First": "2018-04-24T11:05:41Z",
+        "Last": "2018-04-24T11:05:41Z",
+        "Count": 1,
+        "chosen_match": "exact"
+      },
+      {
+        "peer": {
+          "addr": "96.4.0.55",
+          "asn": 11686
+        },
+        "prefix": "205.251.197.0/24",
+        "First": "2018-04-24T11:06:06Z",
+        "Last": "2018-04-24T11:06:06Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "202.73.40.45",
+          "asn": 18106
+        },
+        "prefix": "205.251.197.0/24",
+        "First": "2018-04-24T11:05:42Z",
+        "Last": "2018-04-24T11:05:42Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "203.189.128.233",
+          "asn": 23673
+        },
+        "prefix": "205.251.197.0/24",
+        "First": "2018-04-24T11:06:07Z",
+        "Last": "2018-04-24T11:06:07Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "185.44.116.1",
+          "asn": 47872
+        },
+        "prefix": "205.251.197.0/24",
+        "First": "2018-04-24T11:05:42Z",
+        "Last": "2018-04-24T12:58:08Z",
+        "Count": 4,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "140.192.8.16",
+          "asn": 54728
+        },
+        "prefix": "205.251.197.0/24",
+        "First": "2018-04-24T11:05:42Z",
+        "Last": "2018-04-24T11:05:42Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "198.129.33.85",
+          "asn": 293
+        },
+        "prefix": "205.251.199.0/24",
+        "First": "2018-04-24T11:06:19Z",
+        "Last": "2018-04-24T12:58:30Z",
+        "Count": 2,
+        "chosen_match": "exact"
+      },
+      {
+        "peer": {
+          "addr": "64.71.137.241",
+          "asn": 6939
+        },
+        "prefix": "205.251.199.0/24",
+        "First": "2018-04-24T11:05:41Z",
+        "Last": "2018-04-24T11:05:41Z",
+        "Count": 1,
+        "chosen_match": "exact"
+      },
+      {
+        "peer": {
+          "addr": "96.4.0.55",
+          "asn": 11686
+        },
+        "prefix": "205.251.199.0/24",
+        "First": "2018-04-24T11:06:06Z",
+        "Last": "2018-04-24T11:06:06Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "202.73.40.45",
+          "asn": 18106
+        },
+        "prefix": "205.251.199.0/24",
+        "First": "2018-04-24T11:05:42Z",
+        "Last": "2018-04-24T11:05:42Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "203.189.128.233",
+          "asn": 23673
+        },
+        "prefix": "205.251.199.0/24",
+        "First": "2018-04-24T11:06:07Z",
+        "Last": "2018-04-24T11:06:07Z",
+        "Count": 1,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "185.44.116.1",
+          "asn": 47872
+        },
+        "prefix": "205.251.199.0/24",
+        "First": "2018-04-24T11:05:42Z",
+        "Last": "2018-04-24T12:58:08Z",
+        "Count": 4,
+        "chosen_match": ""
+      },
+      {
+        "peer": {
+          "addr": "140.192.8.16",
+          "asn": 54728
+        },
+        "prefix": "205.251.199.0/24",
+        "First": "2018-04-24T11:05:42Z",
+        "Last": "2018-04-24T11:05:42Z",
+        "Count": 1,
+        "chosen_match": ""
+      }
+    ],
+    "PeersSeen": 7,
+    "RIBs": [
+      {
+        "rib": "rib.20180424.1000.bz2",
+        "missing": false,
+        "origins": {
+          "105.16.0.247 AS37100": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "12.0.1.63 AS7018": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "129.250.1.71 AS2914": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "137.164.16.84 AS2152": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "140.192.8.16 AS20130": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "147.28.0.3 AS3130": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "168.209.255.146 AS3741": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "185.209.108.3 AS42013": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "198.129.33.85 AS293": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "198.58.198.252 AS1403": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "202.232.0.3 AS2497": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "208.51.134.255 AS3549": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "217.192.89.50 AS3303": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "37.139.139.17 AS57866": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "45.61.0.85 AS22652": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "64.71.137.241 AS6939": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "91.218.184.60 AS49788": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ]
+        }
+      },
+      {
+        "rib": "rib.20180424.1200.bz2",
+        "missing": false,
+        "origins": {
+          "105.16.0.247 AS37100": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "12.0.1.63 AS7018": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "129.250.1.71 AS2914": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "137.164.16.84 AS2152": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "140.192.8.16 AS20130": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "147.28.0.3 AS3130": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "168.209.255.146 AS3741": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "185.209.108.3 AS42013": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "198.129.33.85 AS293": [
+            "AS10297",
+            "AS10297",
+            "absent",
+            "AS10297",
+            "absent",
+            "AS10297",
+            "absent",
+            "AS10297"
+          ],
+          "198.58.198.252 AS1403": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "202.232.0.3 AS2497": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "208.51.134.255 AS3549": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "217.192.89.50 AS3303": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "37.139.139.17 AS57866": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "45.61.0.85 AS22652": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "64.71.137.241 AS6939": [
+            "AS10297",
+            "AS10297",
+            "absent",
+            "AS10297",
+            "absent",
+            "AS10297",
+            "absent",
+            "AS10297"
+          ],
+          "91.218.184.60 AS49788": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ]
+        }
+      },
+      {
+        "rib": "rib.20180424.1400.bz2",
+        "missing": false,
+        "origins": {
+          "105.16.0.247 AS37100": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "12.0.1.63 AS7018": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "129.250.1.71 AS2914": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "137.164.16.84 AS2152": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "140.192.8.16 AS20130": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "147.28.0.3 AS3130": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "168.209.255.146 AS3741": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "185.209.108.3 AS42013": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "198.129.33.85 AS293": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "198.58.198.252 AS1403": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "202.232.0.3 AS2497": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "208.51.134.255 AS3549": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "217.192.89.50 AS3303": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "37.139.139.17 AS57866": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "45.61.0.85 AS22652": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "64.71.137.241 AS6939": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "91.218.184.60 AS49788": [
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent",
+            "absent"
+          ]
+        }
+      }
+    ],
+    "VisibleToChosen": true,
+    "ChosenASNMatches": 0
+  },
+  "Checks": [
+    {
+      "Name": "Hijack (AS10297 in 205.251.192.0/21) visible to \u003e= 1 chosen peer",
+      "Value": "visible=true; 7 peers saw it in 2018; 0 same-ASN (other address) matches",
+      "Pass": true,
+      "Detail": ""
+    },
+    {
+      "Name": "Decode \u003e= 20 MB/s compressed per core",
+      "Value": "2.9 MB/s",
+      "Pass": false,
+      "Detail": ""
+    },
+    {
+      "Name": "Budget check: one 6-hour ingest run (24 update files + 3 RIBs) on 1 core \u003c= 30-min job timeout",
+      "Value": "27 MB updates at 2.9 MB/s + 241 MB RIBs at 2.0 MB/s = 2.1 min; 28-day backfill at 8 cores: 0.5 h",
+      "Pass": true,
+      "Detail": ""
+    },
+    {
+      "Name": "Compressed updates \u003c= 3 GB/day",
+      "Value": "0.11 GB/day",
+      "Pass": true,
+      "Detail": ""
+    },
+    {
+      "Name": "Projected 28-day download \u003c= 60 GB",
+      "Value": "30.0 GB",
+      "Pass": true,
+      "Detail": ""
+    }
+  ]
+}

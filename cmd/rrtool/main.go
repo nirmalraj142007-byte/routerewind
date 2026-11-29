@@ -1,0 +1,45 @@
+// Command rrtool is the RouteRewind developer CLI.
+//
+//	rrtool day2 -root data/raw -collector route-views2 -day 2026-11-28 -out results
+//	rrtool cut  -in data/raw/route-views2/2018.04/UPDATES/updates.20180424.1100.bz2 -out x.mrt -records 300
+//
+// RouteViews data is licensed CC BY 4.0 (University of Oregon RouteViews).
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"os"
+	"os/signal"
+	"syscall"
+)
+
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
+	if err := run(ctx, os.Args[1:], os.Stdout, log); err != nil {
+		log.Error("rrtool failed", "err", err)
+		stop()
+		os.Exit(1)
+	}
+}
+
+var errUsage = errors.New("usage: rrtool <day2|cut> [flags]")
+
+func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger) error {
+	if len(args) == 0 {
+		return errUsage
+	}
+	switch args[0] {
+	case "day2":
+		return runDay2(ctx, args[1:], stdout, log)
+	case "cut":
+		return runCut(ctx, args[1:], stdout)
+	default:
+		return fmt.Errorf("unknown subcommand %q: %w", args[0], errUsage)
+	}
+}

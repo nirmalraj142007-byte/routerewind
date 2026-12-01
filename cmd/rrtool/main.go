@@ -1,7 +1,8 @@
 // Command rrtool is the RouteRewind developer CLI.
 //
-//	rrtool day2 -root data/raw -collector route-views2 -day 2026-11-28 -out results
-//	rrtool cut  -in data/raw/route-views2/2018.04/UPDATES/updates.20180424.1100.bz2 -out x.mrt -records 300
+//	rrtool day2   -root data/raw -collector route-views2 -day 2026-11-28 -out results
+//	rrtool cut    -in data/raw/route-views2/2018.04/UPDATES/updates.20180424.1100.bz2 -out x.mrt -records 300
+//	rrtool reduce -root data/raw -collector route-views2 -day 2026-11-28 -peers data/peers.json
 //
 // RouteViews data is licensed CC BY 4.0 (University of Oregon RouteViews).
 package main
@@ -28,7 +29,7 @@ func main() {
 	}
 }
 
-var errUsage = errors.New("usage: rrtool <day2|cut> [flags]")
+var errUsage = errors.New("usage: rrtool <day2|cut|reduce> [flags]")
 
 func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger) error {
 	if len(args) == 0 {
@@ -39,6 +40,8 @@ func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger)
 		return runDay2(ctx, args[1:], stdout, log)
 	case "cut":
 		return runCut(ctx, args[1:], stdout)
+	case "reduce":
+		return runReduce(ctx, args[1:], stdout, log)
 	default:
 		return fmt.Errorf("unknown subcommand %q: %w", args[0], errUsage)
 	}

@@ -1,4 +1,4 @@
-.PHONY: web build test up down check vuln fuzz-short fetch fetch-incident fetch-day2 fetch-verify
+.PHONY: web build test up down check vuln fuzz-short fetch fetch-incident fetch-day2 fetch-verify sample
 
 web:
 	cd web && npm ci && npm run build
@@ -41,3 +41,9 @@ fetch-day2:
 
 fetch-verify:
 	go run ./cmd/fetch -mode verify -lock data/lock.json -root data/raw
+
+# One-day segment of real data (the Day-2 day, `make fetch-day2` first).
+sample:
+	go run -buildvcs=true ./cmd/rrtool build -root data/raw -collector route-views2 \
+		-from 2026-11-28T00:00:00Z -to 2026-11-29T00:00:00Z -peers data/peers.json \
+		-out data/store/segments/local/sample.rrwd

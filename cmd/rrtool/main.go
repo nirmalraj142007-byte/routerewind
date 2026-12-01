@@ -4,6 +4,7 @@
 //	rrtool cut    -in data/raw/route-views2/2018.04/UPDATES/updates.20180424.1100.bz2 -out x.mrt -records 300
 //	rrtool reduce -root data/raw -collector route-views2 -day 2026-11-28 -peers data/peers.json
 //	rrtool oracle -root data/raw -collector route-views2 -day 2026-11-28 -peers data/peers.json -n 100000 -seed 1 -workers 8
+//	rrtool build  -root data/raw -collector route-views2 -from 2026-11-28T00:00:00Z -to 2026-11-29T00:00:00Z -peers data/peers.json -out data/store/segments/local/sample.rrwd
 //
 // RouteViews data is licensed CC BY 4.0 (University of Oregon RouteViews).
 package main
@@ -30,7 +31,7 @@ func main() {
 	}
 }
 
-var errUsage = errors.New("usage: rrtool <day2|cut|reduce|oracle> [flags]")
+var errUsage = errors.New("usage: rrtool <day2|cut|reduce|oracle|build> [flags]")
 
 func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger) error {
 	if len(args) == 0 {
@@ -45,6 +46,8 @@ func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger)
 		return runReduce(ctx, args[1:], stdout, log)
 	case "oracle":
 		return runOracle(ctx, args[1:], stdout, log)
+	case "build":
+		return runBuild(ctx, args[1:], stdout, log)
 	default:
 		return fmt.Errorf("unknown subcommand %q: %w", args[0], errUsage)
 	}

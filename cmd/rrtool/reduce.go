@@ -238,20 +238,33 @@ func fileTimes(files []fileRef) (map[time.Time]fileRef, []time.Time) {
 	return byTime, times
 }
 
-// reduceDay reduces one day. onChange, unless it is nil, gets every Change in
-// the order the reducer emits them, the baseline included; their Set values
-// are ids of the returned Interner.
+// reduceDay is reduceWindow for one day.
 func reduceDay(ctx context.Context, o reduceOpts, day time.Time, peers []mrt.PeerKey, onChange func(reduce.Change), log *slog.Logger) (*reduceResult, *reduce.Interner, error) {
-	end := day.Add(24 * time.Hour)
+	return reduceWindow(ctx, o, day, day.Add(24*time.Hour), peers, onChange, log)
+}
+
+// ceilTime rounds t up to a multiple of step, which must divide a day.
+func ceilTime(t time.Time, step time.Duration) time.Time {
+	if r := t.Truncate(step); !r.Equal(t) {
+		return r.Add(step)
+	}
+	return t
+}
+
+// reduceWindow reduces [from, end), both in UTC. onChange, unless it is nil,
+// gets every Change in the order the reducer emits them, the baseline included;
+// their Set values are ids of the returned Interner.
+func reduceWindow(ctx context.Context, o reduceOpts, from, end time.Time, peers []mrt.PeerKey, onChange func(reduce.Change), log *slog.Logger) (*reduceResult, *reduce.Interner, error) {
 	peerSet := make(map[mrt.PeerKey]bool, len(peers))
 	for _, p := range peers {
 		peerSet[p] = true
 	}
-	updFiles, updMissing := listFiles(o.root, o.collector, "updates", "UPDATES", day, end, 15*time.Minute)
+	updFiles, updMissing := listFiles(o.root, o.collector, "updates", "UPDATES", ceilTime(from, 15*time.Minute), end, 15*time.Minute)
 	if len(updFiles) == 0 {
-		return nil, nil, fmt.Errorf("reduce: no update files found for %s on %s under %s", o.collector, o.day, o.root)
+		return nil, nil, fmt.Errorf("reduce: no update files found for %s from %s to %s under %s",
+			o.collector, from.Format(time.RFC3339), end.Format(time.RFC3339), o.root)
 	}
-	ribFiles, ribMissing := listFiles(o.root, o.collector, "rib", "RIBS", day, end, 2*time.Hour)
+	ribFiles, ribMissing := listFiles(o.root, o.collector, "rib", "RIBS", ceilTime(from, 2*time.Hour), end, 2*time.Hour)
 
 	res := &reduceResult{
 		Where: "local", CPU: cpuModel(), GOMAXPROCS: runtime.GOMAXPROCS(0), GoVersion: runtime.Version(),
@@ -260,11 +273,11 @@ func reduceDay(ctx context.Context, o reduceOpts, day time.Time, peers []mrt.Pee
 	}
 
 	// The window: [start, end), and the dumps to read inside it.
-	start := day
+	start := from
 	if o.initRIB {
 		ribByTime, ribTimes := fileTimes(ribFiles)
 		updByTime, updTimes := fileTimes(updFiles)
-		initDump, times, err := reduce.Window(day, end, ribTimes, updTimes)
+		initDump, times, err := reduce.Window(from, end, ribTimes, updTimes)
 		if err != nil {
 			return nil, nil, err
 		}

@@ -3,6 +3,7 @@ package reduce
 import (
 	"fmt"
 	"net/netip"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -232,6 +233,7 @@ func TestReducerTable(t *testing.T) {
 				if st.state != nil {
 					r.ApplyState(*st.state)
 				}
+				r.Flush() // every step has its own second
 				if !slices.Equal(got, st.want) {
 					t.Fatalf("step %d: got %+v, want %+v", i, got, st.want)
 				}
@@ -281,6 +283,8 @@ func TestProp_ReducerMatchesModel(t *testing.T) {
 		testPeer("2001:db8::1", 64503),
 	}
 
+	unlisted := testPeer("198.51.100.9", 64599)
+
 	type ppKey struct {
 		peer int
 		pfx  netip.Prefix
@@ -304,105 +308,188 @@ func TestProp_ReducerMatchesModel(t *testing.T) {
 		}
 
 		model := make(map[ppKey]uint32)
-		replayed := make(map[netip.Prefix]uint32)
-		replayedPeers := make(map[netip.Prefix]uint8)
-		hasChanged := make(map[netip.Prefix]bool)
-
-		nEvents := rapid.IntRange(1, 200).Draw(rt, "events")
-		curT := uint32(1_700_000_000)
-
-		for ev := range nEvents {
-			curT += uint32(rapid.IntRange(0, 3).Draw(rt, "dt")) //nolint:gosec // bounded 0..3
-			emitted = emitted[:0]
-
-			kind := rapid.IntRange(0, 9).Draw(rt, "kind")
-			pIdx := rapid.IntRange(0, len(peers)-1).Draw(rt, "peer")
-			switch {
-			case kind < 5: // announce
-				pfx := prefixes[rapid.IntRange(0, len(prefixes)-1).Draw(rt, "pfx")]
-				orig := origins[rapid.IntRange(0, len(origins)-1).Draw(rt, "orig")]
-				r.ApplyUpdate(mrt.Update{
-					T:      curT,
-					Peer:   peers[pIdx],
-					Prefix: pfx,
-					Origin: orig,
-					ASSet:  orig == mrt.ASSetOrigin,
-				})
-				model[ppKey{pIdx, pfx}] = orig
-			case kind < 9: // withdraw
-				pfx := prefixes[rapid.IntRange(0, len(prefixes)-1).Draw(rt, "pfx")]
-				r.ApplyUpdate(mrt.Update{
-					T:        curT,
-					Peer:     peers[pIdx],
-					Prefix:   pfx,
-					Withdraw: true,
-				})
-				delete(model, ppKey{pIdx, pfx})
-			default: // reset
-				newState := uint16(rapid.IntRange(1, 5).Draw(rt, "newState")) //nolint:gosec // bounded 1..5 != 6
-				r.ApplyState(mrt.StateChange{
-					T:    curT,
-					Peer: peers[pIdx],
-					Old:  mrt.StateEstablished,
-					New:  newState,
-				})
-				for _, pfx := range prefixes {
-					delete(model, ppKey{pIdx, pfx})
-				}
-			}
-
-			// Replay emitted Changes and verify adjacent-set and timestamp invariants.
-			pfxOrder := r.Prefixes()
-			idOf := make(map[netip.Prefix]int, len(pfxOrder))
-			for id, p := range pfxOrder {
-				idOf[p] = id
-			}
-			prevResetID := -1
-			for _, c := range emitted {
-				if c.T != curT {
-					rt.Fatalf("event %d: Change.T = %d, want %d", ev, c.T, curT)
-				}
-				if hasChanged[c.Prefix] && replayed[c.Prefix] == c.Set {
-					rt.Fatalf("event %d: consecutive Changes for %v carry same Set %d", ev, c.Prefix, c.Set)
-				}
-				if !hasChanged[c.Prefix] && c.Set == 0 {
-					rt.Fatalf("event %d: first Change for %v has Set 0", ev, c.Prefix)
-				}
-				if kind == 9 { // reset must emit in ascending prefix-id order
-					id := idOf[c.Prefix]
-					if id <= prevResetID {
-						rt.Fatalf("event %d: reset order violated (%d <= %d)", ev, id, prevResetID)
+		union := func(pfx netip.Prefix) (set []uint32, peersSeen uint8) {
+			for pi := range peers {
+				if o := model[ppKey{pi, pfx}]; o != 0 {
+					peersSeen++
+					if !slices.Contains(set, o) {
+						set = append(set, o)
 					}
-					prevResetID = id
 				}
-				hasChanged[c.Prefix] = true
-				replayed[c.Prefix] = c.Set
-				replayedPeers[c.Prefix] = c.PeersSeen
 			}
-
-			// Verify every prefix's replayed union matches the model from scratch.
+			slices.Sort(set)
+			return set, peersSeen
+		}
+		// visible is what a reader sees for a prefix: the set, and the
+		// peers_seen snapshot taken when the set last changed.
+		type visible struct {
+			set       []uint32
+			peersSeen uint8
+		}
+		live := make(map[netip.Prefix]visible)   // after the last event
+		closed := make(map[netip.Prefix]visible) // when the last second ended
+		track := func() {
 			for _, pfx := range prefixes {
-				var want []uint32
-				for pi := range peers {
-					if o := model[ppKey{pi, pfx}]; o != 0 && !slices.Contains(want, o) {
-						want = append(want, o)
-					}
-				}
-				slices.Sort(want)
-
-				got := in.Set(replayed[pfx])
-				if !slices.Equal(got, want) {
-					rt.Fatalf("event %d prefix %v: replayed %v != model %v", ev, pfx, got, want)
-				}
-				if curSet, curPS, ok := r.Current(pfx); ok {
-					if curSet != replayed[pfx] || curPS != replayedPeers[pfx] {
-						rt.Fatalf("event %d prefix %v: Current=(%d,%d) != replayed=(%d,%d)",
-							ev, pfx, curSet, curPS, replayed[pfx], replayedPeers[pfx])
-					}
-				} else if len(want) != 0 || replayed[pfx] != 0 {
-					rt.Fatalf("event %d prefix %v: Current missing, want %v", ev, pfx, want)
+				set, ps := union(pfx)
+				switch {
+				case slices.Equal(set, closed[pfx].set):
+					live[pfx] = closed[pfx]
+				case !slices.Equal(set, live[pfx].set):
+					live[pfx] = visible{set, ps}
 				}
 			}
 		}
+
+		replayed := make(map[netip.Prefix]Change)
+		// closeSecond checks the Changes emitted for second sec against the
+		// model as it was when sec ended.
+		closeSecond := func(sec uint32) {
+			idOf := make(map[netip.Prefix]int)
+			for id, p := range r.Prefixes() {
+				idOf[p] = id
+			}
+			prevID := -1
+			for _, c := range emitted {
+				if c.T != sec {
+					rt.Fatalf("Change.T = %d, want %d", c.T, sec)
+				}
+				if prev, ok := replayed[c.Prefix]; ok {
+					if prev.Set == c.Set {
+						rt.Fatalf("consecutive Changes for %v carry same Set %d", c.Prefix, c.Set)
+					}
+					if prev.T >= c.T {
+						rt.Fatalf("consecutive Changes for %v at T %d, %d", c.Prefix, prev.T, c.T)
+					}
+				} else if c.Set == 0 {
+					rt.Fatalf("first Change for %v has Set 0", c.Prefix)
+				}
+				if id := idOf[c.Prefix]; id <= prevID {
+					rt.Fatalf("second %d: prefix-id order violated (%d <= %d)", sec, id, prevID)
+				} else {
+					prevID = id
+				}
+				replayed[c.Prefix] = c
+			}
+			emitted = emitted[:0]
+			for _, pfx := range prefixes {
+				want, got := live[pfx], replayed[pfx]
+				if !slices.Equal(in.Set(got.Set), want.set) || got.PeersSeen != want.peersSeen {
+					rt.Fatalf("second %d prefix %v: replayed %v (peers %d) != model %v (peers %d)",
+						sec, pfx, in.Set(got.Set), got.PeersSeen, want.set, want.peersSeen)
+				}
+				closed[pfx] = want
+			}
+		}
+
+		// drawDump draws a snapshot, sometimes close to the model, sometimes
+		// unrelated, in prefix order, with entries of an unlisted peer mixed in.
+		drawDump := func() (entries []mrt.RIBEntry, snap map[ppKey]uint32) {
+			snap = make(map[ppKey]uint32)
+			near := rapid.Bool().Draw(rt, "near")
+			for _, pfx := range prefixes {
+				for pi := range peers {
+					var o uint32
+					if near && rapid.IntRange(0, 4).Draw(rt, "keep") > 0 {
+						o = model[ppKey{pi, pfx}]
+					} else if rapid.Bool().Draw(rt, "has") {
+						o = rapid.SampledFrom(origins).Draw(rt, "orig")
+					}
+					if o == 0 {
+						continue
+					}
+					snap[ppKey{pi, pfx}] = o
+					entries = append(entries, mrt.RIBEntry{Peer: peers[pi], Prefix: pfx, Origin: o, ASSet: o == mrt.ASSetOrigin})
+				}
+				if rapid.IntRange(0, 9).Draw(rt, "unlisted") == 0 {
+					entries = append(entries, mrt.RIBEntry{Peer: unlisted, Prefix: pfx, Origin: 77})
+				}
+			}
+			return entries, snap
+		}
+
+		curT := uint32(1_700_000_000)
+		if rapid.Bool().Draw(rt, "init") {
+			entries, snap := drawDump()
+			r.InitFromRIB(curT, entries)
+			model = snap
+			track()
+		}
+
+		nEvents := rapid.IntRange(1, 200).Draw(rt, "events")
+		for ev := range nEvents {
+			prevT := curT
+			curT += uint32(rapid.IntRange(0, 3).Draw(rt, "dt")) //nolint:gosec // bounded 0..3
+
+			kind := rapid.IntRange(0, 19).Draw(rt, "kind")
+			pIdx := rapid.IntRange(0, len(peers)-1).Draw(rt, "peer")
+			var apply func()
+			switch {
+			case kind < 10: // announce
+				pfx := rapid.SampledFrom(prefixes).Draw(rt, "pfx")
+				orig := rapid.SampledFrom(origins).Draw(rt, "orig")
+				r.ApplyUpdate(mrt.Update{T: curT, Peer: peers[pIdx], Prefix: pfx, Origin: orig, ASSet: orig == mrt.ASSetOrigin})
+				apply = func() { model[ppKey{pIdx, pfx}] = orig }
+			case kind < 17: // withdraw
+				pfx := rapid.SampledFrom(prefixes).Draw(rt, "pfx")
+				r.ApplyUpdate(mrt.Update{T: curT, Peer: peers[pIdx], Prefix: pfx, Withdraw: true})
+				apply = func() { delete(model, ppKey{pIdx, pfx}) }
+			case kind < 19: // session reset
+				newState := uint16(rapid.IntRange(1, 5).Draw(rt, "newState")) //nolint:gosec // bounded 1..5 != 6
+				r.ApplyState(mrt.StateChange{T: curT, Peer: peers[pIdx], Old: mrt.StateEstablished, New: newState})
+				apply = func() {
+					for _, pfx := range prefixes {
+						delete(model, ppKey{pIdx, pfx})
+					}
+				}
+			default: // resync with a table dump
+				entries, snap := drawDump()
+				want := Drift{T: curT, PerPeer: make([]PeerDrift, len(peers))}
+				for pi := range peers {
+					pd := &want.PerPeer[pi]
+					pd.Peer = peers[pi]
+					for _, pfx := range prefixes {
+						was, is := model[ppKey{pi, pfx}], snap[ppKey{pi, pfx}]
+						switch {
+						case was == 0 && is == 0:
+						case was == is:
+							pd.Equal++
+						case is == 0:
+							pd.OnlyState++
+						case was == 0:
+							pd.OnlyDump++
+						default:
+							pd.Differ++
+						}
+					}
+					want.Equal += pd.Equal
+					want.OnlyState += pd.OnlyState
+					want.OnlyDump += pd.OnlyDump
+					want.Differ += pd.Differ
+				}
+				if got := r.Resync(curT, entries); !reflect.DeepEqual(got, want) {
+					rt.Fatalf("event %d: drift %+v, want %+v", ev, got, want)
+				}
+				apply = func() { model = snap }
+			}
+
+			if curT > prevT {
+				closeSecond(prevT) // against the model before this event
+			} else if len(emitted) != 0 {
+				rt.Fatalf("event %d: %d Changes emitted before second %d ended", ev, len(emitted), curT)
+			}
+			apply()
+			track()
+
+			// Current always shows the live state, held changes included.
+			for _, pfx := range prefixes {
+				set, ps, _ := r.Current(pfx)
+				if want := live[pfx]; !slices.Equal(in.Set(set), want.set) || ps != want.peersSeen {
+					rt.Fatalf("event %d prefix %v: Current = %v (peers %d), model %v (peers %d)",
+						ev, pfx, in.Set(set), ps, want.set, want.peersSeen)
+				}
+			}
+		}
+		r.Flush()
+		closeSecond(curT)
 	})
 }

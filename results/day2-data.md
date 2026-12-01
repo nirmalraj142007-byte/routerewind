@@ -228,3 +228,44 @@ Origin each chosen peer has in the 2018-04-24 RIBs for each prefix (exact match;
 The 28-day download counts compressed update and RIB bytes per day (scaled for missing files) x 28. The budget check uses the average compressed size of the day's update files and RIBs and the single-core rates of section 2 (updates and RIBs measured separately); the backfill time is 28 x (96 update files + 12 RIBs) spread evenly over 8 cores, decode only (no download, no index build).
 
 DECISION: GO — Nirmal Raj, 2026-12-01. Decode 20 MB/s check FAIL accepted: budget check shows 2.1 min per 6-hour run and 0.5 h backfill. route-views2 carries no IPv6, so the index is IPv4-only.
+
+## Measured union-level E (Phase 3)
+
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · GOMAXPROCS=16. `go run ./cmd/rrtool reduce -day 2026-11-28` (go1.27.4); raw numbers, with drift per peer: `results/raw/reduce/reduce-2026-11-28.json`.
+
+Window [2026-11-28T00:00:00Z, 2026-11-29T00:00:00Z), 17 peers, 96 of 96 update files, initialised from rib.20261128.0000.bz2. Agreement = equal / (equal + only state + only dump + differ) over (peer, prefix) pairs, measured just before each resync: records stamped before the dump's nominal time are applied, then compared.
+
+| dump | equal | only state | only dump | differ | agreement % |
+| --- | --- | --- | --- | --- | --- |
+| rib.20261128.0200.bz2 | 18463407 | 0 | 13 | 0 | 99.999930 |
+| rib.20261128.0400.bz2 | 18465536 | 5 | 1 | 0 | 99.999968 |
+| rib.20261128.0600.bz2 | 18464738 | 0 | 0 | 0 | 100.000000 |
+| rib.20261128.0800.bz2 | 18464916 | 0 | 0 | 0 | 100.000000 |
+| rib.20261128.1000.bz2 | 18465967 | 0 | 10 | 0 | 99.999946 |
+| rib.20261128.1200.bz2 | 18463547 | 8 | 14 | 0 | 99.999881 |
+| rib.20261128.1400.bz2 | 18465094 | 4 | 6 | 0 | 99.999946 |
+| rib.20261128.1600.bz2 | 18464223 | 0 | 1 | 0 | 99.999995 |
+| rib.20261128.1800.bz2 | 18464842 | 16 | 0 | 0 | 99.999913 |
+| rib.20261128.2000.bz2 | 18465978 | 0 | 0 | 0 | 100.000000 |
+| rib.20261128.2200.bz2 | 18465949 | 0 | 0 | 0 | 100.000000 |
+| all dumps | 203114197 | 33 | 45 | 0 | 99.999962 |
+
+| measure | value |
+| --- | --- |
+| updates decoded (all peers) | 17190747 |
+| updates processed (listed peers, in window) | 17055256 |
+| records dropped before the window / at or after its end | 0 / 230 |
+| session resets (listed peers) | 0 |
+| baseline changes (announced prefixes at the init dump) | 1172918 |
+| changes indexed, excluding the baseline | 115944 |
+| of those, stamped at a resync second | 2 |
+| of those, to the empty set / from the empty set | 56432 / 56499 |
+| **changes per day, excluding the baseline** | **115944** |
+| **projected 28-day E (changes per day x 28)** | **3246432** |
+| the same without the 5 prefixes with the most changes | 1385076 |
+| projected 28-day E plus one baseline | 4419350 |
+| fallback threshold | 5000000 (projected E is below it) |
+
+The 5 prefixes with the most changes hold 57.3% of them: 102.36.198.0/23 (13532), 102.36.196.0/23 (13433), 102.36.196.0/22 (13365), 102.36.197.0/24 (13205), 102.36.198.0/24 (12942). A projection from one day scales whatever flapped that day.
+
+The per-peer sums of section 6 are not an upper bound for this number, contrary to what that section says: they count announcements with a new origin and leave out withdrawals, while the index stores a Change when a prefix disappears and another when it returns.

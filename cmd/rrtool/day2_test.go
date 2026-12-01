@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"io"
 	"log/slog"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"strings"
@@ -121,6 +122,61 @@ func TestDay2OnFixtures(t *testing.T) {
 	for i := 1; i < len(pj); i++ {
 		if pj[i-1].ASN > pj[i].ASN {
 			t.Fatalf("peers.json not sorted by ASN: %+v", pj)
+		}
+	}
+}
+
+// TestDay2AllFullFeed re-runs only the selection: the peers file is written,
+// the report is not.
+func TestDay2AllFullFeed(t *testing.T) {
+	dir := t.TempDir()
+	root := filepath.Join(dir, "raw")
+	rv := filepath.Join(root, "route-views2", "2026.11")
+	copyFile(t, filepath.Join(fixtures, "updates-head.mrt"), filepath.Join(rv, "UPDATES", "updates.20261128.0000"))
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	out, peers := filepath.Join(dir, "results"), filepath.Join(dir, "peers.json")
+	args := []string{"day2", "-all-full-feed", "-root", root, "-day", "2026-11-28", "-out", out, "-peers", peers}
+	if err := run(context.Background(), args, io.Discard, log); err == nil {
+		t.Fatal("no RIB: want error")
+	}
+	copyFile(t, filepath.Join(fixtures, "rib-head.mrt"), filepath.Join(rv, "RIBS", "rib.20261128.0000"))
+	var stdout bytes.Buffer
+	if err := run(context.Background(), args, &stdout, log); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(peers) //nolint:gosec // path under t.TempDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var pj []peerJSON
+	if err := json.Unmarshal(b, &pj); err != nil {
+		t.Fatal(err)
+	}
+	if len(pj) == 0 || len(pj) > fallbackCap || !strings.Contains(stdout.String(), "all full-feed peers") {
+		t.Errorf("%d peers, output:\n%s", len(pj), stdout.String())
+	}
+	if _, err := os.Stat(out); !os.IsNotExist(err) {
+		t.Errorf("results directory was written (err %v)", err)
+	}
+}
+
+// TestSelectPeersForceFallback: above the E threshold the fallback applies
+// only when forced.
+func TestSelectPeersForceFallback(t *testing.T) {
+	for _, force := range []bool{false, true} {
+		var peers []*peerStat
+		for i := range 12 {
+			peers = append(peers, &peerStat{Addr: netip.AddrFrom4([4]byte{192, 0, 2, byte(i)}).String(),
+				ASN: uint32(100 + i), IPv4: 1000, OriginChanges: fallbackE})
+		}
+		rep := &day2Report{}
+		selectPeers(rep, peers, force)
+		want := chosenPeers
+		if force {
+			want = len(peers)
+		}
+		if rep.Fallback != force || len(rep.PeersFile) != want {
+			t.Errorf("force %v: fallback %v, %d peers, want %d", force, rep.Fallback, len(rep.PeersFile), want)
 		}
 	}
 }

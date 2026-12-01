@@ -52,6 +52,7 @@ var hijackNet = netip.MustParsePrefix("205.251.192.0/21")
 type day2Opts struct {
 	root, collector, day, incFrom, incTo, out, peersPath string
 	decodeFiles                                          int
+	allFullFeed                                          bool
 }
 
 func parseDay2Flags(args []string) (day2Opts, error) {
@@ -65,6 +66,7 @@ func parseDay2Flags(args []string) (day2Opts, error) {
 	fs.StringVar(&o.out, "out", "results", "results directory")
 	fs.StringVar(&o.peersPath, "peers", "data/peers.json", "where to write the chosen peers")
 	fs.IntVar(&o.decodeFiles, "decode-files", 4, "update files for the single-core decode-rate measurement")
+	fs.BoolVar(&o.allFullFeed, "all-full-feed", false, "only re-run the peer selection, with the fallback rule (all non-noisy full-feed peers), and write -peers; the report is left alone")
 	if err := fs.Parse(args); err != nil {
 		return o, err
 	}
@@ -246,6 +248,10 @@ func runDay2(ctx context.Context, args []string, stdout io.Writer, log *slog.Log
 	}
 	log.Info("day2 files", "updates", len(updFiles), "ribs", len(ribFiles), "missing", len(v.Missing))
 
+	if o.allFullFeed {
+		return reselectPeers(ctx, o, rep, updFiles, ribFiles, stdout, log)
+	}
+
 	// 2. Decode rate: one goroutine, nothing else running.
 	n := min(o.decodeFiles, len(updFiles))
 	if err := measureDecode(ctx, updFiles[:n], &rep.Decode); err != nil {
@@ -317,7 +323,7 @@ func runDay2(ctx context.Context, args []string, stdout io.Writer, log *slog.Log
 	slices.Sort(v.FileErrors)
 
 	// 4, 5, 6.
-	selectPeers(rep, red.peers)
+	selectPeers(rep, red.peers, false)
 	if err := writePeers(o.peersPath, rep.PeersFile); err != nil {
 		return err
 	}
@@ -331,6 +337,36 @@ func runDay2(ctx context.Context, args []string, stdout io.Writer, log *slog.Log
 	}
 	_, err = fmt.Fprintf(stdout, "wrote %s and %s\n",
 		filepath.Join(o.out, "raw", "day2", "day2-"+o.day+".json"), filepath.Join(o.out, "day2-data.md"))
+	return err
+}
+
+// reselectPeers re-runs only the peer selection, with the fallback rule, from
+// the day's first RIB and update files. It writes the peers file and leaves
+// the (signed) report and its raw numbers alone.
+func reselectPeers(ctx context.Context, o day2Opts, rep *day2Report, updFiles, ribFiles []fileRef, stdout io.Writer, log *slog.Logger) error {
+	if len(ribFiles) == 0 || len(updFiles) == 0 {
+		return fmt.Errorf("day2: -all-full-feed needs a RIB and update files for %s under %s", o.day, o.root)
+	}
+	red := newReducer()
+	if _, err := red.seedRIB(ctx, ribFiles[0]); err != nil {
+		return fmt.Errorf("day2: %s: %w", ribFiles[0].Name, err)
+	}
+	fileErr := func(name string, err error) { log.Warn("update file", "file", name, "err", err) }
+	if err := red.updates(ctx, updFiles, &rep.Volume.UpdatesDecompressed, fileErr); err != nil {
+		return err
+	}
+	selectPeers(rep, red.peers, true)
+	if err := writePeers(o.peersPath, rep.PeersFile); err != nil {
+		return err
+	}
+	var sb strings.Builder
+	fmt.Fprintf(&sb, "all full-feed peers, excluding noisy, at most %d: selected %d\n", fallbackCap, len(rep.PeersFile))
+	for _, p := range rep.PeersFile {
+		fmt.Fprintf(&sb, "  %s AS%d\n", p.Addr, p.ASN)
+	}
+	fmt.Fprintf(&sb, "per-peer origin changes: %d per day, %d over %d days\n", rep.ChosenDailyE, rep.ChosenE28, windowDays)
+	fmt.Fprintf(&sb, "wrote %s\n", o.peersPath)
+	_, err := io.WriteString(stdout, sb.String())
 	return err
 }
 
@@ -581,7 +617,9 @@ func (r *reducer) reduce(fu fileUpdates) {
 
 // --- 4, 5, 6: noisy peers, selection, projection ---
 
-func selectPeers(rep *day2Report, peers []*peerStat) {
+// selectPeers applies the peer-selection rule; forceFallback selects by the
+// fallback rule whatever the top-10 projection says.
+func selectPeers(rep *day2Report, peers []*peerStat, forceFallback bool) {
 	for _, p := range peers {
 		rep.MaxIPv4 = max(rep.MaxIPv4, p.IPv4)
 	}
@@ -638,7 +676,7 @@ func selectPeers(rep *day2Report, peers []*peerStat) {
 	}
 	rep.Top10DailyE, rep.Top10E28 = sumE(top)
 	rep.FullDailyE, rep.FullE28 = sumE(full)
-	rep.Fallback = rep.Top10E28 < fallbackE
+	rep.Fallback = forceFallback || rep.Top10E28 < fallbackE
 
 	// The selected set: the top 10, or under the fallback the non-noisy
 	// full-feed peers (same order), at most fallbackCap.

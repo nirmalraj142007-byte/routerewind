@@ -1,0 +1,1873 @@
+{
+  "Where": "local",
+  "CPU": "13th Gen Intel(R) Core(TM) i5-13450HX",
+  "GOMAXPROCS": 16,
+  "GoVersion": "go1.27.4",
+  "Collector": "route-views2",
+  "Day": "2026-11-28",
+  "Peers": 17,
+  "InitRIB": true,
+  "Resync": true,
+  "From": "2026-11-28T00:00:00Z",
+  "To": "2026-11-29T00:00:00Z",
+  "InitDump": "rib.20261128.0000.bz2",
+  "UpdateFiles": 96,
+  "UpdateFilesDay": 96,
+  "MissingFiles": null,
+  "FileErrors": null,
+  "UpdatesDecoded": 17190747,
+  "UpdatesProcessed": 17055256,
+  "DroppedBefore": 0,
+  "DroppedAfter": 230,
+  "LateRecords": 0,
+  "SessionResets": 0,
+  "Baseline": 1172918,
+  "Changes": 115944,
+  "ResyncChanges": 2,
+  "ToEmpty": 56432,
+  "FromEmpty": 56499,
+  "TopChanges": 66477,
+  "Prefixes": 1174133,
+  "Announced": 1172985,
+  "InternedSets": 81760,
+  "ChangesPerDay": 115944,
+  "E28": 3246432,
+  "E28WithoutTop": 1385076,
+  "E28WithBaseline": 4419350,
+  "Dumps": [
+    {
+      "File": "rib.20261128.0200.bz2",
+      "T": "2026-11-28T02:00:00Z",
+      "Equal": 18463407,
+      "OnlyState": 0,
+      "OnlyDump": 13,
+      "Differ": 0,
+      "Agreement": 0.9999992959050923,
+      "PerPeer": [
+        {
+          "Addr": "198.129.33.85",
+          "ASN": 293,
+          "Equal": 1103118,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "198.58.198.252",
+          "ASN": 1403,
+          "Equal": 1089321,
+          "OnlyState": 0,
+          "OnlyDump": 1,
+          "Differ": 0,
+          "Agreement": 0.9999990819977931
+        },
+        {
+          "Addr": "137.164.16.84",
+          "ASN": 2152,
+          "Equal": 1074630,
+          "OnlyState": 0,
+          "OnlyDump": 1,
+          "Differ": 0,
+          "Agreement": 0.9999990694480245
+        },
+        {
+          "Addr": "202.232.0.3",
+          "ASN": 2497,
+          "Equal": 1080338,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "129.250.1.71",
+          "ASN": 2914,
+          "Equal": 1074353,
+          "OnlyState": 0,
+          "OnlyDump": 1,
+          "Differ": 0,
+          "Agreement": 0.9999990692081009
+        },
+        {
+          "Addr": "147.28.0.3",
+          "ASN": 3130,
+          "Equal": 1080855,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "217.192.89.50",
+          "ASN": 3303,
+          "Equal": 1100634,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "208.51.134.255",
+          "ASN": 3549,
+          "Equal": 1074054,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "168.209.255.146",
+          "ASN": 3741,
+          "Equal": 1078294,
+          "OnlyState": 0,
+          "OnlyDump": 1,
+          "Differ": 0,
+          "Agreement": 0.9999990726100001
+        },
+        {
+          "Addr": "64.71.137.241",
+          "ASN": 6939,
+          "Equal": 1101231,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "12.0.1.63",
+          "ASN": 7018,
+          "Equal": 1072637,
+          "OnlyState": 0,
+          "OnlyDump": 1,
+          "Differ": 0,
+          "Agreement": 0.9999990677190255
+        },
+        {
+          "Addr": "140.192.8.16",
+          "ASN": 20130,
+          "Equal": 1105276,
+          "OnlyState": 0,
+          "OnlyDump": 2,
+          "Differ": 0,
+          "Agreement": 0.9999981905004894
+        },
+        {
+          "Addr": "45.61.0.85",
+          "ASN": 22652,
+          "Equal": 1076641,
+          "OnlyState": 0,
+          "OnlyDump": 1,
+          "Differ": 0,
+          "Agreement": 0.9999990711861511
+        },
+        {
+          "Addr": "105.16.0.247",
+          "ASN": 37100,
+          "Equal": 1078261,
+          "OnlyState": 0,
+          "OnlyDump": 4,
+          "Differ": 0,
+          "Agreement": 0.999996290336791
+        },
+        {
+          "Addr": "185.209.108.3",
+          "ASN": 42013,
+          "Equal": 1120343,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "91.218.184.60",
+          "ASN": 49788,
+          "Equal": 1077737,
+          "OnlyState": 0,
+          "OnlyDump": 1,
+          "Differ": 0,
+          "Agreement": 0.9999990721307034
+        },
+        {
+          "Addr": "37.139.139.17",
+          "ASN": 57866,
+          "Equal": 1075684,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        }
+      ]
+    },
+    {
+      "File": "rib.20261128.0400.bz2",
+      "T": "2026-11-28T04:00:00Z",
+      "Equal": 18465536,
+      "OnlyState": 5,
+      "OnlyDump": 1,
+      "Differ": 0,
+      "Agreement": 0.9999996750704637,
+      "PerPeer": [
+        {
+          "Addr": "198.129.33.85",
+          "ASN": 293,
+          "Equal": 1103218,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "198.58.198.252",
+          "ASN": 1403,
+          "Equal": 1089352,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "137.164.16.84",
+          "ASN": 2152,
+          "Equal": 1074652,
+          "OnlyState": 1,
+          "OnlyDump": 1,
+          "Differ": 0,
+          "Agreement": 0.9999981389358807
+        },
+        {
+          "Addr": "202.232.0.3",
+          "ASN": 2497,
+          "Equal": 1080405,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "129.250.1.71",
+          "ASN": 2914,
+          "Equal": 1074386,
+          "OnlyState": 4,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 0.9999962769571571
+        },
+        {
+          "Addr": "147.28.0.3",
+          "ASN": 3130,
+          "Equal": 1080916,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "217.192.89.50",
+          "ASN": 3303,
+          "Equal": 1101916,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "208.51.134.255",
+          "ASN": 3549,
+          "Equal": 1074118,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "168.209.255.146",
+          "ASN": 3741,
+          "Equal": 1078331,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "64.71.137.241",
+          "ASN": 6939,
+          "Equal": 1101322,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "12.0.1.63",
+          "ASN": 7018,
+          "Equal": 1072681,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "140.192.8.16",
+          "ASN": 20130,
+          "Equal": 1105360,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "45.61.0.85",
+          "ASN": 22652,
+          "Equal": 1076682,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "105.16.0.247",
+          "ASN": 37100,
+          "Equal": 1078294,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "185.209.108.3",
+          "ASN": 42013,
+          "Equal": 1120364,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "91.218.184.60",
+          "ASN": 49788,
+          "Equal": 1077793,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "37.139.139.17",
+          "ASN": 57866,
+          "Equal": 1075746,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        }
+      ]
+    },
+    {
+      "File": "rib.20261128.0600.bz2",
+      "T": "2026-11-28T06:00:00Z",
+      "Equal": 18464738,
+      "OnlyState": 0,
+      "OnlyDump": 0,
+      "Differ": 0,
+      "Agreement": 1,
+      "PerPeer": [
+        {
+          "Addr": "198.129.33.85",
+          "ASN": 293,
+          "Equal": 1103302,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "198.58.198.252",
+          "ASN": 1403,
+          "Equal": 1089461,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "137.164.16.84",
+          "ASN": 2152,
+          "Equal": 1074692,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "202.232.0.3",
+          "ASN": 2497,
+          "Equal": 1080466,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "129.250.1.71",
+          "ASN": 2914,
+          "Equal": 1074463,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "147.28.0.3",
+          "ASN": 3130,
+          "Equal": 1080973,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "217.192.89.50",
+          "ASN": 3303,
+          "Equal": 1099966,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "208.51.134.255",
+          "ASN": 3549,
+          "Equal": 1074158,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "168.209.255.146",
+          "ASN": 3741,
+          "Equal": 1078432,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "64.71.137.241",
+          "ASN": 6939,
+          "Equal": 1101448,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "12.0.1.63",
+          "ASN": 7018,
+          "Equal": 1072755,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "140.192.8.16",
+          "ASN": 20130,
+          "Equal": 1105462,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "45.61.0.85",
+          "ASN": 22652,
+          "Equal": 1076777,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "105.16.0.247",
+          "ASN": 37100,
+          "Equal": 1078394,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "185.209.108.3",
+          "ASN": 42013,
+          "Equal": 1120406,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "91.218.184.60",
+          "ASN": 49788,
+          "Equal": 1077788,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "37.139.139.17",
+          "ASN": 57866,
+          "Equal": 1075795,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        }
+      ]
+    },
+    {
+      "File": "rib.20261128.0800.bz2",
+      "T": "2026-11-28T08:00:00Z",
+      "Equal": 18464916,
+      "OnlyState": 0,
+      "OnlyDump": 0,
+      "Differ": 0,
+      "Agreement": 1,
+      "PerPeer": [
+        {
+          "Addr": "198.129.33.85",
+          "ASN": 293,
+          "Equal": 1103159,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "198.58.198.252",
+          "ASN": 1403,
+          "Equal": 1089357,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "137.164.16.84",
+          "ASN": 2152,
+          "Equal": 1074563,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "202.232.0.3",
+          "ASN": 2497,
+          "Equal": 1080314,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "129.250.1.71",
+          "ASN": 2914,
+          "Equal": 1074373,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "147.28.0.3",
+          "ASN": 3130,
+          "Equal": 1080829,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "217.192.89.50",
+          "ASN": 3303,
+          "Equal": 1101923,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "208.51.134.255",
+          "ASN": 3549,
+          "Equal": 1074062,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "168.209.255.146",
+          "ASN": 3741,
+          "Equal": 1078311,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "64.71.137.241",
+          "ASN": 6939,
+          "Equal": 1101327,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "12.0.1.63",
+          "ASN": 7018,
+          "Equal": 1072659,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "140.192.8.16",
+          "ASN": 20130,
+          "Equal": 1105320,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "45.61.0.85",
+          "ASN": 22652,
+          "Equal": 1076658,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "105.16.0.247",
+          "ASN": 37100,
+          "Equal": 1078289,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "185.209.108.3",
+          "ASN": 42013,
+          "Equal": 1120299,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "91.218.184.60",
+          "ASN": 49788,
+          "Equal": 1077798,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "37.139.139.17",
+          "ASN": 57866,
+          "Equal": 1075675,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        }
+      ]
+    },
+    {
+      "File": "rib.20261128.1000.bz2",
+      "T": "2026-11-28T10:00:00Z",
+      "Equal": 18465967,
+      "OnlyState": 0,
+      "OnlyDump": 10,
+      "Differ": 0,
+      "Agreement": 0.99999945846353,
+      "PerPeer": [
+        {
+          "Addr": "198.129.33.85",
+          "ASN": 293,
+          "Equal": 1103244,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "198.58.198.252",
+          "ASN": 1403,
+          "Equal": 1089431,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "137.164.16.84",
+          "ASN": 2152,
+          "Equal": 1074622,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "202.232.0.3",
+          "ASN": 2497,
+          "Equal": 1080382,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "129.250.1.71",
+          "ASN": 2914,
+          "Equal": 1074427,
+          "OnlyState": 0,
+          "OnlyDump": 3,
+          "Differ": 0,
+          "Agreement": 0.9999972078218218
+        },
+        {
+          "Addr": "147.28.0.3",
+          "ASN": 3130,
+          "Equal": 1080903,
+          "OnlyState": 0,
+          "OnlyDump": 3,
+          "Differ": 0,
+          "Agreement": 0.999997224550516
+        },
+        {
+          "Addr": "217.192.89.50",
+          "ASN": 3303,
+          "Equal": 1101895,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "208.51.134.255",
+          "ASN": 3549,
+          "Equal": 1074109,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "168.209.255.146",
+          "ASN": 3741,
+          "Equal": 1078382,
+          "OnlyState": 0,
+          "OnlyDump": 1,
+          "Differ": 0,
+          "Agreement": 0.9999990726856784
+        },
+        {
+          "Addr": "64.71.137.241",
+          "ASN": 6939,
+          "Equal": 1101390,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "12.0.1.63",
+          "ASN": 7018,
+          "Equal": 1072711,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "140.192.8.16",
+          "ASN": 20130,
+          "Equal": 1105401,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "45.61.0.85",
+          "ASN": 22652,
+          "Equal": 1076726,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "105.16.0.247",
+          "ASN": 37100,
+          "Equal": 1078354,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "185.209.108.3",
+          "ASN": 42013,
+          "Equal": 1120390,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "91.218.184.60",
+          "ASN": 49788,
+          "Equal": 1077848,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "37.139.139.17",
+          "ASN": 57866,
+          "Equal": 1075752,
+          "OnlyState": 0,
+          "OnlyDump": 3,
+          "Differ": 0,
+          "Agreement": 0.9999972112609283
+        }
+      ]
+    },
+    {
+      "File": "rib.20261128.1200.bz2",
+      "T": "2026-11-28T12:00:00Z",
+      "Equal": 18463547,
+      "OnlyState": 8,
+      "OnlyDump": 14,
+      "Differ": 0,
+      "Agreement": 0.9999988084643874,
+      "PerPeer": [
+        {
+          "Addr": "198.129.33.85",
+          "ASN": 293,
+          "Equal": 1103213,
+          "OnlyState": 8,
+          "OnlyDump": 12,
+          "Differ": 0,
+          "Agreement": 0.9999818714632358
+        },
+        {
+          "Addr": "198.58.198.252",
+          "ASN": 1403,
+          "Equal": 1089388,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "137.164.16.84",
+          "ASN": 2152,
+          "Equal": 1074605,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "202.232.0.3",
+          "ASN": 2497,
+          "Equal": 1080373,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "129.250.1.71",
+          "ASN": 2914,
+          "Equal": 1074433,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "147.28.0.3",
+          "ASN": 3130,
+          "Equal": 1080897,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "217.192.89.50",
+          "ASN": 3303,
+          "Equal": 1099735,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "208.51.134.255",
+          "ASN": 3549,
+          "Equal": 1074102,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "168.209.255.146",
+          "ASN": 3741,
+          "Equal": 1078371,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "64.71.137.241",
+          "ASN": 6939,
+          "Equal": 1101373,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "12.0.1.63",
+          "ASN": 7018,
+          "Equal": 1072704,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "140.192.8.16",
+          "ASN": 20130,
+          "Equal": 1105376,
+          "OnlyState": 0,
+          "OnlyDump": 2,
+          "Differ": 0,
+          "Agreement": 0.999998190664189
+        },
+        {
+          "Addr": "45.61.0.85",
+          "ASN": 22652,
+          "Equal": 1076704,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "105.16.0.247",
+          "ASN": 37100,
+          "Equal": 1078336,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "185.209.108.3",
+          "ASN": 42013,
+          "Equal": 1120398,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "91.218.184.60",
+          "ASN": 49788,
+          "Equal": 1077838,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "37.139.139.17",
+          "ASN": 57866,
+          "Equal": 1075701,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        }
+      ]
+    },
+    {
+      "File": "rib.20261128.1400.bz2",
+      "T": "2026-11-28T14:00:00Z",
+      "Equal": 18465094,
+      "OnlyState": 4,
+      "OnlyDump": 6,
+      "Differ": 0,
+      "Agreement": 0.999999458437927,
+      "PerPeer": [
+        {
+          "Addr": "198.129.33.85",
+          "ASN": 293,
+          "Equal": 1103223,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "198.58.198.252",
+          "ASN": 1403,
+          "Equal": 1089403,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "137.164.16.84",
+          "ASN": 2152,
+          "Equal": 1074567,
+          "OnlyState": 1,
+          "OnlyDump": 1,
+          "Differ": 0,
+          "Agreement": 0.9999981387886678
+        },
+        {
+          "Addr": "202.232.0.3",
+          "ASN": 2497,
+          "Equal": 1080335,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "129.250.1.71",
+          "ASN": 2914,
+          "Equal": 1074388,
+          "OnlyState": 2,
+          "OnlyDump": 1,
+          "Differ": 0,
+          "Agreement": 0.9999972077204667
+        },
+        {
+          "Addr": "147.28.0.3",
+          "ASN": 3130,
+          "Equal": 1080851,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "217.192.89.50",
+          "ASN": 3303,
+          "Equal": 1101536,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "208.51.134.255",
+          "ASN": 3549,
+          "Equal": 1074069,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "168.209.255.146",
+          "ASN": 3741,
+          "Equal": 1078325,
+          "OnlyState": 0,
+          "OnlyDump": 1,
+          "Differ": 0,
+          "Agreement": 0.9999990726366609
+        },
+        {
+          "Addr": "64.71.137.241",
+          "ASN": 6939,
+          "Equal": 1101405,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "12.0.1.63",
+          "ASN": 7018,
+          "Equal": 1072670,
+          "OnlyState": 1,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 0.9999990677477064
+        },
+        {
+          "Addr": "140.192.8.16",
+          "ASN": 20130,
+          "Equal": 1105405,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "45.61.0.85",
+          "ASN": 22652,
+          "Equal": 1076701,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "105.16.0.247",
+          "ASN": 37100,
+          "Equal": 1078294,
+          "OnlyState": 0,
+          "OnlyDump": 1,
+          "Differ": 0,
+          "Agreement": 0.9999990726100001
+        },
+        {
+          "Addr": "185.209.108.3",
+          "ASN": 42013,
+          "Equal": 1120386,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "91.218.184.60",
+          "ASN": 49788,
+          "Equal": 1077834,
+          "OnlyState": 0,
+          "OnlyDump": 1,
+          "Differ": 0,
+          "Agreement": 0.9999990722142071
+        },
+        {
+          "Addr": "37.139.139.17",
+          "ASN": 57866,
+          "Equal": 1075702,
+          "OnlyState": 0,
+          "OnlyDump": 1,
+          "Differ": 0,
+          "Agreement": 0.9999990703753732
+        }
+      ]
+    },
+    {
+      "File": "rib.20261128.1600.bz2",
+      "T": "2026-11-28T16:00:00Z",
+      "Equal": 18464223,
+      "OnlyState": 0,
+      "OnlyDump": 1,
+      "Differ": 0,
+      "Agreement": 0.9999999458412117,
+      "PerPeer": [
+        {
+          "Addr": "198.129.33.85",
+          "ASN": 293,
+          "Equal": 1103254,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "198.58.198.252",
+          "ASN": 1403,
+          "Equal": 1089375,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "137.164.16.84",
+          "ASN": 2152,
+          "Equal": 1074521,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "202.232.0.3",
+          "ASN": 2497,
+          "Equal": 1080320,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "129.250.1.71",
+          "ASN": 2914,
+          "Equal": 1074338,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "147.28.0.3",
+          "ASN": 3130,
+          "Equal": 1080860,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "217.192.89.50",
+          "ASN": 3303,
+          "Equal": 1100240,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "208.51.134.255",
+          "ASN": 3549,
+          "Equal": 1074059,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "168.209.255.146",
+          "ASN": 3741,
+          "Equal": 1078317,
+          "OnlyState": 0,
+          "OnlyDump": 1,
+          "Differ": 0,
+          "Agreement": 0.9999990726297808
+        },
+        {
+          "Addr": "64.71.137.241",
+          "ASN": 6939,
+          "Equal": 1101419,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "12.0.1.63",
+          "ASN": 7018,
+          "Equal": 1072617,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "140.192.8.16",
+          "ASN": 20130,
+          "Equal": 1105426,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "45.61.0.85",
+          "ASN": 22652,
+          "Equal": 1076654,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "105.16.0.247",
+          "ASN": 37100,
+          "Equal": 1078957,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "185.209.108.3",
+          "ASN": 42013,
+          "Equal": 1120445,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "91.218.184.60",
+          "ASN": 49788,
+          "Equal": 1077747,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "37.139.139.17",
+          "ASN": 57866,
+          "Equal": 1075674,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        }
+      ]
+    },
+    {
+      "File": "rib.20261128.1800.bz2",
+      "T": "2026-11-28T18:00:00Z",
+      "Equal": 18464842,
+      "OnlyState": 16,
+      "OnlyDump": 0,
+      "Differ": 0,
+      "Agreement": 0.9999991334891392,
+      "PerPeer": [
+        {
+          "Addr": "198.129.33.85",
+          "ASN": 293,
+          "Equal": 1103272,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "198.58.198.252",
+          "ASN": 1403,
+          "Equal": 1089442,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "137.164.16.84",
+          "ASN": 2152,
+          "Equal": 1074662,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "202.232.0.3",
+          "ASN": 2497,
+          "Equal": 1080431,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "129.250.1.71",
+          "ASN": 2914,
+          "Equal": 1074490,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "147.28.0.3",
+          "ASN": 3130,
+          "Equal": 1080947,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "217.192.89.50",
+          "ASN": 3303,
+          "Equal": 1099586,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "208.51.134.255",
+          "ASN": 3549,
+          "Equal": 1074154,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "168.209.255.146",
+          "ASN": 3741,
+          "Equal": 1078424,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "64.71.137.241",
+          "ASN": 6939,
+          "Equal": 1101462,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "12.0.1.63",
+          "ASN": 7018,
+          "Equal": 1072747,
+          "OnlyState": 16,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 0.9999850852425
+        },
+        {
+          "Addr": "140.192.8.16",
+          "ASN": 20130,
+          "Equal": 1105465,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "45.61.0.85",
+          "ASN": 22652,
+          "Equal": 1076763,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "105.16.0.247",
+          "ASN": 37100,
+          "Equal": 1078899,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "185.209.108.3",
+          "ASN": 42013,
+          "Equal": 1120465,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "91.218.184.60",
+          "ASN": 49788,
+          "Equal": 1077870,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "37.139.139.17",
+          "ASN": 57866,
+          "Equal": 1075763,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        }
+      ]
+    },
+    {
+      "File": "rib.20261128.2000.bz2",
+      "T": "2026-11-28T20:00:00Z",
+      "Equal": 18465978,
+      "OnlyState": 0,
+      "OnlyDump": 0,
+      "Differ": 0,
+      "Agreement": 1,
+      "PerPeer": [
+        {
+          "Addr": "198.129.33.85",
+          "ASN": 293,
+          "Equal": 1103264,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "198.58.198.252",
+          "ASN": 1403,
+          "Equal": 1089413,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "137.164.16.84",
+          "ASN": 2152,
+          "Equal": 1074658,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "202.232.0.3",
+          "ASN": 2497,
+          "Equal": 1080349,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "129.250.1.71",
+          "ASN": 2914,
+          "Equal": 1074401,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "147.28.0.3",
+          "ASN": 3130,
+          "Equal": 1080871,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "217.192.89.50",
+          "ASN": 3303,
+          "Equal": 1101593,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "208.51.134.255",
+          "ASN": 3549,
+          "Equal": 1074163,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "168.209.255.146",
+          "ASN": 3741,
+          "Equal": 1078384,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "64.71.137.241",
+          "ASN": 6939,
+          "Equal": 1101393,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "12.0.1.63",
+          "ASN": 7018,
+          "Equal": 1072690,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "140.192.8.16",
+          "ASN": 20130,
+          "Equal": 1105398,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "45.61.0.85",
+          "ASN": 22652,
+          "Equal": 1076683,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "105.16.0.247",
+          "ASN": 37100,
+          "Equal": 1078654,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "185.209.108.3",
+          "ASN": 42013,
+          "Equal": 1120456,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "91.218.184.60",
+          "ASN": 49788,
+          "Equal": 1077869,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "37.139.139.17",
+          "ASN": 57866,
+          "Equal": 1075739,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        }
+      ]
+    },
+    {
+      "File": "rib.20261128.2200.bz2",
+      "T": "2026-11-28T22:00:00Z",
+      "Equal": 18465949,
+      "OnlyState": 0,
+      "OnlyDump": 0,
+      "Differ": 0,
+      "Agreement": 1,
+      "PerPeer": [
+        {
+          "Addr": "198.129.33.85",
+          "ASN": 293,
+          "Equal": 1103218,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "198.58.198.252",
+          "ASN": 1403,
+          "Equal": 1089401,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "137.164.16.84",
+          "ASN": 2152,
+          "Equal": 1074603,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "202.232.0.3",
+          "ASN": 2497,
+          "Equal": 1080353,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "129.250.1.71",
+          "ASN": 2914,
+          "Equal": 1074403,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "147.28.0.3",
+          "ASN": 3130,
+          "Equal": 1080867,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "217.192.89.50",
+          "ASN": 3303,
+          "Equal": 1101777,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "208.51.134.255",
+          "ASN": 3549,
+          "Equal": 1074096,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "168.209.255.146",
+          "ASN": 3741,
+          "Equal": 1078348,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "64.71.137.241",
+          "ASN": 6939,
+          "Equal": 1101399,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "12.0.1.63",
+          "ASN": 7018,
+          "Equal": 1072679,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "140.192.8.16",
+          "ASN": 20130,
+          "Equal": 1105395,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "45.61.0.85",
+          "ASN": 22652,
+          "Equal": 1076701,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "105.16.0.247",
+          "ASN": 37100,
+          "Equal": 1078716,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "185.209.108.3",
+          "ASN": 42013,
+          "Equal": 1120436,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "91.218.184.60",
+          "ASN": 49788,
+          "Equal": 1077864,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        },
+        {
+          "Addr": "37.139.139.17",
+          "ASN": 57866,
+          "Equal": 1075693,
+          "OnlyState": 0,
+          "OnlyDump": 0,
+          "Differ": 0,
+          "Agreement": 1
+        }
+      ]
+    }
+  ],
+  "Total": {
+    "Equal": 203114197,
+    "OnlyState": 33,
+    "OnlyDump": 45,
+    "Differ": 0,
+    "Agreement": 0.9999996159797238
+  },
+  "SkippedDumps": null,
+  "Top": [
+    {
+      "Prefix": "102.36.198.0/23",
+      "Changes": 13532
+    },
+    {
+      "Prefix": "102.36.196.0/23",
+      "Changes": 13433
+    },
+    {
+      "Prefix": "102.36.196.0/22",
+      "Changes": 13365
+    },
+    {
+      "Prefix": "102.36.197.0/24",
+      "Changes": 13205
+    },
+    {
+      "Prefix": "102.36.198.0/24",
+      "Changes": 12942
+    }
+  ]
+}

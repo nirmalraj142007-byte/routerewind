@@ -410,7 +410,9 @@ func TestProp_ReducerMatchesModel(t *testing.T) {
 		curT := uint32(1_700_000_000)
 		if rapid.Bool().Draw(rt, "init") {
 			entries, snap := drawDump()
-			r.InitFromRIB(curT, entries)
+			if err := r.InitFromRIB(curT, dumpOf(entries...)); err != nil {
+				rt.Fatal(err)
+			}
 			model = snap
 			track()
 		}
@@ -466,8 +468,8 @@ func TestProp_ReducerMatchesModel(t *testing.T) {
 					want.OnlyDump += pd.OnlyDump
 					want.Differ += pd.Differ
 				}
-				if got := r.Resync(curT, entries); !reflect.DeepEqual(got, want) {
-					rt.Fatalf("event %d: drift %+v, want %+v", ev, got, want)
+				if got, err := r.Resync(curT, dumpOf(entries...)); err != nil || !reflect.DeepEqual(got, want) {
+					rt.Fatalf("event %d: drift %+v (err %v), want %+v", ev, got, err, want)
 				}
 				apply = func() { model = snap }
 			}

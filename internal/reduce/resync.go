@@ -42,6 +42,12 @@ func agreement(equal, onlyState, onlyDump, differ int) float64 {
 	return float64(equal) / float64(total)
 }
 
+// Dump streams the entries of one table dump: it calls yield once per entry,
+// in dump order, stops at the first error yield returns and returns that or
+// its own error. A nil return means the dump was read completely. The entries
+// are never collected, so the stream may be arbitrarily long.
+type Dump func(yield func(mrt.RIBEntry) error) error
+
 // InitFromRIB sets every listed peer's origins from a table dump and holds the
 // baseline Change of each announced prefix at T = dumpTime; they are emitted
 // in prefix-id order (first-seen order in the dump) with the rest of that
@@ -50,46 +56,52 @@ func agreement(equal, onlyState, onlyDump, differ int) float64 {
 // Every entry is taken at dumpTime, whatever its own T (a dump takes several
 // seconds to write). Entries of unlisted peers are ignored; if a peer lists a
 // prefix more than once (add-path), the last entry wins.
-func (r *Reducer) InitFromRIB(dumpTime uint32, entries []mrt.RIBEntry) {
-	r.advance(dumpTime)
-	r.applyDump(entries, nil)
+//
+// When the dump returns an error nothing is applied: the Reducer is left as it
+// was, and that error is returned.
+func (r *Reducer) InitFromRIB(dumpTime uint32, dump Dump) error {
+	return r.applyDump(dumpTime, dump, nil)
 }
 
 // Resync compares the state with a table dump, then sets the state to the dump
 // and holds a Change at dumpTime for each prefix whose union of origins
 // changed. Records stamped before dumpTime must be applied first; records
-// stamped at dumpTime or later, afterwards. Entries are read as by InitFromRIB.
-func (r *Reducer) Resync(dumpTime uint32, entries []mrt.RIBEntry) Drift {
-	r.advance(dumpTime)
+// stamped at dumpTime or later, afterwards. Entries are read, and a dump that
+// fails is dropped, as by InitFromRIB.
+func (r *Reducer) Resync(dumpTime uint32, dump Dump) (Drift, error) {
 	d := Drift{T: dumpTime, PerPeer: make([]PeerDrift, len(r.origins))}
 	for p, slot := range r.peerSlot {
 		d.PerPeer[slot].Peer = p
 	}
-	r.applyDump(entries, d.PerPeer)
+	if err := r.applyDump(dumpTime, dump, d.PerPeer); err != nil {
+		return Drift{}, err
+	}
 	for _, p := range d.PerPeer {
 		d.Equal += p.Equal
 		d.OnlyState += p.OnlyState
 		d.OnlyDump += p.OnlyDump
 		d.Differ += p.Differ
 	}
-	return d
+	return d, nil
 }
 
 // applyDump replaces the per-peer state with the dump, counting into drift
-// (by slot) unless it is nil, and recomputes every prefix that differs.
-func (r *Reducer) applyDump(entries []mrt.RIBEntry, drift []PeerDrift) {
+// (by slot) unless it is nil, and recomputes every prefix that differs. Until
+// the dump is complete only next and new prefix ids are written, so a failed
+// dump is undone by dropping them.
+func (r *Reducer) applyDump(dumpTime uint32, dump Dump, drift []PeerDrift) error {
+	known := len(r.prefixes)
 	next := make([][]uint32, len(r.origins))
 	for slot := range next {
-		next[slot] = make([]uint32, len(r.prefixes))
+		next[slot] = make([]uint32, known)
 	}
 	// A dump lists all peers of a prefix together: remember the last lookup.
 	var lastPrefix netip.Prefix
 	var lastID uint32
-	for i := range entries {
-		e := &entries[i]
+	err := dump(func(e mrt.RIBEntry) error {
 		slot, ok := r.peerSlot[e.Peer]
 		if !ok || !e.Prefix.IsValid() || e.Origin == 0 {
-			continue
+			return nil
 		}
 		if e.Prefix != lastPrefix {
 			id, seen := r.prefixID[e.Prefix]
@@ -104,8 +116,14 @@ func (r *Reducer) applyDump(entries []mrt.RIBEntry, drift []PeerDrift) {
 			next[slot] = o
 		}
 		o[lastID] = e.Origin
+		return nil
+	})
+	if err != nil {
+		r.dropPrefixes(known)
+		return err // the dump's own error
 	}
 
+	r.advance(dumpTime)
 	prev := r.origins
 	r.origins = next
 	for id := range uint32(len(r.prefixes)) { //nolint:gosec // prefix count well below 2^32
@@ -135,6 +153,21 @@ func (r *Reducer) applyDump(entries []mrt.RIBEntry, drift []PeerDrift) {
 			r.recompute(id)
 		}
 	}
+	return nil
+}
+
+// dropPrefixes removes the prefix ids from n up, none of which may have had an
+// origin yet.
+func (r *Reducer) dropPrefixes(n int) {
+	for _, p := range r.prefixes[n:] {
+		delete(r.prefixID, p)
+	}
+	r.prefixes = r.prefixes[:n]
+	r.curSet = r.curSet[:n]
+	r.curPeers = r.curPeers[:n]
+	r.emitSet = r.emitSet[:n]
+	r.emitPeers = r.emitPeers[:n]
+	r.isHeld = r.isHeld[:n]
 }
 
 func originAt(origins []uint32, id uint32) uint32 {

@@ -235,6 +235,9 @@ func (r *Reducer) Prefixes() []netip.Prefix {
 	return slices.Clone(r.prefixes)
 }
 
+// Len returns the number of known prefixes.
+func (r *Reducer) Len() int { return len(r.prefixes) }
+
 // Current returns the current union set ID and peers_seen snapshot for p,
 // including changes still held for the current second.
 func (r *Reducer) Current(p netip.Prefix) (set uint32, peersSeen uint8, ok bool) {

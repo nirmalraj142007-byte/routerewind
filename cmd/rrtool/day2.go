@@ -42,9 +42,6 @@ const (
 	backfillCores   = 8
 	hijackOrigin    = 10297
 	mb              = 1e6
-
-	// maxUpdateWorkers bounds decoded update files held in memory at once.
-	maxUpdateWorkers = 4
 )
 
 var hijackNet = netip.MustParsePrefix("205.251.192.0/21")
@@ -520,99 +517,50 @@ func (r *reducer) seedRIB(ctx context.Context, f fileRef) (mrt.Stats, error) {
 	})
 }
 
-type fileUpdates struct {
-	ups    []mrt.Update
-	states []mrt.StateChange
-	st     mrt.Stats
-	err    error
-}
-
-// updates decodes the day's update files with up to maxUpdateWorkers workers
-// and feeds them to a single reducer goroutine in file order. A worker takes
-// a slot before it starts and the reducer frees it after consuming the file,
-// so at most that many decoded files (each up to ~1M updates) are buffered.
+// updates decodes the day's update files one at a time, in order, and counts
+// each record as it is decoded: no file is ever held decoded.
 func (r *reducer) updates(ctx context.Context, files []fileRef, decompressed *int64, fileErr func(string, error)) error {
-	workers := min(runtime.GOMAXPROCS(0), maxUpdateWorkers)
-	g, gctx := errgroup.WithContext(ctx)
-	sem := make(chan struct{}, workers)
-	res := make([]chan fileUpdates, len(files))
-	for i := range res {
-		res[i] = make(chan fileUpdates, 1)
-	}
-	g.Go(func() error {
-		for i, f := range files {
-			select {
-			case sem <- struct{}{}:
-			case <-gctx.Done():
-				return gctx.Err()
+	for _, f := range files {
+		st, err := r.updateFile(ctx, f.path)
+		if err != nil {
+			if ctx.Err() != nil {
+				return fmt.Errorf("day2: updates: %w", ctx.Err())
 			}
-			g.Go(func() error {
-				res[i] <- decodeUpdates(gctx, f.path)
-				return nil
-			})
+			fileErr(f.Name, err)
 		}
-		return nil
-	})
-	g.Go(func() error {
-		for i, f := range files {
-			var fu fileUpdates
-			select {
-			case fu = <-res[i]:
-			case <-gctx.Done():
-				return gctx.Err()
-			}
-			<-sem
-			if fu.err != nil {
-				if gctx.Err() != nil {
-					return gctx.Err()
-				}
-				fileErr(f.Name, fu.err)
-			}
-			*decompressed += fu.st.DecodedBytes
-			r.reduce(fu)
-		}
-		return nil
-	})
-	if err := g.Wait(); err != nil {
-		return fmt.Errorf("day2: updates: %w", err)
+		*decompressed += st.DecodedBytes
 	}
 	return nil
 }
 
-func decodeUpdates(ctx context.Context, path string) fileUpdates {
-	var fu fileUpdates
+func (r *reducer) updateFile(ctx context.Context, path string) (mrt.Stats, error) {
 	rc, err := mrt.Open(path)
 	if err != nil {
-		fu.err = err
-		return fu
+		return mrt.Stats{}, err
 	}
 	defer func() { _ = rc.Close() }() // read-only
-	fu.st, fu.err = mrt.ReadUpdates(ctx, rc,
-		func(u mrt.Update) error { fu.ups = append(fu.ups, u); return nil },
-		func(s mrt.StateChange) error { fu.states = append(fu.states, s); return nil })
-	return fu
+	return mrt.ReadUpdates(ctx, rc, r.update, func(s mrt.StateChange) error {
+		r.peers[r.peer(s.Peer)].StateChanges++
+		return nil
+	})
 }
 
-// reduce counts one file's updates. An origin change is an announcement
-// whose origin differs from the last origin that peer had for the prefix
-// (from the first RIB or an earlier announcement; withdrawals do not reset
-// it). A first announcement of a prefix the peer never had counts.
-func (r *reducer) reduce(fu fileUpdates) {
-	for _, s := range fu.states {
-		r.peers[r.peer(s.Peer)].StateChanges++
+// update counts one update. An origin change is an announcement whose origin
+// differs from the last origin that peer had for the prefix (from the first
+// RIB or an earlier announcement; withdrawals do not reset it). A first
+// announcement of a prefix the peer never had counts.
+func (r *reducer) update(u mrt.Update) error {
+	pi := r.peer(u.Peer)
+	p := r.peers[pi]
+	if u.Withdraw {
+		p.Withdrawals++
+		return nil
 	}
-	for _, u := range fu.ups {
-		pi := r.peer(u.Peer)
-		p := r.peers[pi]
-		if u.Withdraw {
-			p.Withdrawals++
-			continue
-		}
-		p.Announcements++
-		if old := r.swapOrigin(pi, r.prefix(u.Prefix), u.Origin); old != u.Origin {
-			p.OriginChanges++
-		}
+	p.Announcements++
+	if old := r.swapOrigin(pi, r.prefix(u.Prefix), u.Origin); old != u.Origin {
+		p.OriginChanges++
 	}
+	return nil
 }
 
 // --- 4, 5, 6: noisy peers, selection, projection ---

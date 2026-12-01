@@ -5,8 +5,6 @@ import (
 	"slices"
 	"testing"
 	"time"
-
-	"github.com/nirmalraj142007-byte/routerewind/internal/mrt"
 )
 
 func clock(hhmm string) time.Time {
@@ -81,7 +79,7 @@ func TestWindowMidFileStart(t *testing.T) {
 	r, _, got := newTestReducer(t, tp1)
 	sec := func(ts time.Time) uint32 { return uint32(ts.Unix()) } //nolint:gosec // 2026 fits uint32
 	dump := sec(initDump)
-	r.InitFromRIB(dump, []mrt.RIBEntry{ribEntry(tp1, pfx1, 7)})
+	mustInit(t, r, dump, dumpOf(ribEntry(tp1, pfx1, 7)))
 	for i, f := range files {
 		base := uint32(1000 + 10*i) //nolint:gosec // small test index
 		for k, at := range []uint32{sec(f) - 1, sec(f), sec(f.Add(15*time.Minute)) - 1} {

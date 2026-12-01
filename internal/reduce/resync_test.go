@@ -1,6 +1,7 @@
 package reduce
 
 import (
+	"errors"
 	"net/netip"
 	"reflect"
 	"slices"
@@ -39,6 +40,34 @@ func ribEntry(p mrt.PeerKey, pfx netip.Prefix, origin uint32) mrt.RIBEntry {
 	return mrt.RIBEntry{T: 100, Peer: p, Prefix: pfx, Origin: origin}
 }
 
+// dumpOf streams entries as a complete dump.
+func dumpOf(entries ...mrt.RIBEntry) Dump {
+	return func(yield func(mrt.RIBEntry) error) error {
+		for _, e := range entries {
+			if err := yield(e); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+}
+
+func mustInit(t testing.TB, r *Reducer, dumpTime uint32, d Dump) {
+	t.Helper()
+	if err := r.InitFromRIB(dumpTime, d); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func mustResync(t testing.TB, r *Reducer, dumpTime uint32, d Dump) Drift {
+	t.Helper()
+	drift, err := r.Resync(dumpTime, d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return drift
+}
+
 func wantChanges(t *testing.T, got, want []Change) {
 	t.Helper()
 	if !slices.Equal(got, want) {
@@ -50,12 +79,12 @@ func TestInitFromRIB(t *testing.T) {
 	r, in, got := newTestReducer(t, tp1, tp2)
 	late := ribEntry(tp2, pfx2, 20)
 	late.T = 117 // written 17 s into the dump: still taken at the dump time
-	r.InitFromRIB(100, []mrt.RIBEntry{
+	mustInit(t, r, 100, dumpOf(
 		ribEntry(tp1, pfx2, 20), late,
 		ribEntry(tpX, pfx3, 99), // unlisted peer only: not announced
 		ribEntry(tp1, pfx1, 10), ribEntry(tp2, pfx1, 11),
 		ribEntry(tp1, pfx4, 40), ribEntry(tp1, pfx4, 41), // add-path: last wins
-	})
+	))
 	if len(*got) != 0 {
 		t.Fatalf("baseline emitted before the second ended: %+v", *got)
 	}
@@ -77,7 +106,7 @@ func TestInitFromRIB(t *testing.T) {
 
 func TestInitFromRIBCollapsesSameSecondRecords(t *testing.T) {
 	r, _, got := newTestReducer(t, tp1)
-	r.InitFromRIB(100, []mrt.RIBEntry{ribEntry(tp1, pfx1, 10), ribEntry(tp1, pfx2, 20)})
+	mustInit(t, r, 100, dumpOf(ribEntry(tp1, pfx1, 10), ribEntry(tp1, pfx2, 20)))
 	r.ApplyUpdate(announce(100, tp1, pfx1, 11))
 	r.ApplyUpdate(mrt.Update{T: 100, Peer: tp1, Prefix: pfx2, Withdraw: true})
 	r.Flush()
@@ -100,7 +129,7 @@ func TestResync(t *testing.T) {
 		ribEntry(tp1, pfx4, 4),  // only in the dump
 		ribEntry(tpX, pfx2, 99), // unlisted peer: ignored
 	}
-	d := r.Resync(100, dump)
+	d := mustResync(t, r, 100, dumpOf(dump...))
 	want := Drift{
 		T: 100, Equal: 1, OnlyState: 1, OnlyDump: 1, Differ: 1,
 		PerPeer: []PeerDrift{
@@ -130,7 +159,7 @@ func TestResync(t *testing.T) {
 
 	// The state equals the dump: comparing again finds no drift, no Change.
 	*got = (*got)[:0]
-	d = r.Resync(200, dump)
+	d = mustResync(t, r, 200, dumpOf(dump...))
 	r.Flush()
 	if d.Equal != 3 || d.OnlyState+d.OnlyDump+d.Differ != 0 || len(*got) != 0 {
 		t.Fatalf("second resync: %+v, changes %+v", d, *got)
@@ -140,13 +169,54 @@ func TestResync(t *testing.T) {
 // A per-peer difference that leaves the union alone is drift but no Change.
 func TestResyncUnionUnchanged(t *testing.T) {
 	r, _, got := newTestReducer(t, tp1, tp2)
-	r.InitFromRIB(100, []mrt.RIBEntry{ribEntry(tp1, pfx1, 1), ribEntry(tp2, pfx1, 1)})
-	d := r.Resync(200, []mrt.RIBEntry{ribEntry(tp1, pfx1, 1)})
+	mustInit(t, r, 100, dumpOf(ribEntry(tp1, pfx1, 1), ribEntry(tp2, pfx1, 1)))
+	d := mustResync(t, r, 200, dumpOf(ribEntry(tp1, pfx1, 1)))
 	r.Flush()
 	if d.Equal != 1 || d.OnlyState != 1 {
 		t.Fatalf("drift = %+v", d)
 	}
 	wantChanges(t, *got, []Change{{T: 100, Prefix: pfx1, Set: 1, PeersSeen: 2}})
+}
+
+// A dump that fails midway is dropped: the Reducer, its prefix ids and the held
+// second stay as they were, whatever the dump listed before the failure.
+func TestFailedDumpLeavesStateAlone(t *testing.T) {
+	errDump := errors.New("truncated")
+	failing := func(yield func(mrt.RIBEntry) error) error {
+		for _, e := range []mrt.RIBEntry{ribEntry(tp1, pfx1, 9), ribEntry(tp1, pfx2, 8), ribEntry(tp2, pfx3, 7)} {
+			if err := yield(e); err != nil {
+				return err
+			}
+		}
+		return errDump
+	}
+	r, in, got := newTestReducer(t, tp1, tp2)
+	ref, refIn, want := newTestReducer(t, tp1, tp2)
+	both := func(u mrt.Update) { r.ApplyUpdate(u); ref.ApplyUpdate(u) }
+
+	if err := r.InitFromRIB(40, failing); !errors.Is(err, errDump) {
+		t.Fatalf("InitFromRIB: err = %v, want %v", err, errDump)
+	}
+	both(announce(50, tp1, pfx1, 1))
+	if _, err := r.Resync(60, failing); !errors.Is(err, errDump) {
+		t.Fatalf("Resync: err = %v, want %v", err, errDump)
+	}
+	if len(*got) != 0 {
+		t.Fatalf("failed dump ended the second: %+v", *got)
+	}
+	both(announce(50, tp2, pfx4, 4)) // still second 50
+	both(announce(61, tp1, pfx3, 3)) // ids as if the dump had never been read
+	both(announce(61, tp2, pfx2, 2))
+	dump := dumpOf(ribEntry(tp1, pfx1, 1), ribEntry(tp2, pfx2, 20))
+	if d, w := mustResync(t, r, 70, dump), mustResync(t, ref, 70, dump); !reflect.DeepEqual(d, w) {
+		t.Errorf("drift = %+v, want %+v", d, w)
+	}
+	r.Flush()
+	ref.Flush()
+	wantChanges(t, *got, *want)
+	if !slices.Equal(r.Prefixes(), ref.Prefixes()) || in.Len() != refIn.Len() {
+		t.Errorf("prefixes %v, %d sets; want %v, %d sets", r.Prefixes(), in.Len(), ref.Prefixes(), refIn.Len())
+	}
 }
 
 func TestSameSecondKeepsLast(t *testing.T) {

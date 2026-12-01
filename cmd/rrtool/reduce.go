@@ -12,12 +12,10 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"runtime/debug"
+	"runtime/pprof"
 	"slices"
 	"strings"
 	"time"
-
-	"golang.org/x/sync/errgroup"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/mrt"
 	"github.com/nirmalraj142007-byte/routerewind/internal/reduce"
@@ -26,6 +24,7 @@ import (
 type reduceOpts struct {
 	root, collector, day, peersPath, out string
 	initRIB, resync                      bool
+	memprofile                           string
 }
 
 func parseReduceFlags(args []string) (reduceOpts, error) {
@@ -38,6 +37,7 @@ func parseReduceFlags(args []string) (reduceOpts, error) {
 	fs.StringVar(&o.out, "out", "results", "results directory")
 	fs.BoolVar(&o.initRIB, "init-rib", true, "initialise from the first RIB at or after the day's start (alignment rule)")
 	fs.BoolVar(&o.resync, "resync-every-dump", true, "compare with and resync to every later RIB of the day")
+	fs.StringVar(&o.memprofile, "memprofile", "", "write a heap profile to this file at the end of the input")
 	if err := fs.Parse(args); err != nil {
 		return o, err
 	}
@@ -48,18 +48,6 @@ func parseReduceFlags(args []string) (reduceOpts, error) {
 		return o, errors.New("reduce: -day is required")
 	}
 	return o, nil
-}
-
-type reduceEvent struct {
-	u       mrt.Update
-	s       mrt.StateChange
-	isState bool
-}
-
-type decodedReduceFile struct {
-	events []reduceEvent
-	st     mrt.Stats
-	err    error
 }
 
 func loadPeers(path string) ([]mrt.PeerKey, error) {
@@ -82,29 +70,28 @@ func loadPeers(path string) ([]mrt.PeerKey, error) {
 	return peers, nil
 }
 
-func decodeReduceFile(ctx context.Context, path string, peerSet map[mrt.PeerKey]bool) decodedReduceFile {
-	var df decodedReduceFile
+// streamUpdates decodes one update file, handing the listed peers' records to
+// the callbacks in file order as they are decoded.
+func streamUpdates(ctx context.Context, path string, peerSet map[mrt.PeerKey]bool, onUpdate func(mrt.Update) error, onState func(mrt.StateChange) error) (mrt.Stats, error) {
 	rc, err := mrt.Open(path)
 	if err != nil {
-		df.err = err
-		return df
+		return mrt.Stats{}, err
 	}
 	defer func() { _ = rc.Close() }() // read-only
-	df.st, df.err = mrt.ReadUpdates(ctx, rc,
+	return mrt.ReadUpdates(ctx, rc,
 		func(u mrt.Update) error {
-			if peerSet[u.Peer] {
-				df.events = append(df.events, reduceEvent{u: u})
+			if !peerSet[u.Peer] {
+				return nil
 			}
-			return nil
+			return onUpdate(u)
 		},
 		func(s mrt.StateChange) error {
-			if peerSet[s.Peer] {
-				df.events = append(df.events, reduceEvent{s: s, isState: true})
+			if !peerSet[s.Peer] {
+				return nil
 			}
-			return nil
+			return onState(s)
 		},
 	)
-	return df
 }
 
 // reduceResult is what one run measured; it is also the raw JSON evidence.
@@ -174,43 +161,26 @@ type prefixChanges struct {
 	Changes int
 }
 
-// decodedRIB is one table dump, filtered to the listed peers.
-type decodedRIB struct {
-	file    fileRef
-	entries []mrt.RIBEntry
-	err     error
-}
-
-// decodeRIBFile reads a dump into buf. A dump that does not decode completely
-// is an error: applying part of it would withdraw what is missing.
-func decodeRIBFile(ctx context.Context, f fileRef, peerSet map[mrt.PeerKey]bool, buf []mrt.RIBEntry) decodedRIB {
-	d := decodedRIB{file: f, entries: buf[:0]}
-	rc, err := mrt.Open(f.path)
-	if err != nil {
-		d.err = err
-		return d
-	}
-	defer func() { _ = rc.Close() }() // read-only
-	if hint := int(f.Bytes / 4); cap(d.entries) < hint {
-		// A bzip2 dump has about one entry per 4 compressed bytes. Reserving
-		// once avoids growing a slice of more than 1 GB by copying.
-		d.entries = make([]mrt.RIBEntry, 0, hint)
-	}
-	st, err := mrt.ReadRIB(ctx, rc, func(e mrt.RIBEntry) error {
-		if peerSet[e.Peer] {
-			d.entries = append(d.entries, e)
+// ribDump streams a dump file to the reducer. A dump that does not decode
+// completely is an error: applying part of it would withdraw what is missing.
+func ribDump(ctx context.Context, path string) reduce.Dump {
+	return func(yield func(mrt.RIBEntry) error) error {
+		rc, err := mrt.Open(path)
+		if err != nil {
+			return err
+		}
+		defer func() { _ = rc.Close() }() // read-only
+		st, err := mrt.ReadRIB(ctx, rc, yield)
+		switch {
+		case err != nil:
+			return err
+		case st.Errors > 0:
+			return fmt.Errorf("%d records failed to decode", st.Errors)
+		case st.RIBEntries == 0:
+			return errors.New("no RIB entries")
 		}
 		return nil
-	})
-	switch {
-	case err != nil:
-		d.err = err
-	case st.Errors > 0:
-		d.err = fmt.Errorf("%d records failed to decode", st.Errors)
-	case st.RIBEntries == 0:
-		d.err = errors.New("no RIB entries")
 	}
-	return d
 }
 
 func runReduce(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger) error {
@@ -226,9 +196,6 @@ func runReduce(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 	if err != nil {
 		return err
 	}
-	// A decoded dump is about 1.5 GB of live heap. At the default GC target
-	// the process would peak at more than twice its live heap.
-	defer debug.SetGCPercent(debug.SetGCPercent(25))
 	res, err := reduceDay(ctx, o, day.UTC(), peers, log)
 	if err != nil {
 		return err
@@ -244,6 +211,19 @@ func runReduce(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 		return fmt.Errorf("reduce: %w", err)
 	}
 	return writePhase3(o.out, res, section)
+}
+
+// writeHeapProfile writes the allocation profile with up-to-date live bytes.
+func writeHeapProfile(path string) error {
+	f, err := os.Create(path) //nolint:gosec // operator-supplied profile path
+	if err != nil {
+		return fmt.Errorf("reduce: memprofile: %w", err)
+	}
+	runtime.GC()
+	if err := errors.Join(pprof.WriteHeapProfile(f), f.Close()); err != nil {
+		return fmt.Errorf("reduce: memprofile: %w", err)
+	}
+	return nil
 }
 
 // fileTimes returns the files by start time, and the start times.
@@ -326,156 +306,116 @@ func reduceDay(ctx context.Context, o reduceOpts, day time.Time, peers []mrt.Pee
 		return nil, err
 	}
 
-	workers := min(runtime.GOMAXPROCS(0), maxUpdateWorkers)
-	g, gctx := errgroup.WithContext(ctx)
-	sem := make(chan struct{}, workers)
-	decoded := make([]chan decodedReduceFile, len(updFiles))
-	for i := range decoded {
-		decoded[i] = make(chan decodedReduceFile, 1)
-	}
-	g.Go(func() error {
-		for i, f := range updFiles {
-			select {
-			case sem <- struct{}{}:
-			case <-gctx.Done():
-				return gctx.Err()
-			}
-			g.Go(func() error {
-				decoded[i] <- decodeReduceFile(gctx, f.path, peerSet)
-				return nil
-			})
-		}
-		return nil
-	})
-
-	// Dumps are decoded one at a time, ahead of the reducer, into one buffer
-	// that travels back through free: a dump is more than 1 GB decoded.
-	ribs := make(chan decodedRIB)
-	free := make(chan []mrt.RIBEntry, 1)
-	free <- nil
-	g.Go(func() error {
-		for _, f := range dumps {
-			var buf []mrt.RIBEntry
-			select {
-			case buf = <-free:
-			case <-gctx.Done():
-				return gctx.Err()
-			}
-			select {
-			case ribs <- decodeRIBFile(gctx, f, peerSet, buf):
-			case <-gctx.Done():
-				return gctx.Err()
-			}
-		}
-		return nil
-	})
-
-	// nextDump applies the next dump: the first one initialises the state
-	// when -init-rib is set, the others resync it.
+	// nextDump streams the next dump into the reducer: the first one
+	// initialises the state when -init-rib is set, the others resync it. A
+	// dump that fails leaves the state alone.
 	next := 0
 	nextDump := func() error {
-		var d decodedRIB
-		select {
-		case d = <-ribs:
-		case <-gctx.Done():
-			return gctx.Err()
-		}
+		f := dumps[next]
 		isInit := o.initRIB && next == 0
 		next++
-		defer func() { free <- d.entries }()
-		if d.err != nil {
-			if gctx.Err() != nil {
-				return gctx.Err()
-			}
-			if isInit {
-				return fmt.Errorf("init dump %s: %w", d.file.Name, d.err)
-			}
-			log.Warn("dump skipped", "file", d.file.Name, "err", d.err)
-			res.SkippedDumps = append(res.SkippedDumps, fmt.Sprintf("%s: %v", d.file.Name, d.err))
-			return nil
-		}
-		t := uint32(d.file.T.Unix()) //nolint:gosec // MRT time range
+		t := uint32(f.T.Unix()) //nolint:gosec // MRT time range
 		if isInit {
-			red.InitFromRIB(t, d.entries)
-			log.Info("initialised", "dump", d.file.Name, "entries", len(d.entries))
+			if err := red.InitFromRIB(t, ribDump(ctx, f.path)); err != nil {
+				return fmt.Errorf("init dump %s: %w", f.Name, err)
+			}
+			log.Info("initialised", "dump", f.Name, "prefixes", red.Len())
 			return nil
 		}
 		dumpSec[t] = true
-		drift := red.Resync(t, d.entries)
-		res.addDrift(d.file, drift)
-		log.Info("resync", "dump", d.file.Name, "agreement", drift.Agreement())
+		drift, err := red.Resync(t, ribDump(ctx, f.path))
+		if err != nil {
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			delete(dumpSec, t)
+			log.Warn("dump skipped", "file", f.Name, "err", err)
+			res.SkippedDumps = append(res.SkippedDumps, fmt.Sprintf("%s: %v", f.Name, err))
+			return nil
+		}
+		res.addDrift(f, drift)
+		log.Info("resync", "dump", f.Name, "agreement", drift.Agreement())
 		return nil
 	}
 
-	// The reducer: one goroutine, records in file order.
-	g.Go(func() error {
-		var prevT uint32
-		for i, f := range updFiles {
-			var df decodedReduceFile
-			select {
-			case df = <-decoded[i]:
-			case <-gctx.Done():
-				return gctx.Err()
+	// admit applies the window to a listed peer's record stamped t, and the
+	// dumps that precede it.
+	var prevT uint32
+	var dumpErr error // a dump's fatal error, not to be taken for the update file's
+	admit := func(t uint32) (bool, error) {
+		if o.initRIB && !reduce.InWindow(t, start, end) {
+			if int64(t) < start.Unix() {
+				res.DroppedBefore++
+			} else {
+				res.DroppedAfter++
 			}
-			<-sem
-			if df.err != nil {
-				if gctx.Err() != nil {
-					return gctx.Err()
-				}
-				if !errors.Is(df.err, mrt.ErrTruncated) {
-					return fmt.Errorf("%s: %w", f.Name, df.err)
-				}
-				log.Warn("truncated update file", "file", f.Name, "err", df.err)
-				res.FileErrors = append(res.FileErrors, fmt.Sprintf("%s: %v", f.Name, df.err))
-			}
-			if df.st.Errors > 0 {
-				res.FileErrors = append(res.FileErrors, fmt.Sprintf("%s: %d records failed to decode", f.Name, df.st.Errors))
-			}
-			res.UpdatesDecoded += df.st.Updates + df.st.Withdrawals
-			for _, ev := range df.events {
-				t := ev.u.T
-				if ev.isState {
-					t = ev.s.T
-				}
-				if o.initRIB && !reduce.InWindow(t, start, end) {
-					if int64(t) < start.Unix() {
-						res.DroppedBefore++
-					} else {
-						res.DroppedAfter++
-					}
-					continue
-				}
-				for next < len(dumps) && dumps[next].T.Unix() <= int64(t) {
-					if err := nextDump(); err != nil {
-						return err
-					}
-				}
-				if t < prevT {
-					res.LateRecords++
-				}
-				prevT = t
-				if ev.isState {
-					if ev.s.Old == mrt.StateEstablished && ev.s.New != mrt.StateEstablished {
-						res.SessionResets++
-					}
-					red.ApplyState(ev.s)
-					continue
-				}
-				res.UpdatesProcessed++
-				red.ApplyUpdate(ev.u)
+			return false, nil
+		}
+		for next < len(dumps) && dumps[next].T.Unix() <= int64(t) {
+			if dumpErr = nextDump(); dumpErr != nil {
+				return false, dumpErr
 			}
 		}
-		for next < len(dumps) {
-			if err := nextDump(); err != nil {
-				return err
-			}
+		if t < prevT {
+			res.LateRecords++
 		}
-		red.Flush()
-		return nil
-	})
-	if err := g.Wait(); err != nil {
-		return nil, fmt.Errorf("reduce: %w", err)
+		prevT = t
+		return true, nil
 	}
+	onUpdate := func(u mrt.Update) error {
+		ok, err := admit(u.T)
+		if !ok {
+			return err
+		}
+		res.UpdatesProcessed++
+		red.ApplyUpdate(u)
+		return nil
+	}
+	onState := func(s mrt.StateChange) error {
+		ok, err := admit(s.T)
+		if !ok {
+			return err
+		}
+		if s.Old == mrt.StateEstablished && s.New != mrt.StateEstablished {
+			res.SessionResets++
+		}
+		red.ApplyState(s)
+		return nil
+	}
+
+	// One file at a time, in order, each record reduced as it is decoded: no
+	// file is ever held decoded.
+	for _, f := range updFiles {
+		st, err := streamUpdates(ctx, f.path, peerSet, onUpdate, onState)
+		if err != nil {
+			if ctx.Err() != nil {
+				return nil, fmt.Errorf("reduce: %w", ctx.Err())
+			}
+			if dumpErr != nil {
+				return nil, fmt.Errorf("reduce: %w", dumpErr)
+			}
+			if !errors.Is(err, mrt.ErrTruncated) {
+				return nil, fmt.Errorf("reduce: %s: %w", f.Name, err)
+			}
+			log.Warn("truncated update file", "file", f.Name, "err", err)
+			res.FileErrors = append(res.FileErrors, fmt.Sprintf("%s: %v", f.Name, err))
+		}
+		if st.Errors > 0 {
+			res.FileErrors = append(res.FileErrors, fmt.Sprintf("%s: %d records failed to decode", f.Name, st.Errors))
+		}
+		res.UpdatesDecoded += st.Updates + st.Withdrawals
+	}
+	for next < len(dumps) {
+		if err := nextDump(); err != nil {
+			return nil, fmt.Errorf("reduce: %w", err)
+		}
+	}
+	if o.memprofile != "" {
+		if err := writeHeapProfile(o.memprofile); err != nil {
+			return nil, err
+		}
+	}
+	red.Flush()
 	res.finish(red, in, counts)
 	return res, nil
 }

@@ -227,4 +227,4 @@ Origin each chosen peer has in the 2018-04-24 RIBs for each prefix (exact match;
 
 The 28-day download counts compressed update and RIB bytes per day (scaled for missing files) x 28. The budget check uses the average compressed size of the day's update files and RIBs and the single-core rates of section 2 (updates and RIBs measured separately); the backfill time is 28 x (96 update files + 12 RIBs) spread evenly over 8 cores, decode only (no download, no index build).
 
-DECISION: ____ (to be signed)
+DECISION: GO — Nirmal Raj, 2026-12-01. Decode 20 MB/s check FAIL accepted: budget check shows 2.1 min per 6-hour run and 0.5 h backfill. route-views2 carries no IPv6, so the index is IPv4-only.

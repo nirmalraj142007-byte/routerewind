@@ -106,8 +106,9 @@ type reduceResult struct {
 	InitRIB    bool
 	Resync     bool
 
-	From, To         string // the window [From, To) after alignment
-	InitDump         string `json:",omitempty"`
+	start, end       time.Time // the window [start, end) after alignment
+	From, To         string    // the same
+	InitDump         string    `json:",omitempty"`
 	UpdateFiles      int
 	UpdateFilesDay   int // update files a full day has
 	MissingFiles     []string
@@ -196,7 +197,7 @@ func runReduce(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 	if err != nil {
 		return err
 	}
-	res, err := reduceDay(ctx, o, day.UTC(), peers, log)
+	res, _, err := reduceDay(ctx, o, day.UTC(), peers, nil, log)
 	if err != nil {
 		return err
 	}
@@ -237,7 +238,10 @@ func fileTimes(files []fileRef) (map[time.Time]fileRef, []time.Time) {
 	return byTime, times
 }
 
-func reduceDay(ctx context.Context, o reduceOpts, day time.Time, peers []mrt.PeerKey, log *slog.Logger) (*reduceResult, error) {
+// reduceDay reduces one day. onChange, unless it is nil, gets every Change in
+// the order the reducer emits them, the baseline included; their Set values
+// are ids of the returned Interner.
+func reduceDay(ctx context.Context, o reduceOpts, day time.Time, peers []mrt.PeerKey, onChange func(reduce.Change), log *slog.Logger) (*reduceResult, *reduce.Interner, error) {
 	end := day.Add(24 * time.Hour)
 	peerSet := make(map[mrt.PeerKey]bool, len(peers))
 	for _, p := range peers {
@@ -245,7 +249,7 @@ func reduceDay(ctx context.Context, o reduceOpts, day time.Time, peers []mrt.Pee
 	}
 	updFiles, updMissing := listFiles(o.root, o.collector, "updates", "UPDATES", day, end, 15*time.Minute)
 	if len(updFiles) == 0 {
-		return nil, fmt.Errorf("reduce: no update files found for %s on %s under %s", o.collector, o.day, o.root)
+		return nil, nil, fmt.Errorf("reduce: no update files found for %s on %s under %s", o.collector, o.day, o.root)
 	}
 	ribFiles, ribMissing := listFiles(o.root, o.collector, "rib", "RIBS", day, end, 2*time.Hour)
 
@@ -262,7 +266,7 @@ func reduceDay(ctx context.Context, o reduceOpts, day time.Time, peers []mrt.Pee
 		updByTime, updTimes := fileTimes(updFiles)
 		initDump, times, err := reduce.Window(day, end, ribTimes, updTimes)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		start = initDump
 		updFiles = updFiles[:0:0]
@@ -283,12 +287,16 @@ func reduceDay(ctx context.Context, o reduceOpts, day time.Time, peers []mrt.Pee
 	if len(res.MissingFiles) > 0 {
 		log.Warn("missing files", "count", len(res.MissingFiles))
 	}
+	res.start, res.end = start, end
 	res.From, res.To, res.UpdateFiles = start.Format(time.RFC3339), end.Format(time.RFC3339), len(updFiles)
 
 	in := reduce.NewInterner()
 	counts := make(map[netip.Prefix]int)
 	dumpSec := make(map[uint32]bool)
 	red, err := reduce.New(peers, in, func(c reduce.Change) {
+		if onChange != nil {
+			onChange(c)
+		}
 		if o.initRIB && int64(c.T) == start.Unix() {
 			res.Baseline++
 			return
@@ -303,7 +311,7 @@ func reduceDay(ctx context.Context, o reduceOpts, day time.Time, peers []mrt.Pee
 		counts[c.Prefix]++
 	})
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	// nextDump streams the next dump into the reducer: the first one
@@ -389,13 +397,13 @@ func reduceDay(ctx context.Context, o reduceOpts, day time.Time, peers []mrt.Pee
 		st, err := streamUpdates(ctx, f.path, peerSet, onUpdate, onState)
 		if err != nil {
 			if ctx.Err() != nil {
-				return nil, fmt.Errorf("reduce: %w", ctx.Err())
+				return nil, nil, fmt.Errorf("reduce: %w", ctx.Err())
 			}
 			if dumpErr != nil {
-				return nil, fmt.Errorf("reduce: %w", dumpErr)
+				return nil, nil, fmt.Errorf("reduce: %w", dumpErr)
 			}
 			if !errors.Is(err, mrt.ErrTruncated) {
-				return nil, fmt.Errorf("reduce: %s: %w", f.Name, err)
+				return nil, nil, fmt.Errorf("reduce: %s: %w", f.Name, err)
 			}
 			log.Warn("truncated update file", "file", f.Name, "err", err)
 			res.FileErrors = append(res.FileErrors, fmt.Sprintf("%s: %v", f.Name, err))
@@ -407,17 +415,17 @@ func reduceDay(ctx context.Context, o reduceOpts, day time.Time, peers []mrt.Pee
 	}
 	for next < len(dumps) {
 		if err := nextDump(); err != nil {
-			return nil, fmt.Errorf("reduce: %w", err)
+			return nil, nil, fmt.Errorf("reduce: %w", err)
 		}
 	}
 	if o.memprofile != "" {
 		if err := writeHeapProfile(o.memprofile); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 	}
 	red.Flush()
 	res.finish(red, in, counts)
-	return res, nil
+	return res, in, nil
 }
 
 func (res *reduceResult) addDrift(f fileRef, d reduce.Drift) {

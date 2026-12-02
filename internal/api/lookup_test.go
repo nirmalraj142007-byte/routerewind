@@ -60,7 +60,7 @@ func TestLookup(t *testing.T) {
 	holder.Store(ix)
 
 	// Hit with Unix seconds and RFC 3339 produce identical exact JSON.
-	wantHit := `{"ip":"10.1.2.3","t":"2023-11-14T22:15:00Z","dataset":"current","prefix":"10.1.0.0/16","origins":[64497],"since":"2023-11-14T22:14:20Z","until":"2023-11-14T22:16:40Z","gap":false,"stale":false,"peers_seen":0,"peers_total":17,"collector":"route-views2","generation":7,"time_basis":"collector receive time"}`
+	wantHit := `{"ip":"10.1.2.3","t":"2023-11-14T22:15:00Z","dataset":"current","prefix":"10.1.0.0/16","origins":[64497],"since":"2023-11-14T22:14:20Z","until":"2023-11-14T22:16:40Z","gap":false,"stale":false,"peers_seen":null,"peers_total":17,"collector":"route-views2","generation":7,"time_basis":"collector receive time"}`
 	for _, q := range []string{
 		"/v1/lookup?ip=10.1.2.3&t=1700000100",
 		"/v1/lookup?ip=10.1.2.3&t=2023-11-14T22:15:00Z&dataset=current",
@@ -83,7 +83,7 @@ func TestLookup(t *testing.T) {
 		})
 	}
 
-	// Miss: prefix is null, origins is [].
+	// Miss: prefix is null, peers_seen is null, origins is [].
 	t.Run("miss", func(t *testing.T) {
 		r := do(t, h, "/v1/lookup?ip=8.8.8.8&t=1700000100")
 		defer func() { _ = r.Body.Close() }()
@@ -93,7 +93,7 @@ func TestLookup(t *testing.T) {
 		if xg := r.Header.Get("X-Generation"); xg != "7" {
 			t.Errorf("X-Generation = %q, want 7", xg)
 		}
-		wantMiss := `{"ip":"8.8.8.8","t":"2023-11-14T22:15:00Z","dataset":"current","prefix":null,"origins":[],"since":"","until":"","gap":false,"stale":false,"peers_seen":0,"peers_total":17,"collector":"route-views2","generation":7,"time_basis":"collector receive time"}`
+		wantMiss := `{"ip":"8.8.8.8","t":"2023-11-14T22:15:00Z","dataset":"current","prefix":null,"origins":[],"since":"","until":"","gap":false,"stale":false,"peers_seen":null,"peers_total":17,"collector":"route-views2","generation":7,"time_basis":"collector receive time"}`
 		if got := body(t, r); got != wantMiss {
 			t.Errorf("body =\n%s\nwant\n%s", got, wantMiss)
 		}
@@ -110,13 +110,19 @@ func TestLookup(t *testing.T) {
 			name:       "bad_ip",
 			path:       "/v1/lookup?ip=nope&t=1",
 			wantStatus: http.StatusBadRequest,
-			wantBody:   `{"error":{"code":"bad_ip","message":"ip must be a valid IPv4 or IPv6 address","field":"ip"}}`,
+			wantBody:   `{"error":{"code":"bad_ip","message":"ip must be a valid IPv4 address (only IPv4 is indexed)","field":"ip"}}`,
 		},
 		{
 			name:       "missing_ip",
 			path:       "/v1/lookup?t=1",
 			wantStatus: http.StatusBadRequest,
-			wantBody:   `{"error":{"code":"bad_ip","message":"ip must be a valid IPv4 or IPv6 address","field":"ip"}}`,
+			wantBody:   `{"error":{"code":"bad_ip","message":"ip must be a valid IPv4 address (only IPv4 is indexed)","field":"ip"}}`,
+		},
+		{
+			name:       "ipv6_rejected",
+			path:       "/v1/lookup?ip=2001:db8::1&t=1700000100",
+			wantStatus: http.StatusBadRequest,
+			wantBody:   `{"error":{"code":"bad_ip","message":"only IPv4 addresses are indexed","field":"ip"}}`,
 		},
 		{
 			name:       "bad_t",
@@ -180,14 +186,22 @@ func TestProp_LookupMatchesIndex(t *testing.T) {
 		h := NewHandler(cfg, discard(), &holder, fstest.MapFS{})
 
 		for _, q := range indextest.Queries(c).Draw(rt, "queries") {
-			want, err := ix.Lookup(q.IP, q.T)
-			if err != nil {
-				rt.Fatal(err)
-			}
 			url := fmt.Sprintf("/v1/lookup?ip=%s&t=%s", q.IP.String(), time.Unix(q.T, 0).UTC().Format(time.RFC3339))
 			rec := httptest.NewRecorder()
 			h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, url, nil))
 			res := rec.Result()
+			if !q.IP.Unmap().Is4() {
+				_ = res.Body.Close()
+				if res.StatusCode != http.StatusBadRequest {
+					rt.Fatalf("%s (IPv6): status %d, want 400", url, res.StatusCode)
+				}
+				continue
+			}
+			want, err := ix.Lookup(q.IP, q.T)
+			if err != nil {
+				_ = res.Body.Close()
+				rt.Fatal(err)
+			}
 			if res.StatusCode != http.StatusOK {
 				_ = res.Body.Close()
 				rt.Fatalf("%s: status %d", url, res.StatusCode)
@@ -199,7 +213,7 @@ func TestProp_LookupMatchesIndex(t *testing.T) {
 			}
 			_ = res.Body.Close()
 
-			if got.Generation != ix.Gen || got.Collector != cfg.Collector || got.PeersTotal != cfg.PeersTotal {
+			if got.Generation != ix.Gen || got.Collector != cfg.Collector || got.PeersTotal != cfg.PeersTotal || got.PeersSeen != nil {
 				rt.Fatalf("metadata mismatch: %+v", got)
 			}
 			if want.Found {

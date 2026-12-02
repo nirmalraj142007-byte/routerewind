@@ -123,7 +123,8 @@ func runCASAndStoreContract(t *testing.T, st Store) {
 		t.Fatalf("after stale write: %q, %+v, %v", curData, curAttrs, err)
 	}
 
-	// Two goroutines racing WriteIfGeneration from the same generation: exactly one wins.
+	// N>=8 goroutines racing WriteIfGeneration from the same generation: exactly one wins.
+	const racers = 10
 	for round := range 5 {
 		cur, err := st.Attrs(ctx, "manifest.json")
 		if err != nil {
@@ -135,7 +136,7 @@ func runCASAndStoreContract(t *testing.T, st Store) {
 			precon atomic.Int32
 			start  = make(chan struct{})
 		)
-		for g := range 2 {
+		for g := range racers {
 			wg.Add(1)
 			go func(worker int) {
 				defer wg.Done()
@@ -154,8 +155,8 @@ func runCASAndStoreContract(t *testing.T, st Store) {
 		}
 		close(start)
 		wg.Wait()
-		if wins.Load() != 1 || precon.Load() != 1 {
-			t.Fatalf("round %d race: wins=%d, ErrPrecondition=%d, want 1 and 1", round, wins.Load(), precon.Load())
+		if wins.Load() != 1 || precon.Load() != racers-1 {
+			t.Fatalf("round %d race: wins=%d, ErrPrecondition=%d, want 1 and %d", round, wins.Load(), precon.Load(), racers-1)
 		}
 	}
 

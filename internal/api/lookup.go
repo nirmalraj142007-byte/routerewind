@@ -38,7 +38,7 @@ type lookupResponse struct {
 	Until      string   `json:"until"`
 	Gap        bool     `json:"gap"`
 	Stale      bool     `json:"stale"`
-	PeersSeen  int      `json:"peers_seen"`
+	PeersSeen  *int     `json:"peers_seen"`
 	PeersTotal int      `json:"peers_total"`
 	Collector  string   `json:"collector"`
 	Generation uint64   `json:"generation"`
@@ -77,10 +77,14 @@ func lookupHandler(cfg config.Config, ready Readiness) http.HandlerFunc {
 
 		ip, err := netip.ParseAddr(q.Get("ip"))
 		if err != nil {
-			writeError(w, http.StatusBadRequest, "bad_ip", "ip must be a valid IPv4 or IPv6 address", "ip")
+			writeError(w, http.StatusBadRequest, "bad_ip", "ip must be a valid IPv4 address (only IPv4 is indexed)", "ip")
 			return
 		}
 		ip = ip.Unmap()
+		if !ip.Is4() {
+			writeError(w, http.StatusBadRequest, "bad_ip", "only IPv4 addresses are indexed", "ip")
+			return
+		}
 
 		tSec, err := parseTimeParam(q.Get("t"))
 		if err != nil {
@@ -127,7 +131,7 @@ func lookupHandler(cfg config.Config, ready Readiness) http.HandlerFunc {
 			Origins:    []uint32{},
 			Gap:        res.Gap,
 			Stale:      false,
-			PeersSeen:  0,
+			PeersSeen:  nil, // TODO(phase-12): populate from Result.PeersSeen once KindPeersSeen is enabled
 			PeersTotal: cfg.PeersTotal,
 			Collector:  cfg.Collector,
 			Generation: ix.Gen,

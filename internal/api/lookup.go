@@ -60,8 +60,19 @@ func writeError(w http.ResponseWriter, status int, code, msg, field string) {
 	_, _ = w.Write(body)
 }
 
+func setServerTiming(w http.ResponseWriter, start time.Time) {
+	ms := float64(time.Since(start).Nanoseconds()) / 1e6
+	w.Header().Set("Server-Timing", fmt.Sprintf("app;dur=%.2f", ms))
+}
+
 func lookupHandler(cfg config.Config, ready Readiness) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+		fail := func(status int, code, msg, field string) {
+			setServerTiming(w, start)
+			writeError(w, status, code, msg, field)
+		}
+
 		ctx, cancel := context.WithTimeout(r.Context(), cfg.RequestTimeout)
 		defer cancel()
 
@@ -71,24 +82,24 @@ func lookupHandler(cfg config.Config, ready Readiness) http.HandlerFunc {
 			dataset = "current"
 		}
 		if dataset != "current" {
-			writeError(w, http.StatusNotFound, "unknown_dataset", fmt.Sprintf("unknown dataset %q", dataset), "dataset")
+			fail(http.StatusNotFound, "unknown_dataset", fmt.Sprintf("unknown dataset %q", dataset), "dataset")
 			return
 		}
 
 		ip, err := netip.ParseAddr(q.Get("ip"))
 		if err != nil {
-			writeError(w, http.StatusBadRequest, "bad_ip", "ip must be a valid IPv4 address (only IPv4 is indexed)", "ip")
+			fail(http.StatusBadRequest, "bad_ip", "ip must be a valid IPv4 address (only IPv4 is indexed)", "ip")
 			return
 		}
 		ip = ip.Unmap()
 		if !ip.Is4() {
-			writeError(w, http.StatusBadRequest, "bad_ip", "only IPv4 addresses are indexed", "ip")
+			fail(http.StatusBadRequest, "bad_ip", "only IPv4 addresses are indexed", "ip")
 			return
 		}
 
 		tSec, err := parseTimeParam(q.Get("t"))
 		if err != nil {
-			writeError(w, http.StatusBadRequest, "bad_t", "t must be RFC 3339 or integer Unix seconds", "t")
+			fail(http.StatusBadRequest, "bad_t", "t must be RFC 3339 or integer Unix seconds", "t")
 			return
 		}
 
@@ -97,12 +108,12 @@ func lookupHandler(cfg config.Config, ready Readiness) http.HandlerFunc {
 			ix = loader.Load()
 		}
 		if ix == nil {
-			writeError(w, http.StatusServiceUnavailable, "not_ready", "index is not loaded", "")
+			fail(http.StatusServiceUnavailable, "not_ready", "index is not loaded", "")
 			return
 		}
 
 		if err := ctx.Err(); err != nil {
-			writeError(w, http.StatusServiceUnavailable, "timeout", "request cancelled or timed out", "")
+			fail(http.StatusServiceUnavailable, "timeout", "request cancelled or timed out", "")
 			return
 		}
 
@@ -117,10 +128,10 @@ func lookupHandler(cfg config.Config, ready Readiness) http.HandlerFunc {
 					time.Unix(ix.Base, 0).UTC().Format(time.RFC3339),
 					time.Unix(ix.End, 0).UTC().Format(time.RFC3339),
 				)
-				writeError(w, http.StatusUnprocessableEntity, "outside_window", msg, "t")
+				fail(http.StatusUnprocessableEntity, "outside_window", msg, "t")
 				return
 			}
-			writeError(w, http.StatusBadRequest, "bad_ip", "invalid ip address", "ip")
+			fail(http.StatusBadRequest, "bad_ip", "invalid ip address", "ip")
 			return
 		}
 
@@ -149,9 +160,10 @@ func lookupHandler(cfg config.Config, ready Readiness) http.HandlerFunc {
 
 		body, err := json.Marshal(resp)
 		if err != nil {
-			writeError(w, http.StatusInternalServerError, "internal_error", "failed to encode response", "")
+			fail(http.StatusInternalServerError, "internal_error", "failed to encode response", "")
 			return
 		}
+		setServerTiming(w, start)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)

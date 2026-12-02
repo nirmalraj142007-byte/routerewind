@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"regexp"
 	"slices"
 	"testing"
 	"testing/fstest"
@@ -41,12 +42,16 @@ func TestLookup(t *testing.T) {
 	cfg := testCfg(t)
 	var holder serve.Holder
 	h := NewHandler(cfg, discard(), &holder, fstest.MapFS{})
+	serverTimingRE := regexp.MustCompile(`^app;dur=\d+\.\d{2}$`)
 
 	// 503 before an index is loaded.
 	resp := do(t, h, "/v1/lookup?ip=10.1.2.3&t=1700000100")
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusServiceUnavailable {
 		t.Fatalf("before load status = %d, want 503", resp.StatusCode)
+	}
+	if st := resp.Header.Get("Server-Timing"); !serverTimingRE.MatchString(st) {
+		t.Errorf("before load Server-Timing = %q, want app;dur=<ms with 2 decimals>", st)
 	}
 	if ct := resp.Header.Get("Content-Type"); ct != "application/json" {
 		t.Errorf("Content-Type = %q, want application/json", ct)
@@ -74,8 +79,17 @@ func TestLookup(t *testing.T) {
 			if ct := r.Header.Get("Content-Type"); ct != "application/json" {
 				t.Errorf("Content-Type = %q", ct)
 			}
+			if st := r.Header.Get("Server-Timing"); !serverTimingRE.MatchString(st) {
+				t.Errorf("Server-Timing = %q, want app;dur=<ms with 2 decimals>", st)
+			}
 			if xg := r.Header.Get("X-Generation"); xg != "7" {
 				t.Errorf("X-Generation = %q, want 7", xg)
+			}
+			if st := r.Header.Get("Server-Timing"); !serverTimingRE.MatchString(st) {
+				t.Errorf("Server-Timing = %q, want app;dur=<ms with 2 decimals>", st)
+			}
+			if csp := r.Header.Get("Content-Security-Policy"); csp != "default-src 'self'" {
+				t.Errorf("Content-Security-Policy = %q, want default-src 'self'", csp)
 			}
 			if got := body(t, r); got != wantHit {
 				t.Errorf("body =\n%s\nwant\n%s", got, wantHit)
@@ -92,6 +106,9 @@ func TestLookup(t *testing.T) {
 		}
 		if xg := r.Header.Get("X-Generation"); xg != "7" {
 			t.Errorf("X-Generation = %q, want 7", xg)
+		}
+		if st := r.Header.Get("Server-Timing"); !serverTimingRE.MatchString(st) {
+			t.Errorf("Server-Timing = %q, want app;dur=<ms with 2 decimals>", st)
 		}
 		wantMiss := `{"ip":"8.8.8.8","t":"2023-11-14T22:15:00Z","dataset":"current","prefix":null,"origins":[],"since":"","until":"","gap":false,"stale":false,"peers_seen":null,"peers_total":17,"collector":"route-views2","generation":7,"time_basis":"collector receive time"}`
 		if got := body(t, r); got != wantMiss {
@@ -163,6 +180,9 @@ func TestLookup(t *testing.T) {
 			}
 			if ct := r.Header.Get("Content-Type"); ct != "application/json" {
 				t.Errorf("Content-Type = %q", ct)
+			}
+			if st := r.Header.Get("Server-Timing"); !serverTimingRE.MatchString(st) {
+				t.Errorf("Server-Timing = %q, want app;dur=<ms with 2 decimals>", st)
 			}
 			if got := body(t, r); got != tc.wantBody {
 				t.Errorf("body =\n%s\nwant\n%s", got, tc.wantBody)

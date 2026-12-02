@@ -56,25 +56,24 @@ const notBuiltPage = `<!doctype html>
 
 // NewHandler returns the root HTTP handler. static is the root of the built
 // frontend (the directory containing index.html); it may be empty.
-func NewHandler(cfg config.Config, log *slog.Logger, r Readiness, static fs.FS) http.Handler {
-	_ = cfg // reserved for request timeouts and admin routes in later phases
-
+func NewHandler(cfg config.Config, log *slog.Logger, ready Readiness, static fs.FS) http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /v1/lookup", lookupHandler(cfg, ready))
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		_, _ = w.Write([]byte("ok"))
 	})
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, _ *http.Request) {
-		ready, degraded, gen := r.Ready()
-		body, err := json.Marshal(readyBody{Ready: ready, Degraded: degraded, Generation: gen})
+		isReady, degraded, gen := ready.Ready()
+		body, err := json.Marshal(readyBody{Ready: isReady, Degraded: degraded, Generation: gen})
 		if err != nil {
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			writeError(w, http.StatusInternalServerError, "internal_error", "internal error", "")
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
-		if ready {
+		if isReady {
 			w.WriteHeader(http.StatusOK)
 		} else {
 			w.WriteHeader(http.StatusServiceUnavailable)

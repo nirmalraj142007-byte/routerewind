@@ -27,8 +27,9 @@ const (
 
 // Config is the server configuration.
 type Config struct {
-	Addr, Env, Store, Dir, Bucket, Prefix, AdminToken string
-	PollInterval, RequestTimeout                      time.Duration
+	Addr, Env, Store, Dir, Bucket, Prefix, Segment, Collector, AdminToken string
+	PeersTotal                                                            int
+	PollInterval, RequestTimeout                                          time.Duration
 }
 
 // Load reads configuration through getenv (typically os.Getenv), applying
@@ -67,6 +68,16 @@ func Load(getenv func(string) string) (Config, error) {
 		return Config{}, invalid("RR_BUCKET", "", "required when RR_STORE=gcs")
 	}
 	cfg.Prefix = get("RR_PREFIX", "prod")
+	cfg.Segment = getenv("RR_SEGMENT")
+	cfg.Collector = get("RR_COLLECTOR", "route-views2")
+
+	peersRaw := get("RR_PEERS_TOTAL", "17")
+	peers, err := strconv.Atoi(peersRaw)
+	if err != nil || peers < 1 {
+		return Config{}, invalid("RR_PEERS_TOTAL", peersRaw, "must be a positive integer")
+	}
+	cfg.PeersTotal = peers
+
 	cfg.AdminToken = getenv("RR_ADMIN_TOKEN")
 
 	if cfg.PollInterval, err = duration(get, "RR_POLL_INTERVAL", "5m"); err != nil {

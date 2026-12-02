@@ -22,6 +22,8 @@ func TestLoadDefaults(t *testing.T) {
 		Store:          "dir",
 		Dir:            "./data/store",
 		Prefix:         "prod",
+		Collector:      "route-views2",
+		PeersTotal:     17,
 		PollInterval:   5 * time.Minute,
 		RequestTimeout: 2 * time.Second,
 	}
@@ -37,6 +39,9 @@ func TestLoadOverrides(t *testing.T) {
 		"RR_STORE":           "gcs",
 		"RR_BUCKET":          "b",
 		"RR_PREFIX":          "p",
+		"RR_SEGMENT":         "segments/local/sample.rrwd",
+		"RR_COLLECTOR":       "route-views.eqix",
+		"RR_PEERS_TOTAL":     "10",
 		"RR_POLL_INTERVAL":   "30s",
 		"RR_REQUEST_TIMEOUT": "500ms",
 		"RR_ADMIN_TOKEN":     "t",
@@ -45,7 +50,9 @@ func TestLoadOverrides(t *testing.T) {
 		t.Fatalf("Load: %v", err)
 	}
 	if cfg.Addr != ":9090" || cfg.Env != "prod" || cfg.Store != "gcs" || cfg.Bucket != "b" ||
-		cfg.Prefix != "p" || cfg.PollInterval != 30*time.Second ||
+		cfg.Prefix != "p" || cfg.Segment != "segments/local/sample.rrwd" ||
+		cfg.Collector != "route-views.eqix" || cfg.PeersTotal != 10 ||
+		cfg.PollInterval != 30*time.Second ||
 		cfg.RequestTimeout != 500*time.Millisecond || cfg.AdminToken != "t" {
 		t.Fatalf("unexpected config %+v", cfg)
 	}
@@ -65,6 +72,8 @@ func TestLoadInvalid(t *testing.T) {
 		{"bad poll interval", map[string]string{"RR_POLL_INTERVAL": "soon"}, "RR_POLL_INTERVAL"},
 		{"negative poll interval", map[string]string{"RR_POLL_INTERVAL": "-1m"}, "RR_POLL_INTERVAL"},
 		{"bad request timeout", map[string]string{"RR_REQUEST_TIMEOUT": "2"}, "RR_REQUEST_TIMEOUT"},
+		{"bad peers total", map[string]string{"RR_PEERS_TOTAL": "ten"}, "RR_PEERS_TOTAL"},
+		{"zero peers total", map[string]string{"RR_PEERS_TOTAL": "0"}, "RR_PEERS_TOTAL"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

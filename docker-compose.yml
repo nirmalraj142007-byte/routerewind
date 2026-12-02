@@ -9,6 +9,7 @@ services:
       RR_ENV: local
       RR_STORE: dir
       RR_DIR: /data/store
+      RR_SEGMENT: segments/local/sample.rrwd
       STORAGE_EMULATOR_HOST: fake-gcs:4443
     volumes:
       - ./data/store:/data/store

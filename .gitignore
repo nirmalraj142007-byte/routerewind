@@ -13,6 +13,7 @@ web/dist/*
 
 # Secrets
 .env*
+.killswitch-state
 
 # private: never commit
 docs/blueprint.md

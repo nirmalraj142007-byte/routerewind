@@ -1,4 +1,4 @@
-.PHONY: web build test up down check vuln fuzz-short fetch fetch-incident fetch-day2 fetch-verify sample
+.PHONY: web build test up down check vuln fuzz-short fetch fetch-incident fetch-day2 fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
 
 web:
 	cd web && npm ci && npm run build
@@ -47,3 +47,22 @@ sample:
 	go run -buildvcs=true ./cmd/rrtool build -root data/raw -collector route-views2 \
 		-from 2026-11-28T00:00:00Z -to 2026-11-29T00:00:00Z -peers data/peers.json \
 		-out data/store/segments/local/sample.rrwd
+
+gcp-bootstrap:
+	scripts/gcp-bootstrap.sh
+
+upload-sample:
+	scripts/upload-sample.sh
+
+deploy:
+	scripts/deploy.sh
+
+smoke:
+	@test -n "$(URL)" || { echo "Usage: SMOKE_T=<RFC3339> make smoke URL=<service url>"; exit 2; }
+	scripts/smoke.sh "$(URL)"
+
+killswitch:
+	scripts/killswitch.sh
+
+stop-check:
+	scripts/stop-check.sh

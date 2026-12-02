@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Builds and pushes the server image (unless --image is given) and deploys Cloud Run service `rewind`.
+# Local path (no --image): builds/pushes and includes --allow-unauthenticated for first-time setup.
+# CI path (--image <ref>): deploys the prebuilt image without modifying IAM or ingress.
 # Usage: scripts/deploy.sh [--image <ref>]
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
 image=""
+allow_unauthenticated=1
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --image)
@@ -14,6 +17,7 @@ while [[ $# -gt 0 ]]; do
         exit 2
       fi
       image="$2"
+      allow_unauthenticated=0
       shift 2
       ;;
     --image=*)
@@ -22,6 +26,7 @@ while [[ $# -gt 0 ]]; do
         echo "ERROR: --image requires a non-empty image reference" >&2
         exit 2
       fi
+      allow_unauthenticated=0
       shift
       ;;
     *)
@@ -52,23 +57,29 @@ fi
 
 sa_email="rr-server@${PROJECT_ID}.iam.gserviceaccount.com"
 
-gcloud run deploy rewind \
-  --project="$PROJECT_ID" \
-  --region="$REGION" \
-  --image="$image" \
-  --service-account="$sa_email" \
-  --cpu=1 \
-  --memory=1Gi \
-  --min-instances=0 \
-  --max-instances=2 \
-  --concurrency=80 \
-  --cpu-boost \
-  --timeout=30 \
-  --allow-unauthenticated \
-  --set-env-vars="RR_ENV=prod,RR_STORE=gcs,RR_BUCKET=${BUCKET},RR_SEGMENT=segments/prod/sample.rrwd,GOMEMLIMIT=850MiB" \
-  --set-secrets="RR_ADMIN_TOKEN=rr-admin-token:latest" \
-  --startup-probe="httpGet.port=8080,httpGet.path=/readyz,initialDelaySeconds=0,periodSeconds=2,timeoutSeconds=2,failureThreshold=30" \
+deploy_args=(
+  --project="$PROJECT_ID"
+  --region="$REGION"
+  --image="$image"
+  --service-account="$sa_email"
+  --cpu=1
+  --memory=1Gi
+  --min-instances=0
+  --max-instances=2
+  --concurrency=80
+  --cpu-boost
+  --timeout=30
+  --set-env-vars="RR_ENV=prod,RR_STORE=gcs,RR_BUCKET=${BUCKET},RR_SEGMENT=segments/prod/sample.rrwd,GOMEMLIMIT=850MiB"
+  --set-secrets="RR_ADMIN_TOKEN=rr-admin-token:latest"
+  --startup-probe="httpGet.port=8080,httpGet.path=/readyz,initialDelaySeconds=0,periodSeconds=2,timeoutSeconds=2,failureThreshold=30"
   --quiet
+)
+
+if [[ "$allow_unauthenticated" -eq 1 ]]; then
+  deploy_args+=(--allow-unauthenticated)
+fi
+
+gcloud run deploy rewind "${deploy_args[@]}"
 
 url="$(gcloud run services describe rewind --project="$PROJECT_ID" --region="$REGION" --format='value(status.url)')"
 printf '%s\n' "$url"

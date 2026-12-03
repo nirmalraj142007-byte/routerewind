@@ -54,7 +54,7 @@ func parseFlags(args []string) (options, error) {
 	var o options
 	fs := flag.NewFlagSet("fetch", flag.ContinueOnError)
 	fs.StringVar(&o.collector, "collector", fetch.DefaultCollector, "RouteViews collector")
-	fs.StringVar(&o.window, "window", "", "window name; presets: incident (2018-04-24 08:00-16:00 UTC + CAIDA day), day2 (yesterday UTC)")
+	fs.StringVar(&o.window, "window", "", "window name; presets: incident (2018-04-24 08:00-16:00 UTC + CAIDA day), day2 (yesterday UTC), pinned (2026-11-07 to 2026-12-05 UTC)")
 	fs.StringVar(&o.from, "from", "", "window start, RFC 3339 UTC (inclusive)")
 	fs.StringVar(&o.to, "to", "", "window end, RFC 3339 UTC (exclusive for updates, inclusive for RIBs)")
 	fs.BoolVar(&o.updates, "updates", true, "fetch 15-minute update files")
@@ -85,6 +85,9 @@ func resolveWindow(o *options, now time.Time) (string, fetch.Window, error) {
 			to := now.UTC().Truncate(24 * time.Hour)
 			return to.Add(-24 * time.Hour).Format(time.RFC3339), to.Format(time.RFC3339), ""
 		},
+		"pinned": func() (string, string, string) {
+			return "2026-11-07T00:00:00Z", "2026-12-05T00:00:00Z", ""
+		},
 	}
 	name := o.window
 	if p, ok := preset[name]; ok {
@@ -98,7 +101,7 @@ func resolveWindow(o *options, now time.Time) (string, fetch.Window, error) {
 		}
 	}
 	if o.from == "" || o.to == "" {
-		return "", fetch.Window{}, errors.New("need -window incident|day2, or -from and -to")
+		return "", fetch.Window{}, errors.New("need -window incident|day2|pinned, or -from and -to")
 	}
 	if name == "" {
 		name = "custom"

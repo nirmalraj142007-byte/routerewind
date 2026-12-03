@@ -18,6 +18,8 @@ func TestResolveWindow(t *testing.T) {
 			"2018-04-24T08:00:00Z", "2018-04-24T16:00:00Z", "2018-04-24", false},
 		{"day2 is yesterday UTC", options{window: "day2"}, "day2",
 			"2026-11-27T00:00:00Z", "2026-11-28T00:00:00Z", "", false},
+		{"pinned preset", options{window: "pinned"}, "pinned",
+			"2026-11-07T00:00:00Z", "2026-12-05T00:00:00Z", "", false},
 		{"custom range", options{from: "2018-04-24T08:00:00Z", to: "2018-04-24T09:00:00Z"}, "custom",
 			"2018-04-24T08:00:00Z", "2018-04-24T09:00:00Z", "", false},
 		{"named custom range", options{window: "w", from: "2018-04-24T08:00:00Z", to: "2018-04-24T09:00:00Z"}, "w",

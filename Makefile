@@ -1,4 +1,4 @@
-.PHONY: web build test up down check vuln fuzz-short fetch fetch-incident fetch-day2 fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
+.PHONY: web build test up down check vuln fuzz-short fetch fetch-incident fetch-day2 fetch-pinned fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
 
 web:
 	cd web && npm ci && npm run build
@@ -38,6 +38,9 @@ fetch-incident:
 
 fetch-day2:
 	go run ./cmd/fetch -window day2 -lock data/lock.json -root data/raw
+
+fetch-pinned:
+	go run ./cmd/fetch -window pinned -lock data/lock.json -root data/raw
 
 fetch-verify:
 	go run ./cmd/fetch -mode verify -lock data/lock.json -root data/raw

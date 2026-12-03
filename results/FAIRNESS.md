@@ -13,21 +13,46 @@ defects are in B2b's memory layout and in how memory is measured.
 PASS means the code or a committed artefact shows the rule is met. A rule that
 nothing implements or records yet is FAIL.
 
+## Status after the Phase 8 fairness fixes (2026-12-03)
+
+The review below is kept as written at `7cbd2af`. Fixes made since are marked
+in place: **FIXED** with the commit, or **scheduled: Phase 9** for work that
+belongs to the benchmark harness. Nothing has been benchmarked or timed, and
+`results/raw/bench/` is still empty, so the verdict stays **not ready to
+benchmark**.
+
+| Required fix (list at the end) | Status |
+| --- | --- |
+| 1. Measurement out of the constructors | **FIXED** in `d86f08b`: `internal/metrics.MeasureBytes`, no `runtime.GC()` in any constructor, `Bytes` methods removed |
+| 2. Harden `MeasureBytes` | **FIXED** in `d86f08b`: keeps `build` and its captured inputs alive to the second reading, errors on a delta ≤ 0 (M4 reproduced, see below) |
+| 3. Set-table accounting | open |
+| 4. Compact the B2b log | **FIXED** in `d86f08b` (layout differs from the one proposed, see B1) |
+| 5. Drop dead B2b checkpoints | **FIXED** in `d86f08b` |
+| 6. One benchmark harness, saved query files | **scheduled: Phase 9** |
+| 7. Equalise answer work | open |
+| 8. Warm-up, `make bench`, `machine.txt` | **scheduled: Phase 9** |
+| 9. B2b `k` sweep and frontier | **scheduled: Phase 9** (part of the harness) |
+| 10. B2 | **scheduled: Phase 9** |
+| 11. Baselines through the real-data oracle | **FIXED** in `d86f08b` for the committed test; `rrtool oracle` not yet extended |
+| 12. Query mix | open |
+| 13. Label the index's state; stale comments | open |
+| 14. Note in `PREDICTIONS.md` | **FIXED**: "Addendum 2026-12-03" |
+
 ## Checklist
 
 | # | Item | Result | Evidence | Reason |
 | --- | --- | --- | --- | --- |
-| 1 | Same `[]reduce.Change` stream used as input for every structure (`index.Index`, B0', B2b, B2, B3) | **FAIL** | `internal/index/index.go:117`, `internal/baseline/mapslices.go:25`, `checkpoint.go:41`; `snapshot.go:40`; `perevent.go:1-5` | `Build`, B0' and B2b accept the same type, but no harness feeds them one stream, B2 does not exist, and B3 is built from `[]mrt.RIBEntry` (right under §10, which wrongly worded item 1 does not allow for). |
-| 2 | Same saved query files (`results/raw/queries-{size}.bin`) and RNG seed across all structures | **FAIL** | `internal/querygen/file.go:32`, `:92`; `generate.go:22`; no `results/raw/queries-*.bin`; no non-test caller of `Generate`, `Save` or `Load` | The seeded generator and file format exist, but no query file has been saved and nothing loads one into any structure. |
+| 1 | Same `[]reduce.Change` stream used as input for every structure (`index.Index`, B0', B2b, B2, B3) | **FAIL** → **scheduled: Phase 9** | `internal/index/index.go:117`, `internal/baseline/mapslices.go:25`, `checkpoint.go:41`; `snapshot.go:40`; `perevent.go:1-5` | `Build`, B0' and B2b accept the same type, but no harness feeds them one stream, B2 does not exist, and B3 is built from `[]mrt.RIBEntry` (right under §10, which wrongly worded item 1 does not allow for). |
+| 2 | Same saved query files (`results/raw/queries-{size}.bin`) and RNG seed across all structures | **FAIL** → **scheduled: Phase 9** | `internal/querygen/file.go:32`, `:92`; `generate.go:22`; no `results/raw/queries-*.bin`; no non-test caller of `Generate`, `Save` or `Load` | The seeded generator and file format exist, but no query file has been saved and nothing loads one into any structure. |
 | 3 | B0' built with exact slice capacities | **PASS** | `mapslices.go:31-60` (count pass, `make(..., 0, st.count)`), `:62-81`; `baseline_test.go:138-142` | Both passes apply the same drop rules, and on the real day (probe below) total `cap - len` over all slices was 0. |
 | 4 | B0' probes only present prefix lengths, longest first | **PASS** | `mapslices.go:48-59`, `:84-95`, `:124-129` | Presence is recorded per family from prefixes that hold events, lists are built descending, and `Lookup` iterates only those (25 IPv4 lengths, /32 to /8, on the real day). |
-| 5 | B2b `k` swept over {1k, 10k, 100k, 1M} plus memory-matching `k`, reported as a frontier | **FAIL** | `checkpoint.go:41` (`k` parameter); `baseline_test.go:53`, `:97` (k = 1, 7, 64, 1000, correctness only) | No sweep harness or frontier output exists, and the layout below puts a memory floor under B2b that no `k` can get past. |
-| 6 | B2 at 1 and 3 days only, with out-of-memory guard and `extrapolated` labels | **FAIL** | `perevent.go:1-5` | The file holds only the package comment, so there is no B2, guard or label (the blueprint schedules it for Day 10). |
-| 7 | Same `index.Event` (8 B, pointer-free) and shared interned `Set` IDs across structures | **FAIL** | `index.go:22`; `mapslices.go:16` (B0' uses it); `checkpoint.go:15-20` (B2b does not); `snapshot.go:95-96` | B0' complies and all structures use `uint32` set IDs, but B2b logs a 48 B `cpEvent` containing a `netip.Prefix` (with a pointer), six times the size of `index.Event`. |
-| 8 | Memory measured by one shared helper (`baseline.MeasureBytes`) for every structure | **FAIL** | `mem.go:9-23`; `mapslices.go:26`, `checkpoint.go:45`, `snapshot.go:44`, `:133`, `:176-187`; no `MeasureBytes` call for `index.Index` | The three baselines call it inside their constructors, nothing measures the index, and what each number includes differs (see M1-M4). |
-| 9 | `GOMAXPROCS` and machine specs recorded in `results/raw/machine.txt` | **FAIL** | `results/raw/` has only `day2/`, `fuzz/`, `oracle/`, `reduce/` | The file does not exist. |
-| 10 | No debug or `-race` flags during benchmark runs | **FAIL** | `Makefile` has no bench target; `make test` uses `-race` | No benchmark command exists whose flags could be checked or recorded. |
-| 11 | Warm-up before timing | **FAIL** | only benchmark is `internal/index/index_test.go:268` (index, tiny synthetic input) | No baseline benchmark or warm-up step exists. |
+| 5 | B2b `k` swept over {1k, 10k, 100k, 1M} plus memory-matching `k`, reported as a frontier | **FAIL** → **scheduled: Phase 9** (the layout floor is FIXED, B1) | `checkpoint.go:41` (`k` parameter); `baseline_test.go:53`, `:97` (k = 1, 7, 64, 1000, correctness only) | No sweep harness or frontier output exists, and the layout below puts a memory floor under B2b that no `k` can get past. |
+| 6 | B2 at 1 and 3 days only, with out-of-memory guard and `extrapolated` labels | **FAIL** → **scheduled: Phase 9** | `perevent.go:1-5` | The file holds only the package comment, so there is no B2, guard or label (the blueprint schedules it for Day 10). |
+| 7 | Same `index.Event` (8 B, pointer-free) and shared interned `Set` IDs across structures | **FAIL** → **FIXED** in `d86f08b` | `index.go:22`; `mapslices.go:16` (B0' uses it); `checkpoint.go:15-20` (B2b does not); `snapshot.go:95-96` | B0' complies and all structures use `uint32` set IDs, but B2b logs a 48 B `cpEvent` containing a `netip.Prefix` (with a pointer), six times the size of `index.Event`. |
+| 8 | Memory measured by one shared helper (`baseline.MeasureBytes`) for every structure | **FAIL** → **FIXED** in `d86f08b` (helper now `metrics.MeasureBytes`; set-table accounting M2 still open) | `mem.go:9-23`; `mapslices.go:26`, `checkpoint.go:45`, `snapshot.go:44`, `:133`, `:176-187`; no `MeasureBytes` call for `index.Index` | The three baselines call it inside their constructors, nothing measures the index, and what each number includes differs (see M1-M4). |
+| 9 | `GOMAXPROCS` and machine specs recorded in `results/raw/machine.txt` | **FAIL** → **scheduled: Phase 9** | `results/raw/` has only `day2/`, `fuzz/`, `oracle/`, `reduce/` | The file does not exist. |
+| 10 | No debug or `-race` flags during benchmark runs | **FAIL** → **scheduled: Phase 9** (harness) | `Makefile` has no bench target; `make test` uses `-race` | No benchmark command exists whose flags could be checked or recorded. |
+| 11 | Warm-up before timing | **FAIL** → **scheduled: Phase 9** | only benchmark is `internal/index/index_test.go:268` (index, tiny synthetic input) | No baseline benchmark or warm-up step exists. |
 | 12 | B0 linear scan (`internal/oracle`) used only as the correctness oracle | **PASS** | `cmd/rrtool/oracle.go:86-90`; `baseline_test.go:33-35`; no speed-up figure in `README.md` or `results/*.md` | Every use compares answers; `results/raw/oracle/` prints oracle and index wall times side by side, so `make results` must never divide them. |
 
 ## Strawman hunt
@@ -38,10 +63,10 @@ nothing implements or records yet is FAIL.
 | B0' probes all 33/129 lengths | **PASS** | `mapslices.go:124-128`. |
 | B0' `Lookup` allocates where the index does not | **PASS** | `mapslices.go:114-163`; `baseline_test.go:144-153` asserts 0. Probe: 0 allocs for both B0' and the index. |
 | B2b replays more than [checkpoint, t] | **PASS** | `checkpoint.go:130-157`: starts at the last checkpoint with `t <= query`, stops at the first later event, so at most `k` events. |
-| Different query files or seeds | **FAIL** | Item 2. |
-| Memory measured differently | **FAIL** | Item 8, M1-M4. |
-| Baseline does work the index skips | **FAIL** | M1: baseline constructors force 4 GCs; `index.Build` forces none. B2b also zeroes a 516 B `[129]uint32` on every lookup (`checkpoint.go:143`), IPv4 and no-replay cases included (minor). |
-| B2b configured to lose | **FAIL** | B1, B2 below. |
+| Different query files or seeds | **FAIL** → **scheduled: Phase 9** | Item 2. |
+| Memory measured differently | **FAIL** → **FIXED** in `d86f08b` except M2 | Item 8, M1-M4. |
+| Baseline does work the index skips | **FAIL** → M1 **FIXED** in `d86f08b`; the 516 B zeroing remains | M1: baseline constructors force 4 GCs; `index.Build` forces none. B2b also zeroes a 516 B `[129]uint32` on every lookup (`checkpoint.go:143`), IPv4 and no-replay cases included (minor). |
+| B2b configured to lose | **FAIL** → **FIXED** in `d86f08b` | B1, B2 below. |
 
 ### Memory and build-time measurement
 
@@ -50,6 +75,9 @@ nothing implements or records yet is FAIL.
   `SnapshotFromRIB` and `NewSeries`. Any `Build` benchmark of a baseline would
   time those collections; the index would not pay them. The probe counted 4
   forced GCs for one `NewMapSlices` call on 10 changes.
+  **FIXED** in `d86f08b`: the helper is `internal/metrics.MeasureBytes`, called by
+  the caller around any constructor (`TestMeasureBytes_Structures` applies it
+  identically to `index.Build`, B0', B2b and B3); no constructor collects.
 - **M2. Set table accounting is undefined.** `index.Build` copies the origin
   sets into `SetOff`/`ASNs` (`index.go:209-235`), so measuring it includes
   them. B0' and B2b measurements do not, as they store only IDs. This
@@ -57,11 +85,17 @@ nothing implements or records yet is FAIL.
 - **M3. B3 charges interner growth to whichever snapshot sees a set first**
   (`snapshot.go:95`, inside the measured closure). `Series.Bytes` in Daily mode
   sums only the chosen snapshots (`snapshot.go:182-185`), so the figure depends
-  on construction order.
+  on construction order. Per-snapshot figures and `Series.Bytes` are gone
+  (`d86f08b`); how the harness charges B3's interner belongs with M2, still open.
 - **M4. A failed measurement is silent.** `mem.go:19-21` returns 0 for a
   non-positive delta and `baseline_test.go:132-134` only logs it. The helper
   also does not keep the input alive itself. The probe did **not** reproduce
   an under-count from a dying input, so this is hardening, not an observed error.
+  **FIXED** in `d86f08b`, and it was a real error: measuring B3 on the committed
+  fixture inside a closure that captured the RIB entries gave a negative delta,
+  because the entries died during the measurement. `MeasureBytes` now keeps
+  `build` (and so what it captures) alive to the second reading and returns an
+  error for a delta ≤ 0.
 
 ### B2b
 
@@ -71,10 +105,21 @@ nothing implements or records yet is FAIL.
   retained bytes of the current `index.Index` measured with the same helper. So
   "any `k` needed to match RouteRewind's memory" cannot be satisfied, and P6
   ("B2b at memory ≤ RouteRewind's") would have no qualifying point.
+  **FIXED** in `d86f08b`: each logged event is now the index's own 8 B
+  pointer-free `index.Event` (T since base, Set). Each prefix is stored once in
+  a pointer-free table (two `uint64` words and a length byte), and the log
+  carries the prefix ID and the next-event link in two parallel `uint32`
+  arrays, so a logged event costs 16 B in all, with no pointer. The arrays are
+  sized to the deduplicated count. Rapid and real-fixture oracle tests: 0
+  mismatches. Retained bytes on the real day have not been re-measured.
 - **B2. Checkpoints that can never be selected.** The window opens with
   1,172,918 baseline changes all stamped `base`. A checkpoint is kept every `k`
   events regardless (`checkpoint.go:94-100`), and the binary search
-  (`:130-139`) always takes the last of several with equal `t`. Probe:
+  (`:130-139`) always takes the last of several with equal `t`.
+  **FIXED** in `d86f08b`: a checkpoint at the same second as the previous one
+  replaces it, so checkpoint times strictly increase (asserted in the rapid
+  and real-fixture tests, and `TestCheckpointDropsDeadPoints`); answers are
+  unchanged. Probe at `7cbd2af`:
 
 | k | checkpoints | never selectable | bytes retained | bytes in dead ones |
 | --- | --- | --- | --- | --- |
@@ -110,6 +155,11 @@ event counts from the index.
   (`:175-354`).
 - The real-data checks (`TestOracle_RealFixture`, `rrtool oracle`) run only the
   index, so no committed evidence shows the baselines on real data.
+  **FIXED** in `d86f08b` for the committed test: `internal/baseline`
+  `TestOracle_RealFixture` runs B0' and B2b (k = 64, 1k, 10k) on the same
+  window and 10,000 queries as the index's, 0 mismatches. The fixture has 631
+  events, so k = 1k and 10k keep only the checkpoint at base and k = 64 keeps
+  two. `rrtool oracle` still runs only the index.
 - Probe on the real day: 100,000 queries (50,000 `Differential` seed 1 plus
   50,000 `Generate` seed 1) gave **0 mismatches** for B0', B2b k = 1,000 and
   B2b k = 10,000. The day has no IPv6 prefixes, so this covers IPv4 only.
@@ -120,8 +170,8 @@ event counts from the index.
 | --- | --- | --- | --- |
 | Committed before any benchmark result (R45) | **PASS** | commit `a1c00c7` precedes `7cbd2af`; no `results/bench/` or `results/raw/bench/` | No benchmark result is committed. |
 | P1-P15 match blueprint §10 | **PASS** | `PREDICTIONS.md:8-22` | Same fifteen predictions. |
-| Header claim "before any benchmark code is written or run" | **FAIL** | `PREDICTIONS.md:3`; `internal/index/index_test.go:268` (present since `c8f8ac1`) | `BenchmarkLookup` already existed. |
-| Every prediction is blind | **FAIL** | `PREDICTIONS.md:8`, `:26`; `results/day2-data.md` (`4522063`, 2026-12-01) | P1 (5-30M) was registered after E had been projected at 3,246,432, which already falls below it. |
+| Header claim "before any benchmark code is written or run" | **FAIL** → noted in "Addendum 2026-12-03" | `PREDICTIONS.md:3`; `internal/index/index_test.go:268` (present since `c8f8ac1`) | `BenchmarkLookup` already existed. |
+| Every prediction is blind | **FAIL** → noted in "Addendum 2026-12-03" | `PREDICTIONS.md:8`, `:26`; `results/day2-data.md` (`4522063`, 2026-12-01) | P1 (5-30M) was registered after E had been projected at 3,246,432, which already falls below it. |
 
 ## How the probe was run
 

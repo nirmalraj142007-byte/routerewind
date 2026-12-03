@@ -24,3 +24,19 @@ author recomputation disagree, both are registered.
 What would embarrass me (kept and updated): RouteRewind within 1.2× of B0' on latency, memory and GC at once (then ship B0' and say so); the hijack ranked worse than 50th; replay agreement < 99%; the hijack not visible at all.
 
 Measured on Day 2/4: E per day = 115944 (excluding 1172918 baseline changes; projected 28-day E = 3246432).
+
+## Addendum 2026-12-03
+
+P1–P15 above are unchanged. Two corrections to how they were registered, from
+the Phase 9R review (`results/FAIRNESS.md`):
+
+- **(a) A benchmark existed already.** The header says the predictions were
+  committed "before any benchmark code is written or run". That is not quite
+  true: a small index micro-benchmark, `BenchmarkLookup` in
+  `internal/index/index_test.go` (tiny synthetic input, `-benchtime=1000x`),
+  existed from commit `c8f8ac1`. No baseline had been benchmarked, and no
+  benchmark result has been committed.
+- **(b) P1 was not blind.** P1 (E over 28 days: 5–30M) was written after
+  `results/day2-data.md` (`4522063`, 2026-12-01) had projected 28-day E at
+  3,246,432, below its range. P1 is kept as written, but it must not be
+  counted as a blind prediction.

@@ -1,16 +1,193 @@
 # Fair baselines checklist (Phase 9R)
 
-Unfilled pre-benchmark fairness checklist for Phase 9R, matching `docs/blueprint.md` §10 ("Fair baselines") and DDR-8.
+Pre-benchmark review of the Phase 8 baselines against `docs/blueprint.md` §10
+("Fair baselines") and DDR-8. Reviewed at commit `7cbd2af` by an AI reviewer
+(Claude) that did not write the code. No code was modified. This is **not** the
+human outside reviewer of §10, so the circularity audit must not mark any row
+"reviewed" on the strength of this file.
 
-- [ ] Same `[]reduce.Change` stream used as input for every structure (RouteRewind `index.Index`, B0' `MapSlices`, B2b `Checkpoint`, B2, and B3 `Series`)
-- [ ] Same saved query files (`results/raw/queries-{size}.bin`) and RNG seed used across all structures
-- [ ] B0' (`MapSlices`) built with exact slice capacities (pass 1 counts events per prefix, pass 2 allocates exact capacity and appends)
-- [ ] B0' (`MapSlices`) probes only prefix lengths present in the dataset (`lens4` / `lens6`), longest first
-- [ ] B2b (`Checkpoint`) parameter `k` swept over at least `{1k, 10k, 100k, 1M}` (plus any `k` needed to match RouteRewind's memory) and reported as a memory-vs-latency frontier
-- [ ] B2 (per-event copy-on-write) measured only at 1 and 3 days with an out-of-memory guard; any value beyond 3 days labelled `extrapolated`
-- [ ] Same `index.Event` type (`8` bytes, pointer-free) and shared interned origin sets (`Set` IDs) used across structures
-- [ ] Memory (`Bytes()`) measured by one shared helper (`baseline.MeasureBytes`: `runtime.GC()` twice before and after construction, `MemStats.HeapAlloc` delta) for every structure
-- [ ] `GOMAXPROCS` and machine specs (`results/raw/machine.txt`: CPU, RAM, OS, Go version, CPU governor, AC power) recorded
-- [ ] No debug or `-race` flags enabled during benchmark runs
-- [ ] Warm-up performed before timing
-- [ ] B0 linear scan (`internal/oracle`) used only as the correctness oracle, never in any speed-up ratio
+**Verdict: not ready to benchmark.** 3 PASS, 9 FAIL. The B0' lookup structure
+itself is fair and correct. Most failures are a missing harness; the real
+defects are in B2b's memory layout and in how memory is measured.
+
+PASS means the code or a committed artefact shows the rule is met. A rule that
+nothing implements or records yet is FAIL.
+
+## Checklist
+
+| # | Item | Result | Evidence | Reason |
+| --- | --- | --- | --- | --- |
+| 1 | Same `[]reduce.Change` stream used as input for every structure (`index.Index`, B0', B2b, B2, B3) | **FAIL** | `internal/index/index.go:117`, `internal/baseline/mapslices.go:25`, `checkpoint.go:41`; `snapshot.go:40`; `perevent.go:1-5` | `Build`, B0' and B2b accept the same type, but no harness feeds them one stream, B2 does not exist, and B3 is built from `[]mrt.RIBEntry` (right under §10, which wrongly worded item 1 does not allow for). |
+| 2 | Same saved query files (`results/raw/queries-{size}.bin`) and RNG seed across all structures | **FAIL** | `internal/querygen/file.go:32`, `:92`; `generate.go:22`; no `results/raw/queries-*.bin`; no non-test caller of `Generate`, `Save` or `Load` | The seeded generator and file format exist, but no query file has been saved and nothing loads one into any structure. |
+| 3 | B0' built with exact slice capacities | **PASS** | `mapslices.go:31-60` (count pass, `make(..., 0, st.count)`), `:62-81`; `baseline_test.go:138-142` | Both passes apply the same drop rules, and on the real day (probe below) total `cap - len` over all slices was 0. |
+| 4 | B0' probes only present prefix lengths, longest first | **PASS** | `mapslices.go:48-59`, `:84-95`, `:124-129` | Presence is recorded per family from prefixes that hold events, lists are built descending, and `Lookup` iterates only those (25 IPv4 lengths, /32 to /8, on the real day). |
+| 5 | B2b `k` swept over {1k, 10k, 100k, 1M} plus memory-matching `k`, reported as a frontier | **FAIL** | `checkpoint.go:41` (`k` parameter); `baseline_test.go:53`, `:97` (k = 1, 7, 64, 1000, correctness only) | No sweep harness or frontier output exists, and the layout below puts a memory floor under B2b that no `k` can get past. |
+| 6 | B2 at 1 and 3 days only, with out-of-memory guard and `extrapolated` labels | **FAIL** | `perevent.go:1-5` | The file holds only the package comment, so there is no B2, guard or label (the blueprint schedules it for Day 10). |
+| 7 | Same `index.Event` (8 B, pointer-free) and shared interned `Set` IDs across structures | **FAIL** | `index.go:22`; `mapslices.go:16` (B0' uses it); `checkpoint.go:15-20` (B2b does not); `snapshot.go:95-96` | B0' complies and all structures use `uint32` set IDs, but B2b logs a 48 B `cpEvent` containing a `netip.Prefix` (with a pointer), six times the size of `index.Event`. |
+| 8 | Memory measured by one shared helper (`baseline.MeasureBytes`) for every structure | **FAIL** | `mem.go:9-23`; `mapslices.go:26`, `checkpoint.go:45`, `snapshot.go:44`, `:133`, `:176-187`; no `MeasureBytes` call for `index.Index` | The three baselines call it inside their constructors, nothing measures the index, and what each number includes differs (see M1-M4). |
+| 9 | `GOMAXPROCS` and machine specs recorded in `results/raw/machine.txt` | **FAIL** | `results/raw/` has only `day2/`, `fuzz/`, `oracle/`, `reduce/` | The file does not exist. |
+| 10 | No debug or `-race` flags during benchmark runs | **FAIL** | `Makefile` has no bench target; `make test` uses `-race` | No benchmark command exists whose flags could be checked or recorded. |
+| 11 | Warm-up before timing | **FAIL** | only benchmark is `internal/index/index_test.go:268` (index, tiny synthetic input) | No baseline benchmark or warm-up step exists. |
+| 12 | B0 linear scan (`internal/oracle`) used only as the correctness oracle | **PASS** | `cmd/rrtool/oracle.go:86-90`; `baseline_test.go:33-35`; no speed-up figure in `README.md` or `results/*.md` | Every use compares answers; `results/raw/oracle/` prints oracle and index wall times side by side, so `make results` must never divide them. |
+
+## Strawman hunt
+
+| Sign | Result | Evidence and note |
+| --- | --- | --- |
+| B0' grows slices by `append` without exact capacity | **PASS** | `mapslices.go:54`, `:78`. Exactness relies on both passes seeing the same order. |
+| B0' probes all 33/129 lengths | **PASS** | `mapslices.go:124-128`. |
+| B0' `Lookup` allocates where the index does not | **PASS** | `mapslices.go:114-163`; `baseline_test.go:144-153` asserts 0. Probe: 0 allocs for both B0' and the index. |
+| B2b replays more than [checkpoint, t] | **PASS** | `checkpoint.go:130-157`: starts at the last checkpoint with `t <= query`, stops at the first later event, so at most `k` events. |
+| Different query files or seeds | **FAIL** | Item 2. |
+| Memory measured differently | **FAIL** | Item 8, M1-M4. |
+| Baseline does work the index skips | **FAIL** | M1: baseline constructors force 4 GCs; `index.Build` forces none. B2b also zeroes a 516 B `[129]uint32` on every lookup (`checkpoint.go:143`), IPv4 and no-replay cases included (minor). |
+| B2b configured to lose | **FAIL** | B1, B2 below. |
+
+### Memory and build-time measurement
+
+- **M1. Forced GC inside constructors.** `MeasureBytes` runs `runtime.GC()`
+  four times (`mem.go:10-16`) inside `NewMapSlices`, `NewCheckpoint`,
+  `SnapshotFromRIB` and `NewSeries`. Any `Build` benchmark of a baseline would
+  time those collections; the index would not pay them. The probe counted 4
+  forced GCs for one `NewMapSlices` call on 10 changes.
+- **M2. Set table accounting is undefined.** `index.Build` copies the origin
+  sets into `SetOff`/`ASNs` (`index.go:209-235`), so measuring it includes
+  them. B0' and B2b measurements do not, as they store only IDs. This
+  penalises the index (about 0.66 MB on the real day).
+- **M3. B3 charges interner growth to whichever snapshot sees a set first**
+  (`snapshot.go:95`, inside the measured closure). `Series.Bytes` in Daily mode
+  sums only the chosen snapshots (`snapshot.go:182-185`), so the figure depends
+  on construction order.
+- **M4. A failed measurement is silent.** `mem.go:19-21` returns 0 for a
+  non-positive delta and `baseline_test.go:132-134` only logs it. The helper
+  also does not keep the input alive itself. The probe did **not** reproduce
+  an under-count from a dying input, so this is hardening, not an observed error.
+
+### B2b
+
+- **B1. 48 B per logged event.** The prefix is repeated in every `cpEvent`
+  (`checkpoint.go:15-20`) although a prefix table plus a 4 B ID would do. On
+  the real day even `k` = 1M (2 checkpoints) retained 87.9 MB, 1.40 times the
+  retained bytes of the current `index.Index` measured with the same helper. So
+  "any `k` needed to match RouteRewind's memory" cannot be satisfied, and P6
+  ("B2b at memory ≤ RouteRewind's") would have no qualifying point.
+- **B2. Checkpoints that can never be selected.** The window opens with
+  1,172,918 baseline changes all stamped `base`. A checkpoint is kept every `k`
+  events regardless (`checkpoint.go:94-100`), and the binary search
+  (`:130-139`) always takes the last of several with equal `t`. Probe:
+
+| k | checkpoints | never selectable | bytes retained | bytes in dead ones |
+| --- | --- | --- | --- | --- |
+| 1,000 | 1,289 | 1,172 | 132.3 MB | 7.1 MB |
+| 10,000 | 129 | 117 | 103.5 MB | 0.70 MB |
+| 100,000 | 13 | 11 | 93.9 MB | 0.05 MB |
+| 1,000,000 | 2 | 1 | 87.9 MB | < 1 kB |
+
+- `events` is preallocated to `len(changes)` (`checkpoint.go:58`), not the
+  deduplicated count. Slack was 0 on reducer output, so it did not matter here.
+- bart's persistent API (`InsertPersist`, `DeletePersist`, `checkpoint.go:88-93`)
+  is used as intended: each call returns a new version and older ones stay valid.
+
+### The reverse: what flatters or penalises the index
+
+| Effect | Direction | Evidence |
+| --- | --- | --- |
+| `index.Index` has no `Parent` forest and no `PeersSeen`, both in the §6 design (about 4 B per prefix and 1 B per event) | **Flatters index memory** | `index.go:32-51` vs blueprint §6 |
+| `index.Lookup` returns the origin ASN slice and decodes the prefix; baselines return only a set ID | Penalises the index slightly | `index.go:292-298`; `mapslices.go:154-160` |
+| Set table counted for the index only | Penalises index memory | M2 |
+| Every query address lies in an ever-announced prefix, so there are almost no long misses, which are B0''s worst case (all present lengths probed) | Penalises the index | `generate.go:95-106` |
+| "70% uniform over announced space" is implemented as uniform over prefixes, then over addresses. This weights long prefixes, which B0' hits early | Penalises the index; deviates from or reinterprets §10 | `generate.go:95-102` |
+| `Lookup` is documented as allocating through `Supernets`; the probe and `BenchmarkLookup` (`-benchtime=1000x`) show 0 allocs/op | Stale comment | `index.go:260-261`; `index_test.go:266-267` |
+
+Query generation is deterministic in (index, seed) (`generate.go:87-89`,
+`:105`; `generate_test.go:60-76`). It reads only the prefix set, nesting and
+event counts from the index.
+
+## Correctness of the baselines
+
+- B0' and B2b (k = 1, 7, 64, 1000) are checked against the oracle with rapid
+  (`baseline_test.go:27-114`, 1,000 checks); B3 on a hand-made two-day case
+  (`:175-354`).
+- The real-data checks (`TestOracle_RealFixture`, `rrtool oracle`) run only the
+  index, so no committed evidence shows the baselines on real data.
+- Probe on the real day: 100,000 queries (50,000 `Differential` seed 1 plus
+  50,000 `Generate` seed 1) gave **0 mismatches** for B0', B2b k = 1,000 and
+  B2b k = 10,000. The day has no IPv6 prefixes, so this covers IPv4 only.
+
+## `results/PREDICTIONS.md`
+
+| Check | Result | Evidence | Reason |
+| --- | --- | --- | --- |
+| Committed before any benchmark result (R45) | **PASS** | commit `a1c00c7` precedes `7cbd2af`; no `results/bench/` or `results/raw/bench/` | No benchmark result is committed. |
+| P1-P15 match blueprint §10 | **PASS** | `PREDICTIONS.md:8-22` | Same fifteen predictions. |
+| Header claim "before any benchmark code is written or run" | **FAIL** | `PREDICTIONS.md:3`; `internal/index/index_test.go:268` (present since `c8f8ac1`) | `BenchmarkLookup` already existed. |
+| Every prediction is blind | **FAIL** | `PREDICTIONS.md:8`, `:26`; `results/day2-data.md` (`4522063`, 2026-12-01) | P1 (5-30M) was registered after E had been projected at 3,246,432, which already falls below it. |
+
+## How the probe was run
+
+`local`, 13th Gen Intel i5-13450HX, a throwaway copy of `7cbd2af` with
+temporary test files, real route-views2 data for 2026-11-28 reduced with
+`data/peers.json` (1,288,862 changes, 1,174,133 prefixes). These are
+diagnostics for this review. The probe code and output are not committed, they
+are **not benchmark evidence**, and no README number may cite them. No baseline
+was timed.
+
+## Notes for the outside reviewer
+
+Please look hardest at four judgement calls. First, B2b: is a replay log with a
+prefix table and 16 B pointer-free records the version you would ship, and would
+you also want checkpoints stored more cheaply than persistent `bart` tables?
+Second, B0': it is `map[netip.Prefix][]Event` with exact capacities and
+present-length probing; would you tune it further (for example separate IPv4
+maps keyed by `uint64`), given that RouteRewind's own claim rests on beating it?
+Third, the query mix has essentially no misses and picks prefixes, not address
+space, uniformly; say which you consider representative. Fourth, memory: the
+index measured today lacks the parent forest and peer counts of the final
+design, so do not accept an index memory figure taken before they exist unless
+it is labelled as such. The real day used here is IPv4 only. B3 holds one
+independent `bart` table per dump, as §10 specifies, and its Daily mode takes
+the upper median when a day has an even number of dumps (`snapshot.go:170`).
+
+## Required fixes before benchmarking
+
+1. **Move measurement out of the constructors.** Remove `MeasureBytes` from
+   `NewMapSlices`, `NewCheckpoint`, `SnapshotFromRIB` and `NewSeries`; call it
+   from one harness around every constructor, including `index.Build`.
+2. **Harden `MeasureBytes` use.** Keep the input alive across the second
+   reading (`runtime.KeepAlive`), and fail on a result of 0 or less.
+3. **Define set-table accounting.** Intern all sets before any measurement, then
+   either add the same set-table bytes to every structure or subtract
+   `SetOff`/`ASNs` from the index. State which in the results table.
+4. **Compact the B2b log.** Store each prefix once in a table and make the event
+   `{T, PrefixID, Set, NextIdx uint32}` (16 B, pointer-free); keep the oracle
+   tests green. Allocate it at the deduplicated length.
+5. **Drop dead B2b checkpoints.** Of consecutive checkpoints with equal `t`,
+   retain only the last (this also removes the empty one at `base` when baseline
+   events exist). Answers must not change.
+6. **Write one benchmark harness** that builds every structure from the same
+   `[]reduce.Change` and sets, generates each query file once with a recorded
+   seed into `results/raw/queries-{size}.bin`, and has every structure `Load`
+   that file. Build B3 from the dumps and peer set behind the same stream, and
+   reword checklist item 1 to say so.
+7. **Equalise answer work.** Either every structure resolves the set ID to its
+   ASNs inside the timed loop or none does.
+8. **Add the run controls:** warm-up before timing; a `make bench` target
+   without `-race` or debug flags; `results/raw/machine.txt` with CPU, RAM, OS,
+   Go version, governor, power and `GOMAXPROCS`.
+9. **Add the B2b sweep** over k = 1k, 10k, 100k, 1M plus the `k` closest to
+   RouteRewind's memory (state plainly if none reaches it), reported as a
+   frontier table.
+10. **Implement B2** for 1 and 3 days with the memory guard and `extrapolated`
+    labelling.
+11. **Run B0' and B2b through the real-data oracle checks** (extend
+    `TestOracle_RealFixture` and `rrtool oracle`) and commit the output.
+12. **Settle the query mix before any timing:** weight the 70% bucket by address
+    space, or record "uniform over announced prefixes" as the definition. Decide
+    on a miss share now too, not after seeing results.
+13. **Label the index's state.** Add `Parent` and `PeersSeen` before taking a
+    final memory number, or mark earlier ones "pre-forest, without peer counts".
+    Correct the allocation comments at `index.go:260-261` and
+    `index_test.go:266-267`.
+14. **Append a dated note to `results/PREDICTIONS.md`** (without editing the
+    predictions) saying that P1 was not blind and that `BenchmarkLookup` already
+    existed.

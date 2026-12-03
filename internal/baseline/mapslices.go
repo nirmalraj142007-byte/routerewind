@@ -16,97 +16,89 @@ type MapSlices struct {
 	m            map[netip.Prefix][]index.Event
 	lens4, lens6 []int // present lengths, descending
 	base, end    int64
-	bytes        int64
 }
 
 // NewMapSlices builds a B0' map-of-slices index over [base, end) from changes.
 // It counts events per prefix first, allocates each slice with exact capacity,
 // and appends events in time order, dropping consecutive no-op repeats.
 func NewMapSlices(base, end int64, changes []reduce.Change) *MapSlices {
-	ms, bytes := MeasureBytes(func() *MapSlices {
-		type prefixMeta struct {
-			count   int
-			lastSet uint32
+	type prefixMeta struct {
+		count   int
+		lastSet uint32
+	}
+	counts := make(map[netip.Prefix]prefixMeta)
+	for i := range changes {
+		c := &changes[i]
+		if !c.Prefix.IsValid() || int64(c.T) < base || int64(c.T) >= end {
+			continue
 		}
-		counts := make(map[netip.Prefix]prefixMeta)
-		for i := range changes {
-			c := &changes[i]
-			if !c.Prefix.IsValid() || int64(c.T) < base || int64(c.T) >= end {
-				continue
-			}
-			p := c.Prefix.Masked()
-			st := counts[p]
-			if c.Set == st.lastSet {
-				continue
-			}
-			st.count++
-			st.lastSet = c.Set
-			counts[p] = st
+		p := c.Prefix.Masked()
+		st := counts[p]
+		if c.Set == st.lastSet {
+			continue
 		}
+		st.count++
+		st.lastSet = c.Set
+		counts[p] = st
+	}
 
-		m := make(map[netip.Prefix][]index.Event, len(counts))
-		var present4 [33]bool
-		var present6 [129]bool
-		for p, st := range counts {
-			if st.count == 0 {
-				continue
-			}
-			m[p] = make([]index.Event, 0, st.count)
-			if p.Addr().Is4() {
-				present4[p.Bits()] = true
-			} else {
-				present6[p.Bits()] = true
-			}
+	m := make(map[netip.Prefix][]index.Event, len(counts))
+	var present4 [33]bool
+	var present6 [129]bool
+	for p, st := range counts {
+		if st.count == 0 {
+			continue
 		}
+		m[p] = make([]index.Event, 0, st.count)
+		if p.Addr().Is4() {
+			present4[p.Bits()] = true
+		} else {
+			present6[p.Bits()] = true
+		}
+	}
 
-		for i := range changes {
-			c := &changes[i]
-			if !c.Prefix.IsValid() || int64(c.T) < base || int64(c.T) >= end {
-				continue
-			}
-			p := c.Prefix.Masked()
-			ev, ok := m[p]
-			if !ok {
-				continue
-			}
-			if len(ev) == 0 && c.Set == 0 {
-				continue
-			}
-			if len(ev) > 0 && ev[len(ev)-1].Set == c.Set {
-				continue
-			}
-			m[p] = append(ev, index.Event{
-				T:   uint32(int64(c.T) - base), //nolint:gosec // verified in [base, end)
-				Set: c.Set,
-			})
+	for i := range changes {
+		c := &changes[i]
+		if !c.Prefix.IsValid() || int64(c.T) < base || int64(c.T) >= end {
+			continue
 		}
+		p := c.Prefix.Masked()
+		ev, ok := m[p]
+		if !ok {
+			continue
+		}
+		if len(ev) == 0 && c.Set == 0 {
+			continue
+		}
+		if len(ev) > 0 && ev[len(ev)-1].Set == c.Set {
+			continue
+		}
+		m[p] = append(ev, index.Event{
+			T:   uint32(int64(c.T) - base), //nolint:gosec // verified in [base, end)
+			Set: c.Set,
+		})
+	}
 
-		var lens4, lens6 []int
-		for l := 32; l >= 0; l-- {
-			if present4[l] {
-				lens4 = append(lens4, l)
-			}
+	var lens4, lens6 []int
+	for l := 32; l >= 0; l-- {
+		if present4[l] {
+			lens4 = append(lens4, l)
 		}
-		for l := 128; l >= 0; l-- {
-			if present6[l] {
-				lens6 = append(lens6, l)
-			}
+	}
+	for l := 128; l >= 0; l-- {
+		if present6[l] {
+			lens6 = append(lens6, l)
 		}
+	}
 
-		return &MapSlices{
-			m:     m,
-			lens4: lens4,
-			lens6: lens6,
-			base:  base,
-			end:   end,
-		}
-	})
-	ms.bytes = bytes
-	return ms
+	return &MapSlices{
+		m:     m,
+		lens4: lens4,
+		lens6: lens6,
+		base:  base,
+		end:   end,
+	}
 }
-
-// Bytes returns the retained heap bytes measured across construction.
-func (m *MapSlices) Bytes() int64 { return m.bytes }
 
 // Lookup returns the longest announced prefix covering ip at Unix second t.
 // It probes only present prefix lengths from longest to shortest using

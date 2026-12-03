@@ -52,6 +52,7 @@ func TestProp_CheckpointMatchesOracle(t *testing.T) {
 
 		for _, k := range []int{1, 7, 64} {
 			cp := NewCheckpoint(c.Base, c.End, c.Changes, k)
+			checkPoints(rt, cp)
 			for _, q := range qs {
 				want := oracle.Lookup(iv, q)
 				got, err := cp.Lookup(q.IP, q.T)
@@ -95,6 +96,7 @@ func TestProp_CheckpointMatchesOracle(t *testing.T) {
 			}
 
 			cp := NewCheckpoint(base, end, changes, 1000)
+			checkPoints(rt, cp)
 			iv := oracle.FromChanges(end, changes)
 			qs := indextest.Queries(indextest.Case{
 				Base: base, End: end, Prefixes: prefixes, Changes: changes,
@@ -113,6 +115,58 @@ func TestProp_CheckpointMatchesOracle(t *testing.T) {
 	})
 }
 
+// checkPoints fails unless every checkpoint can be selected by some time:
+// times strictly increase, and the first is at base.
+func checkPoints(t interface{ Fatalf(string, ...any) }, cp *Checkpoint) {
+	if len(cp.points) == 0 || cp.points[0].t != 0 {
+		t.Fatalf("no checkpoint at base: %+v", cp.points)
+	}
+	for i := 1; i < len(cp.points); i++ {
+		if cp.points[i].t <= cp.points[i-1].t {
+			t.Fatalf("checkpoint %d at %d after one at %d can never be selected", i, cp.points[i].t, cp.points[i-1].t)
+		}
+	}
+}
+
+func TestCheckpointDropsDeadPoints(t *testing.T) {
+	const base, end = 1000, 2000
+	var changes []reduce.Change
+	for i := range 5 { // five prefixes announced at base, as a table dump is
+		changes = append(changes, reduce.Change{T: base, Prefix: netip.PrefixFrom(netip.AddrFrom4([4]byte{10, byte(i), 0, 0}), 16), Set: 1})
+	}
+	changes = append(changes,
+		reduce.Change{T: base + 10, Prefix: netip.MustParsePrefix("10.0.0.0/16"), Set: 2},
+		reduce.Change{T: base + 20, Prefix: netip.MustParsePrefix("10.1.0.0/16"), Set: 0},
+		reduce.Change{T: base + 20, Prefix: netip.MustParsePrefix("10.2.0.0/16"), Set: 2},
+	)
+	cp := NewCheckpoint(base, end, changes, 2)
+	checkPoints(t, cp)
+	// Without dropping: base (0 events), base (2), base (4), base+10 (6),
+	// base+20 (8). Only the last at each second can be selected.
+	want := []cpPoint{{t: 0, idx: 4}, {t: 10, idx: 6}, {t: 20, idx: 8}}
+	if len(cp.points) != len(want) {
+		t.Fatalf("%d checkpoints, want %d", len(cp.points), len(want))
+	}
+	for i, w := range want {
+		if cp.points[i].t != w.t || cp.points[i].idx != w.idx {
+			t.Errorf("checkpoint %d at (t %d, idx %d), want (%d, %d)", i, cp.points[i].t, cp.points[i].idx, w.t, w.idx)
+		}
+	}
+	iv := oracle.FromChanges(end, changes)
+	for _, at := range []int64{base, base + 9, base + 10, base + 19, base + 20, end - 1} {
+		for i := range 4 {
+			q := oracle.Query{IP: netip.AddrFrom4([4]byte{10, byte(i), 1, 1}), T: at}
+			got, err := cp.Lookup(q.IP, q.T)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if want := oracle.Lookup(iv, q); got != want {
+				t.Errorf("%v: Checkpoint %+v, oracle %+v", q, got, want)
+			}
+		}
+	}
+}
+
 func TestMapSlicesPropertiesAndErrors(t *testing.T) {
 	pParent := netip.MustParsePrefix("10.0.0.0/8")
 	pChild := netip.MustParsePrefix("10.1.0.0/16")
@@ -129,9 +183,6 @@ func TestMapSlicesPropertiesAndErrors(t *testing.T) {
 	}
 
 	ms := NewMapSlices(base, end, changes)
-	if ms.Bytes() <= 0 {
-		t.Logf("MapSlices.Bytes() = %d", ms.Bytes())
-	}
 	if _, ok := ms.m[pUnannounced]; ok {
 		t.Error("withdrawal-only prefix should not be in MapSlices.m")
 	}

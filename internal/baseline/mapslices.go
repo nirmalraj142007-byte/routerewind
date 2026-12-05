@@ -10,9 +10,10 @@ import (
 
 // MapSlices is baseline B0': a map from canonical prefix to a sorted,
 // exact-capacity slice of index.Event, probing only the prefix lengths present
-// in the dataset from longest to shortest. Origin sets are shared by uint32
-// Set ID from the index/interner rather than stored per event.
+// in the dataset from longest to shortest. Events carry a uint32 Set ID, as
+// the index's do; Origins resolves it through the structure's set table.
 type MapSlices struct {
+	setTable
 	m            map[netip.Prefix][]index.Event
 	lens4, lens6 []int // present lengths, descending
 	base, end    int64
@@ -20,8 +21,9 @@ type MapSlices struct {
 
 // NewMapSlices builds a B0' map-of-slices index over [base, end) from changes.
 // It counts events per prefix first, allocates each slice with exact capacity,
-// and appends events in time order, dropping consecutive no-op repeats.
-func NewMapSlices(base, end int64, changes []reduce.Change) *MapSlices {
+// and appends events in time order, dropping consecutive no-op repeats. sets
+// are the origin sets the Set values refer to.
+func NewMapSlices(base, end int64, changes []reduce.Change, sets [][]uint32) *MapSlices {
 	type prefixMeta struct {
 		count   int
 		lastSet uint32
@@ -92,11 +94,12 @@ func NewMapSlices(base, end int64, changes []reduce.Change) *MapSlices {
 	}
 
 	return &MapSlices{
-		m:     m,
-		lens4: lens4,
-		lens6: lens6,
-		base:  base,
-		end:   end,
+		setTable: newSetTable(sets),
+		m:        m,
+		lens4:    lens4,
+		lens6:    lens6,
+		base:     base,
+		end:      end,
 	}
 }
 

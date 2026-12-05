@@ -263,8 +263,8 @@ func TestSHA256CoversEveryArray(t *testing.T) {
 	}
 }
 
-// Tiny synthetic index: the two nested prefixes. Allocations are those of the
-// temporary Supernets walk.
+// Tiny synthetic index: the two nested prefixes. Lookup makes 0 allocations;
+// the Supernets walk is an iterator. The benchmark over real data is in bench/.
 func BenchmarkLookup(b *testing.B) {
 	ix := mustBuild(b, base, end, twoNested(), testSets)
 	for _, bc := range []struct {

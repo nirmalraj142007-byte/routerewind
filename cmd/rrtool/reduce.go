@@ -25,6 +25,9 @@ type reduceOpts struct {
 	root, collector, day, peersPath, out string
 	initRIB, resync                      bool
 	memprofile                           string
+	// dumpTap, unless nil, wraps every dump the reducer reads, so a caller
+	// sees the same entries (benchprep's B3 snapshots).
+	dumpTap func(f fileRef, d reduce.Dump) reduce.Dump
 }
 
 func parseReduceFlags(args []string) (reduceOpts, error) {
@@ -336,15 +339,19 @@ func reduceWindow(ctx context.Context, o reduceOpts, from, end time.Time, peers 
 		isInit := o.initRIB && next == 0
 		next++
 		t := uint32(f.T.Unix()) //nolint:gosec // MRT time range
+		dump := ribDump(ctx, f.path)
+		if o.dumpTap != nil {
+			dump = o.dumpTap(f, dump)
+		}
 		if isInit {
-			if err := red.InitFromRIB(t, ribDump(ctx, f.path)); err != nil {
+			if err := red.InitFromRIB(t, dump); err != nil {
 				return fmt.Errorf("init dump %s: %w", f.Name, err)
 			}
 			log.Info("initialised", "dump", f.Name, "prefixes", red.Len())
 			return nil
 		}
 		dumpSec[t] = true
-		drift, err := red.Resync(t, ribDump(ctx, f.path))
+		drift, err := red.Resync(t, dump)
 		if err != nil {
 			if ctx.Err() != nil {
 				return ctx.Err()

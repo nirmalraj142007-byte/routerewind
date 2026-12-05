@@ -37,62 +37,91 @@ func SnapshotFromRIB(at int64, entries []mrt.RIBEntry, peers []mrt.PeerKey, in *
 	if in == nil {
 		panic("baseline: nil interner")
 	}
-	tbl := new(bart.Table[uint32])
-	if len(peers) == 0 {
-		return &Snapshot{at: at, t: tbl}
-	}
-	peerSlot := make(map[mrt.PeerKey]int, len(peers))
-	for i, p := range peers {
-		peerSlot[p] = i
-	}
-	numPeers := len(peers)
-
-	prefixID := make(map[netip.Prefix]uint32)
-	var prefixes []netip.Prefix
-	var origins []uint32
-
+	sb := NewSnapshotBuilder(peers)
 	for i := range entries {
-		e := &entries[i]
-		slot, ok := peerSlot[e.Peer]
-		if !ok || !e.Prefix.IsValid() || e.Origin == 0 {
-			continue
-		}
-		p := e.Prefix.Masked()
-		id, seen := prefixID[p]
-		if !seen {
-			id = uint32(len(prefixes)) //nolint:gosec // prefix count fits uint32
-			prefixID[p] = id
-			prefixes = append(prefixes, p)
-			origins = slices.Grow(origins, numPeers)[:len(origins)+numPeers]
-		}
-		origins[int(id)*numPeers+slot] = e.Origin
+		sb.Add(entries[i])
 	}
+	prefixes, sets := sb.Table(in)
+	return SnapshotFromTable(at, prefixes, sets)
+}
 
-	scratch := make([]uint32, 0, numPeers)
-	for id, p := range prefixes {
-		row := origins[id*numPeers : (id+1)*numPeers]
+// SnapshotFromTable builds a Snapshot at Unix second at holding prefixes[i]
+// with origin set sets[i]; a prefix with set 0 is left out.
+func SnapshotFromTable(at int64, prefixes []netip.Prefix, sets []uint32) *Snapshot {
+	tbl := new(bart.Table[uint32])
+	for i, p := range prefixes {
+		if sets[i] != 0 {
+			tbl.Insert(p, sets[i])
+		}
+	}
+	return &Snapshot{at: at, t: tbl}
+}
+
+// SnapshotBuilder collects one dump's entries, one at a time, into the union
+// of the chosen peers' origins per prefix: the streaming form of
+// SnapshotFromRIB, so a dump need not be held decoded.
+type SnapshotBuilder struct {
+	peerSlot map[mrt.PeerKey]int
+	numPeers int
+	prefixID map[netip.Prefix]uint32
+	prefixes []netip.Prefix
+	origins  []uint32 // numPeers per prefix ID, 0 when a peer has none
+}
+
+// NewSnapshotBuilder returns a builder that keeps the entries of peers.
+func NewSnapshotBuilder(peers []mrt.PeerKey) *SnapshotBuilder {
+	sb := &SnapshotBuilder{
+		peerSlot: make(map[mrt.PeerKey]int, len(peers)),
+		numPeers: len(peers),
+		prefixID: make(map[netip.Prefix]uint32),
+	}
+	for i, p := range peers {
+		sb.peerSlot[p] = i
+	}
+	return sb
+}
+
+// Add records one entry; entries of other peers, invalid prefixes and origin
+// 0 are ignored.
+func (sb *SnapshotBuilder) Add(e mrt.RIBEntry) {
+	slot, ok := sb.peerSlot[e.Peer]
+	if !ok || !e.Prefix.IsValid() || e.Origin == 0 {
+		return
+	}
+	p := e.Prefix.Masked()
+	id, seen := sb.prefixID[p]
+	if !seen {
+		id = uint32(len(sb.prefixes)) //nolint:gosec // prefix count fits uint32
+		sb.prefixID[p] = id
+		sb.prefixes = append(sb.prefixes, p)
+		sb.origins = slices.Grow(sb.origins, sb.numPeers)[:len(sb.origins)+sb.numPeers]
+	}
+	sb.origins[int(id)*sb.numPeers+slot] = e.Origin
+}
+
+// Len returns the number of prefixes with at least one origin: the size of
+// the snapshot the builder makes, which the Daily rule ranks dumps by.
+func (sb *SnapshotBuilder) Len() int { return len(sb.prefixes) }
+
+// Table returns every prefix with its origin set, interned in in.
+func (sb *SnapshotBuilder) Table(in *reduce.Interner) (prefixes []netip.Prefix, sets []uint32) {
+	scratch := make([]uint32, 0, sb.numPeers)
+	for id, p := range sb.prefixes {
+		row := sb.origins[id*sb.numPeers : (id+1)*sb.numPeers]
 		buf := scratch[:0]
 		for _, o := range row {
 			if o != 0 {
 				buf = append(buf, o)
 			}
 		}
-		if len(buf) == 0 {
-			continue
-		}
 		slices.Sort(buf)
-		uniq := buf[:1]
-		for _, v := range buf[1:] {
-			if v != uniq[len(uniq)-1] {
-				uniq = append(uniq, v)
-			}
-		}
-		if setID := in.Intern(uniq); setID != 0 {
-			tbl.Insert(p, setID)
+		buf = slices.Compact(buf)
+		if setID := in.Intern(buf); setID != 0 {
+			prefixes = append(prefixes, p)
+			sets = append(sets, setID)
 		}
 	}
-
-	return &Snapshot{at: at, t: tbl}
+	return prefixes, sets
 }
 
 // Mode controls how Series selects a snapshot for a query timestamp.
@@ -114,13 +143,15 @@ type dailySnapshot struct {
 // Series is baseline B3: a sequence of periodic RIB snapshots queried under
 // Daily (CAIDA median-per-UTC-day) or TwoHourly (latest at or before t) mode.
 type Series struct {
+	setTable
 	mode  Mode
 	snaps []*Snapshot     // TwoHourly: sorted by at ascending
 	daily []dailySnapshot // Daily: sorted by day ascending
 }
 
-// NewSeries constructs a Series over snaps in the given mode.
-func NewSeries(snaps []*Snapshot, mode Mode) *Series {
+// NewSeries constructs a Series over snaps in the given mode. sets are the
+// origin sets of the interner the snapshots were built with.
+func NewSeries(snaps []*Snapshot, mode Mode, sets [][]uint32) *Series {
 	var valid []*Snapshot
 	for _, s := range snaps {
 		if s != nil {
@@ -131,36 +162,56 @@ func NewSeries(snaps []*Snapshot, mode Mode) *Series {
 		return cmp.Compare(a.at, b.at)
 	})
 
-	s := &Series{mode: mode}
+	s := &Series{setTable: newSetTable(sets), mode: mode}
 	if mode == TwoHourly {
 		s.snaps = valid
 		return s
 	}
 
-	// Group by UTC day and pick the snapshot with the median prefix count.
-	byDay := make(map[int64][]*Snapshot)
+	sizes := make([]DumpSize, len(valid))
+	byAt := make(map[int64]*Snapshot, len(valid))
+	for i, snap := range valid {
+		sizes[i] = DumpSize{At: snap.at, Prefixes: snap.Len()}
+		byAt[snap.at] = snap
+	}
+	for _, at := range ChooseDaily(sizes) {
+		s.daily = append(s.daily, dailySnapshot{day: utcDay(at), snap: byAt[at]})
+	}
+	return s
+}
+
+// DumpSize is a dump's time (Unix seconds) and its snapshot's prefix count.
+type DumpSize struct {
+	At       int64
+	Prefixes int
+}
+
+// ChooseDaily applies the Daily rule (CAIDA prefix2as): per UTC day, the dump
+// whose prefix count is the median of that day's dumps; with an even number,
+// the upper median; ties by time. It returns the chosen times, by day.
+func ChooseDaily(dumps []DumpSize) []int64 {
+	byDay := make(map[int64][]DumpSize)
 	var days []int64
-	for _, snap := range valid {
-		day := utcDay(snap.at)
+	for _, d := range dumps {
+		day := utcDay(d.At)
 		if _, ok := byDay[day]; !ok {
 			days = append(days, day)
 		}
-		byDay[day] = append(byDay[day], snap)
+		byDay[day] = append(byDay[day], d)
 	}
 	slices.Sort(days)
-	s.daily = make([]dailySnapshot, len(days))
+	out := make([]int64, len(days))
 	for i, day := range days {
 		group := byDay[day]
-		slices.SortFunc(group, func(a, b *Snapshot) int {
-			if c := cmp.Compare(a.Len(), b.Len()); c != 0 {
+		slices.SortFunc(group, func(a, b DumpSize) int {
+			if c := cmp.Compare(a.Prefixes, b.Prefixes); c != 0 {
 				return c
 			}
-			return cmp.Compare(a.at, b.at)
+			return cmp.Compare(a.At, b.At)
 		})
-		chosen := group[len(group)/2]
-		s.daily[i] = dailySnapshot{day: day, snap: chosen}
+		out[i] = group[len(group)/2].At
 	}
-	return s
+	return out
 }
 
 // SnapshotAt returns the timestamp of the snapshot that answers for Unix second t,

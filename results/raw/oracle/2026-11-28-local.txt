@@ -1,1 +1,6 @@
-local · 13th Gen Intel(R) Core(TM) i5-13450HX · day=2026-11-28 · E=1288862 · P=1174133 · n=100000 · seed=1 · mismatches=0 · oracle_wall=27.376s · index_wall=63.092ms
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.4 · GOMAXPROCS=16
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · day=2026-11-28 · E=1288862 · P=1174133 · n=100000 · seed=1 · mismatches=0 · oracle_wall=31.481s · index_wall=50.908ms
+local · struct=B0' · n=100000 · seed=1 · mismatches=0 · wall=179.399ms
+local · struct=B2b k=1000 · n=100000 · seed=1 · mismatches=0 · wall=267.59ms
+local · struct=B2b k=10000 · n=100000 · seed=1 · mismatches=0 · wall=1.801487s
+local · struct=B2 · n=100000 · seed=1 · mismatches=0 · wall=124.911ms

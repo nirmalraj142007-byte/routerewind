@@ -102,3 +102,69 @@ repaired by a resync.
   the prefix (with any origin) at the prefix's last origin-set change. It is
   not updated while the set stays the same, and it stays as it was when a
   prefix leaves and regains its set within one second.
+
+## Benchmark rules (Phase 9)
+
+These hold for every structure in `bench/` and `rrtool latency`: the index
+(`rr`), B0' (`b0p`), B2b at k = 1k, 10k, 100k and 1M (`b2b-k…`), B2 (`b2`)
+and B3 daily (`b3daily`).
+
+- **One input.** `rrtool benchprep` reduces the first N days from one start
+  day (RIB init, alignment, resync at every dump, flush) into one Change
+  stream and one set table per size, saved in `$RR_BENCH_DIR` (gitignored).
+  Every structure is built from that file. B3's daily snapshots come from the
+  dumps the reducer read, with the same peers, chosen by the CAIDA median rule
+  and interned into the same set table.
+- **One query file per mix.** Seed 42, 1M queries, saved once per size. The
+  headline is the pre-registered 70/20/10 mix, where "uniform over announced
+  space" means uniform over announced prefixes, then over each prefix's
+  addresses. A miss-heavy mix, in which every second query is an IPv4 address
+  that no prefix announced at its time covers, runs as `BenchmarkLookupMiss`
+  and is always labelled supplementary.
+- **Set table.** Every structure builds its own copy of the same flat set table
+  (offsets plus ASNs, the index's layout) inside its constructor, so every
+  memory figure includes it once. Its own size is reported beside the totals.
+- **Same answer work.** Every lookup returns the most specific announced
+  prefix and resolves its set ID to the ASN slice, and every structure is
+  called through the same function type.
+- **Memory** is `metrics.MeasureBytes` (live-heap delta after two GCs) around
+  the constructor, for every structure. bytes/event divides by E, the index's
+  event count. Until the prefix forest and peer counts exist, the index's
+  figures are labelled "pre-final design (no parent links / peer counts yet)".
+- **B2** keeps one persistent bart version per second (the last event of the
+  second; every event is still built by path copying). It runs at 1 and 3 days
+  only. Its guard builds 10,000 events after the first second, measures the
+  live-heap growth per event, and refuses with the extrapolated projection when
+  that exceeds 60% of GOMEMLIMIT or physical RAM. A refusal is reported as
+  "extrapolated (not measured)".
+- **Run controls.** Warm-up before timing: 100,000 lookups, or 2 s in the Go
+  benchmarks for structures that are too slow for that. Before timing, every
+  exact structure is checked against the index's answers. No `-race` and no
+  debug flags. The machine is recorded in `results/raw/machine.txt`, and every
+  results file starts with `local · CPU · RAM · Go · GOMAXPROCS`.
+
+## DDR-2 decision (Day 10)
+
+- **bart's own size:** 27.1 MB for the full prefix set of the 1-day input
+  (1,174,133 prefixes), the HeapAlloc delta of building only the LPM table
+  (`metrics.MeasureBytes`). Measured on the 2026-11-28 sample: the pinned
+  28-day window was not yet downloadable, so 3, 7 and 28 days are not
+  measured. The prefix set grows slowly with days.
+- **Time-aware lookup p99 (`rrtool latency -size 1d`, headline mix, 1M
+  lookups, p99 of 64-lookup batch means):** 5,794.8 ns in the first run
+  (`results/raw/bench/2026-12-05-latency-1d-local.txt`), 663.3 ns in a second
+  run of the same command (`…-latency-1d-run2-local.txt`). Both are committed.
+  The first run's rr row disagrees with everything else measured that day:
+  its mean is 858 ns, against 327 ns in the second run and 404 ns ± 10% median
+  over the ten `BenchmarkLookup` runs. An uncommitted diagnostic that timed
+  each lookup alone gave rr p99 1.38 µs and bart's own `Lookup` p99 75 ns.
+  The first run is reported, not dropped. These are local (WSL2,
+  i5-13450HX) and pre-final design (the Supernets walk, not `parent[]`).
+- **Rule:** keep bart unless its index is > 150 MB or the time-aware lookup
+  p99 is > 5 µs.
+- **Decision: keep bart.** 27.1 MB is far below 150 MB. On p99, one of two
+  runs exceeded 5 µs. That run is inconsistent with the second run and with
+  the ten benchmark runs, and the diagnostic puts bart's share of a lookup
+  at under 0.1 µs at p99, so a custom trie could not remove a 5 µs tail. The
+  decision is reopened if the final `-count=20` run at 28 days (R31) shows a
+  p99 above 5 µs after the prefix forest replaces the Supernets walk.

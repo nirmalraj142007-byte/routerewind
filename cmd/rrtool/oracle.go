@@ -7,11 +7,14 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"slices"
 	"time"
 
+	"github.com/nirmalraj142007-byte/routerewind/bench"
+	"github.com/nirmalraj142007-byte/routerewind/internal/baseline"
 	"github.com/nirmalraj142007-byte/routerewind/internal/index"
 	"github.com/nirmalraj142007-byte/routerewind/internal/oracle"
 	"github.com/nirmalraj142007-byte/routerewind/internal/querygen"
@@ -49,8 +52,9 @@ func parseOracleFlags(args []string) (oracleOpts, error) {
 	return o, nil
 }
 
-// runOracle checks the index of one real day against the oracle. Both are
-// built from the same Changes; nothing else is shared.
+// runOracle checks the index of one real day against the oracle, then B0',
+// B2b (k = 1,000 and 10,000) and B2 against the same answers. All are built
+// from the same Changes; nothing else is shared.
 func runOracle(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger) error {
 	o, err := parseOracleFlags(args)
 	if err != nil {
@@ -114,9 +118,49 @@ func runOracle(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 		}
 	}
 
-	line := fmt.Sprintf("local · %s · day=%s · E=%d · P=%d · n=%d · seed=%d · mismatches=%d · oracle_wall=%s · index_wall=%s\n",
+	line := bench.Header() + "\n" + fmt.Sprintf("local · %s · day=%s · E=%d · P=%d · n=%d · seed=%d · mismatches=%d · oracle_wall=%s · index_wall=%s\n",
 		res.CPU, o.reduce.day, len(ix.Ev), len(ix.Prefixes), len(qs), o.seed, mismatches,
 		oracleWall.Round(time.Millisecond), indexWall.Round(time.Microsecond))
+
+	// The baselines against the same oracle answers (FAIRNESS item 11).
+	type answerer interface {
+		Lookup(ip netip.Addr, t int64) (oracle.Answer, error)
+		Origins(set uint32) []uint32
+	}
+	baselines := []struct {
+		name  string
+		build func() (answerer, error)
+	}{
+		{"B0'", func() (answerer, error) { return baseline.NewMapSlices(base, end, changes, sets), nil }},
+		{"B2b k=1000", func() (answerer, error) { return baseline.NewCheckpoint(base, end, changes, sets, 1_000), nil }},
+		{"B2b k=10000", func() (answerer, error) { return baseline.NewCheckpoint(base, end, changes, sets, 10_000), nil }},
+		{"B2", func() (answerer, error) { return baseline.NewPerEvent(base, end, changes, sets, 0) }},
+	}
+	for _, bl := range baselines {
+		a, err := bl.build()
+		if errors.Is(err, baseline.ErrOverBudget) {
+			line += fmt.Sprintf("local · struct=%s · not checked: %v\n", bl.name, err)
+			continue
+		}
+		if err != nil {
+			return fmt.Errorf("oracle: %s: %w", bl.name, err)
+		}
+		bad := 0
+		began := time.Now()
+		for i, q := range qs {
+			got, err := a.Lookup(q.IP, q.T)
+			if err == nil && got == want[i] && slices.Equal(a.Origins(got.Set), sets[want[i].Set]) {
+				continue
+			}
+			if bad++; bad <= 10 {
+				if _, err := fmt.Fprintf(stdout, "mismatch: %s: %s at %d: got %+v (err %v), oracle %+v\n", bl.name, q.IP, q.T, got, err, want[i]); err != nil {
+					return fmt.Errorf("oracle: %w", err)
+				}
+			}
+		}
+		line += fmt.Sprintf("local · struct=%s · n=%d · seed=%d · mismatches=%d · wall=%s\n", bl.name, len(qs), o.seed, bad, time.Since(began).Round(time.Microsecond))
+		mismatches += bad
+	}
 	if _, err := io.WriteString(stdout, line); err != nil {
 		return fmt.Errorf("oracle: %w", err)
 	}
@@ -128,7 +172,7 @@ func runOracle(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 		return fmt.Errorf("oracle: %w", err)
 	}
 	if mismatches > 0 {
-		return fmt.Errorf("oracle: %d of %d answers differ", mismatches, len(qs))
+		return fmt.Errorf("oracle: %d answers differ", mismatches)
 	}
 	return nil
 }

@@ -257,8 +257,9 @@ var (
 // IPv4; a zone is ignored.
 //
 // O(d log m) after the trie walk: d covering prefixes, m events in a timeline.
-// The walk over bart's Supernets is temporary and allocates; the prefix forest
-// replaces it.
+// The walk over bart's Supernets (an iterator) does not allocate: Lookup
+// makes 0 allocations, as BenchmarkLookup -benchmem shows. The prefix forest
+// replaces the walk in the final design.
 func (ix *Index) Lookup(ip netip.Addr, t int64) (Result, error) {
 	if t < ix.Base || t >= ix.End {
 		return Result{}, ErrOutsideWindow

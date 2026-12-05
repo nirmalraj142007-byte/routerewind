@@ -2,6 +2,7 @@ package querygen
 
 import (
 	"cmp"
+	"encoding/binary"
 	"math/rand/v2"
 	"net/netip"
 	"slices"
@@ -19,6 +20,11 @@ const topBucketLimit = 1000
 //   - 10% address uniform inside one of the 1,000 announced prefixes with the most events
 //
 // Times are uniform in [Base, End). Output depends only on ix and seed.
+//
+// This is the pre-registered headline mix, and "uniform over announced space"
+// is defined as uniform over announced prefixes, then over the addresses of
+// the prefix (FAIRNESS item 12): it weights long prefixes, and it has almost
+// no misses. GenerateMisses is the supplementary miss-heavy mix.
 func Generate(ix *index.Index, seed int64, n int) []oracle.Query {
 	if ix == nil || len(ix.Prefixes) == 0 || ix.End <= ix.Base || n <= 0 {
 		return nil
@@ -106,4 +112,43 @@ func Generate(ix *index.Index, seed int64, n int) []oracle.Query {
 		}
 	}
 	return qs
+}
+
+// MissShare is the share of misses in the supplementary miss-heavy mix.
+const MissShare = 0.5
+
+// missTries bounds the rejection sampling of one miss.
+const missTries = 1000
+
+// GenerateMisses returns the supplementary miss-heavy mix, labelled as such
+// wherever it is reported; the headline mix is Generate's 70/20/10. Every
+// second query (MissShare) is a miss: an IPv4 address drawn uniformly from
+// the whole IPv4 space with a time uniform over the window, redrawn until no
+// prefix announced at that time covers it (the index answers not found). The
+// other queries are Generate's with the same seed. Deterministic in (ix,
+// seed). The data is IPv4-only, so misses are IPv4 too. A miss that is not
+// found in missTries draws keeps the last draw, which may be a hit.
+func GenerateMisses(ix *index.Index, seed int64, n int) []oracle.Query {
+	qs := Generate(ix, seed, n)
+	if qs == nil {
+		return nil
+	}
+	s1 := uint64(seed) ^ 0x6a09e667f3bcc909                 //nolint:gosec // seed bit pattern
+	rng := rand.New(rand.NewPCG(s1, s1^0xbb67ae8584caa73b)) //nolint:gosec // reproducible, not secret
+	span := ix.End - ix.Base
+	for i := 1; i < len(qs); i += 2 {
+		for range missTries {
+			qs[i] = oracle.Query{IP: netip.AddrFrom4(randV4(rng)), T: ix.Base + rng.Int64N(span)}
+			if r, err := ix.Lookup(qs[i].IP, qs[i].T); err == nil && !r.Found {
+				break
+			}
+		}
+	}
+	return qs
+}
+
+func randV4(rng *rand.Rand) [4]byte {
+	var a [4]byte
+	binary.BigEndian.PutUint32(a[:], rng.Uint32())
+	return a
 }

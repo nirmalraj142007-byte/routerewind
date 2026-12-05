@@ -67,7 +67,9 @@ func TestOracleOnFixtures(t *testing.T) {
 	if !strings.HasPrefix(string(line), "local · ") {
 		t.Errorf("not labelled local: %q", line)
 	}
-	for _, want := range []string{" · day=2018-04-24 · E=", " · n=2000 · seed=7 · mismatches=0 · oracle_wall=", " · index_wall="} {
+	for _, want := range []string{" · day=2018-04-24 · E=", " · n=2000 · seed=7 · mismatches=0 · oracle_wall=", " · index_wall=",
+		"struct=B0' · n=2000 · seed=7 · mismatches=0", "struct=B2b k=1000 · n=2000 · seed=7 · mismatches=0",
+		"struct=B2b k=10000 · n=2000 · seed=7 · mismatches=0", "struct=B2 · n=2000 · seed=7 · mismatches=0", " · GOMAXPROCS="} {
 		if !strings.Contains(string(line), want) {
 			t.Errorf("missing %q in %q", want, line)
 		}

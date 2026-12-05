@@ -191,3 +191,32 @@ func TestSaveLoadRoundTrip(t *testing.T) {
 		t.Error("expected error on truncated file")
 	}
 }
+
+func TestGenerateMisses(t *testing.T) {
+	ix, _, _ := buildMixTestIndex(t)
+	const n = 10_000
+	qs := GenerateMisses(ix, 42, n)
+	if len(qs) != n {
+		t.Fatalf("got %d queries, want %d", len(qs), n)
+	}
+	if !slices.Equal(qs, GenerateMisses(ix, 42, n)) {
+		t.Fatal("same seed produced different queries")
+	}
+	head := Generate(ix, 42, n)
+	misses := 0
+	for i, q := range qs {
+		r, err := ix.Lookup(q.IP, q.T)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if i%2 == 0 && q != head[i] {
+			t.Fatalf("query %d is not the headline mix's", i)
+		}
+		if i%2 == 1 && !r.Found {
+			misses++
+		}
+	}
+	if misses != n/2 {
+		t.Errorf("%d misses, want %d", misses, n/2)
+	}
+}

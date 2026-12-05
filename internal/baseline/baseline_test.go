@@ -29,7 +29,7 @@ func TestProp_MapSlicesMatchesOracle(t *testing.T) {
 		c := indextest.Cases().Draw(rt, "case")
 		qs := indextest.Queries(c).Draw(rt, "queries")
 
-		ms := NewMapSlices(c.Base, c.End, c.Changes)
+		ms := NewMapSlices(c.Base, c.End, c.Changes, c.Sets)
 		iv := oracle.FromChanges(c.End, c.Changes)
 		for _, q := range qs {
 			want := oracle.Lookup(iv, q)
@@ -51,7 +51,7 @@ func TestProp_CheckpointMatchesOracle(t *testing.T) {
 		iv := oracle.FromChanges(c.End, c.Changes)
 
 		for _, k := range []int{1, 7, 64} {
-			cp := NewCheckpoint(c.Base, c.End, c.Changes, k)
+			cp := NewCheckpoint(c.Base, c.End, c.Changes, c.Sets, k)
 			checkPoints(rt, cp)
 			for _, q := range qs {
 				want := oracle.Lookup(iv, q)
@@ -95,7 +95,7 @@ func TestProp_CheckpointMatchesOracle(t *testing.T) {
 				})
 			}
 
-			cp := NewCheckpoint(base, end, changes, 1000)
+			cp := NewCheckpoint(base, end, changes, indextest.Sets(), 1000)
 			checkPoints(rt, cp)
 			iv := oracle.FromChanges(end, changes)
 			qs := indextest.Queries(indextest.Case{
@@ -139,7 +139,7 @@ func TestCheckpointDropsDeadPoints(t *testing.T) {
 		reduce.Change{T: base + 20, Prefix: netip.MustParsePrefix("10.1.0.0/16"), Set: 0},
 		reduce.Change{T: base + 20, Prefix: netip.MustParsePrefix("10.2.0.0/16"), Set: 2},
 	)
-	cp := NewCheckpoint(base, end, changes, 2)
+	cp := NewCheckpoint(base, end, changes, indextest.Sets(), 2)
 	checkPoints(t, cp)
 	// Without dropping: base (0 events), base (2), base (4), base+10 (6),
 	// base+20 (8). Only the last at each second can be selected.
@@ -182,7 +182,7 @@ func TestMapSlicesPropertiesAndErrors(t *testing.T) {
 		{T: 1050, Prefix: pChild, Set: 3},
 	}
 
-	ms := NewMapSlices(base, end, changes)
+	ms := NewMapSlices(base, end, changes, indextest.Sets())
 	if _, ok := ms.m[pUnannounced]; ok {
 		t.Error("withdrawal-only prefix should not be in MapSlices.m")
 	}
@@ -212,7 +212,7 @@ func TestMapSlicesPropertiesAndErrors(t *testing.T) {
 		t.Errorf("MapSlices.Lookup(invalid) err = %v, want ErrInvalidAddr", err)
 	}
 
-	cp := NewCheckpoint(base, end, changes, 2)
+	cp := NewCheckpoint(base, end, changes, indextest.Sets(), 2)
 	for _, at := range []int64{math.MinInt64, base - 1, end, end + 10} {
 		if _, err := cp.Lookup(ip, at); !errors.Is(err, index.ErrOutsideWindow) {
 			t.Errorf("Checkpoint.Lookup(%d) err = %v, want ErrOutsideWindow", at, err)
@@ -333,8 +333,8 @@ func TestSnapshotSemantics(t *testing.T) {
 	red.Flush()
 	iv := oracle.FromChanges(winEnd, changes)
 
-	twoHourly := NewSeries(snaps, TwoHourly)
-	daily := NewSeries(snaps, Daily)
+	twoHourly := NewSeries(snaps, TwoHourly, internerSets(in))
+	daily := NewSeries(snaps, Daily, internerSets(in))
 
 	if _, ok := twoHourly.SnapshotAt(day0 - 1); ok {
 		t.Fatal("TwoHourly should have no snapshot before first dump")
@@ -402,4 +402,12 @@ func TestSnapshotSemantics(t *testing.T) {
 	if _, err := twoHourly.Lookup(netip.Addr{}, day0); !errors.Is(err, index.ErrInvalidAddr) {
 		t.Errorf("Series.Lookup(invalid) err = %v, want ErrInvalidAddr", err)
 	}
+}
+
+func internerSets(in *reduce.Interner) [][]uint32 {
+	sets := make([][]uint32, in.Len())
+	for i := range sets {
+		sets[i] = in.Set(uint32(i)) //nolint:gosec // set ids are uint32
+	}
+	return sets
 }

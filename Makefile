@@ -1,4 +1,4 @@
-.PHONY: web build test up down check vuln fuzz-short fetch fetch-incident fetch-day2 fetch-pinned fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
+.PHONY: web build test up down check vuln fuzz-short bench fetch fetch-incident fetch-day2 fetch-pinned fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
 
 web:
 	cd web && npm ci && npm run build
@@ -69,3 +69,25 @@ killswitch:
 
 stop-check:
 	scripts/stop-check.sh
+
+# Benchmarks (R46, blueprint §10). Inputs (Change streams, set tables, B3
+# snapshots and the saved query files, seed 42, 1M queries) live in
+# RR_BENCH_DIR (gitignored); benchprep writes a size once and keeps it.
+# BENCH_FROM is the first day of every size: the 2026-11-28 sample until the
+# pinned window can be fetched. No -race and no debug flags here; -v only
+# so that skipped sizes and structures print their reason in the raw file.
+SIZES ?= 1,3,7
+COUNT ?= 10
+LABEL ?= first
+BENCH_FROM ?= 2026-11-28
+RR_BENCH_DIR ?= data/bench
+BENCH_DATE := $(shell date -u +%Y-%m-%d)
+BENCH_RAW = results/raw/bench/$(BENCH_DATE)-$(LABEL)-local.txt
+BENCH_STAT = results/raw/bench/$(BENCH_DATE)-$(LABEL)-benchstat.txt
+
+bench:
+	mkdir -p results/raw/bench $(RR_BENCH_DIR)
+	go run ./cmd/rrtool benchprep -sizes $(SIZES) -from $(BENCH_FROM) -out $(RR_BENCH_DIR)
+	go run ./cmd/rrtool machine -out results/raw/machine.txt > $(BENCH_RAW)
+	RR_BENCH_DIR=$(abspath $(RR_BENCH_DIR)) RR_BENCH_SIZES=$(SIZES) go test -v -run='^$$' -bench=. -benchmem -count=$(COUNT) -timeout 0 ./bench >> $(BENCH_RAW)
+	scripts/benchstat.sh $(BENCH_RAW) $(SIZES) > $(BENCH_STAT)

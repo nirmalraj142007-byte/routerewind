@@ -1,0 +1,222 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.4 · GOMAXPROCS=16
+benchstat of results/raw/bench/2026-12-05-first-local.txt: median over the -count runs, ± 95% confidence interval
+rr memory (MB, bytes/event) is a pre-final design (no parent links / peer counts yet)
+
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+                                          │     local     │
+                                          │    sec/op     │
+Lookup/struct=rr/size=1d-16                 404.2n ±  10%
+Lookup/struct=b0p/size=1d-16                1.874µ ±   8%
+Lookup/struct=b2b-k1000/size=1d-16          2.574µ ±  15%
+Lookup/struct=b2b-k10000/size=1d-16         18.65µ ±   9%
+Lookup/struct=b2b-k100000/size=1d-16        195.9µ ±  11%
+Lookup/struct=b2b-k1000000/size=1d-16       816.9µ ±  46%
+Lookup/struct=b2/size=1d-16                 1.420µ ±  43%
+Lookup/struct=b3daily/size=1d-16            413.1n ±  47%
+LookupMiss/struct=rr/size=1d-16             270.2n ± 164%
+LookupMiss/struct=b0p/size=1d-16            2.497µ ±  16%
+LookupMiss/struct=b2b-k1000/size=1d-16      2.212µ ±   4%
+LookupMiss/struct=b2b-k10000/size=1d-16     15.66µ ± 559%
+LookupMiss/struct=b2b-k100000/size=1d-16    156.6µ ±   3%
+LookupMiss/struct=b2b-k1000000/size=1d-16   670.4µ ±   3%
+LookupMiss/struct=b2/size=1d-16             724.4n ±   7%
+LookupMiss/struct=b3daily/size=1d-16        123.2n ±  12%
+Build/struct=rr/size=1d-16                  632.2m ±   5%
+Build/struct=b0p/size=1d-16                  1.125 ± 101%
+Build/struct=b2b-k1000/size=1d-16            10.15 ±  30%
+Build/struct=b2b-k10000/size=1d-16           11.45 ±  71%
+Build/struct=b2b-k100000/size=1d-16          5.088 ± 146%
+Build/struct=b2b-k1000000/size=1d-16         14.77 ±  54%
+Build/struct=b2/size=1d-16                   1.189 ±  80%
+Build/struct=b3daily/size=1d-16             46.06m ±  70%
+geomean                                     398.3µ
+
+                                          │    local     │
+                                          │      B       │
+Lookup/struct=rr/size=1d-16                 59.80Mi ± 0%
+Lookup/struct=b0p/size=1d-16                138.6Mi ± 0%
+Lookup/struct=b2b-k1000/size=1d-16          99.75Mi ± 0%
+Lookup/struct=b2b-k10000/size=1d-16         78.41Mi ± 0%
+Lookup/struct=b2b-k100000/size=1d-16        69.89Mi ± 0%
+Lookup/struct=b2b-k1000000/size=1d-16       64.19Mi ± 0%
+Lookup/struct=b2/size=1d-16                 673.7Mi ± 0%
+Lookup/struct=b3daily/size=1d-16            26.41Mi ± 0%
+LookupMiss/struct=rr/size=1d-16             59.80Mi ± 0%
+LookupMiss/struct=b0p/size=1d-16            138.6Mi ± 0%
+LookupMiss/struct=b2b-k1000/size=1d-16      99.75Mi ± 0%
+LookupMiss/struct=b2b-k10000/size=1d-16     78.41Mi ± 0%
+LookupMiss/struct=b2b-k100000/size=1d-16    69.89Mi ± 0%
+LookupMiss/struct=b2b-k1000000/size=1d-16   64.19Mi ± 0%
+LookupMiss/struct=b2/size=1d-16             673.7Mi ± 0%
+LookupMiss/struct=b3daily/size=1d-16        26.41Mi ± 0%
+geomean                                     92.09Mi
+
+                                          │    local    │
+                                          │ bytes/event │
+Lookup/struct=rr/size=1d-16                  48.65 ± 0%
+Lookup/struct=b0p/size=1d-16                 112.7 ± 0%
+Lookup/struct=b2b-k1000/size=1d-16           81.12 ± 0%
+Lookup/struct=b2b-k10000/size=1d-16          63.80 ± 0%
+Lookup/struct=b2b-k100000/size=1d-16         56.86 ± 0%
+Lookup/struct=b2b-k1000000/size=1d-16        52.23 ± 0%
+Lookup/struct=b2/size=1d-16                  548.1 ± 0%
+Lookup/struct=b3daily/size=1d-16             21.48 ± 0%
+LookupMiss/struct=rr/size=1d-16              48.65 ± 0%
+LookupMiss/struct=b0p/size=1d-16             112.7 ± 0%
+LookupMiss/struct=b2b-k1000/size=1d-16       81.12 ± 0%
+LookupMiss/struct=b2b-k10000/size=1d-16      63.79 ± 0%
+LookupMiss/struct=b2b-k100000/size=1d-16     56.86 ± 0%
+LookupMiss/struct=b2b-k1000000/size=1d-16    52.23 ± 0%
+LookupMiss/struct=b2/size=1d-16              548.1 ± 0%
+LookupMiss/struct=b3daily/size=1d-16         21.48 ± 0%
+geomean                                      74.91
+
+                                          │     local      │
+                                          │      B/op      │
+Lookup/struct=rr/size=1d-16                   0.000 ± 0%
+Lookup/struct=b0p/size=1d-16                  0.000 ± 0%
+Lookup/struct=b2b-k1000/size=1d-16            0.000 ± 0%
+Lookup/struct=b2b-k10000/size=1d-16           0.000 ± 0%
+Lookup/struct=b2b-k100000/size=1d-16          0.000 ± 0%
+Lookup/struct=b2b-k1000000/size=1d-16         0.000 ± 0%
+Lookup/struct=b2/size=1d-16                   0.000 ± 0%
+Lookup/struct=b3daily/size=1d-16              0.000 ± 0%
+LookupMiss/struct=rr/size=1d-16               0.000 ± 0%
+LookupMiss/struct=b0p/size=1d-16              0.000 ± 0%
+LookupMiss/struct=b2b-k1000/size=1d-16        0.000 ± 0%
+LookupMiss/struct=b2b-k10000/size=1d-16       0.000 ± 0%
+LookupMiss/struct=b2b-k100000/size=1d-16      0.000 ± 0%
+LookupMiss/struct=b2b-k1000000/size=1d-16     0.000 ± 0%
+LookupMiss/struct=b2/size=1d-16               0.000 ± 0%
+LookupMiss/struct=b3daily/size=1d-16          0.000 ± 0%
+Build/struct=rr/size=1d-16                  578.3Mi ± 0%
+Build/struct=b0p/size=1d-16                 362.7Mi ± 0%
+Build/struct=b2b-k1000/size=1d-16           9.392Gi ± 0%
+Build/struct=b2b-k10000/size=1d-16          9.392Gi ± 0%
+Build/struct=b2b-k100000/size=1d-16         9.392Gi ± 0%
+Build/struct=b2b-k1000000/size=1d-16        9.392Gi ± 0%
+Build/struct=b2/size=1d-16                  1.975Gi ± 0%
+Build/struct=b3daily/size=1d-16             45.27Mi ± 0%
+geomean                                                  ¹
+¹ summaries must be >0 to compute geomean
+
+                                          │     local     │
+                                          │   allocs/op   │
+Lookup/struct=rr/size=1d-16                  0.000 ± 0%
+Lookup/struct=b0p/size=1d-16                 0.000 ± 0%
+Lookup/struct=b2b-k1000/size=1d-16           0.000 ± 0%
+Lookup/struct=b2b-k10000/size=1d-16          0.000 ± 0%
+Lookup/struct=b2b-k100000/size=1d-16         0.000 ± 0%
+Lookup/struct=b2b-k1000000/size=1d-16        0.000 ± 0%
+Lookup/struct=b2/size=1d-16                  0.000 ± 0%
+Lookup/struct=b3daily/size=1d-16             0.000 ± 0%
+LookupMiss/struct=rr/size=1d-16              0.000 ± 0%
+LookupMiss/struct=b0p/size=1d-16             0.000 ± 0%
+LookupMiss/struct=b2b-k1000/size=1d-16       0.000 ± 0%
+LookupMiss/struct=b2b-k10000/size=1d-16      0.000 ± 0%
+LookupMiss/struct=b2b-k100000/size=1d-16     0.000 ± 0%
+LookupMiss/struct=b2b-k1000000/size=1d-16    0.000 ± 0%
+LookupMiss/struct=b2/size=1d-16              0.000 ± 0%
+LookupMiss/struct=b3daily/size=1d-16         0.000 ± 0%
+Build/struct=rr/size=1d-16                  1.022M ± 0%
+Build/struct=b0p/size=1d-16                 1.186M ± 0%
+Build/struct=b2b-k1000/size=1d-16           104.8M ± 0%
+Build/struct=b2b-k10000/size=1d-16          104.8M ± 0%
+Build/struct=b2b-k100000/size=1d-16         104.8M ± 0%
+Build/struct=b2b-k1000000/size=1d-16        104.8M ± 0%
+Build/struct=b2/size=1d-16                  22.65M ± 0%
+Build/struct=b3daily/size=1d-16             1.013M ± 0%
+geomean                                                 ¹
+¹ summaries must be >0 to compute geomean
+
+== BenchmarkLookup, size=1d, headline 70/20/10 mix: each structure vs rr ==
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+                  │      rr      │                  b0p                  │               b2b-k1000                │               b2b-k10000                │                b2b-k100000                 │                b2b-k1000000                 │                   b2                   │            b3daily             │
+                  │    sec/op    │    sec/op     vs base                 │    sec/op      vs base                 │    sec/op      vs base                  │     sec/op       vs base                   │     sec/op       vs base                    │    sec/op      vs base                 │    sec/op     vs base          │
+Lookup/size=1d-16   404.2n ± 10%   1874.0n ± 8%  +363.57% (p=0.000 n=10)   2574.0n ± 15%  +536.73% (p=0.000 n=10)   18648.5n ± 9%  +4513.11% (p=0.000 n=10)   195876.5n ± 11%  +48354.30% (p=0.000 n=10)   816850.5n ± 46%  +201965.68% (p=0.000 n=10)   1419.5n ± 43%  +251.14% (p=0.000 n=10)   413.1n ± 47%  ~ (p=0.971 n=10)
+
+                  │      rr      │                  b0p                   │              b2b-k1000               │              b2b-k10000              │             b2b-k100000              │            b2b-k1000000             │                   b2                    │               b3daily                │
+                  │      B       │       B        vs base                 │      B        vs base                │      B        vs base                │      B        vs base                │      B        vs base               │       B        vs base                  │      B        vs base                │
+Lookup/size=1d-16   59.80Mi ± 0%   138.57Mi ± 0%  +131.70% (p=0.000 n=10)   99.75Mi ± 0%  +66.80% (p=0.000 n=10)   78.41Mi ± 0%  +31.11% (p=0.000 n=10)   69.89Mi ± 0%  +16.86% (p=0.000 n=10)   64.19Mi ± 0%  +7.34% (p=0.000 n=10)   673.68Mi ± 0%  +1026.46% (p=0.000 n=10)   26.41Mi ± 0%  -55.84% (p=0.000 n=10)
+
+                  │     rr      │                 b0p                  │              b2b-k1000              │             b2b-k10000              │             b2b-k100000             │            b2b-k1000000            │                  b2                   │               b3daily               │
+                  │ bytes/event │ bytes/event  vs base                 │ bytes/event  vs base                │ bytes/event  vs base                │ bytes/event  vs base                │ bytes/event  vs base               │ bytes/event  vs base                  │ bytes/event  vs base                │
+Lookup/size=1d-16    48.65 ± 0%   112.70 ± 0%  +131.65% (p=0.000 n=10)    81.12 ± 0%  +66.74% (p=0.000 n=10)    63.80 ± 0%  +31.14% (p=0.000 n=10)    56.86 ± 0%  +16.88% (p=0.000 n=10)    52.23 ± 0%  +7.36% (p=0.000 n=10)   548.10 ± 0%  +1026.62% (p=0.000 n=10)    21.48 ± 0%  -55.85% (p=0.000 n=10)
+
+                  │     rr     │              b0p               │           b2b-k1000            │           b2b-k10000           │          b2b-k100000           │          b2b-k1000000          │               b2               │            b3daily             │
+                  │    B/op    │    B/op     vs base            │    B/op     vs base            │    B/op     vs base            │    B/op     vs base            │    B/op     vs base            │    B/op     vs base            │    B/op     vs base            │
+Lookup/size=1d-16   0.000 ± 0%   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹
+¹ all samples are equal
+
+                  │     rr     │              b0p               │           b2b-k1000            │           b2b-k10000           │          b2b-k100000           │          b2b-k1000000          │               b2               │            b3daily             │
+                  │ allocs/op  │ allocs/op   vs base            │ allocs/op   vs base            │ allocs/op   vs base            │ allocs/op   vs base            │ allocs/op   vs base            │ allocs/op   vs base            │ allocs/op   vs base            │
+Lookup/size=1d-16   0.000 ± 0%   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹
+¹ all samples are equal
+
+== BenchmarkLookupMiss, size=1d, SUPPLEMENTARY miss-heavy mix (half misses), not the headline: each structure vs rr ==
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+                      │      rr       │                  b0p                   │               b2b-k1000               │                b2b-k10000                 │                b2b-k100000                │                b2b-k1000000                │                  b2                  │               b3daily                │
+                      │    sec/op     │    sec/op      vs base                 │    sec/op     vs base                 │     sec/op       vs base                  │     sec/op      vs base                   │     sec/op      vs base                    │   sec/op     vs base                 │    sec/op     vs base                │
+LookupMiss/size=1d-16   270.2n ± 164%   2497.0n ± 16%  +824.13% (p=0.000 n=10)   2212.0n ± 4%  +718.65% (p=0.000 n=10)   15663.0n ± 559%  +5696.82% (p=0.000 n=10)   156648.0n ± 3%  +57874.83% (p=0.000 n=10)   670419.0n ± 3%  +248019.54% (p=0.000 n=10)   724.4n ± 7%  +168.10% (p=0.002 n=10)   123.2n ± 12%  -54.39% (p=0.000 n=10)
+
+                      │      rr      │                  b0p                   │              b2b-k1000               │              b2b-k10000              │             b2b-k100000              │            b2b-k1000000             │                   b2                    │               b3daily                │
+                      │      B       │       B        vs base                 │      B        vs base                │      B        vs base                │      B        vs base                │      B        vs base               │       B        vs base                  │      B        vs base                │
+LookupMiss/size=1d-16   59.80Mi ± 0%   138.57Mi ± 0%  +131.70% (p=0.000 n=10)   99.75Mi ± 0%  +66.80% (p=0.000 n=10)   78.41Mi ± 0%  +31.11% (p=0.000 n=10)   69.89Mi ± 0%  +16.86% (p=0.000 n=10)   64.19Mi ± 0%  +7.34% (p=0.000 n=10)   673.68Mi ± 0%  +1026.46% (p=0.000 n=10)   26.41Mi ± 0%  -55.84% (p=0.000 n=10)
+
+                      │     rr      │                 b0p                  │              b2b-k1000              │             b2b-k10000              │             b2b-k100000             │            b2b-k1000000            │                  b2                   │               b3daily               │
+                      │ bytes/event │ bytes/event  vs base                 │ bytes/event  vs base                │ bytes/event  vs base                │ bytes/event  vs base                │ bytes/event  vs base               │ bytes/event  vs base                  │ bytes/event  vs base                │
+LookupMiss/size=1d-16    48.65 ± 0%   112.70 ± 0%  +131.65% (p=0.000 n=10)    81.12 ± 0%  +66.74% (p=0.000 n=10)    63.79 ± 0%  +31.12% (p=0.000 n=10)    56.86 ± 0%  +16.88% (p=0.000 n=10)    52.23 ± 0%  +7.36% (p=0.000 n=10)   548.10 ± 0%  +1026.62% (p=0.000 n=10)    21.48 ± 0%  -55.85% (p=0.000 n=10)
+
+                      │     rr     │              b0p               │           b2b-k1000            │           b2b-k10000           │          b2b-k100000           │          b2b-k1000000          │               b2               │            b3daily             │
+                      │    B/op    │    B/op     vs base            │    B/op     vs base            │    B/op     vs base            │    B/op     vs base            │    B/op     vs base            │    B/op     vs base            │    B/op     vs base            │
+LookupMiss/size=1d-16   0.000 ± 0%   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹
+¹ all samples are equal
+
+                      │     rr     │              b0p               │           b2b-k1000            │           b2b-k10000           │          b2b-k100000           │          b2b-k1000000          │               b2               │            b3daily             │
+                      │ allocs/op  │ allocs/op   vs base            │ allocs/op   vs base            │ allocs/op   vs base            │ allocs/op   vs base            │ allocs/op   vs base            │ allocs/op   vs base            │ allocs/op   vs base            │
+LookupMiss/size=1d-16   0.000 ± 0%   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹   0.000 ± 0%  ~ (p=1.000 n=10) ¹
+¹ all samples are equal
+
+== BenchmarkBuild, size=1d, build time: each structure vs rr ==
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+                 │      rr      │                   b0p                   │                 b2b-k1000                 │                b2b-k10000                 │               b2b-k100000                │               b2b-k1000000                │                   b2                   │               b3daily                │
+                 │    sec/op    │     sec/op       vs base                │     sec/op       vs base                  │     sec/op       vs base                  │     sec/op       vs base                 │     sec/op       vs base                  │     sec/op      vs base                │    sec/op     vs base                │
+Build/size=1d-16   632.25m ± 5%   1125.46m ± 101%  +78.01% (p=0.000 n=10)   10153.88m ± 30%  +1505.99% (p=0.000 n=10)   11451.49m ± 71%  +1711.23% (p=0.000 n=10)   5087.82m ± 146%  +704.72% (p=0.000 n=10)   14772.00m ± 54%  +2236.42% (p=0.000 n=10)   1189.14m ± 80%  +88.08% (p=0.000 n=10)   46.06m ± 70%  -92.71% (p=0.000 n=10)
+
+                 │      rr       │                  b0p                  │                b2b-k1000                 │                b2b-k10000                │               b2b-k100000                │               b2b-k1000000               │                   b2                    │               b3daily                │
+                 │     B/op      │     B/op       vs base                │      B/op       vs base                  │      B/op       vs base                  │      B/op       vs base                  │      B/op       vs base                  │      B/op       vs base                 │     B/op      vs base                │
+Build/size=1d-16   578.33Mi ± 0%   362.74Mi ± 0%  -37.28% (p=0.000 n=10)   9617.22Mi ± 0%  +1562.94% (p=0.000 n=10)   9617.20Mi ± 0%  +1562.93% (p=0.000 n=10)   9617.19Mi ± 0%  +1562.93% (p=0.000 n=10)   9617.19Mi ± 0%  +1562.93% (p=0.000 n=10)   2022.74Mi ± 0%  +249.76% (p=0.000 n=10)   45.27Mi ± 0%  -92.17% (p=0.000 n=10)
+
+                 │     rr      │                 b0p                 │                b2b-k1000                 │                b2b-k10000                │               b2b-k100000                │               b2b-k1000000               │                   b2                   │              b3daily               │
+                 │  allocs/op  │  allocs/op   vs base                │   allocs/op    vs base                   │   allocs/op    vs base                   │   allocs/op    vs base                   │   allocs/op    vs base                   │  allocs/op    vs base                  │  allocs/op   vs base               │
+Build/size=1d-16   1.022M ± 0%   1.186M ± 0%  +16.08% (p=0.000 n=10)   104.768M ± 0%  +10150.25% (p=0.000 n=10)   104.768M ± 0%  +10150.25% (p=0.000 n=10)   104.768M ± 0%  +10150.25% (p=0.000 n=10)   104.768M ± 0%  +10150.25% (p=0.000 n=10)   22.647M ± 0%  +2115.75% (p=0.000 n=10)   1.013M ± 0%  -0.91% (p=0.000 n=10)
+
+== BenchmarkLookup, size=3d, headline 70/20/10 mix: each structure vs rr ==
+no results at size=3d (see the skip messages in results/raw/bench/2026-12-05-first-local.txt)
+
+== BenchmarkLookupMiss, size=3d, SUPPLEMENTARY miss-heavy mix (half misses), not the headline: each structure vs rr ==
+no results at size=3d (see the skip messages in results/raw/bench/2026-12-05-first-local.txt)
+
+== BenchmarkBuild, size=3d, build time: each structure vs rr ==
+no results at size=3d (see the skip messages in results/raw/bench/2026-12-05-first-local.txt)
+
+== BenchmarkLookup, size=7d, headline 70/20/10 mix: each structure vs rr ==
+no results at size=7d (see the skip messages in results/raw/bench/2026-12-05-first-local.txt)
+
+== BenchmarkLookupMiss, size=7d, SUPPLEMENTARY miss-heavy mix (half misses), not the headline: each structure vs rr ==
+no results at size=7d (see the skip messages in results/raw/bench/2026-12-05-first-local.txt)
+
+== BenchmarkBuild, size=7d, build time: each structure vs rr ==
+no results at size=7d (see the skip messages in results/raw/bench/2026-12-05-first-local.txt)

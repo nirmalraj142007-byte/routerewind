@@ -54,10 +54,22 @@ func TestMeasureBytes_Structures(t *testing.T) {
 		}
 		return ix
 	})
-	measure("B0'", func() any { return baseline.NewMapSlices(base, end, changes) })
-	measure("B2b k=64", func() any { return baseline.NewCheckpoint(base, end, changes, 64) })
+	measure("B0'", func() any { return baseline.NewMapSlices(base, end, changes, sets) })
+	measure("B2b k=64", func() any { return baseline.NewCheckpoint(base, end, changes, sets, 64) })
+	measure("B2", func() any {
+		pe, err := baseline.NewPerEvent(base, end, changes, sets, -1)
+		if err != nil {
+			t.Error(err)
+		}
+		return pe
+	})
 	measure("B3", func() any {
-		snap := baseline.SnapshotFromRIB(base, entries, peers, reduce.NewInterner())
-		return baseline.NewSeries([]*baseline.Snapshot{snap}, baseline.TwoHourly)
+		in := reduce.NewInterner()
+		snap := baseline.SnapshotFromRIB(base, entries, peers, in)
+		sets := make([][]uint32, in.Len())
+		for i := range sets {
+			sets[i] = in.Set(uint32(i)) //nolint:gosec // set ids are uint32
+		}
+		return baseline.NewSeries([]*baseline.Snapshot{snap}, baseline.TwoHourly, sets)
 	})
 }

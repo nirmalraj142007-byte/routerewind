@@ -1,6 +1,7 @@
 # Data
 data/raw/
 data/store/
+data/bench/
 
 # Frontend
 web/node_modules/

@@ -106,7 +106,7 @@ for api in "${apis[@]}"; do
   ensure_api "$api"
 done
 
-# 1c. Cloud Storage bucket and orphan lifecycle rule.
+# 1c. Cloud Storage bucket, object versioning and lifecycle rule.
 if gcloud storage buckets describe "gs://${BUCKET}" --project="$PROJECT_ID" >/dev/null 2>&1; then
   report_exists "bucket gs://${BUCKET}"
 else
@@ -123,6 +123,23 @@ fi
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
 
+# Object versioning: overwriting or deleting an object keeps the old bytes
+# as a non-current version, which the lifecycle rule below then removes.
+bucket_desc="$(gcloud storage buckets describe "gs://${BUCKET}" --project="$PROJECT_ID" --format=json)"
+if jq -e '(.versioning_enabled // .versioning.enabled // false) == true' <<<"$bucket_desc" >/dev/null; then
+  report_exists "bucket-versioning gs://${BUCKET}"
+else
+  gcloud storage buckets update "gs://${BUCKET}" \
+    --project="$PROJECT_ID" \
+    --versioning \
+    --quiet >/dev/null
+  report_created "bucket-versioning gs://${BUCKET}"
+fi
+
+# Lifecycle: delete only NON-CURRENT versions under the prod prefixes, 2 days
+# after they stopped being current. The live object never matches
+# (isLive: false). The old rule (age: 2) also matched the live serving
+# segment and deleted it on 2026-12-05, which broke the next deploy.
 lifecycle_file="${tmp_dir}/lifecycle.json"
 cat >"$lifecycle_file" <<'EOF'
 {
@@ -130,7 +147,8 @@ cat >"$lifecycle_file" <<'EOF'
     {
       "action": {"type": "Delete"},
       "condition": {
-        "age": 2,
+        "isLive": false,
+        "daysSinceNoncurrentTime": 2,
         "matchesPrefix": ["segments/prod/", "state/prod/"]
       }
     }
@@ -138,22 +156,23 @@ cat >"$lifecycle_file" <<'EOF'
 }
 EOF
 
-bucket_desc="$(gcloud storage buckets describe "gs://${BUCKET}" --project="$PROJECT_ID" --format=json)"
 if jq -e '
   ((.lifecycle_config.rule // .lifecycle.rule // []) | length == 1) and
   any((.lifecycle_config.rule // .lifecycle.rule // [])[];
     (.action.type // "") == "Delete" and
-    (.condition.age // 0) == 2 and
+    ((.condition | if has("isLive") then .isLive else .is_live end) == false) and
+    ((.condition.daysSinceNoncurrentTime // .condition.days_since_noncurrent_time // 0) == 2) and
+    (.condition.age == null) and
     ((.condition.matchesPrefix // .condition.matches_prefix // []) | sort) == ["segments/prod/", "state/prod/"]
   )
 ' <<<"$bucket_desc" >/dev/null; then
-  report_exists "bucket-lifecycle gs://${BUCKET}"
+  report_exists "bucket-lifecycle gs://${BUCKET} (non-current versions only)"
 else
   gcloud storage buckets update "gs://${BUCKET}" \
     --project="$PROJECT_ID" \
     --lifecycle-file="$lifecycle_file" \
     --quiet >/dev/null
-  report_created "bucket-lifecycle gs://${BUCKET}"
+  report_created "bucket-lifecycle gs://${BUCKET} (non-current versions only)"
 fi
 
 # 1d. Artifact Registry docker repository `rr` with 5-version cleanup policy.

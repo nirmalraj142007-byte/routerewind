@@ -10,9 +10,40 @@ RouteRewind is designed to run on Google Cloud in `us-central1` at **$0.00–$0.
 | Request limits (in-process) | `≤ 10,000` pairs per `/v1/enrich`, `≤ 1 MiB` request body, `2 s` request deadline, `5 s` `ReadHeaderTimeout` | Bounds per-request CPU and memory so a single request cannot exhaust the 1 GiB container or hold an instance open. |
 | Cloud Run ingest job (Phase 15) | `2 vCPU`, `2 GiB`, `30 min` timeout, `max-retries=1` | Prevents runaway jobs from burning vCPU-s or GiB-s. |
 | Cloud Scheduler (Phase 16) | `0 */6 * * *` UTC (4 runs/day) | Caps scheduled ingest invocations to ~120/month. |
-| Cloud Storage lifecycle | Delete objects with `age ≥ 2 days` under `segments/prod/` and `state/prod/` (plus job deletes generations older than `N-2`) | Keeps stored data (~0.8 GB normal, ~2.2 GB worst case) under the 5 GB-month `us-central1` free tier. |
+| Cloud Storage versioning + lifecycle | Object versioning on. Delete only **non-current** versions under `segments/prod/` and `state/prod/` 2 days after they stop being current (`isLive: false`, `daysSinceNoncurrentTime: 2`). The ingest job deletes generations older than `N-2`. See "Storage lifecycle rule" below | Keeps stored data (~0.8 GB normal, ~2.2 GB worst case) under the 5 GB-month `us-central1` free tier without ever deleting the live segment. |
 | Artifact Registry cleanup | Keep `5` most recent versions per package; delete older | Keeps container image storage (`5 × ~25 MB ≈ 125 MB` + k6) under the 0.5 GB free tier. |
 | Budget alerts | `$5/month` budget with alerts at `20%` (`$1.00`), `50%` (`$2.50`), and `100%` (`$5.00`) | Early warning (note: Cloud Billing data can lag by several hours, so the hard caps above are the primary protection). |
+
+## Storage lifecycle rule
+
+`scripts/gcp-bootstrap.sh` turns on object versioning for the bucket and sets
+one lifecycle rule:
+
+```json
+{"action": {"type": "Delete"},
+ "condition": {"isLive": false, "daysSinceNoncurrentTime": 2,
+               "matchesPrefix": ["segments/prod/", "state/prod/"]}}
+```
+
+- **The live object never matches.** `isLive: false` matches only non-current
+  versions. With versioning on, overwriting or deleting an object turns its
+  old bytes into a non-current version instead of removing them. Two days
+  later the rule removes that version. The object the server reads is always
+  current, however old it is.
+- **Why it changed (2026-12-06):** the previous rule was `age: 2` on the same
+  prefixes. It matched every object, the live one included. It deleted
+  `segments/prod/sample.rrwd` (uploaded 2026-12-02), and the next deploy failed
+  its startup probe with `store: not found`. The segment was re-uploaded with
+  `make upload-sample` and the deploy re-run.
+- **What it costs:** an overwritten generation is kept for at most 2 days as a
+  non-current version, then for the bucket's 7-day soft-delete window. With
+  one ~35 MB sample segment, and generations of ~240 MB once ingest runs, this
+  stays within the 0.8–2.2 GB estimate below. It also stays within the 5
+  GB-month free tier.
+- **What it no longer does:** it does not remove a live object that nothing
+  references, such as an orphan segment uploaded by a job killed before its
+  manifest commit (F1). Orphans must be deleted by the ingest job's
+  generation cleanup (keep `N-2` and newer), or explicitly.
 
 ## Cost Arithmetic
 

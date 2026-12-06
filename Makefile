@@ -1,4 +1,4 @@
-.PHONY: web build test up down check vuln fuzz-short bench fetch fetch-incident fetch-day2 fetch-pinned fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
+.PHONY: web build test up down check vuln fuzz-short bench latency-pinned fetch fetch-incident fetch-day2 fetch-pinned fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
 
 web:
 	cd web && npm ci && npm run build
@@ -82,6 +82,10 @@ LABEL ?= first
 BENCH_FROM ?= 2026-11-28
 RR_BENCH_DIR ?= data/bench
 BENCH_DATE := $(shell date -u +%Y-%m-%d)
+SIZE ?= 1d
+RUNS ?= 5
+CPUS ?= 0-11
+PROCS ?= 12
 BENCH_RAW = results/raw/bench/$(BENCH_DATE)-$(LABEL)-local.txt
 BENCH_STAT = results/raw/bench/$(BENCH_DATE)-$(LABEL)-benchstat.txt
 
@@ -91,3 +95,8 @@ bench:
 	go run ./cmd/rrtool machine -out results/raw/machine.txt > $(BENCH_RAW)
 	RR_BENCH_DIR=$(abspath $(RR_BENCH_DIR)) RR_BENCH_SIZES=$(SIZES) go test -v -run='^$$' -bench=. -benchmem -count=$(COUNT) -timeout 0 ./bench >> $(BENCH_RAW)
 	scripts/benchstat.sh $(BENCH_RAW) $(SIZES) > $(BENCH_STAT)
+	scripts/query-sums.sh $(RR_BENCH_DIR) $(BENCH_FROM) > results/raw/bench/queries-sha256.txt
+
+# DDR-2 latency series: a warm-up run, then RUNS pinned runs and their median p99.
+latency-pinned:
+	RR_BENCH_DIR=$(abspath $(RR_BENCH_DIR)) SIZE=$(SIZE) RUNS=$(RUNS) CPUS=$(CPUS) PROCS=$(PROCS) scripts/latency-pinned.sh

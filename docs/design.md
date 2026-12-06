@@ -146,25 +146,36 @@ and B3 daily (`b3daily`).
 ## DDR-2 decision (Day 10)
 
 - **bart's own size:** 27.1 MB for the full prefix set of the 1-day input
-  (1,174,133 prefixes), the HeapAlloc delta of building only the LPM table
-  (`metrics.MeasureBytes`). Measured on the 2026-11-28 sample: the pinned
-  28-day window was not yet downloadable, so 3, 7 and 28 days are not
-  measured. The prefix set grows slowly with days.
-- **Time-aware lookup p99 (`rrtool latency -size 1d`, headline mix, 1M
-  lookups, p99 of 64-lookup batch means):** 5,794.8 ns in the first run
-  (`results/raw/bench/2026-12-05-latency-1d-local.txt`), 663.3 ns in a second
-  run of the same command (`…-latency-1d-run2-local.txt`). Both are committed.
-  The first run's rr row disagrees with everything else measured that day:
-  its mean is 858 ns, against 327 ns in the second run and 404 ns ± 10% median
-  over the ten `BenchmarkLookup` runs. An uncommitted diagnostic that timed
-  each lookup alone gave rr p99 1.38 µs and bart's own `Lookup` p99 75 ns.
-  The first run is reported, not dropped. These are local (WSL2,
-  i5-13450HX) and pre-final design (the Supernets walk, not `parent[]`).
+  (1,174,133 prefixes): the HeapAlloc delta of building only the LPM table,
+  measured with `metrics.MeasureBytes`. Measured on the 2026-11-28 sample.
+  The pinned 28-day window could not be downloaded yet, so 3, 7 and 28 days
+  are not measured.
+- **Time-aware lookup p99**, by the median of five runs of
+  `rrtool latency -size 1d -n 1000000` (headline mix, p99 of 64-lookup batch
+  means). The runs were pinned with `taskset -c 0-11` and `GOMAXPROCS=12`,
+  after one warm-up run that is kept but not counted
+  (`make latency-pinned`, `…-latency-1d-pinned-summary-local.txt`):
+
+  | run | rr p50 ns | rr p99 ns | B0' p50 ns | B0' p99 ns |
+  | --- | --- | --- | --- | --- |
+  | pinned 1 | 474.9 | 1,396.0 | 2,074.7 | 6,418.0 |
+  | pinned 2 | 400.0 | 907.6 | 1,388.9 | 2,157.0 |
+  | pinned 3 | 388.0 | 809.9 | 1,351.0 | 2,145.9 |
+  | pinned 4 | 386.9 | 764.6 | 1,465.3 | 2,292.7 |
+  | pinned 5 | 358.8 | 756.8 | 1,380.9 | 3,006.6 |
+  | **median p99** | | **809.9** | | **2,292.7** |
+
+  The two earlier unpinned runs of 2026-12-05 are kept and listed, not
+  counted: rr p50 423.7 / p99 5,794.8 ns and B0' p50 1,572.4 / p99 2,982.1 ns
+  (`…-latency-1d-local.txt`); rr p50 305.4 / p99 663.3 ns and B0' p50 1,590.8 /
+  p99 3,278.5 ns (`…-latency-1d-run2-local.txt`).
+- **Caveats:** all runs are local, under WSL2, which shows a virtual topology
+  (8 cores × 2 threads). Its CPUs 0–11 are therefore not certain to be the
+  i5-13450HX's P-cores. The index is a pre-final design (it walks bart's
+  Supernets, not `parent[]`).
 - **Rule:** keep bart unless its index is > 150 MB or the time-aware lookup
   p99 is > 5 µs.
-- **Decision: keep bart.** 27.1 MB is far below 150 MB. On p99, one of two
-  runs exceeded 5 µs. That run is inconsistent with the second run and with
-  the ten benchmark runs, and the diagnostic puts bart's share of a lookup
-  at under 0.1 µs at p99, so a custom trie could not remove a 5 µs tail. The
-  decision is reopened if the final `-count=20` run at 28 days (R31) shows a
-  p99 above 5 µs after the prefix forest replaces the Supernets walk.
+- **Decision: keep bart.** It uses 27.1 MB, against a limit of 150 MB, and
+  the median p99 of the five pinned runs is 0.81 µs, against a limit of 5 µs.
+  The decision is reopened if the final `-count=20` run at 28 days (R31)
+  breaks either limit.

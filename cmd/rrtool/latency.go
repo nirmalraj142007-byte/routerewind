@@ -10,6 +10,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -21,6 +22,7 @@ import (
 
 type latencyOpts struct {
 	dir, out, mix string
+	label         string
 	days          int
 	n, warmup     int
 	maxTime       time.Duration
@@ -36,6 +38,7 @@ func parseLatencyFlags(args []string) (latencyOpts, error) {
 	fs.StringVar(&o.out, "out", "results", "results directory")
 	fs.StringVar(&o.mix, "mix", bench.MixHeadline, "query mix: headline (pre-registered 70/20/10) or miss (supplementary)")
 	size := fs.String("size", "7d", "input size")
+	fs.StringVar(&o.label, "label", "", "added to the output file name, e.g. pinned-run1")
 	fs.IntVar(&o.n, "n", bench.Queries, "timed lookups per structure")
 	fs.IntVar(&o.warmup, "warmup", 100_000, "untimed lookups per structure first")
 	fs.DurationVar(&o.maxTime, "max-time", time.Minute, "stop timing a structure after this long even if fewer than -n lookups ran (the count is reported)")
@@ -142,7 +145,11 @@ func runLatency(ctx context.Context, args []string, stdout io.Writer, log *slog.
 	if o.mix != bench.MixHeadline {
 		mix = "-" + o.mix
 	}
-	path := filepath.Join(dir, fmt.Sprintf("%s-latency%s-%s-local.txt", time.Now().UTC().Format("2006-01-02"), mix, bench.Size(o.days)))
+	label := ""
+	if o.label != "" {
+		label = "-" + o.label
+	}
+	path := filepath.Join(dir, fmt.Sprintf("%s-latency%s-%s%s-local.txt", time.Now().UTC().Format("2006-01-02"), mix, bench.Size(o.days), label))
 	if err := os.WriteFile(path, []byte(text), 0o644); err != nil { //nolint:gosec // committed evidence
 		return fmt.Errorf("latency: %w", err)
 	}
@@ -199,6 +206,7 @@ func renderLatency(o latencyOpts, in *bench.Input, nq int, seed int64, events, p
 	p := func(format string, a ...any) { fmt.Fprintf(&sb, format, a...) }
 	mb := func(n int64) string { return fmt.Sprintf("%.1f", float64(n)/1e6) }
 	p("%s\n", bench.Header())
+	p("cpus usable by this process (affinity mask at start, runtime.NumCPU): %d\n", runtime.NumCPU())
 	mixLabel := "headline (pre-registered 70/20/10)"
 	if o.mix == bench.MixMiss {
 		mixLabel = "miss (SUPPLEMENTARY: half the queries miss; not the headline)"

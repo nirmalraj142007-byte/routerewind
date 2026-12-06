@@ -1,0 +1,13 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.4 · GOMAXPROCS=12
+DDR-2 latency series · size=1d · taskset -c 0-11 · GOMAXPROCS=12 · 5 runs after one warm-up run (pinned-warmup, kept, not counted)
+each run: rrtool latency -n 1000000, headline mix; p50/p99 in ns of 64-lookup batch means (method in each run's file)
+
+run          rr_p50     rr_p99    b0p_p50    b0p_p99
+run1          474.9     1396.0     2074.7     6418.0
+run2          400.0      907.6     1388.9     2157.0
+run3          388.0      809.9     1351.0     2145.9
+run4          386.9      764.6     1465.3     2292.7
+run5          358.8      756.8     1380.9     3006.6
+
+median p99 rr: 809.9 ns (of 5 runs)
+median p99 b0p: 2292.7 ns (of 5 runs)

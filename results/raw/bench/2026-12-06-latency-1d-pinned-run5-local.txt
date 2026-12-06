@@ -1,0 +1,28 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.4 · GOMAXPROCS=12
+cpus usable by this process (affinity mask at start, runtime.NumCPU): 12
+latency · size=1d · window [2026-11-28T00:00:00Z, 2026-11-29T00:00:00Z) from 2026-11-28 · collector route-views2 · 17 peers · E=1288862 events · P=1174133 prefixes
+queries: mix=headline (pre-registered 70/20/10) · 1000000 saved queries · seed=42 · timed lookups per structure n=1000000 · warm-up 100000 lookups
+method: each structure is built alone and measured with metrics.MeasureBytes (live-heap delta after GC, set table included), checked against the index on 10,000 queries (B3 excepted), warmed up, then timed in batches of 64 consecutive lookups with one time.Now pair per batch; each batch's elapsed time is divided by 64 and the percentiles below are over those per-batch means (15625 batches), which bounds timer overhead but smooths tails within a batch. A structure is timed for n lookups or until 1m0s have passed, whichever comes first; the 'timed' column gives the lookups actually timed (fewer than n only for structures slower than 60000 ns per lookup). Lookups resolve the answer to its origin ASNs; 0 allocations per lookup (see BenchmarkLookup -benchmem).
+
+struct                 MB  bytes/event    p50 ns    p90 ns    p99 ns  p99.9 ns   mean ns     timed
+rr                   62.7         48.7     358.8     479.5     756.8    1467.3     388.3   1000000
+b0p                 145.3        112.7    1380.9    1673.4    3006.6    5966.1    1479.0   1000000
+b2b-k1000           104.6         81.1    2225.9    2584.1    3609.9    6969.8    2306.8   1000000
+b2b-k10000           82.2         63.8   14974.8   16822.0   23606.1   37632.9   15279.7   1000000
+b2b-k100000          73.3         56.9  152004.4  170941.3  240324.7  332387.0  154961.0    387200
+b2b-k1000000         67.3         52.2  666452.6  759261.3  870905.1  943160.2  681161.3     88128
+b2                  706.4        548.1     982.7    1335.9    1749.8    2623.8    1051.0   1000000
+b3daily              27.7         21.5     185.1     244.4     379.8     720.9     196.8   1000000
+
+notes:
+- rr: pre-final design (no parent links / peer counts yet)
+- b3daily: answers from the day's median-sized dump (CAIDA rule), not exact
+- set table (one copy inside every structure's MB): 0.7 MB
+- bart LPM table alone for the 1174133 prefixes (DDR-2 input; HeapAlloc delta of building only the LPM): 27.1 MB
+
+B2b frontier (memory vs latency) against rr (62.7 MB):
+  b2b-k1000           104.6 MB (1.67x rr)  p50    2225.9 ns (6.2x rr)  p99    3609.9 ns (4.8x rr)
+  b2b-k10000           82.2 MB (1.31x rr)  p50   14974.8 ns (41.7x rr)  p99   23606.1 ns (31.2x rr)
+  b2b-k100000          73.3 MB (1.17x rr)  p50  152004.4 ns (423.7x rr)  p99  240324.7 ns (317.5x rr)
+  b2b-k1000000         67.3 MB (1.07x rr)  p50  666452.6 ns (1857.5x rr)  p99  870905.1 ns (1150.7x rr)
+  memory-matching k: none. No B2b in the sweep uses rr's memory or less; the largest k keeps one checkpoint table plus the log, its floor, so no k reaches it.

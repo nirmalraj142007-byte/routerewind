@@ -40,3 +40,17 @@ the Phase 9R review (`results/FAIRNESS.md`):
   `results/day2-data.md` (`4522063`, 2026-12-01) had projected 28-day E at
   3,246,432, below its range. P1 is kept as written, but it must not be
   counted as a blind prediction.
+
+## Results 2026-12-07 (Phase 9, 1/3/7 days)
+
+Predictions above are unchanged. Every result is `local` (WSL2, i5-13450HX,
+`results/raw/machine.txt`), from the pinned window starting 2026-11-07.
+Evidence: `results/raw/bench/2026-12-07-*`. Tables are in
+`results/FAIRNESS.md`, under "Status after Phase 9 completion".
+
+| # | Outcome | Evidence |
+| --- | --- | --- |
+| P7 | **Held, narrowly.** B2 at 3 days: 1,374.7 MB against rr's 63.3 MB, **21.7×**, measured (the memory guard did not refuse). The Go benchmark gives the same ratio (1.281 GiB ÷ 60.40 MiB). rr is the pre-final design (no parent links / peer counts yet), which flatters rr's memory and so inflates this ratio. Estimate, not measured: blueprint §6 adds about 4 B per prefix and 1 B per event (+4.7 MB + 1.4 MB at 3 days), which would make rr about 69.4 MB and the ratio about 19.8×, **below 20×**. P7 is scored again on the final index. | `2026-12-07-latency-3d-pinned-run{1..5}-local.txt`, `2026-12-07-pinned-benchstat.txt` |
+| P6 | **Not testable yet.** No B2b k uses rr's memory or less: at k = 1M, B2b uses 1.09× rr's memory at 3 days and 1.12× at 7 days. At those points its p99 is 1,136× and 2,200× rr's. P6 is judged at 28 days. | same files, B2b frontier |
+
+P2, P3 and P8 are judged at 28 days or on 8 cores and are not scored here.

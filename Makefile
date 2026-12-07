@@ -73,13 +73,14 @@ stop-check:
 # Benchmarks (R46, blueprint §10). Inputs (Change streams, set tables, B3
 # snapshots and the saved query files, seed 42, 1M queries) live in
 # RR_BENCH_DIR (gitignored); benchprep writes a size once and keeps it.
-# BENCH_FROM is the first day of every size: the 2026-11-28 sample until the
-# pinned window can be fetched. No -race and no debug flags here; -v only
+# BENCH_FROM is the first day of every size: the pinned window's first day
+# (data/lock.json). The 2026-12-05/06 results used the 2026-11-28 sample,
+# taken before the pinned window was fetched. No -race and no debug flags here; -v only
 # so that skipped sizes and structures print their reason in the raw file.
 SIZES ?= 1,3,7
 COUNT ?= 10
 LABEL ?= first
-BENCH_FROM ?= 2026-11-28
+BENCH_FROM ?= 2026-11-07
 RR_BENCH_DIR ?= data/bench
 BENCH_DATE := $(shell date -u +%Y-%m-%d)
 SIZE ?= 1d

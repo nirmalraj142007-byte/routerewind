@@ -1,10 +1,16 @@
 local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.4 · GOMAXPROCS=16
 benchmark inputs in $RR_BENCH_DIR (gitignored), written by rrtool benchprep
 seed=42 · n=1000000 per mix · mixes: queries-<size>.bin = headline 70/20/10, queries-miss-<size>.bin = supplementary miss-heavy
-first day=2026-11-28 · peers=data/peers.json · collector=route-views2 · raw files pinned in data/lock.json
-regenerate: go run ./cmd/rrtool benchprep -sizes <N> -from 2026-11-28 -out <dir> -force
+first day=2026-11-07 · peers=data/peers.json · collector=route-views2 · raw files pinned in data/lock.json
+regenerate: go run ./cmd/rrtool benchprep -sizes <N> -from 2026-11-07 -out <dir> -force
 verify:     grep -E '^[0-9a-f]{64}  ' results/raw/bench/queries-sha256.txt | (cd <dir> && sha256sum -c)
 
-521ff253d8cc48c96548da9f9bb082e358df3af9d3766c25831da80dec8b378c  queries-1d.bin
-d7c18b547ead243174e2c77b4934d3cb2eb52dcc07f09b256b214980925175c1  queries-miss-1d.bin
-08fe5a261d592c813ef6968c5a1a04eb663afc46b5f7141410c46cb9b73b40b3  input-1d.gob
+05011f91cd460fff48b8acc5107449facade7a2a60f53bc67f694e86a8a825a9  queries-1d.bin
+600e633c36bd11a18290ca24785cc52f8abb0447897c60a131a128a4e3fdcc21  queries-3d.bin
+7ec8cfc5b9bb22fbb5e629188c6c923b27be75412a237d490a79d8ae033a75de  queries-7d.bin
+c8cc7d212b7d1ecb768e638ab9fc2e648e47861fa234e0143c37e66d4996b5cc  queries-miss-1d.bin
+1443a0f50d83ec667e6cec0c3918f37416ff780f8d30ee9c5133c7eefbe3b2ad  queries-miss-3d.bin
+16440981f43567dd4d328e1ed7ee51e73ed1ef7d2cb701a2aa72a2f43fcf9349  queries-miss-7d.bin
+570eea72714bb53401f21d0e90c7ff305d64843b52ff1a916c89aa2dc57205e1  input-1d.gob
+ad2c73dc4df312e008de088d4a1fd2445c58f103becf8d62d254508ed6c5eeef  input-3d.gob
+afa0fdbf36f13e11eb93551b2138e907cac0bd68b1a596065a9f172880938d87  input-7d.gob

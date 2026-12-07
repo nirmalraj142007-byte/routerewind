@@ -148,8 +148,9 @@ and B3 daily (`b3daily`).
 - **bart's own size:** 27.1 MB for the full prefix set of the 1-day input
   (1,174,133 prefixes): the HeapAlloc delta of building only the LPM table,
   measured with `metrics.MeasureBytes`. Measured on the 2026-11-28 sample.
-  The pinned 28-day window could not be downloaded yet, so 3, 7 and 28 days
-  are not measured.
+  On the pinned window (from 2026-11-07, measured 2026-12-07) it is 26.9 MB at
+  3 days (1,167,270 prefixes) and 27.3 MB at 7 days (1,183,956 prefixes).
+  28 days is not measured yet.
 - **Time-aware lookup p99**, by the median of five runs of
   `rrtool latency -size 1d -n 1000000` (headline mix, p99 of 64-lookup batch
   means). The runs were pinned with `taskset -c 0-11` and `GOMAXPROCS=12`,
@@ -177,5 +178,9 @@ and B3 daily (`b3daily`).
   p99 is > 5 µs.
 - **Decision: keep bart.** It uses 27.1 MB, against a limit of 150 MB, and
   the median p99 of the five pinned runs is 0.81 µs, against a limit of 5 µs.
+  The same five-run series on the pinned window (2026-12-07,
+  `…-latency-{3d,7d}-pinned-summary-local.txt`) gives a median p99 for rr of
+  1,004.6 ns at 3 days and 764.0 ns at 7 days, and for B0' of 3,471.6 ns and
+  2,974.4 ns. Both sizes stay within both limits.
   The decision is reopened if the final `-count=20` run at 28 days (R31)
   breaks either limit.

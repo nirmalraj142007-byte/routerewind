@@ -58,7 +58,7 @@ full rules are in `docs/design.md` under "Benchmark rules (Phase 9)".
 
 **Deviations:**
 
-- Only the 1-day size was measured. Benchmarks ran on the 2026-11-28 sample,
+- *(Superseded 2026-12-07, see "Status after Phase 9 completion".)* Only the 1-day size was measured. Benchmarks ran on the 2026-11-28 sample,
   and the files for 3 and 7 days are not downloaded, so those sizes are
   reported as skipped with the reason, not estimated.
 - The query files live in `$RR_BENCH_DIR` (gitignored) with the inputs, not in
@@ -67,6 +67,72 @@ full rules are in `docs/design.md` under "Benchmark rules (Phase 9)".
 - At k ≥ 100k, B2b is timed for fewer than 1M lookups (a 60 s cap per
   structure, with the count reported).
 - The circularity audit's "reviewed" mark still needs the outside reviewer.
+
+## Status after Phase 9 completion (2026-12-07)
+
+The pinned 28-day window is fetched (`data/lock.json`, 3063 files, `83632d3`;
+`make fetch-verify`: 3063/3063 OK). Every size now starts on the window's
+first day, **2026-11-07** (`BENCH_FROM`), so 1d was measured again on that
+day, and 3d and 7d were measured for the first time. Same rules, harness and
+machine as on 2026-12-05. The only change is the Makefile's `BENCH_FROM`. The
+first deviation above ("only the 1-day size was measured") no longer
+applies. The 2026-12-05/06 files stay committed and are from the 2026-11-28
+sample. Their query sums are in
+`results/raw/bench/queries-sha256-2026-11-28.txt`.
+
+| size | window | E (events) | P (prefixes) |
+| --- | --- | --- | --- |
+| 1d | 2026-11-07 | ≈ 1.20M † | not recorded |
+| 3d | 2026-11-07 .. 11-09 | 1,399,534 | 1,167,270 |
+| 7d | 2026-11-07 .. 11-13 | 1,729,694 | 1,183,956 |
+
+† 1d E is only approximate: rr's bytes ÷ bytes/event from the raw benchmark
+file (61.65 MB ÷ 51.26). Pinned latency runs, which print exact E and P, were
+done at 3d and 7d only.
+
+Evidence: `results/raw/bench/2026-12-07-pinned-local.txt` (raw, `-count=10`),
+`…-pinned-benchstat.txt`, and `…-latency-{3d,7d}-pinned-*-local.txt` (`make
+latency-pinned`: one warm-up, then 5 runs with `taskset -c 0-11`,
+`GOMAXPROCS=12`). All are `local`. The machine record differs from 2026-12-05
+in one line only: power was on mains (`online=1`), not on battery.
+
+**B2** (per-event copy-on-write, 1d and 3d only, R43). The memory guard did
+not refuse at either size, so both are measured, not extrapolated. At 7d it
+is not run, by rule.
+
+| size | B2 MB | rr MB | B2 / rr | B2 p99 (median of 5) | rr p99 (median of 5) |
+| --- | --- | --- | --- | --- | --- |
+| 1d | 227.9 MiB (benchstat) | 58.79 MiB | 3.9× | — | — |
+| 3d | 1,374.7 MB | 63.3 MB | **21.7×** | 2,885.5 ns | 1,004.6 ns |
+
+Both measurements give the same 3d ratio: the Go benchmark (1.281 GiB ÷
+60.40 MiB) and `rrtool latency` (all 5 runs identical). On 2026-11-28, B2
+held 673.7 MiB at 1d. B2's size depends on how many distinct seconds hold
+events, so a different first day changes it a lot.
+
+**B2b frontier** (memory vs latency). Memory is the same in every run, and
+p99 is the median of the 5 pinned runs:
+
+| size | k | MB | × rr MB | p99 ns | × rr p99 |
+| --- | --- | --- | --- | --- | --- |
+| 3d | 1k | 164.4 | 2.60 | 5,763.7 | 5.7 |
+| 3d | 10k | 103.0 | 1.63 | 29,079.6 | 28.9 |
+| 3d | 100k | 80.9 | 1.28 | 277,546.2 | 276 |
+| 3d | 1M | 69.0 | 1.09 | 1,140,749.9 | 1,136 |
+| 7d | 1k | 307.3 | 4.61 | 5,678.8 | 7.4 |
+| 7d | 10k | 160.5 | 2.41 | 27,789.7 | 36.4 |
+| 7d | 100k | 108.1 | 1.62 | 240,613.4 | 315 |
+| 7d | 1M | 74.5 | 1.12 | 1,681,106.2 | 2,200 |
+
+k = 100k and 1M were timed for fewer than 1M lookups (60 s cap; counts in
+each file). **Memory-matching k: none at any size.** Even k = 1M, with one
+checkpoint table plus the log, stays above rr (1.09× at 3d, 1.12× at 7d). So
+P6 still has no qualifying point. Small k grows fastest with the window
+(k = 1k: 2.60× rr at 3d, 4.61× at 7d), because the checkpoint count grows with
+E.
+
+Caveats as before: WSL2, local only, and rr is a pre-final design (no parent
+links / peer counts yet).
 
 ## Checklist
 

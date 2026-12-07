@@ -1,0 +1,10 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.4 · GOMAXPROCS=16
+benchmark inputs in $RR_BENCH_DIR (gitignored), written by rrtool benchprep
+seed=42 · n=1000000 per mix · mixes: queries-<size>.bin = headline 70/20/10, queries-miss-<size>.bin = supplementary miss-heavy
+first day=2026-11-28 · peers=data/peers.json · collector=route-views2 · raw files pinned in data/lock.json
+regenerate: go run ./cmd/rrtool benchprep -sizes <N> -from 2026-11-28 -out <dir> -force
+verify:     grep -E '^[0-9a-f]{64}  ' results/raw/bench/queries-sha256.txt | (cd <dir> && sha256sum -c)
+
+521ff253d8cc48c96548da9f9bb082e358df3af9d3766c25831da80dec8b378c  queries-1d.bin
+d7c18b547ead243174e2c77b4934d3cb2eb52dcc07f09b256b214980925175c1  queries-miss-1d.bin
+08fe5a261d592c813ef6968c5a1a04eb663afc46b5f7141410c46cb9b73b40b3  input-1d.gob

@@ -1,5 +1,5 @@
 local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.4 · GOMAXPROCS=16
-recorded:    2026-12-05T16:44:08Z
+recorded:    2026-12-07T12:02:43Z
 cpu:         13th Gen Intel(R) Core(TM) i5-13450HX
 cpus:        16 logical (runtime.NumCPU)
 ram:         8161751040 bytes (7.6 GiB, /proc/meminfo MemTotal)
@@ -9,6 +9,6 @@ go:          go1.27.4 linux/amd64
 gomaxprocs:  16
 gomemlimit:  unset
 governor:    unavailable (no cpufreq in this kernel; under WSL2 the Windows power plan governs)
-power:       mains online=0, battery status=Discharging
+power:       mains online=1, battery status=Charging
 virtualised: yes: WSL2 (Hyper-V guest); timings include the VM
 bench flags: go test -v -run=^$ -bench=. -benchmem -count=N -timeout 0 ./bench (no -race, no debug flags)

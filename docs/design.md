@@ -70,6 +70,33 @@ Two properties of the files limit how exact this can be:
   midnight. Records stamped just after an init dump can so be in the preceding
   file, which rule 3 does not read; the next resync repairs what they changed.
 
+### In ingest runs (Phase 11)
+
+`cmd/ingest` (internal/ingest) must give the same bytes whether days 1..k+1
+are built at once or day k+1 is added to the saved state of days 1..k (R10).
+A run stops after a file, never inside one, so there the file is the unit:
+
+- Rules 1-3 hold: the init dump is the first at or after `from`; files start
+  at or after it.
+- Rule 4 holds for the index, not for the reducer: every record of an applied
+  file updates the reducer state, also one stamped at or after `to` (the
+  00:00:17 spill above), because the cursor moves past the file and the record
+  would never be read again. The segment's window ends at `to` exactly, and no
+  event stamped at or after it is written into it: the Changes such records
+  cause are kept in the state object as pending (state version 2) and are the
+  first events the next generation indexes (`TestLateRecordsWaitForNextGeneration`;
+  `ingest` asserts it before every publish).
+- A dump is applied between files: after every update file that starts before
+  it, before the one that starts at its time. Spilled records of the previous
+  file so precede it even when stamped after its nominal time.
+- The second is sealed at every file boundary: a record stamped at or before
+  the last second of the previous file goes to the second after it, instead of
+  joining a second that may already be in a published generation
+  (`Reducer.Seal`).
+- Retention: the published window starts at the cutoff max(window start,
+  `to` - window days); each prefix keeps its last earlier state as an event at
+  the cutoff (`index.Merge`).
+
 ## Same-second rule
 
 Timestamps are whole seconds, so several changes of one prefix may share one.

@@ -5,16 +5,17 @@ package segment
 //
 // Layout (little-endian, packed):
 //
-//	header        36 bytes
+//	header        40 bytes
 //	  magic       [4]byte "RRST"
-//	  version     uint16      1
+//	  version     uint16      2
 //	  gen         uint64      the generation the state belongs to
 //	  peers       uint32
 //	  prefixes    uint32
 //	  sets        uint32      the empty set included
 //	  asns        uint32
 //	  cursorLen   uint32      bytes of the cursor's file name
-//	  sections    uint16      9
+//	  pending     uint32      pending Changes
+//	  sections    uint16      10
 //	section table 22 bytes per section, as in a segment
 //	sections, zero-padded to start on 8-byte boundaries
 //	  peers       24 bytes per peer: address [16]byte (IPv4 in the first 4),
@@ -28,6 +29,11 @@ package segment
 //	  set_off     uint32 per set, plus one: set s is set_asns[set_off[s]:set_off[s+1]]
 //	  set_asns    uint32 per ASN
 //	  cursor      time int64, then the file name (cursorLen bytes)
+//	  pending     16 bytes per pending Change, in order: T uint32, prefix
+//	              (reducer id) uint32, set uint32, peers_seen uint8, 3 zero bytes
+//
+// Version 2 added pending: Changes stamped at or after the published window's
+// end, which the next generation indexes (version 1 is not loaded).
 //
 // LoadState checks the file: checksums, lengths against the header and the
 // size before anything is allocated, canonical prefixes and addresses, peer_up
@@ -46,23 +52,28 @@ import (
 )
 
 // StateVersion is the state format version written, and the only one loaded.
-const StateVersion uint16 = 1
+const StateVersion uint16 = 2
 
 // MaxCursorFile bounds the cursor's file name.
 const MaxCursorFile = 4096
 
+// MaxPending bounds the pending Changes: those of the records that run past
+// a window's end, a few seconds of one file.
+const MaxPending = 1 << 24
+
 const (
 	stateMagic      = "RRST"
-	stateHeaderSize = 4 + 2 + 8 + 5*4 + 2
-	stateSections   = 9
+	stateHeaderSize = 4 + 2 + 8 + 6*4 + 2
+	stateSections   = 10
+	pendingRecord   = 16
 	peerRecord      = 24
 	prefixRecord    = 18
 )
 
 type stateHeader struct {
-	gen                                    uint64
-	peers, prefixes, sets, asns, cursorLen uint32
-	sectionCount                           uint16
+	gen                                             uint64
+	peers, prefixes, sets, asns, cursorLen, pending uint32
+	sectionCount                                    uint16
 }
 
 // lengths returns the sections of a state with h's counts, in file order.
@@ -78,6 +89,7 @@ func (h *stateHeader) lengths() [stateSections]Section {
 		{Kind: KindStateSetOff, Length: (uint64(h.sets) + 1) * 4},
 		{Kind: KindStateSetASNs, Length: uint64(h.asns) * 4},
 		{Kind: KindStateCursor, Length: 8 + uint64(h.cursorLen)},
+		{Kind: KindStatePending, Length: uint64(h.pending) * pendingRecord},
 	}
 }
 
@@ -91,6 +103,8 @@ func (h *stateHeader) checkCounts() error {
 		return fmt.Errorf("%w: %d sets", ErrBounds, h.sets)
 	case h.cursorLen > MaxCursorFile:
 		return fmt.Errorf("%w: cursor file name of %d bytes, at most %d", ErrBounds, h.cursorLen, MaxCursorFile)
+	case h.pending > MaxPending:
+		return fmt.Errorf("%w: %d pending changes, at most %d", ErrBounds, h.pending, MaxPending)
 	}
 	return nil
 }
@@ -100,7 +114,7 @@ func appendStateHeader(b []byte, h *stateHeader) []byte {
 	b = append(b, stateMagic...)
 	b = le.AppendUint16(b, StateVersion)
 	b = le.AppendUint64(b, h.gen)
-	for _, v := range [...]uint32{h.peers, h.prefixes, h.sets, h.asns, h.cursorLen} {
+	for _, v := range [...]uint32{h.peers, h.prefixes, h.sets, h.asns, h.cursorLen, h.pending} {
 		b = le.AppendUint32(b, v)
 	}
 	return le.AppendUint16(b, h.sectionCount)
@@ -121,7 +135,8 @@ func parseStateHeader(b []byte) (stateHeader, error) {
 		sets:         le.Uint32(b[22:]),
 		asns:         le.Uint32(b[26:]),
 		cursorLen:    le.Uint32(b[30:]),
-		sectionCount: le.Uint16(b[34:]),
+		pending:      le.Uint32(b[34:]),
+		sectionCount: le.Uint16(b[38:]),
 	}, nil
 }
 
@@ -138,7 +153,7 @@ func WriteState(w io.Writer, st *reduce.State, gen uint64) (sum [32]byte, size i
 			ErrBounds, np, len(st.PeerUp), len(st.Origin), n, len(st.CurSet), len(st.CurPeers))
 	case len(st.Sets) == 0 || uint64(len(st.Sets)) >= math.MaxUint32: //nolint:gosec // a length
 		return sum, 0, fmt.Errorf("%w: %d sets", ErrBounds, len(st.Sets))
-	case uint64(n) > MaxPrefixes || np > reduce.MaxPeers || len(st.CursorFile) > MaxCursorFile:
+	case uint64(n) > MaxPrefixes || np > reduce.MaxPeers || len(st.CursorFile) > MaxCursorFile || len(st.Pending) > MaxPending:
 		return sum, 0, fmt.Errorf("%w: %d prefixes, %d peers, cursor file name of %d bytes", ErrBounds, n, np, len(st.CursorFile))
 	}
 	h := stateHeader{
@@ -147,6 +162,7 @@ func WriteState(w io.Writer, st *reduce.State, gen uint64) (sum [32]byte, size i
 		prefixes:     uint32(n),                  //nolint:gosec // checked above
 		sets:         uint32(len(st.Sets)),       //nolint:gosec // checked above
 		cursorLen:    uint32(len(st.CursorFile)), //nolint:gosec // checked above
+		pending:      uint32(len(st.Pending)),    //nolint:gosec // checked above
 		sectionCount: stateSections,
 	}
 
@@ -213,9 +229,14 @@ func WriteState(w io.Writer, st *reduce.State, gen uint64) (sum [32]byte, size i
 	cursor := binary.LittleEndian.AppendUint64(make([]byte, 0, 8+len(st.CursorFile)), uint64(st.CursorTime)) //nolint:gosec // bit pattern
 	cursor = append(cursor, st.CursorFile...)
 
+	pending, err := pendingBytes(st)
+	if err != nil {
+		return sum, 0, err
+	}
+
 	data := [stateSections][]byte{
 		peers, up, prefixes, bytesOf(origin), bytesOf(st.CurSet), bytesOf(st.CurPeers),
-		bytesOf(setOff), bytesOf(asns), cursor,
+		bytesOf(setOff), bytesOf(asns), cursor, pending,
 	}
 	table := h.lengths()
 	head := appendStateHeader(make([]byte, 0, stateHeaderSize+stateSections*entrySize), &h)
@@ -269,6 +290,7 @@ func LoadState(ctx context.Context, src io.ReaderAt, size int64) (*reduce.State,
 	setOff := readSection[uint32](&r, KindStateSetOff, uint64(h.sets)+1)
 	asns := readSection[uint32](&r, KindStateSetASNs, uint64(h.asns))
 	cursor := readSection[uint8](&r, KindStateCursor, 8+uint64(h.cursorLen))
+	pending := readSection[uint8](&r, KindStatePending, uint64(h.pending)*pendingRecord)
 	if r.err != nil {
 		return nil, r.err
 	}
@@ -347,5 +369,53 @@ func LoadState(ctx context.Context, src io.ReaderAt, size int64) (*reduce.State,
 		lo, hi := setOff[s], setOff[s+1]
 		st.Sets[s] = asns[lo:hi:hi]
 	}
+	if st.Pending, err = parsePending(pending, st); err != nil {
+		return nil, err
+	}
 	return st, nil
+}
+
+// pendingBytes encodes st.Pending, each prefix by its reducer id.
+func pendingBytes(st *reduce.State) ([]byte, error) {
+	if len(st.Pending) == 0 {
+		return nil, nil
+	}
+	ids := make(map[netip.Prefix]uint32, len(st.Prefixes))
+	for id, p := range st.Prefixes {
+		ids[p] = uint32(id) //nolint:gosec // at most MaxPrefixes
+	}
+	le := binary.LittleEndian
+	b := make([]byte, 0, len(st.Pending)*pendingRecord)
+	for i, c := range st.Pending {
+		id, ok := ids[c.Prefix]
+		if !ok || int(c.Set) >= len(st.Sets) {
+			return nil, fmt.Errorf("%w: pending change %d: prefix %v, set %d of %d", ErrBounds, i, c.Prefix, c.Set, len(st.Sets))
+		}
+		b = le.AppendUint32(b, c.T)
+		b = le.AppendUint32(b, id)
+		b = le.AppendUint32(b, c.Set)
+		b = append(b, c.PeersSeen, 0, 0, 0)
+	}
+	return b, nil
+}
+
+// parsePending decodes the pending section against st's prefixes and sets.
+func parsePending(b []byte, st *reduce.State) ([]reduce.Change, error) {
+	if len(b) == 0 {
+		return nil, nil
+	}
+	le := binary.LittleEndian
+	out := make([]reduce.Change, len(b)/pendingRecord)
+	for i := range out {
+		rec := b[i*pendingRecord : (i+1)*pendingRecord]
+		id, set := le.Uint32(rec[4:]), le.Uint32(rec[8:])
+		switch {
+		case uint64(id) >= uint64(len(st.Prefixes)) || uint64(set) >= uint64(len(st.Sets)):
+			return nil, fmt.Errorf("%w: pending change %d: prefix %d of %d, set %d of %d", ErrBounds, i, id, len(st.Prefixes), set, len(st.Sets))
+		case rec[13]|rec[14]|rec[15] != 0:
+			return nil, fmt.Errorf("%w: pending change %d: padding is not zero", ErrBounds, i)
+		}
+		out[i] = reduce.Change{T: le.Uint32(rec), Prefix: st.Prefixes[id], Set: set, PeersSeen: rec[12]}
+	}
+	return out, nil
 }

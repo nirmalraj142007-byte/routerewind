@@ -1,4 +1,4 @@
-.PHONY: web build test up down check vuln fuzz-short bench latency-pinned fetch fetch-incident fetch-day2 fetch-pinned fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
+.PHONY: web build test test-real up down check vuln fuzz-short bench latency-pinned fetch fetch-incident fetch-day2 fetch-pinned fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
 
 web:
 	cd web && npm ci && npm run build
@@ -8,6 +8,12 @@ build: web
 
 test:
 	go test -race ./...
+
+# Incremental equals full on the pinned days 1-2 of data/raw (R10): decodes
+# four days of updates, about 25 minutes locally. No -race: the race detector
+# adds hours and memory and finds nothing go test -race ./... does not.
+test-real:
+	RR_REAL_DATA=1 go test -count=1 -timeout 2h -run 'TestIncrementalEqualsFull_Real' -v ./internal/ingest
 
 up:
 	mkdir -p data/store

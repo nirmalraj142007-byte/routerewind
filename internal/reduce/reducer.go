@@ -3,6 +3,7 @@ package reduce
 import (
 	"errors"
 	"fmt"
+	"math"
 	"net/netip"
 	"slices"
 
@@ -46,6 +47,7 @@ type Reducer struct {
 	curPeers []uint8    // [prefixID] peers_seen snapshot at last origin-set change
 
 	now       uint32   // current second
+	sealed    bool     // now is sealed: a later record stamped at or before it belongs to now+1
 	emitSet   []uint32 // [prefixID] set id as of the last emitted Change
 	emitPeers []uint8  // [prefixID] peers_seen as of the last emitted Change
 	held      []uint32 // prefix ids whose set changed in the current second
@@ -144,13 +146,28 @@ func (r *Reducer) ApplyState(s mrt.StateChange) {
 }
 
 // advance moves to second t, emitting what earlier seconds still hold. A t in
-// the past leaves the current second unchanged.
+// the past leaves the current second unchanged, unless it is sealed: then the
+// record belongs to the next second.
 func (r *Reducer) advance(t uint32) {
+	if r.sealed && t <= r.now && r.now < math.MaxUint32 {
+		t = r.now + 1
+	}
 	if t <= r.now {
 		return
 	}
 	r.Flush()
 	r.now = t
+	r.sealed = false
+}
+
+// Seal flushes the current second and closes it: a record that follows,
+// stamped at or before it, is taken as stamped one second later instead of
+// joining it. Ingest seals at every input file boundary, and Snapshot seals,
+// so a run that stops after a file and one that goes on through the next
+// file emit the same Changes (incremental equals full, R10).
+func (r *Reducer) Seal() {
+	r.Flush()
+	r.sealed = true
 }
 
 // Flush emits the Changes held for the current second, in ascending prefix-id

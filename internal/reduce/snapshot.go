@@ -27,13 +27,20 @@ type State struct {
 	// (the last input file applied); Snapshot leaves it empty.
 	CursorFile string
 	CursorTime int64
+
+	// Pending are Changes already emitted but stamped at or after the end of
+	// the window the caller published (records of a file that run past its
+	// end): the next run indexes them first, in this order. Snapshot leaves
+	// it empty and Restore ignores it; ingest fills and reads it.
+	Pending []Change
 }
 
-// Snapshot flushes the current second, then returns a copy of the state. Like
-// Flush, it ends the second: records stamped at or before CursorTime must not
-// follow it. The copy shares nothing with the Reducer.
+// Snapshot seals the current second (see Seal), then returns a copy of the
+// state: records that follow, stamped at or before CursorTime, belong to the
+// second after it, in this Reducer and in one restored from the copy alike.
+// The copy shares nothing with the Reducer.
 func (r *Reducer) Snapshot() *State {
-	r.Flush()
+	r.Seal()
 	n := len(r.prefixes)
 	st := &State{
 		Peers:      make([]mrt.PeerKey, len(r.origins)),
@@ -110,6 +117,7 @@ func Restore(st *State, emit func(Change)) (*Reducer, *Interner, error) {
 	r.emitPeers = slices.Clone(st.CurPeers)
 	r.isHeld = make([]bool, n)
 	r.now = uint32(st.CursorTime) //nolint:gosec // checked by checkState
+	r.sealed = true               // Snapshot sealed it
 
 	// Every CurSet is the union of the peers' origins.
 	for id := range uint32(n) { //nolint:gosec // checked against MaxUint32

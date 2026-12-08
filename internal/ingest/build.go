@@ -1,0 +1,558 @@
+package ingest
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"hash/crc32"
+	"io"
+	"log/slog"
+	"time"
+
+	"github.com/nirmalraj142007-byte/routerewind/internal/index"
+	"github.com/nirmalraj142007-byte/routerewind/internal/manifest"
+	"github.com/nirmalraj142007-byte/routerewind/internal/mrt"
+	"github.com/nirmalraj142007-byte/routerewind/internal/reduce"
+	"github.com/nirmalraj142007-byte/routerewind/internal/segment"
+	"github.com/nirmalraj142007-byte/routerewind/internal/store"
+)
+
+// Config is what every run needs besides its inputs.
+type Config struct {
+	Env, Collector string
+	Peers          []mrt.PeerKey
+	WindowDays     int
+	CodeVersion    string // git SHA, hex; recorded in the manifest and the segment header
+
+	// Now stamps the manifest's audit times (created_at, updated_at); nil is
+	// time.Now. No other output depends on the clock.
+	Now func() time.Time
+	// Log, when nil, is slog.Default().
+	Log *slog.Logger
+}
+
+func (c *Config) now() time.Time {
+	if c.Now != nil {
+		return c.Now().UTC()
+	}
+	return time.Now().UTC()
+}
+
+func (c *Config) log() *slog.Logger {
+	if c.Log != nil {
+		return c.Log
+	}
+	return slog.Default()
+}
+
+func (c *Config) window() time.Duration { return time.Duration(c.WindowDays) * 24 * time.Hour }
+
+// Result is what a run did.
+type Result struct {
+	Gen              uint64        `json:"gen"`
+	ChangesIndexed   int64         `json:"changes_indexed"`   // events in the published index
+	UpdatesProcessed int64         `json:"updates_processed"` // listed peers' announcements and withdrawals this run applied
+	BytesWritten     int64         `json:"bytes_written"`     // segment + state + manifest
+	Duration         time.Duration `json:"duration_ns"`
+	LostRace         bool          `json:"lost_race"` // another run committed first; nothing published
+	Files            int           `json:"files"`     // input files applied
+	Segment          string        `json:"segment,omitempty"`
+	State            string        `json:"state,omitempty"`
+}
+
+// ErrManifestExists is returned (wrapped) by Full on a store that already has
+// a manifest: the next generation is Incremental's.
+var ErrManifestExists = errors.New("manifest exists; run incremental")
+
+// castagnoli is the CRC-32C table of the manifest's object checksums.
+var castagnoli = crc32.MakeTable(crc32.Castagnoli)
+
+// Full builds generation 1 from nothing over [from, to) (blueprint §6 step 1):
+// the reducer starts from the first table dump at or after from (R11), applies
+// the update files from that dump on and resyncs at every later dump, then the
+// index is built, cut to the retention window, written with its reducer state
+// and committed with the manifest at object generation 0.
+func Full(ctx context.Context, cfg Config, src Source, st store.Store, from, to time.Time) (Result, error) {
+	began := time.Now()
+	if err := checkConfig(cfg); err != nil {
+		return Result{}, err
+	}
+	// Refuse a store that is already initialised before doing any work; two
+	// Full runs racing on an empty one are settled by the commit (LostRace).
+	if _, objGen, err := manifest.Read(ctx, st, manifest.Name(cfg.Env)); err != nil {
+		return Result{}, fmt.Errorf("ingest: full: %w", err)
+	} else if objGen != 0 {
+		return Result{}, fmt.Errorf("ingest: full: %w", ErrManifestExists)
+	}
+	listed, err := src.Files(ctx, from.Add(-time.Nanosecond), to)
+	if err != nil {
+		return Result{}, err
+	}
+	var ribTimes, updTimes []time.Time
+	for _, f := range listed {
+		if f.Kind == KindRIB {
+			ribTimes = append(ribTimes, f.Start)
+		} else {
+			updTimes = append(updTimes, f.Start)
+		}
+	}
+	initDump, _, err := reduce.Window(from, to, ribTimes, updTimes)
+	if err != nil {
+		return Result{}, fmt.Errorf("ingest: full: %w", err)
+	}
+	var files []FileRef
+	for _, f := range listed {
+		if !f.Start.Before(initDump) {
+			files = append(files, f)
+		}
+	}
+	// files[0] is the dump at initDump: a dump sorts before updates of its time.
+
+	r := &run{cfg: &cfg}
+	in := reduce.NewInterner()
+	red, err := reduce.New(cfg.Peers, in, r.collect)
+	if err != nil {
+		return Result{}, fmt.Errorf("ingest: full: %w", err)
+	}
+	r.red = red
+	if err := r.apply(ctx, src, files, true); err != nil {
+		return Result{}, err
+	}
+	state := r.finish(files)
+
+	base := initDump.Unix()
+	// The window ends at to. Changes stamped at or after it (records of the
+	// last files that run past to) wait in the state for the next generation.
+	end := to.Unix()
+	var now []reduce.Change
+	now, state.Pending = splitAt(r.changes, end)
+	ix, err := index.Build(base, end, now, state.Sets)
+	if err != nil {
+		return Result{}, fmt.Errorf("ingest: full: %w", err)
+	}
+	if cutoff := max(base, to.Add(-cfg.window()).Unix()); cutoff > base {
+		if ix, err = index.Merge(ix, nil, state.Sets, cutoff, end); err != nil {
+			return Result{}, fmt.Errorf("ingest: full: %w", err)
+		}
+	}
+	ix.Gen = 1
+	res, err := publish(ctx, &cfg, st, ix, state, r, manifest.Manifest{}, 0)
+	res.Duration, res.Files = time.Since(began), len(files)
+	return res, err
+}
+
+// Incremental adds the input files after the manifest's cursor, up to upTo,
+// to the current generation N-1 (blueprint §6 step 2): it loads segment N-1
+// and state N-1 (checksums verified), restores the reducer, applies the files
+// (resyncing at table dumps), merges with the cutoff upTo - WindowDays, writes
+// segment N and state N under new names and commits the manifest at the
+// object generation it read. A lost race returns LostRace and no error, and
+// publishes nothing. After a commit, the generations the manifest no longer
+// names (older than N-2) are deleted.
+func Incremental(ctx context.Context, cfg Config, src Source, st store.Store, upTo time.Time) (Result, error) {
+	began := time.Now()
+	if err := checkConfig(cfg); err != nil {
+		return Result{}, err
+	}
+	name := manifest.Name(cfg.Env)
+	m, objGen, err := manifest.Read(ctx, st, name)
+	if err != nil {
+		return Result{}, fmt.Errorf("ingest: incremental: %w", err)
+	}
+	if objGen == 0 {
+		return Result{}, fmt.Errorf("ingest: incremental: no manifest at %s: run a full build first", name)
+	}
+	cur := m.Current
+	old, err := loadSegment(ctx, st, cur)
+	if err != nil {
+		return Result{}, err
+	}
+	saved, err := loadState(ctx, st, cur)
+	if err != nil {
+		return Result{}, err
+	}
+	if saved.CursorFile != m.InputCursor.File {
+		return Result{}, fmt.Errorf("ingest: incremental: state cursor %q, manifest cursor %q", saved.CursorFile, m.InputCursor.File)
+	}
+
+	r := &run{cfg: &cfg}
+	red, _, err := reduce.Restore(saved, r.collect)
+	if err != nil {
+		return Result{}, fmt.Errorf("ingest: incremental: restore state %s: %w", cur.State, err)
+	}
+	r.red = red
+	files, err := src.Files(ctx, m.InputCursor.Time, upTo)
+	if err != nil {
+		return Result{}, err
+	}
+	if err := r.apply(ctx, src, files, false); err != nil {
+		return Result{}, err
+	}
+	state := r.finish(files)
+	if len(files) == 0 {
+		state.CursorFile = saved.CursorFile
+	}
+
+	cutoff := max(old.Base, upTo.Add(-cfg.window()).Unix())
+	end := upTo.Unix()
+	if end <= old.End {
+		return Result{}, fmt.Errorf("ingest: incremental: -upto %s is not after the current window's end %s",
+			upTo.UTC().Format(time.RFC3339), time.Unix(old.End, 0).UTC().Format(time.RFC3339))
+	}
+	// The previous run's pending Changes come first: they were emitted before
+	// anything this run applied.
+	var now []reduce.Change
+	now, state.Pending = splitAt(append(saved.Pending, r.changes...), end)
+	ix, err := index.Merge(old, now, state.Sets, cutoff, end)
+	if err != nil {
+		return Result{}, fmt.Errorf("ingest: incremental: %w", err)
+	}
+	ix.Gen = cur.Gen + 1
+	if len(files) == 0 {
+		r.cursor = m.InputCursor
+	}
+	res, err := publish(ctx, &cfg, st, ix, state, r, m, objGen)
+	res.Duration, res.Files = time.Since(began), len(files)
+	if err != nil || res.LostRace {
+		return res, err
+	}
+
+	// Generations older than N-2 are no longer named: delete them. Orphans
+	// of crashed runs are the lifecycle rule's (and Phase 15's) business.
+	if len(m.Previous) == manifest.MaxPrevious {
+		gone := m.Previous[manifest.MaxPrevious-1]
+		for _, obj := range []string{gone.Segment, gone.State} {
+			if err := st.Delete(ctx, obj); err != nil && !errors.Is(err, store.ErrNotFound) {
+				cfg.log().Warn("delete old generation", "gen", gone.Gen, "object", obj, "err", err)
+			}
+		}
+	}
+	return res, nil
+}
+
+func checkConfig(cfg Config) error {
+	switch {
+	case cfg.Env == "":
+		return errors.New("ingest: no environment")
+	case cfg.WindowDays <= 0:
+		return fmt.Errorf("ingest: window of %d days", cfg.WindowDays)
+	case len(cfg.Peers) == 0:
+		return errors.New("ingest: no peers")
+	}
+	return nil
+}
+
+// run is one ingest run's reducer and what it collected.
+type run struct {
+	cfg     *Config
+	red     *reduce.Reducer
+	peerSet map[mrt.PeerKey]bool
+	changes []reduce.Change
+	updates int64
+	cursor  manifest.Cursor
+}
+
+func (r *run) collect(c reduce.Change) { r.changes = append(r.changes, c) }
+
+// apply feeds files to the reducer in order, one at a time, each record
+// reduced as it is decoded. A table dump initialises the reducer when init is
+// set and it is the first file, and resyncs it otherwise; a dump that does not
+// decode completely is skipped (logged), as applying part of it would
+// withdraw what is missing. The second is sealed at every file boundary, so
+// where a run stops does not change the Changes (incremental equals full).
+//
+// Sequential for now; the concurrent decode pipeline (R18) replaces the loop
+// in Phase 14 behind the same reorder-by-file contract.
+func (r *run) apply(ctx context.Context, src Source, files []FileRef, init bool) error {
+	r.peerSet = make(map[mrt.PeerKey]bool, len(r.cfg.Peers))
+	for _, p := range r.cfg.Peers {
+		r.peerSet[p] = true
+	}
+	for i, f := range files {
+		if err := ctx.Err(); err != nil {
+			return fmt.Errorf("ingest: %w", err)
+		}
+		var err error
+		if f.Kind == KindRIB {
+			err = r.dump(ctx, src, f, init && i == 0)
+		} else {
+			err = r.updateFile(ctx, src, f)
+		}
+		if err != nil {
+			return err
+		}
+		r.red.Seal()
+	}
+	return nil
+}
+
+func (r *run) dump(ctx context.Context, src Source, f FileRef, isInit bool) error {
+	t := uint32(f.Start.Unix()) //nolint:gosec // MRT time range
+	dump := func(yield func(mrt.RIBEntry) error) error {
+		rc, err := src.Open(ctx, f)
+		if err != nil {
+			return err
+		}
+		defer func() { _ = rc.Close() }() // read-only
+		s, err := mrt.ReadRIB(ctx, rc, yield)
+		switch {
+		case err != nil:
+			return err
+		case s.Errors > 0:
+			return fmt.Errorf("%d records failed to decode", s.Errors)
+		case s.RIBEntries == 0:
+			return errors.New("no RIB entries")
+		}
+		return nil
+	}
+	if isInit {
+		if err := r.red.InitFromRIB(t, dump); err != nil {
+			return fmt.Errorf("ingest: init dump %s: %w", f.Name, err)
+		}
+		return nil
+	}
+	drift, err := r.red.Resync(t, dump)
+	if err != nil {
+		if ctx.Err() != nil {
+			return fmt.Errorf("ingest: %w", ctx.Err())
+		}
+		r.cfg.log().Warn("dump skipped", "file", f.Name, "err", err)
+		return nil
+	}
+	r.cfg.log().Info("resync", "dump", f.Name, "agreement", drift.Agreement())
+	return nil
+}
+
+func (r *run) updateFile(ctx context.Context, src Source, f FileRef) error {
+	rc, err := src.Open(ctx, f)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = rc.Close() }() // read-only
+	s, err := mrt.ReadUpdates(ctx, rc,
+		func(u mrt.Update) error {
+			if r.peerSet[u.Peer] {
+				r.updates++
+				r.red.ApplyUpdate(u)
+			}
+			return nil
+		},
+		func(s mrt.StateChange) error {
+			if r.peerSet[s.Peer] {
+				r.red.ApplyState(s)
+			}
+			return nil
+		})
+	switch {
+	case ctx.Err() != nil:
+		return fmt.Errorf("ingest: %w", ctx.Err())
+	case errors.Is(err, mrt.ErrTruncated):
+		r.cfg.log().Warn("truncated update file", "file", f.Name, "err", err)
+	case err != nil:
+		return fmt.Errorf("ingest: %s: %w", f.Name, err)
+	}
+	if s.Errors > 0 {
+		r.cfg.log().Warn("update records failed to decode", "file", f.Name, "errors", s.Errors)
+	}
+	return nil
+}
+
+// finish snapshots the reducer (sealing the last second) and records the
+// cursor: the last file applied.
+func (r *run) finish(files []FileRef) *reduce.State {
+	state := r.red.Snapshot()
+	if len(files) > 0 {
+		last := files[len(files)-1]
+		state.CursorFile = last.Name
+		r.cursor = manifest.Cursor{File: last.Name, Time: last.Start.UTC()}
+	}
+	return state
+}
+
+// publish writes the segment and the state of ix under unique names, then
+// commits the manifest naming them at object generation objGen. A rerun that
+// finds its objects already there (a crash after they were written) checks
+// that they hold the same bytes and goes on: rebuilds are deterministic, so
+// they do.
+func publish(ctx context.Context, cfg *Config, st store.Store, ix *index.Index, state *reduce.State, r *run, prev manifest.Manifest, objGen int64) (Result, error) {
+	res := Result{Gen: ix.Gen, ChangesIndexed: int64(len(ix.Ev)), UpdatesProcessed: r.updates}
+	if err := checkEnd(ix, state.Pending); err != nil {
+		return res, err
+	}
+
+	var code [20]byte
+	if b, err := hex.DecodeString(cfg.CodeVersion); err == nil && len(b) == len(code) {
+		copy(code[:], b)
+	}
+	var seg bytes.Buffer
+	segSum, _, err := segment.Write(&seg, ix, segment.Meta{Gen: ix.Gen, CodeVersion: code})
+	if err != nil {
+		return res, fmt.Errorf("ingest: write segment: %w", err)
+	}
+	var stb bytes.Buffer
+	stSum, _, err := segment.WriteState(&stb, state, ix.Gen)
+	if err != nil {
+		return res, fmt.Errorf("ingest: write state: %w", err)
+	}
+	res.Segment = manifest.SegmentName(cfg.Env, ix.Gen, segSum)
+	res.State = manifest.StateName(cfg.Env, ix.Gen, stSum)
+	for _, o := range []struct {
+		name string
+		b    []byte
+	}{{res.Segment, seg.Bytes()}, {res.State, stb.Bytes()}} {
+		if err := createOnce(ctx, st, o.name, o.b); err != nil {
+			return res, err
+		}
+		res.BytesWritten += int64(len(o.b))
+	}
+
+	now := cfg.now()
+	ref := manifest.GenRef{
+		Gen:              ix.Gen,
+		Segment:          res.Segment,
+		SegmentCRC:       crc32.Checksum(seg.Bytes(), castagnoli),
+		State:            res.State,
+		StateCRC:         crc32.Checksum(stb.Bytes(), castagnoli),
+		SHA256:           hex.EncodeToString(segSum[:]),
+		ChangesIndexed:   res.ChangesIndexed,
+		UpdatesProcessed: res.UpdatesProcessed,
+		CreatedAt:        now,
+	}
+	m := manifest.Manifest{
+		Schema:      manifest.Schema,
+		Collector:   cfg.Collector,
+		WindowDays:  cfg.WindowDays,
+		Current:     ref,
+		InputCursor: r.cursor,
+		GapsTotal:   len(ix.Gaps),
+		UpdatedAt:   now,
+		CodeVersion: cfg.CodeVersion,
+	}
+	for _, p := range cfg.Peers {
+		m.Peers = append(m.Peers, fmt.Sprintf("%s AS%d", p.Addr, p.ASN))
+	}
+	if prev.Current.Gen != 0 {
+		m.Previous = append([]manifest.GenRef{prev.Current}, prev.Previous...)
+		m.Previous = m.Previous[:min(len(m.Previous), manifest.MaxPrevious)]
+	}
+	mb, err := manifest.Encode(m)
+	if err != nil {
+		return res, err
+	}
+	err = manifest.Commit(ctx, st, manifest.Name(cfg.Env), m, objGen)
+	switch {
+	case errors.Is(err, store.ErrPrecondition):
+		cfg.log().Info("lost manifest race, exiting cleanly", "gen", ix.Gen, "expected_object_generation", objGen)
+		res.LostRace = true
+		return res, nil
+	case err != nil:
+		return res, fmt.Errorf("ingest: %w", err)
+	}
+	res.BytesWritten += int64(len(mb))
+	return res, nil
+}
+
+// splitAt splits changes, in emission order, into those stamped before end
+// and those at or after it, each keeping its order.
+func splitAt(changes []reduce.Change, end int64) (before, after []reduce.Change) {
+	for _, c := range changes {
+		if int64(c.T) < end {
+			before = append(before, c)
+		} else {
+			after = append(after, c)
+		}
+	}
+	return before, after
+}
+
+// checkEnd asserts the window invariant: no event of ix is stamped at or after
+// its End, and every pending Change is (so it belongs to a later generation).
+func checkEnd(ix *index.Index, pending []reduce.Change) error {
+	for _, e := range ix.Ev {
+		if ix.Base+int64(e.T) >= ix.End {
+			return fmt.Errorf("ingest: event at %d, at or after the window's end %d", ix.Base+int64(e.T), ix.End)
+		}
+	}
+	for _, c := range pending {
+		if int64(c.T) < ix.End {
+			return fmt.Errorf("ingest: pending change of %v at %d, before the window's end %d", c.Prefix, c.T, ix.End)
+		}
+	}
+	return nil
+}
+
+// createOnce creates name with b. If it exists, it must hold b already.
+func createOnce(ctx context.Context, st store.Store, name string, b []byte) error {
+	_, err := st.Create(ctx, name, bytes.NewReader(b))
+	if !errors.Is(err, store.ErrExists) {
+		if err != nil {
+			return fmt.Errorf("ingest: %w", err)
+		}
+		return nil
+	}
+	have, _, err := st.Read(ctx, name)
+	if err != nil {
+		return fmt.Errorf("ingest: %s exists: %w", name, err)
+	}
+	if !bytes.Equal(have, b) {
+		return fmt.Errorf("ingest: %s exists with other bytes", name)
+	}
+	return nil
+}
+
+// loadSegment loads ref's segment after checking the whole object's CRC-32C
+// and SHA-256 against the manifest.
+func loadSegment(ctx context.Context, st store.Store, ref manifest.GenRef) (*index.Index, error) {
+	ra, size, err := openVerified(ctx, st, ref.Segment, ref.SegmentCRC, ref.SHA256)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = ra.Close() }() // read-only
+	ix, _, err := segment.Load(ctx, ra, size)
+	if err != nil {
+		return nil, fmt.Errorf("ingest: load %s: %w", ref.Segment, err)
+	}
+	return ix, nil
+}
+
+// loadState loads ref's reducer state after checking its CRC-32C. A missing
+// or corrupt state fails the run (blueprint §6 step 4).
+func loadState(ctx context.Context, st store.Store, ref manifest.GenRef) (*reduce.State, error) {
+	ra, size, err := openVerified(ctx, st, ref.State, ref.StateCRC, "")
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = ra.Close() }() // read-only
+	s, err := segment.LoadState(ctx, ra, size)
+	if err != nil {
+		return nil, fmt.Errorf("ingest: load %s: %w", ref.State, err)
+	}
+	return s, nil
+}
+
+// openVerified streams the object once through CRC-32C (and SHA-256 unless
+// wantSHA is empty) and returns it open for the section loader.
+func openVerified(ctx context.Context, st store.Store, name string, wantCRC uint32, wantSHA string) (store.ReaderAtCloser, int64, error) {
+	ra, attrs, err := st.ReaderAt(ctx, name)
+	if err != nil {
+		return nil, 0, fmt.Errorf("ingest: open %s: %w", name, err)
+	}
+	c := crc32.New(castagnoli)
+	h := sha256.New()
+	if _, err := io.Copy(io.MultiWriter(c, h), io.NewSectionReader(ra, 0, attrs.Size)); err != nil {
+		_ = ra.Close()
+		return nil, 0, fmt.Errorf("ingest: read %s: %w", name, err)
+	}
+	if got := c.Sum32(); got != wantCRC {
+		_ = ra.Close()
+		return nil, 0, fmt.Errorf("ingest: %s: crc32c %08x, manifest says %08x", name, got, wantCRC)
+	}
+	if got := hex.EncodeToString(h.Sum(nil)); wantSHA != "" && got != wantSHA {
+		_ = ra.Close()
+		return nil, 0, fmt.Errorf("ingest: %s: sha256 %s, manifest says %s", name, got, wantSHA)
+	}
+	return ra, attrs.Size, nil
+}

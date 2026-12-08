@@ -94,6 +94,7 @@ const (
 	KindStateSetOff
 	KindStateSetASNs
 	KindStateCursor
+	KindStatePending
 )
 
 func (k Kind) String() string {
@@ -134,6 +135,8 @@ func (k Kind) String() string {
 		return "set_asns"
 	case KindStateCursor:
 		return "cursor"
+	case KindStatePending:
+		return "pending"
 	default:
 		return fmt.Sprintf("kind(%d)", uint16(k))
 	}

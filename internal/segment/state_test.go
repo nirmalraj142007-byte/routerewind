@@ -171,6 +171,8 @@ func sameState(a, b *reduce.State) error {
 		return fmt.Errorf("sets %v, %v", a.Sets, b.Sets)
 	case a.CursorFile != b.CursorFile || a.CursorTime != b.CursorTime:
 		return fmt.Errorf("cursor %q %d, %q %d", a.CursorFile, a.CursorTime, b.CursorFile, b.CursorTime)
+	case !slices.Equal(a.Pending, b.Pending):
+		return fmt.Errorf("pending %v, %v", a.Pending, b.Pending)
 	}
 	return nil
 }
@@ -193,20 +195,21 @@ func loadStateBytes(b []byte) (*reduce.State, error) {
 }
 
 // TestStateResume: run A, snapshot, write, load, restore, run B gives the
-// Change stream and the interner of running A then B in one reducer. The
-// stream is cut where the second changes, as input files are: the snapshot
-// ends its second (Flush), so the records after it must be later.
+// Change stream and the interner of running A, sealing the second there, then
+// B in one reducer. Ingest seals at every input file boundary, so the cut may
+// fall anywhere, inside a second too: records after it stamped no later than
+// the sealed second belong to the next one in both runs.
 func TestStateResume(t *testing.T) {
 	rapid.Check(t, func(rt *rapid.T) {
 		s := streams().Draw(rt, "stream")
 		k := rapid.IntRange(0, len(s.ops)).Draw(rt, "cut")
-		for k < len(s.ops) && ((k > 0 && s.ops[k].t == s.ops[k-1].t) || (k == 0 && s.init != nil && s.ops[0].t == s.initAt)) {
-			k++
-		}
 
 		var whole []reduce.Change
 		r, in := s.start(rt, func(c reduce.Change) { whole = append(whole, c) })
-		for _, o := range s.ops {
+		for i, o := range s.ops {
+			if i == k {
+				r.Seal()
+			}
 			o.apply(rt, r)
 		}
 		r.Flush()
@@ -279,6 +282,7 @@ func smallState(t tb) *reduce.State {
 	r.ApplyState(mrt.StateChange{T: 103, Peer: p2, Old: mrt.StateEstablished, New: 1})
 	st := r.Snapshot()
 	st.CursorFile = "updates.20261128.0000.bz2"
+	st.Pending = []reduce.Change{{T: 104, Prefix: st.Prefixes[0], Set: 1, PeersSeen: 2}, {T: 105, Prefix: st.Prefixes[1], Set: 0}}
 	return st
 }
 
@@ -288,7 +292,7 @@ func TestStateRoundTrip(t *testing.T) {
 		t.Fatalf("peer_up %v, cursor time %d", st.PeerUp, st.CursorTime)
 	}
 	b := writeStateBytes(t, st, 7)
-	if string(b[:4]) != "RRST" || binary.LittleEndian.Uint16(b[4:]) != 1 || binary.LittleEndian.Uint64(b[6:]) != 7 {
+	if string(b[:4]) != "RRST" || binary.LittleEndian.Uint16(b[4:]) != StateVersion || binary.LittleEndian.Uint64(b[6:]) != 7 {
 		t.Errorf("header % x", b[:stateHeaderSize])
 	}
 	got, err := loadStateBytes(b)
@@ -361,12 +365,16 @@ func TestStateLoadErrors(t *testing.T) {
 		"empty":                {nil, ErrBounds},
 		"magic":                {edit(func(b []byte) { b[3] = 'X' }), ErrBadMagic},
 		"segment magic":        {edit(func(b []byte) { copy(b, "RRWD") }), ErrBadMagic},
-		"version 2":            {edit(func(b []byte) { b[4] = 2 }), ErrVersion},
+		"version 1":            {edit(func(b []byte) { b[4] = 1 }), ErrVersion},
 		"33 peers":             {edit(func(b []byte) { le.PutUint32(b[14:], 33) }), ErrBounds},
 		"2^24+1 prefixes":      {edit(func(b []byte) { le.PutUint32(b[18:], MaxPrefixes+1) }), ErrBounds},
 		"no sets":              {edit(func(b []byte) { le.PutUint32(b[22:], 0) }), ErrBounds},
 		"long cursor":          {edit(func(b []byte) { le.PutUint32(b[30:], MaxCursorFile+1) }), ErrBounds},
-		"8 sections":           {edit(func(b []byte) { b[34] = 8 }), ErrBounds},
+		"9 sections":           {edit(func(b []byte) { b[38] = 9 }), ErrBounds},
+		"2^24+1 pending":       {edit(func(b []byte) { le.PutUint32(b[34:], MaxPending+1) }), ErrBounds},
+		"pending prefix":       {edit(func(b []byte) { le.PutUint32(b[at(KindStatePending)+4:], 99) }), ErrBounds},
+		"pending set":          {edit(func(b []byte) { le.PutUint32(b[at(KindStatePending)+8:], 99) }), ErrBounds},
+		"pending padding":      {edit(func(b []byte) { b[at(KindStatePending)+15] = 1 }), ErrBounds},
 		"segment kind":         {edit(func(b []byte) { le.PutUint16(b[stateHeaderSize:], uint16(KindPrefixes)) }), ErrBounds},
 		"peer_up 2":            {edit(func(b []byte) { b[at(KindStatePeerUp)] = 2 }), ErrBounds},
 		"peer family 5":        {edit(func(b []byte) { b[at(KindStatePeers)+20] = 5 }), ErrBounds},
@@ -482,7 +490,7 @@ func FuzzLoadState(f *testing.F) {
 	for _, n := range []int{0, 4, stateHeaderSize - 1, stateHeaderSize, stateHeaderSize + stateSections*entrySize, len(good) / 2, len(good) - 1} {
 		f.Add(good[:n])
 	}
-	for _, at := range []int{4, 14, 18, 22, 26, 30, 34, stateHeaderSize + 2, stateHeaderSize + 10, 240, 270, 300, 330, len(good) - 9} {
+	for _, at := range []int{4, 14, 18, 22, 26, 30, 34, 38, stateHeaderSize + 2, stateHeaderSize + 10, 240, 270, 300, 330, len(good) - 9} {
 		b := bytes.Clone(good)
 		b[at] ^= 0x81
 		f.Add(b)
@@ -533,7 +541,9 @@ func fuzzLoadState(t *testing.T, data []byte) {
 		if r == nil || in == nil || in.Len() != len(st.Sets) {
 			t.Fatal("Restore returned no reducer or another interner")
 		}
-		if err := sameState(r.Snapshot(), withCursor(st, "")); err != nil {
+		bare := withCursor(st, "")
+		bare.Pending = nil // the caller's, not the reducer's
+		if err := sameState(r.Snapshot(), bare); err != nil {
 			t.Fatalf("snapshot of the restored reducer: %v", err)
 		}
 	}

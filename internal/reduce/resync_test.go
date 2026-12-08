@@ -285,3 +285,21 @@ func TestLateRecordJoinsCurrentSecond(t *testing.T) {
 		{T: 12, Prefix: pfx1, Set: 3, PeersSeen: 1},
 	})
 }
+
+// TestSeal: after Seal, a record stamped at or before the sealed second goes
+// to the next second instead of joining the emitted one.
+func TestSeal(t *testing.T) {
+	r, _, got := newTestReducer(t, tp1)
+	r.ApplyUpdate(announce(100, tp1, pfx1, 10))
+	r.Seal()
+	wantChanges(t, *got, []Change{{T: 100, Prefix: pfx1, Set: 1, PeersSeen: 1}})
+	r.ApplyUpdate(announce(99, tp1, pfx1, 11)) // late
+	r.ApplyUpdate(announce(100, tp1, pfx2, 12))
+	r.ApplyUpdate(announce(101, tp1, pfx2, 13)) // the second it was moved to
+	r.Flush()
+	wantChanges(t, *got, []Change{
+		{T: 100, Prefix: pfx1, Set: 1, PeersSeen: 1},
+		{T: 101, Prefix: pfx1, Set: 2, PeersSeen: 1},
+		{T: 101, Prefix: pfx2, Set: 4, PeersSeen: 1},
+	})
+}

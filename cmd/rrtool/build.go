@@ -98,6 +98,8 @@ func runBuild(ctx context.Context, args []string, stdout io.Writer, log *slog.Lo
 	p("code:    %s\n", hex.EncodeToString(m.CodeVersion[:]))
 	p("E:       %d\n", len(ix.Ev))
 	p("P:       %d\n", len(ix.Prefixes))
+	v4, v6 := ix.Depth()
+	p("depth:   %d (IPv4), %d (IPv6): longest parent chain, prefixes a Lookup walks at most\n", v4, v6)
 	for _, s := range sections {
 		p("  %-9s %d bytes\n", s.Kind, s.Length)
 	}

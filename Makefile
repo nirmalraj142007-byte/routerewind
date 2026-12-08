@@ -80,6 +80,7 @@ stop-check:
 SIZES ?= 1,3,7
 COUNT ?= 10
 LABEL ?= first
+BENCH ?= .
 BENCH_FROM ?= 2026-11-07
 RR_BENCH_DIR ?= data/bench
 BENCH_DATE := $(shell date -u +%Y-%m-%d)
@@ -94,7 +95,7 @@ bench:
 	mkdir -p results/raw/bench $(RR_BENCH_DIR)
 	go run ./cmd/rrtool benchprep -sizes $(SIZES) -from $(BENCH_FROM) -out $(RR_BENCH_DIR)
 	go run ./cmd/rrtool machine -out results/raw/machine.txt > $(BENCH_RAW)
-	RR_BENCH_DIR=$(abspath $(RR_BENCH_DIR)) RR_BENCH_SIZES=$(SIZES) go test -v -run='^$$' -bench=. -benchmem -count=$(COUNT) -timeout 0 ./bench >> $(BENCH_RAW)
+	RR_BENCH_DIR=$(abspath $(RR_BENCH_DIR)) RR_BENCH_SIZES=$(SIZES) go test -v -run='^$$' -bench='$(BENCH)' -benchmem -count=$(COUNT) -timeout 0 ./bench >> $(BENCH_RAW)
 	scripts/benchstat.sh $(BENCH_RAW) $(SIZES) > $(BENCH_STAT)
 	scripts/query-sums.sh $(RR_BENCH_DIR) $(BENCH_FROM) > results/raw/bench/queries-sha256.txt
 

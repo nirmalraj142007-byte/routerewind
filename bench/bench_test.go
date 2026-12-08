@@ -25,7 +25,7 @@ const (
 	check      = 1_000           // queries checked against the index before timing
 )
 
-func benchEnv(b *testing.B) (string, []int) {
+func benchEnv(b testing.TB) (string, []int) {
 	dir := os.Getenv(EnvDir)
 	if dir == "" {
 		b.Skipf("%s is not set: run `make bench`, or `rrtool benchprep` and set it", EnvDir)

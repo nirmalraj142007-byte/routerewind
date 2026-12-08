@@ -129,8 +129,9 @@ and B3 daily (`b3daily`).
   called through the same function type.
 - **Memory** is `metrics.MeasureBytes` (live-heap delta after two GCs) around
   the constructor, for every structure. bytes/event divides by E, the index's
-  event count. Until the prefix forest and peer counts exist, the index's
-  figures are labelled "pre-final design (no parent links / peer counts yet)".
+  event count. Until peer counts exist, the index's figures are labelled
+  "pre-final design"; up to Phase 9 "(no parent links / peer counts yet)",
+  from Phase 10 "(parent links, no peer counts yet)".
 - **B2** keeps one persistent bart version per second (the last event of the
   second; every event is still built by path copying). It runs at 1 and 3 days
   only. Its guard builds 10,000 events after the first second, measures the
@@ -172,8 +173,8 @@ and B3 daily (`b3daily`).
   p99 3,278.5 ns (`…-latency-1d-run2-local.txt`).
 - **Caveats:** all runs are local, under WSL2, which shows a virtual topology
   (8 cores × 2 threads). Its CPUs 0–11 are therefore not certain to be the
-  i5-13450HX's P-cores. The index is a pre-final design (it walks bart's
-  Supernets, not `parent[]`).
+  i5-13450HX's P-cores. The index in these runs is a pre-final design (it
+  walks bart's Supernets, not `parent[]`).
 - **Rule:** keep bart unless its index is > 150 MB or the time-aware lookup
   p99 is > 5 µs.
 - **Decision: keep bart.** It uses 27.1 MB, against a limit of 150 MB, and
@@ -184,3 +185,15 @@ and B3 daily (`b3daily`).
   2,974.4 ns. Both sizes stay within both limits.
   The decision is reopened if the final `-count=20` run at 28 days (R31)
   breaks either limit.
+- **Phase 10 (2026-12-08): Lookup v2 over the prefix forest (DDR-10).**
+  `bart.Lookup` then a walk of `parent[]`; still 0 allocs/op. The same
+  five-run pinned series at 7 days (`…-2026-12-08-latency-7d-pinned-summary-local.txt`)
+  gives a median p99 for rr of 489.3 ns (Phase 9: 764.0 ns) and for B0' of
+  2,465.0 ns (Phase 9: 2,974.4 ns). B0' did not change, so about 17% of the
+  difference is the machine on the day; rr improved about twice that. An
+  interleaved same-process A/B of v1 and v2 on the 7-day index
+  (`…-2026-12-08-forest-ab-local.txt`) gives the headline mix ~4% faster and
+  the miss-heavy mix ~9% slower with the forest (a miss walks the whole chain
+  through a separate array). Forest depth on real data (prefixes walked at
+  most): 9 at 1, 3 and 7 days (`results/raw/forest/2026-12-08-depth-local.txt`).
+  The decision stands: keep bart.

@@ -122,6 +122,7 @@ func loadSegment(ctx context.Context, st store.Store, name string, holder *serve
 		"read_ms", stats.Read.Milliseconds(),
 		"crc_ms", stats.CRC.Milliseconds(),
 		"lpm_ms", stats.LPM.Milliseconds(),
+		"forest_ms", stats.Forest.Milliseconds(),
 		"validate_ms", stats.Validate.Milliseconds(),
 	)
 }

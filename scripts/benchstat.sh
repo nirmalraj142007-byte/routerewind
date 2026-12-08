@@ -10,7 +10,7 @@ sizes="${2:-1,3,7}"
 
 head -1 "$raw" # the machine header: local · CPU · RAM · Go · GOMAXPROCS
 echo "benchstat of $raw: median over the -count runs, ± 95% confidence interval"
-echo "rr memory (MB, bytes/event) is a pre-final design (no parent links / peer counts yet)"
+echo "rr memory (MB, bytes/event) is a pre-final design (parent links, no peer counts yet)"
 echo
 go tool benchstat "local=$raw"
 

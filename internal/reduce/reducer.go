@@ -35,6 +35,7 @@ type Change struct {
 // at the end of the input; records of the flushed second must not follow it.
 type Reducer struct {
 	peerSlot map[mrt.PeerKey]int
+	peerUp   []bool // [slot] session Established, as far as the state changes say
 	in       *Interner
 	emit     func(Change)
 
@@ -68,8 +69,13 @@ func New(peers []mrt.PeerKey, in *Interner, emit func(Change)) (*Reducer, error)
 		}
 		peerSlot[p] = i
 	}
+	peerUp := make([]bool, len(peers))
+	for i := range peerUp {
+		peerUp[i] = true // listed peers are taken to be up until a state change says otherwise
+	}
 	return &Reducer{
 		peerSlot: peerSlot,
+		peerUp:   peerUp,
 		in:       in,
 		emit:     emit,
 		prefixID: make(map[netip.Prefix]uint32),
@@ -120,9 +126,14 @@ func (r *Reducer) ApplyState(s mrt.StateChange) {
 	if !ok {
 		return
 	}
-	if s.Old != mrt.StateEstablished || s.New == mrt.StateEstablished {
+	if s.New == mrt.StateEstablished {
+		r.peerUp[slot] = true
 		return
 	}
+	if s.Old != mrt.StateEstablished {
+		return
+	}
+	r.peerUp[slot] = false
 	r.advance(s.T)
 	orig := r.origins[slot]
 	for id := uint32(0); int(id) < len(orig); id++ {

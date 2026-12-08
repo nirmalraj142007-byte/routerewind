@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/binary"
 	"runtime"
+	"slices"
 	"testing"
 )
 
@@ -21,6 +22,11 @@ const (
 func FuzzLoad(f *testing.F) {
 	good := mustWrite(f, tiny(f))
 	f.Add(good)
+	var v1 bytes.Buffer
+	if _, _, err := write(&v1, tiny(f), meta, version1); err != nil {
+		f.Fatal(err)
+	}
+	f.Add(v1.Bytes())
 	for _, n := range []int{0, 3, headerSize - 1, headerSize, 100, headerSize + numSections*entrySize, len(good) / 2, len(good) - 1} {
 		f.Add(good[:n])
 	}
@@ -69,6 +75,9 @@ func fuzzLoad(t *testing.T, data []byte) {
 	if len(ix.Lens) != len(ix.Prefixes) || len(ix.Off) != len(ix.Prefixes)+1 || int(ix.Off[len(ix.Prefixes)]) != len(ix.Ev) {
 		t.Fatalf("inconsistent: %d prefixes, %d lens, %d off, %d events", len(ix.Prefixes), len(ix.Lens), len(ix.Off), len(ix.Ev))
 	}
+	if err := ix.CheckForest(); err != nil {
+		t.Fatalf("loaded a bad forest: %v", err)
+	}
 	var buf bytes.Buffer
 	m := Meta{Gen: binary.LittleEndian.Uint64(data[6:]), CodeVersion: [20]byte(data[50:70])}
 	if _, _, err := Write(&buf, ix, m); err != nil {
@@ -78,7 +87,7 @@ func fuzzLoad(t *testing.T, data []byte) {
 	if err != nil {
 		t.Fatalf("load what was written: %v", err)
 	}
-	if again.SHA256() != ix.SHA256() || again.Gen != ix.Gen {
+	if again.SHA256() != ix.SHA256() || again.Gen != ix.Gen || !slices.Equal(again.Parent, ix.Parent) {
 		t.Fatal("another index after a round trip")
 	}
 }

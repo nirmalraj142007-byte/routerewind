@@ -18,6 +18,7 @@ type LoadStats struct {
 	Read     time.Duration // header, table and sections, allocation included
 	CRC      time.Duration
 	LPM      time.Duration // rebuilding the prefix table
+	Forest   time.Duration // checking the parent section, or rebuilding it (version 1)
 	Validate time.Duration
 	Bytes    int64 // read from the source
 }
@@ -27,8 +28,10 @@ type LoadStats struct {
 // size they give is allocated; then each section is read straight into the
 // array it becomes. The index owns its memory: src is not used after Load.
 //
-// The checks of the contents are minimal: the checksums, Off, and that every
-// prefix is one.
+// The checks of the contents are minimal: the checksums, Off, that every
+// prefix is one, and the forest: a version-2 segment's parent section must give
+// each prefix -1 or an earlier id that strictly covers it; a version-1 segment
+// has none, and the forest is rebuilt (index.BuildForest).
 func Load(ctx context.Context, src io.ReaderAt, size int64) (*index.Index, LoadStats, error) {
 	var st LoadStats
 	ix, err := load(ctx, src, size, &st)
@@ -50,9 +53,12 @@ func load(ctx context.Context, src io.ReaderAt, size int64, st *LoadStats) (*ind
 	}
 
 	ix := &index.Index{Gen: h.gen, Base: h.base, End: h.end}
-	r := sectionReader{ctx: ctx, src: src, st: st, table: &table}
+	r := sectionReader{ctx: ctx, src: src, st: st, table: table[:h.sections()]}
 	ix.Prefixes = readSection[[16]byte](&r, KindPrefixes, uint64(h.p))
 	ix.Lens = readSection[uint8](&r, KindLens, uint64(h.p))
+	if h.version != version1 {
+		ix.Parent = readSection[int32](&r, KindParent, uint64(h.p))
+	}
 	ix.Off = readSection[uint32](&r, KindOff, uint64(h.p)+1)
 	ix.Ev = readSection[index.Event](&r, KindEv, uint64(h.e))
 	ix.SetOff = readSection[uint32](&r, KindSetOff, uint64(h.sets)+1)
@@ -79,6 +85,17 @@ func load(ctx context.Context, src io.ReaderAt, size int64, st *LoadStats) (*ind
 	st.LPM = time.Since(began)
 
 	began = time.Now()
+	if h.version == version1 {
+		ix.BuildForest()
+	} else {
+		err = ix.CheckForest()
+	}
+	st.Forest = time.Since(began)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrBounds, err)
+	}
+
+	began = time.Now()
 	err = checkOff(ix.Off, len(ix.Ev))
 	st.Validate = time.Since(began)
 	if err != nil {
@@ -90,19 +107,18 @@ func load(ctx context.Context, src io.ReaderAt, size int64, st *LoadStats) (*ind
 // Sections reads and checks the header and the section table of the segment of
 // size bytes that src holds, and returns the table in the format's order.
 func Sections(src io.ReaderAt, size int64) ([]Section, error) {
-	_, table, err := readTable(src, size, new(LoadStats))
+	h, table, err := readTable(src, size, new(LoadStats))
 	if err != nil {
 		return nil, err
 	}
-	return table[:], nil
+	return table[:h.sections()], nil
 }
 
 // readTable reads and checks the header and the section table. It allocates
 // the same few hundred bytes whatever they say.
 func readTable(src io.ReaderAt, size int64, st *LoadStats) (header, [numSections]Section, error) {
 	var table [numSections]Section
-	const tableEnd = headerSize + numSections*entrySize
-	buf := make([]byte, tableEnd)
+	buf := make([]byte, headerSize+numSections*entrySize)
 	if size < headerSize {
 		return header{}, table, fmt.Errorf("%w: %d bytes, the header alone has %d", ErrBounds, size, headerSize)
 	}
@@ -116,43 +132,61 @@ func readTable(src io.ReaderAt, size int64, st *LoadStats) (header, [numSections
 	if err := h.checkCounts(); err != nil {
 		return header{}, table, err
 	}
-	if h.sectionCount != numSections {
-		return header{}, table, fmt.Errorf("%w: %d sections, want %d", ErrBounds, h.sectionCount, numSections)
+	n := h.sections()
+	if int(h.sectionCount) != n {
+		return header{}, table, fmt.Errorf("%w: %d sections, version %d has %d", ErrBounds, h.sectionCount, h.version, n)
 	}
+	tableEnd := int64(headerSize + n*entrySize)
+	buf = buf[:tableEnd]
 	if size < tableEnd {
 		return header{}, table, fmt.Errorf("%w: %d bytes, header and section table have %d", ErrBounds, size, tableEnd)
 	}
 	if err := readFull(src, buf[headerSize:], headerSize, st); err != nil {
 		return header{}, table, fmt.Errorf("segment: read section table: %w", err)
 	}
-	// The sections may come in any order: each kind once, with the length the
-	// counts give. Equal numbers of both, so none is missing.
 	table = h.lengths()
-	var seen [numSections]bool
-	for i := range numSections {
-		s := parseEntry(buf[headerSize+i*entrySize:])
+	if err := placeSections(buf[headerSize:], table[:n], tableEnd, size); err != nil {
+		return header{}, table, err
+	}
+	return h, table, nil
+}
+
+// placeSections parses the section table entries and fills in the offsets and
+// checksums of table, which holds the kinds and the lengths that the counts
+// give. The entries may come in any order: each kind once, with its length.
+// Equal numbers of both, so none is missing. Each section must be aligned,
+// after the table (which ends at tableEnd), inside the size bytes of the file,
+// and overlap no other.
+func placeSections(entries []byte, table []Section, tableEnd, size int64) error {
+	var seen [16]bool
+	n := len(table)
+	if n > len(seen) || len(entries) < n*entrySize { // not reached: callers pass their own fixed tables
+		return fmt.Errorf("%w: section table", ErrBounds)
+	}
+	for i := range n {
+		s := parseEntry(entries[i*entrySize:])
 		at := 0
-		for at < len(table) && (table[at].Kind != s.Kind || seen[at]) {
+		for at < n && (table[at].Kind != s.Kind || seen[at]) {
 			at++
 		}
-		if at >= len(table) {
-			return header{}, table, fmt.Errorf("%w: unexpected section %v", ErrBounds, s.Kind)
+		if at >= n {
+			return fmt.Errorf("%w: unexpected section %v", ErrBounds, s.Kind)
 		}
 		if want := table[at].Length; s.Length != want {
-			return header{}, table, fmt.Errorf("%w: section %v has %d bytes, its count needs %d", ErrBounds, s.Kind, s.Length, want)
+			return fmt.Errorf("%w: section %v has %d bytes, its count needs %d", ErrBounds, s.Kind, s.Length, want)
 		}
-		total := uint64(size) //nolint:gosec // not negative, checked above
-		if s.Offset%alignment != 0 || s.Offset < tableEnd || s.Offset > total || s.Length > total-s.Offset || s.Length > math.MaxInt {
-			return header{}, table, fmt.Errorf("%w: section %v at offset %d with %d bytes, in a file of %d", ErrBounds, s.Kind, s.Offset, s.Length, size)
+		total := uint64(size)                                                                                                                  //nolint:gosec // not negative, checked by the callers
+		if s.Offset%alignment != 0 || s.Offset < uint64(tableEnd) || s.Offset > total || s.Length > total-s.Offset || s.Length > math.MaxInt { //nolint:gosec // tableEnd > 0
+			return fmt.Errorf("%w: section %v at offset %d with %d bytes, in a file of %d", ErrBounds, s.Kind, s.Offset, s.Length, size)
 		}
 		for j, o := range table {
 			if seen[j] && s.Offset < o.Offset+o.Length && o.Offset < s.Offset+s.Length {
-				return header{}, table, fmt.Errorf("%w: sections %v and %v overlap", ErrBounds, o.Kind, s.Kind)
+				return fmt.Errorf("%w: sections %v and %v overlap", ErrBounds, o.Kind, s.Kind)
 			}
 		}
 		table[at], seen[at] = s, true
 	}
-	return h, table, nil
+	return nil
 }
 
 // sectionReader reads sections until the first error, which it keeps.
@@ -160,7 +194,7 @@ type sectionReader struct {
 	ctx   context.Context //nolint:containedctx // lives as long as the Load call
 	src   io.ReaderAt
 	st    *LoadStats
-	table *[numSections]Section
+	table []Section
 	err   error
 }
 

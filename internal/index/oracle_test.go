@@ -98,6 +98,15 @@ func TestOracle_RealFixture(t *testing.T) {
 	if mismatches > 0 {
 		t.Errorf("%d mismatches", mismatches)
 	}
+	// The forest on real prefixes: d, the prefixes a Lookup walks at most.
+	if err := ix.CheckForest(); err != nil {
+		t.Error(err)
+	}
+	v4, v6 := ix.Depth()
+	t.Logf("forest: max depth %d (IPv4), %d (IPv6)", v4, v6)
+	if v4 < 1 || v4 > 32 || v6 > 129 {
+		t.Errorf("max depth %d (IPv4), %d (IPv6): want 1..32 and at most 129", v4, v6)
+	}
 	if byUpdate == 0 || byUpdate == len(qs) || fallback == 0 {
 		t.Error("the queries do not reach updates, the table dump and fallbacks")
 	}

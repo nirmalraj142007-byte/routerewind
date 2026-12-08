@@ -40,6 +40,7 @@ type Index struct {
 	// Lens holds family and length, see encodeLen.
 	Prefixes [][16]byte
 	Lens     []uint8
+	Parent   []int32 // nearest strict cover among the prefixes, -1 at a root; see BuildForest
 
 	Off []uint32 // events of id are Ev[Off[id]:Off[id+1]]
 	Ev  []Event
@@ -201,6 +202,7 @@ func Build(base, end int64, changes []reduce.Change, sets [][]uint32) (*Index, e
 		ix.Ev[next[n]] = Event{T: uint32(int64(changes[i].T) - base), Set: changes[i].Set} //nolint:gosec // inside the window
 		next[n]++
 	}
+	ix.BuildForest()
 	return ix, nil
 }
 
@@ -250,16 +252,24 @@ type Result struct {
 var (
 	ErrOutsideWindow = errors.New("index: t outside window")
 	ErrInvalidAddr   = errors.New("index: invalid address")
+	ErrForest        = errors.New("index: bad parent")
 )
+
+func errForest(id int, format string, args ...any) error {
+	return fmt.Errorf("%w: prefix %d: %s", ErrForest, id, fmt.Sprintf(format, args...))
+}
 
 // Lookup returns the most specific prefix covering ip that is announced at
 // Unix second t, and its origins. An IPv4-mapped IPv6 address is looked up as
 // IPv4; a zone is ignored.
 //
-// O(d log m) after the trie walk: d covering prefixes, m events in a timeline.
-// The walk over bart's Supernets (an iterator) does not allocate: Lookup
-// makes 0 allocations, as BenchmarkLookup -benchmem shows. The prefix forest
-// replaces the walk in the final design.
+// bart's Lookup finds the most specific indexed prefix covering ip; then the
+// walk follows Parent outwards, which visits every indexed prefix covering ip
+// from the longest to the shortest. Each timeline is binary-searched for the
+// last event at or before t; the first announced one answers. O(LPM + d log m):
+// d prefixes on the walk, m events in a timeline. No iterator and no
+// allocation: Lookup makes 0 allocations (TestLookupAllocs, BenchmarkLookup
+// -benchmem).
 func (ix *Index) Lookup(ip netip.Addr, t int64) (Result, error) {
 	if t < ix.Base || t >= ix.End {
 		return Result{}, ErrOutsideWindow
@@ -270,8 +280,11 @@ func (ix *Index) Lookup(ip netip.Addr, t int64) (Result, error) {
 	ip = ip.Unmap()
 	rel := uint32(t - ix.Base) //nolint:gosec // inside the window
 
-	// Supernets yields the longest match first, towards the least specific.
-	for _, id := range ix.LPM.Supernets(netip.PrefixFrom(ip, ip.BitLen())) {
+	lpm, ok := ix.LPM.Lookup(ip)
+	if !ok {
+		return Result{}, nil
+	}
+	for id := int32(lpm); id >= 0; id = ix.Parent[id] { //nolint:gosec // ids fit int32 (MaxPrefixes)
 		first, end := ix.Off[id], ix.Off[id+1]
 		// lo becomes the first event after rel.
 		lo, hi := first, end
@@ -292,7 +305,7 @@ func (ix *Index) Lookup(ip netip.Addr, t int64) (Result, error) {
 		}
 		r := Result{
 			Found:   true,
-			Prefix:  ix.Prefix(id),
+			Prefix:  ix.Prefix(uint32(id)), //nolint:gosec // id >= 0
 			Origins: ix.set(e.Set),
 			Since:   ix.Base + int64(e.T),
 			Until:   ix.End,
@@ -312,8 +325,8 @@ func (ix *Index) set(s uint32) []uint32 {
 }
 
 // SHA256 hashes the window and all arrays, each preceded by its length, in
-// declaration order. Gen (a label) and LPM (derived from Prefixes and Lens)
-// are not part of it.
+// declaration order. Gen (a label), and LPM and Parent (derived from Prefixes
+// and Lens) are not part of it.
 func (ix *Index) SHA256() [32]byte {
 	h := sha256.New()
 	buf := make([]byte, 0, 1<<16)

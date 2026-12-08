@@ -14,6 +14,7 @@ import (
 	"os"
 	"reflect"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 
@@ -72,9 +73,14 @@ func loadBytes(b []byte) (*index.Index, LoadStats, error) {
 	return Load(context.Background(), bytes.NewReader(b), int64(len(b)))
 }
 
-// parseTable parses the section table without checking it.
+// parseTable parses the section table without checking it: as many entries as
+// the version in the header has, version 2's when it is not 1.
 func parseTable(b []byte) []Section {
-	out := make([]Section, numSections)
+	n := numSections
+	if binary.LittleEndian.Uint16(b[4:]) == version1 {
+		n = numSectionsV1
+	}
+	out := make([]Section, n)
 	for i := range out {
 		out[i] = parseEntry(b[headerSize+i*entrySize:])
 	}
@@ -87,7 +93,7 @@ func TestFormat(t *testing.T) {
 	b := mustWrite(t, tiny(t))
 	le := binary.LittleEndian
 	want := []byte("RRWD")
-	want = le.AppendUint16(want, 1)
+	want = le.AppendUint16(want, 2)
 	want = le.AppendUint64(want, 7)
 	want = le.AppendUint64(want, base)
 	want = le.AppendUint64(want, end)
@@ -95,13 +101,13 @@ func TestFormat(t *testing.T) {
 		want = le.AppendUint32(want, n)
 	}
 	want = append(want, meta.CodeVersion[:]...)
-	want = le.AppendUint16(want, 7)
+	want = le.AppendUint16(want, 8)
 	if len(want) != 72 {
 		t.Fatalf("header has %d bytes", len(want))
 	}
-	// {kind, offset, length}: 72 + 7*22 = 226, so the first section is at 232.
+	// {kind, offset, length}: 72 + 8*22 = 248, the first section's offset.
 	var order []Section
-	for _, s := range [][3]uint64{{1, 232, 32}, {2, 264, 2}, {4, 272, 12}, {5, 288, 24}, {7, 312, 24}, {8, 336, 28}, {9, 368, 8}} {
+	for _, s := range [][3]uint64{{1, 248, 32}, {2, 280, 2}, {3, 288, 8}, {4, 296, 12}, {5, 312, 24}, {7, 336, 24}, {8, 360, 28}, {9, 392, 8}} {
 		order = append(order, Section{Kind: Kind(s[0]), Offset: s[1], Length: s[2]}) //nolint:gosec // small
 	}
 	for i, s := range order {
@@ -115,10 +121,13 @@ func TestFormat(t *testing.T) {
 	if !bytes.Equal(b[:len(want)], want) {
 		t.Errorf("header and table\n% x\nwant\n% x", b[:len(want)], want)
 	}
-	if len(b) != 376 {
-		t.Errorf("%d bytes, want 376", len(b))
+	if len(b) != 400 {
+		t.Errorf("%d bytes, want 400", len(b))
 	}
-	if got := b[288:312]; !bytes.Equal(got, []byte{10, 0, 0, 0, 1, 0, 0, 0, 30, 0, 0, 0, 0, 0, 0, 0, 20, 0, 0, 0, 3, 0, 0, 0}) {
+	if got := b[288:296]; !bytes.Equal(got, []byte{0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff}) {
+		t.Errorf("parent is % x, want two roots", got)
+	}
+	if got := b[312:336]; !bytes.Equal(got, []byte{10, 0, 0, 0, 1, 0, 0, 0, 30, 0, 0, 0, 0, 0, 0, 0, 20, 0, 0, 0, 3, 0, 0, 0}) {
 		t.Errorf("ev is % x", got)
 	}
 	got, err := Sections(bytes.NewReader(b), int64(len(b)))
@@ -146,8 +155,8 @@ func TestProp_RoundTrip(t *testing.T) {
 		if err != nil {
 			rt.Fatal(err)
 		}
-		if got.SHA256() != ix.SHA256() {
-			rt.Fatal("SHA256 differs after a round trip")
+		if got.SHA256() != ix.SHA256() || !slices.Equal(got.Parent, ix.Parent) {
+			rt.Fatal("SHA256 or Parent differs after a round trip")
 		}
 		if got.Gen != meta.Gen || got.LPM.Size() != len(ix.Prefixes) {
 			rt.Fatalf("gen %d, %d prefixes in LPM, want %d and %d", got.Gen, got.LPM.Size(), meta.Gen, len(ix.Prefixes))
@@ -229,7 +238,13 @@ func TestProp_TruncatedNeverPanics(t *testing.T) {
 	})
 }
 
-// put32 and put64 return a copy of b with one field replaced.
+// put16, put32 and put64 return a copy of b with one field replaced.
+func put16(b []byte, at int, v uint16) []byte {
+	b = bytes.Clone(b)
+	binary.LittleEndian.PutUint16(b[at:], v)
+	return b
+}
+
 func put32(b []byte, at int, v uint32) []byte {
 	b = bytes.Clone(b)
 	binary.LittleEndian.PutUint32(b[at:], v)
@@ -252,7 +267,7 @@ func atOffset(section int) int { return headerSize + section*entrySize + 2 }
 func atLength(section int) int { return headerSize + section*entrySize + 10 }
 
 func TestHostileHeader(t *testing.T) {
-	const prefixes, lens, off, ev = 0, 1, 2, 3 // indexes in the section table
+	const prefixes, lens, parent, off, ev = 0, 1, 2, 3, 4 // indexes in the section table
 	good := mustWrite(t, tiny(t))
 	cases := map[string][]byte{}
 	// A whole header and table, with lengths that agree with the count, so
@@ -261,6 +276,7 @@ func TestHostileHeader(t *testing.T) {
 		b := put32(good, atP, p)
 		b = put64(b, atLength(prefixes), uint64(p)*16)
 		b = put64(b, atLength(lens), uint64(p))
+		b = put64(b, atLength(parent), uint64(p)*4)
 		b = put64(b, atLength(off), (uint64(p)+1)*4)
 		cases[fmt.Sprintf("p=%d", p)] = b
 	}
@@ -322,19 +338,25 @@ func TestLoadErrors(t *testing.T) {
 		{"empty", nil, ErrBounds},
 		{"magic", edit(func(b []byte) { b[0] = 'X' }), ErrBadMagic},
 		{"version 0", edit(func(b []byte) { b[4] = 0 }), ErrVersion},
-		{"version 2", edit(func(b []byte) { b[4] = 2 }), ErrVersion},
-		{"too few sections", edit(func(b []byte) { b[70] = 6 }), ErrBounds},
+		{"version 3", edit(func(b []byte) { b[4] = 3 }), ErrVersion},
+		{"version 1 with 8 sections", put16(good, 4, 1), ErrBounds},
+		{"too few sections", edit(func(b []byte) { b[70] = 7 }), ErrBounds},
 		{"too many sections", edit(func(b []byte) { b[70], b[71] = 0xff, 0xff }), ErrBounds},
 		{"unknown kind", edit(func(b []byte) { b[headerSize] = 99 }), ErrBounds},
-		{"reserved kind", edit(func(b []byte) { b[headerSize] = byte(KindParent) }), ErrBounds},
+		{"reserved kind", edit(func(b []byte) { b[headerSize] = byte(KindPeersSeen) }), ErrBounds},
+		{"no parent, gaps twice", edit(func(b []byte) { b[headerSize+2*entrySize] = byte(KindGaps) }), ErrBounds},
 		{"a kind twice", edit(func(b []byte) { b[headerSize] = byte(KindOff) }), ErrBounds},
-		{"unaligned", put64(good, atOffset(6), tab[6].Offset-4), ErrBounds},
+		{"unaligned", put64(good, atOffset(7), tab[7].Offset-4), ErrBounds},
 		{"inside the header", put64(good, atOffset(0), 0), ErrBounds},
-		{"overlap", put64(good, atOffset(6), tab[5].Offset), ErrBounds},
+		{"overlap", put64(good, atOffset(7), tab[6].Offset), ErrBounds},
 		{"one byte short", put64(good, atLength(1), tab[1].Length-1), ErrBounds},
-		{"off starts above 0", edit(func(b []byte) { b[tab[2].Offset] = 1 }), ErrBounds},
-		{"off decreases", edit(func(b []byte) { b[tab[2].Offset+4] = 4 }), ErrBounds},
-		{"off ends early", edit(func(b []byte) { b[tab[2].Offset+8] = 2 }), ErrBounds},
+		{"off starts above 0", edit(func(b []byte) { b[tab[3].Offset] = 1 }), ErrBounds},
+		{"off decreases", edit(func(b []byte) { b[tab[3].Offset+4] = 4 }), ErrBounds},
+		{"off ends early", edit(func(b []byte) { b[tab[3].Offset+8] = 2 }), ErrBounds},
+		{"parent is a later id", edit(func(b []byte) { binary.LittleEndian.PutUint32(b[tab[2].Offset:], 1) }), index.ErrForest},
+		{"parent is itself", edit(func(b []byte) { binary.LittleEndian.PutUint32(b[tab[2].Offset+4:], 1) }), index.ErrForest},
+		{"parent below -1", edit(func(b []byte) { binary.LittleEndian.PutUint32(b[tab[2].Offset+4:], 0xfffffffe) }), index.ErrForest},
+		{"parent of the other family", edit(func(b []byte) { binary.LittleEndian.PutUint32(b[tab[2].Offset+4:], 0) }), index.ErrForest},
 		{"IPv4 length 33", edit(func(b []byte) { b[tab[1].Offset] = 33 }), ErrBounds},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -436,10 +458,10 @@ func TestEndian(t *testing.T) {
 }
 
 // Load makes one allocation per section, of the section's size, and no copy of
-// the file. The expected count for tiny, whose 7 sections are all non-empty:
+// the file. The expected count for tiny, whose 8 sections are all non-empty:
 //
-//	7  the section arrays
-//	1  the buffer for the header and section table (226 bytes)
+//	8  the section arrays
+//	1  the buffer for the header and section table (248 bytes)
 //	1  the index.Index
 //	2  the LoadStats and the parsed section table, small and of fixed size
 //	n  the LPM rebuild, measured here by doing just that
@@ -471,7 +493,7 @@ func TestZeroCopyAllocs(t *testing.T) {
 		t.Error("another LPM")
 	}
 	for i, c := range []struct{ length, capacity, size int }{
-		{len(ix.Prefixes), cap(ix.Prefixes), 16}, {len(ix.Lens), cap(ix.Lens), 1},
+		{len(ix.Prefixes), cap(ix.Prefixes), 16}, {len(ix.Lens), cap(ix.Lens), 1}, {len(ix.Parent), cap(ix.Parent), 4},
 		{len(ix.Off), cap(ix.Off), 4}, {len(ix.Ev), cap(ix.Ev), 8},
 		{len(ix.SetOff), cap(ix.SetOff), 4}, {len(ix.ASNs), cap(ix.ASNs), 4}, {len(ix.Gaps), cap(ix.Gaps), 8},
 	} {
@@ -501,5 +523,70 @@ func TestZeroCopyBytes(t *testing.T) {
 	}
 	if pad := int64(len(b)) - st.Bytes; pad < 0 || pad >= numSections*alignment {
 		t.Errorf("%d bytes read of %d", st.Bytes, len(b))
+	}
+}
+
+// A version-1 segment (no parent section, Phases 7 to 9) still loads: the
+// forest is rebuilt, and the index is the one that was written.
+func TestLoadVersion1(t *testing.T) {
+	rapid.Check(t, func(rt *rapid.T) {
+		c := indextest.Cases().Draw(rt, "case")
+		ix, err := index.Build(c.Base, c.End, c.Changes, c.Sets)
+		if err != nil {
+			rt.Fatal(err)
+		}
+		var buf bytes.Buffer
+		if _, _, err := write(&buf, ix, meta, version1); err != nil {
+			rt.Fatal(err)
+		}
+		b := buf.Bytes()
+		if binary.LittleEndian.Uint16(b[4:]) != 1 || binary.LittleEndian.Uint16(b[70:]) != numSectionsV1 {
+			rt.Fatal("not a version-1 header")
+		}
+		secs, err := Sections(bytes.NewReader(b), int64(len(b)))
+		if err != nil || len(secs) != numSectionsV1 || slices.ContainsFunc(secs, func(s Section) bool { return s.Kind == KindParent }) {
+			rt.Fatalf("sections %v, %v", secs, err)
+		}
+		got, _, err := loadBytes(b)
+		if err != nil {
+			rt.Fatal(err)
+		}
+		if got.SHA256() != ix.SHA256() || !slices.Equal(got.Parent, ix.Parent) {
+			rt.Fatal("another index, or another forest")
+		}
+		for _, q := range indextest.Queries(c).Draw(rt, "queries") {
+			want, wantErr := ix.Lookup(q.IP, q.T)
+			r, err := got.Lookup(q.IP, q.T)
+			if !reflect.DeepEqual(r, want) || !errors.Is(err, wantErr) {
+				rt.Fatalf("%v at %d: %+v, %v, want %+v, %v", q.IP, q.T, r, err, want, wantErr)
+			}
+		}
+	})
+}
+
+// The fixed part of version 1 is as Phases 7 to 9 wrote it.
+func TestFormatVersion1(t *testing.T) {
+	var buf bytes.Buffer
+	if _, _, err := write(&buf, tiny(t), meta, version1); err != nil {
+		t.Fatal(err)
+	}
+	b := buf.Bytes()
+	want := [][3]uint64{{1, 232, 32}, {2, 264, 2}, {4, 272, 12}, {5, 288, 24}, {7, 312, 24}, {8, 336, 28}, {9, 368, 8}}
+	if len(b) != 376 || binary.LittleEndian.Uint16(b[70:]) != 7 {
+		t.Fatalf("%d bytes, %d sections", len(b), binary.LittleEndian.Uint16(b[70:]))
+	}
+	for i, w := range want {
+		s := parseEntry(b[headerSize+i*entrySize:])
+		if uint64(s.Kind) != w[0] || s.Offset != w[1] || s.Length != w[2] {
+			t.Errorf("section %d: %+v, want %v", i, s, w)
+		}
+	}
+}
+
+func TestWriteNoForest(t *testing.T) {
+	ix := tiny(t)
+	ix.Parent = nil
+	if _, _, err := Write(io.Discard, ix, meta); !errors.Is(err, ErrBounds) {
+		t.Errorf("no Parent: %v, want ErrBounds", err)
 	}
 }

@@ -5,7 +5,7 @@
 //
 //	header        72 bytes
 //	  magic       [4]byte "RRWD"
-//	  version     uint16
+//	  version     uint16      2 (1 is still loaded)
 //	  gen         uint64
 //	  base, end   int64       window [base, end), Unix seconds
 //	  p, e        uint32      prefixes, events
@@ -23,6 +23,9 @@
 // The header and the table have no checksum of their own: their counts and
 // lengths are checked against each other and the file size, and the SHA-256 of
 // the whole file covers the rest.
+//
+// Version 2 adds the parent section (the prefix forest, int32 per prefix).
+// Version 1 has 7 sections and no parent: Load rebuilds the forest for it.
 package segment
 
 import (
@@ -35,8 +38,11 @@ import (
 	"github.com/nirmalraj142007-byte/routerewind/internal/index"
 )
 
-// Version is the format version written, and the only one loaded.
-const Version uint16 = 1
+// Version is the format version written. Load reads it and version 1.
+const Version uint16 = 2
+
+// version1 is the format without the parent section (Phases 7 to 9).
+const version1 uint16 = 1
 
 // Limits on the counts of a header.
 const (
@@ -63,18 +69,31 @@ var (
 // Kind is what a section holds.
 type Kind uint16
 
-// Section kinds. Parent and PeersSeen are reserved: version 1 does not write
-// them, and Load rejects them.
+// Section kinds. Version 2 writes Parent, version 1 does not. PeersSeen is
+// reserved: no version writes it, and Load rejects it.
 const (
 	KindPrefixes Kind = iota + 1
 	KindLens
-	KindParent // reserved for Phase 10
+	KindParent
 	KindOff
 	KindEv
 	KindPeersSeen // reserved for Phase 12
 	KindSetOff
 	KindASNs
 	KindGaps
+)
+
+// Section kinds of a reducer state file (state.go).
+const (
+	KindStatePeers Kind = iota + 0x101
+	KindStatePeerUp
+	KindStatePrefixes
+	KindStateOrigin
+	KindStateCurSet
+	KindStateCurPeers
+	KindStateSetOff
+	KindStateSetASNs
+	KindStateCursor
 )
 
 func (k Kind) String() string {
@@ -97,6 +116,24 @@ func (k Kind) String() string {
 		return "asns"
 	case KindGaps:
 		return "gaps"
+	case KindStatePeers:
+		return "peers"
+	case KindStatePeerUp:
+		return "peer_up"
+	case KindStatePrefixes:
+		return "prefixes"
+	case KindStateOrigin:
+		return "origin"
+	case KindStateCurSet:
+		return "cur_set"
+	case KindStateCurPeers:
+		return "cur_peers"
+	case KindStateSetOff:
+		return "set_off"
+	case KindStateSetASNs:
+		return "set_asns"
+	case KindStateCursor:
+		return "cursor"
 	default:
 		return fmt.Sprintf("kind(%d)", uint16(k))
 	}
@@ -116,12 +153,16 @@ type Section struct {
 	CRC    uint32
 }
 
-// numSections is the number of sections of version 1: one of each kind that
-// is not reserved.
-const numSections = 7
+// numSections is the number of sections of version 2: one of each kind that
+// is not reserved. Version 1 has one fewer, the parent.
+const (
+	numSections   = 8
+	numSectionsV1 = numSections - 1
+)
 
 // header is the fixed part of a segment.
 type header struct {
+	version                uint16
 	gen                    uint64
 	base, end              int64
 	p, e, sets, asns, gaps uint32
@@ -129,12 +170,33 @@ type header struct {
 	sectionCount           uint16
 }
 
-// lengths returns the sections a segment with h's counts has, in file order,
-// with their lengths. 64-bit arithmetic: no count can overflow it.
+// sections is the number of sections of h's version.
+func (h *header) sections() int {
+	if h.version == version1 {
+		return numSectionsV1
+	}
+	return numSections
+}
+
+// lengths returns the sections a segment with h's version and counts has, in
+// file order, with their lengths; only the first h.sections() are used. 64-bit
+// arithmetic: no count can overflow it.
 func (h *header) lengths() [numSections]Section {
+	if h.version == version1 {
+		return [numSections]Section{
+			{Kind: KindPrefixes, Length: uint64(h.p) * 16},
+			{Kind: KindLens, Length: uint64(h.p)},
+			{Kind: KindOff, Length: (uint64(h.p) + 1) * 4},
+			{Kind: KindEv, Length: uint64(h.e) * 8},
+			{Kind: KindSetOff, Length: (uint64(h.sets) + 1) * 4},
+			{Kind: KindASNs, Length: uint64(h.asns) * 4},
+			{Kind: KindGaps, Length: uint64(h.gaps) * 8},
+		}
+	}
 	return [numSections]Section{
 		{Kind: KindPrefixes, Length: uint64(h.p) * 16},
 		{Kind: KindLens, Length: uint64(h.p)},
+		{Kind: KindParent, Length: uint64(h.p) * 4},
 		{Kind: KindOff, Length: (uint64(h.p) + 1) * 4},
 		{Kind: KindEv, Length: uint64(h.e) * 8},
 		{Kind: KindSetOff, Length: (uint64(h.sets) + 1) * 4},
@@ -158,7 +220,7 @@ func (h *header) checkCounts() error {
 func appendHeader(b []byte, h *header) []byte {
 	le := binary.LittleEndian
 	b = append(b, magic...)
-	b = le.AppendUint16(b, Version)
+	b = le.AppendUint16(b, h.version)
 	b = le.AppendUint64(b, h.gen)
 	b = le.AppendUint64(b, uint64(h.base)) //nolint:gosec // bit pattern
 	b = le.AppendUint64(b, uint64(h.end))  //nolint:gosec // bit pattern
@@ -175,10 +237,12 @@ func parseHeader(b []byte) (header, error) {
 	if string(b[:4]) != magic {
 		return header{}, fmt.Errorf("%w: % x", ErrBadMagic, b[:4])
 	}
-	if v := le.Uint16(b[4:]); v != Version {
-		return header{}, fmt.Errorf("%w: %d, want %d", ErrVersion, v, Version)
+	v := le.Uint16(b[4:])
+	if v != Version && v != version1 {
+		return header{}, fmt.Errorf("%w: %d, want %d or %d", ErrVersion, v, version1, Version)
 	}
 	return header{
+		version:      v,
 		gen:          le.Uint64(b[6:]),
 		base:         int64(le.Uint64(b[14:])), //nolint:gosec // bit pattern
 		end:          int64(le.Uint64(b[22:])), //nolint:gosec // bit pattern
@@ -218,7 +282,7 @@ var castagnoli = crc32.MakeTable(crc32.Castagnoli)
 // element is what a section's array holds: fixed-size, pointer-free and
 // without padding, so that its memory on a little-endian host is its encoding.
 type element interface {
-	uint8 | uint32 | [16]byte | index.Event | index.Interval
+	uint8 | int32 | uint32 | [16]byte | index.Event | index.Interval
 }
 
 // The sizes the encoding relies on; a mismatch does not compile.

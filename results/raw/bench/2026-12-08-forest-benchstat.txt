@@ -1,0 +1,92 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.4 · GOMAXPROCS=16
+benchstat of results/raw/bench/2026-12-08-forest-local.txt: median over the -count runs, ± 95% confidence interval
+rr memory (MB, bytes/event) is a pre-final design (parent links, no peer counts yet)
+
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+                                │    local     │
+                                │    sec/op    │
+Lookup/struct=rr/size=7d-16       470.9n ± 46%
+LookupMiss/struct=rr/size=7d-16   509.1n ± 32%
+geomean                           489.7n
+
+                                │    local     │
+                                │      B       │
+Lookup/struct=rr/size=7d-16       68.12Mi ± 0%
+LookupMiss/struct=rr/size=7d-16   68.12Mi ± 0%
+geomean                           68.12Mi
+
+                                │    local    │
+                                │ bytes/event │
+Lookup/struct=rr/size=7d-16        41.30 ± 0%
+LookupMiss/struct=rr/size=7d-16    41.30 ± 0%
+geomean                            41.30
+
+                                │    local     │
+                                │     B/op     │
+Lookup/struct=rr/size=7d-16       0.000 ± 0%
+LookupMiss/struct=rr/size=7d-16   0.000 ± 0%
+geomean                                      ¹
+¹ summaries must be >0 to compute geomean
+
+                                │    local     │
+                                │  allocs/op   │
+Lookup/struct=rr/size=7d-16       0.000 ± 0%
+LookupMiss/struct=rr/size=7d-16   0.000 ± 0%
+geomean                                      ¹
+¹ summaries must be >0 to compute geomean
+
+== BenchmarkLookup, size=7d, headline 70/20/10 mix: each structure vs rr ==
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+                  │      rr      │
+                  │    sec/op    │
+Lookup/size=7d-16   470.9n ± 46%
+
+                  │      rr      │
+                  │      B       │
+Lookup/size=7d-16   68.12Mi ± 0%
+
+                  │     rr      │
+                  │ bytes/event │
+Lookup/size=7d-16    41.30 ± 0%
+
+                  │     rr     │
+                  │    B/op    │
+Lookup/size=7d-16   0.000 ± 0%
+
+                  │     rr     │
+                  │ allocs/op  │
+Lookup/size=7d-16   0.000 ± 0%
+
+== BenchmarkLookupMiss, size=7d, SUPPLEMENTARY miss-heavy mix (half misses), not the headline: each structure vs rr ==
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+                      │      rr      │
+                      │    sec/op    │
+LookupMiss/size=7d-16   509.1n ± 32%
+
+                      │      rr      │
+                      │      B       │
+LookupMiss/size=7d-16   68.12Mi ± 0%
+
+                      │     rr      │
+                      │ bytes/event │
+LookupMiss/size=7d-16    41.30 ± 0%
+
+                      │     rr     │
+                      │    B/op    │
+LookupMiss/size=7d-16   0.000 ± 0%
+
+                      │     rr     │
+                      │ allocs/op  │
+LookupMiss/size=7d-16   0.000 ± 0%
+
+== BenchmarkBuild, size=7d, build time: each structure vs rr ==
+no results at size=7d (see the skip messages in results/raw/bench/2026-12-08-forest-local.txt)

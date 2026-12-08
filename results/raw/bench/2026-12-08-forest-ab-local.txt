@@ -1,0 +1,10 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.4 · GOMAXPROCS=16
+Lookup v1 (supernets) vs v2 (forest), local · size=7d (pinned window from 2026-11-07) · same process, same index
+method: one index.Build of the 7d input; v1 = the Phase 9 Lookup loop over bart Supernets (test-only copy), v2 = index.Lookup (bart Lookup + Parent walk);
+100,000 queries checked to agree on found/not found, then 6 interleaved rounds of 1,000,000 queries each (v2 then v1), mean ns per lookup per round.
+Why: the -count=10 benchstat of 2026-12-07-pinned vs 2026-12-08-forest showed LookupMiss +110% (p=0.000), but the forest run was noisy
+throughout (headline rows 305-806 ns, ±46%); interleaving in one process removes run-to-run machine drift.
+
+mix=headline v2(forest) ns/lookup [293 282 246 283 261 275] | v1(supernets) [287 332 281 291 295 256]   medians ~278 vs ~289
+mix=miss     v2(forest) ns/lookup [197 274 212 227 206 211] | v1(supernets) [189 192 204 210 181 194]   medians ~211 vs ~193
+reading: headline ~4% faster with the forest; miss-heavy ~9% slower (a miss walks the whole Parent chain through a separate array). Both 0 allocs/op.

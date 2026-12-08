@@ -20,7 +20,8 @@ import (
 type Lookup func(ip netip.Addr, t int64) (prefix netip.Prefix, origins []uint32, found bool)
 
 // IndexNote labels every memory figure of the index until the final design.
-const IndexNote = "pre-final design (no parent links / peer counts yet)"
+// Phase 10 added the parent links (4 bytes per prefix); peer counts come later.
+const IndexNote = "pre-final design (parent links, no peer counts yet)"
 
 // Structure is one benchmarked structure.
 type Structure struct {

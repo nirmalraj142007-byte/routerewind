@@ -30,9 +30,15 @@ func write(w io.Writer, ix *index.Index, m Meta, version uint16) (sum [32]byte, 
 	// The arrays in the order of lengths.
 	data := [numSections][]byte{
 		bytesOf(ix.Prefixes), bytesOf(ix.Lens), bytesOf(ix.Parent), bytesOf(ix.Off), bytesOf(ix.Ev),
-		bytesOf(ix.SetOff), bytesOf(ix.ASNs), bytesOf(ix.Gaps),
+		bytesOf(ix.PeersSeen), bytesOf(ix.SetOff), bytesOf(ix.ASNs), bytesOf(ix.Gaps),
 	}
-	if version == version1 {
+	switch version {
+	case version2:
+		data = [numSections][]byte{
+			bytesOf(ix.Prefixes), bytesOf(ix.Lens), bytesOf(ix.Parent), bytesOf(ix.Off), bytesOf(ix.Ev),
+			bytesOf(ix.SetOff), bytesOf(ix.ASNs), bytesOf(ix.Gaps),
+		}
+	case version1:
 		data = [numSections][]byte{
 			bytesOf(ix.Prefixes), bytesOf(ix.Lens), bytesOf(ix.Off), bytesOf(ix.Ev),
 			bytesOf(ix.SetOff), bytesOf(ix.ASNs), bytesOf(ix.Gaps),
@@ -98,6 +104,9 @@ func headerOf(ix *index.Index, m Meta, version uint16) (header, error) {
 	if version != version1 && len(ix.Parent) != len(ix.Prefixes) {
 		return header{}, fmt.Errorf("%w: %d prefixes, %d parents", ErrBounds, len(ix.Prefixes), len(ix.Parent))
 	}
+	if version == Version && len(ix.PeersSeen) != len(ix.Ev) {
+		return header{}, fmt.Errorf("%w: %d events, %d peers_seen", ErrBounds, len(ix.Ev), len(ix.PeersSeen))
+	}
 	h := header{
 		version: version,
 		gen:     m.Gen, base: ix.Base, end: ix.End,
@@ -108,6 +117,6 @@ func headerOf(ix *index.Index, m Meta, version uint16) (header, error) {
 		gaps:        uint32(len(ix.Gaps)),       //nolint:gosec // checked above
 		codeVersion: m.CodeVersion,
 	}
-	h.sectionCount = uint16(h.sections()) //nolint:gosec // 8 at most
+	h.sectionCount = uint16(h.sections()) //nolint:gosec // 9 at most
 	return h, h.checkCounts()
 }

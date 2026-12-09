@@ -36,6 +36,7 @@ func testConfig(peers []mrt.PeerKey, windowDays int, clock time.Time) Config {
 	return Config{
 		Env: testEnv, Collector: "route-views2", Peers: peers, WindowDays: windowDays,
 		CodeVersion: strings.Repeat("ab", 20),
+		UpdateEvery: updEvery,
 		Now:         func() time.Time { return clock },
 		Log:         slog.New(slog.NewTextHandler(io.Discard, nil)),
 	}
@@ -123,11 +124,11 @@ func sameAsFull(t tb, inc, full published) (incSeg, incState, fullSeg, fullState
 // magic 4, version 2, gen 8, base 8, end 8, p 4, e 4, sets 4, asns 4, gaps 4.
 const segmentCodeOffset = 50
 
-// TestIncrementalEqualsFull is R10's CI test: Full over days 1..j, then one
+// TestProp_IncrementalEqualsFull is R10's CI test: Full over days 1..j, then one
 // Incremental per day up to k+1, publishes the same index, segment bytes and
 // state bytes as one Full over days 1..k+1 with the same cutoff. The window is
 // 1 or 2 days, so the retention cut is exercised.
-func TestIncrementalEqualsFull(t *testing.T) {
+func TestProp_IncrementalEqualsFull(t *testing.T) {
 	if f := flag.Lookup("rapid.checks"); f != nil && f.Value.String() == f.DefValue {
 		if err := f.Value.Set("200"); err != nil {
 			t.Fatal(err)
@@ -141,6 +142,7 @@ func TestIncrementalEqualsFull(t *testing.T) {
 		j := rapid.IntRange(1, k).Draw(rt, "full days")
 		cfg := testConfig(synthPeers, rapid.IntRange(1, 2).Draw(rt, "window days"), clock)
 		src := synthSource(rt, k+1)
+		dropped, damaged := damageUpdates(rt, src)
 
 		inc := newStore(t)
 		if _, err := Full(ctx, cfg, src, inc, day(0), day(j)); err != nil {
@@ -158,6 +160,7 @@ func TestIncrementalEqualsFull(t *testing.T) {
 		}
 		pi, pf := current(rt, inc), current(rt, full)
 		sameAsFull(rt, pi, pf)
+		checkGaps(rt, pf.ix, src, dropped, damaged)
 		if want := uint64(1 + k + 1 - j); pi.m.Current.Gen != want { //nolint:gosec // small, positive
 			rt.Fatalf("generation %d, want %d", pi.m.Current.Gen, want)
 		}
@@ -371,4 +374,59 @@ func keys(m map[string][]byte) []string {
 	}
 	slices.Sort(out)
 	return out
+}
+
+// damageUpdates removes some update files from src (missing files, a
+// collector outage) and cuts the last bytes off others (records that fail to
+// decode). It returns the starts of each kind.
+func damageUpdates(rt *rapid.T, src *memSource) (dropped, damaged []time.Time) {
+	var keep []FileRef
+	for _, f := range src.files {
+		if f.Kind != KindUpdates {
+			keep = append(keep, f)
+			continue
+		}
+		switch rapid.IntRange(0, 9).Draw(rt, "damage") {
+		case 0:
+			dropped = append(dropped, f.Start)
+			continue
+		case 1:
+			if b := src.data[f.Name]; len(b) > 0 {
+				src.data[f.Name] = b[:len(b)-1]
+				damaged = append(damaged, f.Start)
+			}
+		}
+		keep = append(keep, f)
+	}
+	src.files = keep
+	return dropped, damaged
+}
+
+// checkGaps checks ix's gaps against the damage done: every second of a
+// dropped or damaged file's span inside the window is in a gap, and every
+// second of an intact file's span is not.
+func checkGaps(rt *rapid.T, ix *index.Index, src *memSource, dropped, damaged []time.Time) {
+	ip := synthPrefixes[0].Addr()
+	probe := func(start time.Time, want bool) {
+		for _, at := range []int64{start.Unix(), start.Add(updEvery / 2).Unix(), start.Add(updEvery).Unix() - 1} {
+			if at < ix.Base || at >= ix.End {
+				continue
+			}
+			r, err := ix.Lookup(ip, at)
+			if err != nil {
+				rt.Fatal(err)
+			}
+			if r.Gap != want {
+				rt.Fatalf("at %s: gap %v, want %v (gaps %v from %d)", time.Unix(at, 0).UTC(), r.Gap, want, ix.Gaps, ix.Base)
+			}
+		}
+	}
+	for _, t := range append(slices.Clone(dropped), damaged...) {
+		probe(t, true)
+	}
+	for _, f := range src.files {
+		if f.Kind == KindUpdates && !slices.ContainsFunc(damaged, f.Start.Equal) {
+			probe(f.Start, false)
+		}
+	}
 }

@@ -18,9 +18,9 @@ type LoadStats struct {
 	Read     time.Duration // header, table and sections, allocation included
 	CRC      time.Duration
 	LPM      time.Duration // rebuilding the prefix table
-	Forest   time.Duration // checking the parent section, or rebuilding it (version 1)
-	Validate time.Duration
-	Bytes    int64 // read from the source
+	Forest   time.Duration // rebuilding the parent section (version 1 only)
+	Validate time.Duration // index.Validate: every invariant, the forest's included
+	Bytes    int64         // read from the source
 }
 
 // Load reads the segment of size bytes that src holds. The header and the
@@ -28,10 +28,11 @@ type LoadStats struct {
 // size they give is allocated; then each section is read straight into the
 // array it becomes. The index owns its memory: src is not used after Load.
 //
-// The checks of the contents are minimal: the checksums, Off, that every
-// prefix is one, and the forest: a version-2 segment's parent section must give
-// each prefix -1 or an earlier id that strictly covers it; a version-1 segment
-// has none, and the forest is rebuilt (index.BuildForest).
+// Then the contents: the checksums, and every invariant of the index
+// (index.Validate, R13), whose error Load returns: Load never returns an
+// index that fails Validate. A version-1 segment has no parent section, and
+// the forest is rebuilt (index.BuildForest) before it is validated; versions 1
+// and 2 have no peers_seen, and every event gets 0.
 func Load(ctx context.Context, src io.ReaderAt, size int64) (*index.Index, LoadStats, error) {
 	var st LoadStats
 	ix, err := load(ctx, src, size, &st)
@@ -61,11 +62,29 @@ func load(ctx context.Context, src io.ReaderAt, size int64, st *LoadStats) (*ind
 	}
 	ix.Off = readSection[uint32](&r, KindOff, uint64(h.p)+1)
 	ix.Ev = readSection[index.Event](&r, KindEv, uint64(h.e))
+	if h.version == Version {
+		ix.PeersSeen = readSection[uint8](&r, KindPeersSeen, uint64(h.e))
+	} else if r.err == nil {
+		ix.PeersSeen = make([]uint8, h.e) // the ev section of 8 bytes per event is in the file
+	}
 	ix.SetOff = readSection[uint32](&r, KindSetOff, uint64(h.sets)+1)
 	ix.ASNs = readSection[uint32](&r, KindASNs, uint64(h.asns))
 	ix.Gaps = readSection[index.Interval](&r, KindGaps, uint64(h.gaps))
 	if r.err != nil {
 		return nil, r.err
+	}
+
+	if h.version == version1 {
+		began = time.Now()
+		ix.BuildForest() // safe on any prefixes; Validate checks them
+		st.Forest = time.Since(began)
+	}
+
+	began = time.Now()
+	err = ix.Validate()
+	st.Validate = time.Since(began)
+	if err != nil {
+		return nil, fmt.Errorf("segment: load: %w", err)
 	}
 
 	began = time.Now()
@@ -76,31 +95,9 @@ func load(ctx context.Context, src io.ReaderAt, size int64, st *LoadStats) (*ind
 				return nil, fmt.Errorf("segment: load: %w", err)
 			}
 		}
-		p := ix.Prefix(id)
-		if !p.IsValid() { // a length that its family does not have
-			return nil, fmt.Errorf("%w: prefix %d has length byte %#x", ErrBounds, id, ix.Lens[id])
-		}
-		ix.LPM.Insert(p, id)
+		ix.LPM.Insert(ix.Prefix(id), id) // valid: Validate checked the lengths
 	}
 	st.LPM = time.Since(began)
-
-	began = time.Now()
-	if h.version == version1 {
-		ix.BuildForest()
-	} else {
-		err = ix.CheckForest()
-	}
-	st.Forest = time.Since(began)
-	if err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrBounds, err)
-	}
-
-	began = time.Now()
-	err = checkOff(ix.Off, len(ix.Ev))
-	st.Validate = time.Since(began)
-	if err != nil {
-		return nil, err
-	}
 	return ix, nil
 }
 
@@ -253,20 +250,4 @@ func readFull(src io.ReaderAt, b []byte, off int64, st *LoadStats) error {
 		return io.ErrUnexpectedEOF
 	}
 	return err
-}
-
-// checkOff checks that Off cuts the events into P runs.
-func checkOff(off []uint32, events int) error {
-	if off[0] != 0 {
-		return fmt.Errorf("%w: off starts at %d", ErrBounds, off[0])
-	}
-	for i := 1; i < len(off); i++ {
-		if off[i] < off[i-1] {
-			return fmt.Errorf("%w: off decreases at %d", ErrBounds, i)
-		}
-	}
-	if last := off[len(off)-1]; uint64(last) != uint64(events) { //nolint:gosec // a length
-		return fmt.Errorf("%w: off ends at %d, there are %d events", ErrBounds, last, events)
-	}
-	return nil
 }

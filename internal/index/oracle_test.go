@@ -16,7 +16,7 @@ import (
 
 func same(r index.Result, a oracle.Answer, sets [][]uint32) bool {
 	return r.Found == a.Found && r.Prefix == a.Prefix && r.Since == a.Since && r.Until == a.End &&
-		slices.Equal(r.Origins, sets[a.Set])
+		r.PeersSeen == a.PeersSeen && slices.Equal(r.Origins, sets[a.Set])
 }
 
 func TestProp_IndexMatchesOracle(t *testing.T) {
@@ -25,8 +25,11 @@ func TestProp_IndexMatchesOracle(t *testing.T) {
 		qs := indextest.Queries(c).Draw(rt, "queries")
 		workers := rapid.IntRange(1, 4).Draw(rt, "workers")
 
-		ix, err := index.Build(c.Base, c.End, c.Changes, c.Sets)
+		ix, err := index.Build(c.Base, c.End, c.Changes, c.Sets, nil)
 		if err != nil {
+			rt.Fatal(err)
+		}
+		if err := ix.Validate(); err != nil {
 			rt.Fatal(err)
 		}
 		iv := oracle.FromChanges(c.End, c.Changes)
@@ -57,8 +60,11 @@ func TestOracle_RealFixture(t *testing.T) {
 	const base, end = indextest.FixtureUpdatesAt - 60, indextest.FixtureUpdatesAt + 60
 	changes, sets := indextest.Fixture(t, base)
 
-	ix, err := index.Build(base, end, changes, sets)
+	ix, err := index.Build(base, end, changes, sets, nil)
 	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ix.Validate(); err != nil {
 		t.Fatal(err)
 	}
 	iv := oracle.FromChanges(end, changes)
@@ -86,6 +92,9 @@ func TestOracle_RealFixture(t *testing.T) {
 			return c.Prefix.Contains(q.IP) && c.Prefix.Bits() > got.Prefix.Bits()
 		}) {
 			fallback++
+		}
+		if got.Found && (got.PeersSeen < 1 || int(got.PeersSeen) > reduce.MaxPeers) {
+			t.Errorf("%v: a hit seen by %d peers", q, got.PeersSeen)
 		}
 		if !same(got, answers[i], sets) {
 			if mismatches++; mismatches <= 10 {

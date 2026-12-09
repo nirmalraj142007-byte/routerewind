@@ -18,11 +18,13 @@ export type LookupPayload = {
   until: string
   gap: boolean
   stale: boolean
+  // null only for a miss (prefix === null); 1..peers_total for a hit
   peers_seen: number | null
   peers_total: number
   collector: string
   generation: number
   time_basis: string
+  semantics: string
 }
 
 export type LookupResult = LookupPayload & {

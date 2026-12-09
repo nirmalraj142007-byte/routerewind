@@ -11,6 +11,7 @@ import (
 	"net/netip"
 	"runtime"
 	"slices"
+	"strings"
 	"testing"
 
 	"pgregory.net/rapid"
@@ -422,6 +423,33 @@ func TestStateHostileHeader(t *testing.T) {
 	runtime.ReadMemStats(&after)
 	if st != nil || !errors.Is(err, ErrBounds) {
 		t.Errorf("err = %v, want ErrBounds", err)
+	}
+	if got := after.TotalAlloc - before.TotalAlloc; got >= 1<<20 {
+		t.Errorf("allocated %d bytes, want < 1 MiB", got)
+	}
+}
+
+// The state's peer cap: a header with 33 peers (and lengths that agree) is
+// rejected by the count, naming the peers, before anything is allocated.
+func TestStatePeersCap(t *testing.T) {
+	good := writeStateBytes(t, smallState(t), 7)
+	b := bytes.Clone(good)
+	le := binary.LittleEndian
+	h, err := parseStateHeader(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.peers = reduce.MaxPeers + 1
+	le.PutUint32(b[14:], h.peers)
+	for i, s := range h.lengths() {
+		le.PutUint64(b[stateHeaderSize+i*entrySize+10:], s.Length)
+	}
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	st, err := loadStateBytes(b)
+	runtime.ReadMemStats(&after)
+	if st != nil || !errors.Is(err, ErrBounds) || !strings.Contains(err.Error(), "33 peers") {
+		t.Errorf("err = %v, want ErrBounds naming 33 peers", err)
 	}
 	if got := after.TotalAlloc - before.TotalAlloc; got >= 1<<20 {
 		t.Errorf("allocated %d bytes, want < 1 MiB", got)

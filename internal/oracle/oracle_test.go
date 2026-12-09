@@ -63,7 +63,7 @@ func TestLookup(t *testing.T) {
 	} {
 		want := Answer{}
 		if tc.prefix != "" {
-			want = Answer{true, netip.MustParsePrefix(tc.prefix), tc.set, tc.since, tc.end}
+			want = Answer{Found: true, Prefix: netip.MustParsePrefix(tc.prefix), Set: tc.set, Since: tc.since, End: tc.end}
 		}
 		q := Query{netip.MustParseAddr(tc.ip), tc.t}
 		if got := Lookup(iv, q); got != want {

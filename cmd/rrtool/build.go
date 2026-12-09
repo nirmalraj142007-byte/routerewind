@@ -81,7 +81,7 @@ func runBuild(ctx context.Context, args []string, stdout io.Writer, log *slog.Lo
 	for i := range sets {
 		sets[i] = in.Set(uint32(i)) //nolint:gosec // set ids are uint32
 	}
-	ix, err := index.Build(res.start.Unix(), res.end.Unix(), changes, sets)
+	ix, err := index.Build(res.start.Unix(), res.end.Unix(), changes, sets, res.gaps)
 	if err != nil {
 		return fmt.Errorf("build: %w", err)
 	}
@@ -98,6 +98,7 @@ func runBuild(ctx context.Context, args []string, stdout io.Writer, log *slog.Lo
 	p("code:    %s\n", hex.EncodeToString(m.CodeVersion[:]))
 	p("E:       %d\n", len(ix.Ev))
 	p("P:       %d\n", len(ix.Prefixes))
+	p("gaps:    %d\n", len(ix.Gaps))
 	v4, v6 := ix.Depth()
 	p("depth:   %d (IPv4), %d (IPv6): longest parent chain, prefixes a Lookup walks at most\n", v4, v6)
 	for _, s := range sections {

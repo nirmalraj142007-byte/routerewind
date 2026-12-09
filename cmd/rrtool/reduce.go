@@ -17,6 +17,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/nirmalraj142007-byte/routerewind/internal/index"
+	"github.com/nirmalraj142007-byte/routerewind/internal/ingest"
 	"github.com/nirmalraj142007-byte/routerewind/internal/mrt"
 	"github.com/nirmalraj142007-byte/routerewind/internal/reduce"
 )
@@ -109,9 +111,10 @@ type reduceResult struct {
 	InitRIB    bool
 	Resync     bool
 
-	start, end       time.Time // the window [start, end) after alignment
-	From, To         string    // the same
-	InitDump         string    `json:",omitempty"`
+	start, end       time.Time        // the window [start, end) after alignment
+	gaps             []index.Interval // coverage gaps, Unix seconds (ingest.CoverageGaps)
+	From, To         string           // the same
+	InitDump         string           `json:",omitempty"`
 	UpdateFiles      int
 	UpdateFilesDay   int // update files a full day has
 	MissingFiles     []string
@@ -413,7 +416,9 @@ func reduceWindow(ctx context.Context, o reduceOpts, from, end time.Time, peers 
 
 	// One file at a time, in order, each record reduced as it is decoded: no
 	// file is ever held decoded.
+	var updStarts, bad []time.Time
 	for _, f := range updFiles {
+		updStarts = append(updStarts, f.T)
 		st, err := streamUpdates(ctx, f.path, peerSet, onUpdate, onState)
 		if err != nil {
 			if ctx.Err() != nil {
@@ -431,6 +436,9 @@ func reduceWindow(ctx context.Context, o reduceOpts, from, end time.Time, peers 
 		if st.Errors > 0 {
 			res.FileErrors = append(res.FileErrors, fmt.Sprintf("%s: %d records failed to decode", f.Name, st.Errors))
 		}
+		if err != nil || st.Errors > 0 {
+			bad = append(bad, f.T)
+		}
 		res.UpdatesDecoded += st.Updates + st.Withdrawals
 	}
 	for next < len(dumps) {
@@ -438,6 +446,7 @@ func reduceWindow(ctx context.Context, o reduceOpts, from, end time.Time, peers 
 			return nil, nil, fmt.Errorf("reduce: %w", err)
 		}
 	}
+	res.gaps = ingest.CoverageGaps(updStarts, bad, ingest.DefaultUpdateEvery, start, end)
 	if o.memprofile != "" {
 		if err := writeHeapProfile(o.memprofile); err != nil {
 			return nil, nil, err

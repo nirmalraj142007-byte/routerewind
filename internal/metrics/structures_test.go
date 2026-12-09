@@ -48,7 +48,7 @@ func TestMeasureBytes_Structures(t *testing.T) {
 		}
 	}
 	measure("index", func() any {
-		ix, err := index.Build(base, end, changes, sets)
+		ix, err := index.Build(base, end, changes, sets, nil)
 		if err != nil {
 			t.Error(err)
 		}

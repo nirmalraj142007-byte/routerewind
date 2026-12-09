@@ -18,12 +18,13 @@ import (
 )
 
 // Interval says that a prefix was announced with origin set Set (never 0)
-// during [Start, End), Unix seconds. Addr holds the 4 or 16 address bytes
-// left-aligned, the rest zero.
+// during [Start, End), Unix seconds, by PeersSeen peers when it began. Addr
+// holds the 4 or 16 address bytes left-aligned, the rest zero.
 type Interval struct {
 	Addr       [16]byte
 	Bits       uint8
 	V6         bool
+	PeersSeen  uint8
 	Start, End int64
 	Set        uint32
 }
@@ -38,16 +39,19 @@ func (iv *Interval) prefix() netip.Prefix {
 // FromChanges turns changes into the announced intervals of a window that
 // stops at end, prefixes in first-seen order, each prefix's intervals in time
 // order. Consecutive changes of a prefix to the same set are one interval, as
-// nothing changed between them.
+// nothing changed between them; the interval has the first one's PeersSeen.
 func FromChanges(end int64, changes []reduce.Change) []Interval {
-	type point struct{ t, set uint32 }
+	type point struct {
+		t, set uint32
+		peers  uint8
+	}
 	groups := make(map[netip.Prefix][]point)
 	var order []netip.Prefix
 	for _, c := range changes {
 		if _, ok := groups[c.Prefix]; !ok {
 			order = append(order, c.Prefix)
 		}
-		groups[c.Prefix] = append(groups[c.Prefix], point{c.T, c.Set})
+		groups[c.Prefix] = append(groups[c.Prefix], point{c.T, c.Set, c.PeersSeen})
 	}
 
 	var out []Interval
@@ -58,7 +62,7 @@ func FromChanges(end int64, changes []reduce.Change) []Interval {
 		iv := Interval{Bits: uint8(p.Bits()), V6: p.Addr().Is6()}                  //nolint:gosec // valid prefix: 0..128
 		copy(iv.Addr[:], p.Addr().AsSlice())
 		for i, pt := range g {
-			iv.Start, iv.End, iv.Set = int64(pt.t), end, pt.set
+			iv.Start, iv.End, iv.Set, iv.PeersSeen = int64(pt.t), end, pt.set, pt.peers
 			if i+1 < len(g) {
 				iv.End = min(end, int64(g[i+1].t))
 			}
@@ -84,10 +88,11 @@ type Answer struct {
 	Prefix     netip.Prefix
 	Set        uint32
 	Since, End int64
+	PeersSeen  uint8
 }
 
 func (iv *Interval) answer() Answer {
-	return Answer{Found: true, Prefix: iv.prefix(), Set: iv.Set, Since: iv.Start, End: iv.End}
+	return Answer{Found: true, Prefix: iv.prefix(), Set: iv.Set, Since: iv.Start, End: iv.End, PeersSeen: iv.PeersSeen}
 }
 
 // Lookup is the obvious scan: of all intervals containing the query, the one

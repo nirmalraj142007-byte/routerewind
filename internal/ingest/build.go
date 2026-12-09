@@ -10,6 +10,7 @@ import (
 	"hash/crc32"
 	"io"
 	"log/slog"
+	"slices"
 	"time"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/index"
@@ -26,6 +27,10 @@ type Config struct {
 	Peers          []mrt.PeerKey
 	WindowDays     int
 	CodeVersion    string // git SHA, hex; recorded in the manifest and the segment header
+	// UpdateEvery is how often the collector starts an update file, each
+	// covering that long: what coverage gaps are measured against. 0 is
+	// DefaultUpdateEvery.
+	UpdateEvery time.Duration
 
 	// Now stamps the manifest's audit times (created_at, updated_at); nil is
 	// time.Now. No other output depends on the clock.
@@ -49,6 +54,13 @@ func (c *Config) log() *slog.Logger {
 }
 
 func (c *Config) window() time.Duration { return time.Duration(c.WindowDays) * 24 * time.Hour }
+
+func (c *Config) updateEvery() time.Duration {
+	if c.UpdateEvery > 0 {
+		return c.UpdateEvery
+	}
+	return DefaultUpdateEvery
+}
 
 // Result is what a run did.
 type Result struct {
@@ -129,12 +141,13 @@ func Full(ctx context.Context, cfg Config, src Source, st store.Store, from, to 
 	end := to.Unix()
 	var now []reduce.Change
 	now, state.Pending = splitAt(r.changes, end)
-	ix, err := index.Build(base, end, now, state.Sets)
+	gaps := r.gaps(initDump, to, nil)
+	ix, err := index.Build(base, end, now, state.Sets, gaps)
 	if err != nil {
 		return Result{}, fmt.Errorf("ingest: full: %w", err)
 	}
 	if cutoff := max(base, to.Add(-cfg.window()).Unix()); cutoff > base {
-		if ix, err = index.Merge(ix, nil, state.Sets, cutoff, end); err != nil {
+		if ix, err = index.Merge(ix, nil, state.Sets, nil, cutoff, end); err != nil {
 			return Result{}, fmt.Errorf("ingest: full: %w", err)
 		}
 	}
@@ -206,7 +219,14 @@ func Incremental(ctx context.Context, cfg Config, src Source, st store.Store, up
 	// anything this run applied.
 	var now []reduce.Change
 	now, state.Pending = splitAt(append(saved.Pending, r.changes...), end)
-	ix, err := index.Merge(old, now, state.Sets, cutoff, end)
+	// Update files of the previous run that reach past its end cover the
+	// start of this run's span.
+	before, err := src.Files(ctx, time.Unix(old.End, 0).Add(-cfg.updateEvery()), time.Unix(old.End, 0))
+	if err != nil {
+		return Result{}, err
+	}
+	gaps := r.gaps(time.Unix(old.End, 0), upTo, before)
+	ix, err := index.Merge(old, now, state.Sets, gaps, cutoff, end)
 	if err != nil {
 		return Result{}, fmt.Errorf("ingest: incremental: %w", err)
 	}
@@ -253,6 +273,26 @@ type run struct {
 	changes []reduce.Change
 	updates int64
 	cursor  manifest.Cursor
+	updated []time.Time // starts of the update files applied
+	bad     []time.Time // starts of those with records that failed to decode
+}
+
+// gaps returns the run's coverage gaps over [from, to), counting the update
+// files of extra as covering too, and logs them.
+func (r *run) gaps(from, to time.Time, extra []FileRef) []index.Interval {
+	starts := slices.Clone(r.updated)
+	for _, f := range extra {
+		if f.Kind == KindUpdates {
+			starts = append(starts, f.Start)
+		}
+	}
+	gaps := CoverageGaps(starts, r.bad, r.cfg.updateEvery(), from, to)
+	for _, g := range gaps {
+		r.cfg.log().Warn("coverage gap",
+			"from", time.Unix(int64(g.Start), 0).UTC().Format(time.RFC3339),
+			"to", time.Unix(int64(g.End), 0).UTC().Format(time.RFC3339))
+	}
+	return gaps
 }
 
 func (r *run) collect(c reduce.Change) { r.changes = append(r.changes, c) }
@@ -332,6 +372,7 @@ func (r *run) updateFile(ctx context.Context, src Source, f FileRef) error {
 		return err
 	}
 	defer func() { _ = rc.Close() }() // read-only
+	r.updated = append(r.updated, f.Start)
 	s, err := mrt.ReadUpdates(ctx, rc,
 		func(u mrt.Update) error {
 			if r.peerSet[u.Peer] {
@@ -351,11 +392,15 @@ func (r *run) updateFile(ctx context.Context, src Source, f FileRef) error {
 		return fmt.Errorf("ingest: %w", ctx.Err())
 	case errors.Is(err, mrt.ErrTruncated):
 		r.cfg.log().Warn("truncated update file", "file", f.Name, "err", err)
+		r.bad = append(r.bad, f.Start)
 	case err != nil:
 		return fmt.Errorf("ingest: %s: %w", f.Name, err)
 	}
 	if s.Errors > 0 {
 		r.cfg.log().Warn("update records failed to decode", "file", f.Name, "errors", s.Errors)
+		if !slices.Contains(r.bad, f.Start) {
+			r.bad = append(r.bad, f.Start)
+		}
 	}
 	return nil
 }

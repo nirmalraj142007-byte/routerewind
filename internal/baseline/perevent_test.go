@@ -32,6 +32,7 @@ func TestProp_PerEventMatchesOracle(t *testing.T) {
 		}
 		for _, q := range qs {
 			want := oracle.Lookup(iv, q)
+			want.PeersSeen = 0 // baselines answer origins, not peers seen
 			got, err := pe.Lookup(q.IP, q.T)
 			if err != nil {
 				rt.Fatalf("%v: %v", q, err)
@@ -98,7 +99,7 @@ func TestPerEventGuardAdmits(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if want := oracle.Lookup(iv, q); got != want {
+		if want := noPeers(oracle.Lookup(iv, q)); got != want {
 			t.Errorf("%v: PerEvent %+v, oracle %+v", q, got, want)
 		}
 	}

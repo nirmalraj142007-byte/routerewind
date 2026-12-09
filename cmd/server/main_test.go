@@ -42,7 +42,7 @@ func TestLoadSegment(t *testing.T) {
 	// Valid segment loads and makes holder ready.
 	ix, err := index.Build(1000, 2000, []reduce.Change{
 		{T: 1010, Prefix: netip.MustParsePrefix("8.8.8.0/24"), Set: 1},
-	}, indextest.Sets())
+	}, indextest.Sets(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

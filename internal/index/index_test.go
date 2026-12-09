@@ -52,7 +52,7 @@ func twoNested() []reduce.Change {
 
 func mustBuild(t testing.TB, base, end int64, changes []reduce.Change, sets [][]uint32) *Index {
 	t.Helper()
-	ix, err := Build(base, end, changes, sets)
+	ix, err := Build(base, end, changes, sets, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -216,7 +216,7 @@ func TestBuildErrors(t *testing.T) {
 		{"unsorted set", base, end, nil, [][]uint32{nil, {2, 1}}, "not sorted"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if _, err := Build(tc.base, tc.end, tc.changes, tc.sets); err == nil || !strings.Contains(err.Error(), tc.want) {
+			if _, err := Build(tc.base, tc.end, tc.changes, tc.sets, nil); err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Errorf("err = %v, want %q", err, tc.want)
 			}
 		})
@@ -226,11 +226,11 @@ func TestBuildErrors(t *testing.T) {
 func TestBuildDeterministic(t *testing.T) {
 	rapid.Check(t, func(rt *rapid.T) {
 		c := indextest.Cases().Draw(rt, "case")
-		a, err := Build(c.Base, c.End, c.Changes, c.Sets)
+		a, err := Build(c.Base, c.End, c.Changes, c.Sets, nil)
 		if err != nil {
 			rt.Fatal(err)
 		}
-		b, err := Build(c.Base, c.End, c.Changes, c.Sets)
+		b, err := Build(c.Base, c.End, c.Changes, c.Sets, nil)
 		if err != nil {
 			rt.Fatal(err)
 		}
@@ -244,16 +244,17 @@ func TestBuildDeterministic(t *testing.T) {
 func TestSHA256CoversEveryArray(t *testing.T) {
 	want := mustBuild(t, base, end, twoNested(), testSets).SHA256()
 	for name, mutate := range map[string]func(*Index){
-		"Base":     func(ix *Index) { ix.Base++ },
-		"End":      func(ix *Index) { ix.End++ },
-		"Prefixes": func(ix *Index) { ix.Prefixes[1][15]++ },
-		"Lens":     func(ix *Index) { ix.Lens[1]++ },
-		"Off":      func(ix *Index) { ix.Off[1]++ },
-		"Ev.T":     func(ix *Index) { ix.Ev[4].T++ },
-		"Ev.Set":   func(ix *Index) { ix.Ev[0].Set++ },
-		"SetOff":   func(ix *Index) { ix.SetOff[2]++ },
-		"ASNs":     func(ix *Index) { ix.ASNs[6]++ },
-		"Gaps":     func(ix *Index) { ix.Gaps = []Interval{{1, 2}} },
+		"Base":      func(ix *Index) { ix.Base++ },
+		"End":       func(ix *Index) { ix.End++ },
+		"Prefixes":  func(ix *Index) { ix.Prefixes[1][15]++ },
+		"Lens":      func(ix *Index) { ix.Lens[1]++ },
+		"Off":       func(ix *Index) { ix.Off[1]++ },
+		"Ev.T":      func(ix *Index) { ix.Ev[4].T++ },
+		"Ev.Set":    func(ix *Index) { ix.Ev[0].Set++ },
+		"PeersSeen": func(ix *Index) { ix.PeersSeen[2]++ },
+		"SetOff":    func(ix *Index) { ix.SetOff[2]++ },
+		"ASNs":      func(ix *Index) { ix.ASNs[6]++ },
+		"Gaps":      func(ix *Index) { ix.Gaps = []Interval{{1, 2}} },
 	} {
 		ix := mustBuild(t, base, end, twoNested(), testSets)
 		mutate(ix)

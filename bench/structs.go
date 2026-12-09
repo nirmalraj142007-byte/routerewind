@@ -87,7 +87,7 @@ func Structures() []Structure {
 }
 
 func buildIndex(in *Input, _ bool) (any, Lookup, error) {
-	ix, err := index.Build(in.Base, in.End, in.Changes, in.Sets)
+	ix, err := index.Build(in.Base, in.End, in.Changes, in.Sets, nil)
 	if err != nil {
 		return nil, nil, fmt.Errorf("bench: %w", err)
 	}

@@ -205,7 +205,7 @@ func TestCheckForest(t *testing.T) {
 // after walking to the parent, a miss after walking the whole chain, an
 // address no prefix covers, and the errors.
 func TestLookupAllocs(t *testing.T) {
-	ix := mustBuild(t, base, end, twoNested(), testSets)
+	ix := validSmall(t) // with gaps and PeersSeen
 	in, out := netip.MustParseAddr("10.1.2.3"), netip.MustParseAddr("11.0.0.1")
 	mapped := netip.MustParseAddr("::ffff:10.1.2.3")
 	var sink int
@@ -213,9 +213,9 @@ func TestLookupAllocs(t *testing.T) {
 		for _, q := range []struct {
 			ip netip.Addr
 			t  int64
-		}{{in, 1035}, {in, 1042}, {in, 1005}, {out, 1035}, {mapped, 1035}, {in, end}, {netip.Addr{}, base}} {
+		}{{in, 1035}, {in, 1042}, {in, 1005}, {out, 1035}, {mapped, 1035}, {in, 1150}, {out, 1550}, {in, end}, {netip.Addr{}, base}} {
 			r, _ := ix.Lookup(q.ip, q.t)
-			sink += len(r.Origins)
+			sink += len(r.Origins) + int(r.PeersSeen)
 		}
 	})
 	if got != 0 {

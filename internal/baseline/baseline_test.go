@@ -33,6 +33,7 @@ func TestProp_MapSlicesMatchesOracle(t *testing.T) {
 		iv := oracle.FromChanges(c.End, c.Changes)
 		for _, q := range qs {
 			want := oracle.Lookup(iv, q)
+			want.PeersSeen = 0 // baselines answer origins, not peers seen
 			got, err := ms.Lookup(q.IP, q.T)
 			if err != nil {
 				rt.Fatalf("%v: %v", q, err)
@@ -55,6 +56,7 @@ func TestProp_CheckpointMatchesOracle(t *testing.T) {
 			checkPoints(rt, cp)
 			for _, q := range qs {
 				want := oracle.Lookup(iv, q)
+				want.PeersSeen = 0 // baselines answer origins, not peers seen
 				got, err := cp.Lookup(q.IP, q.T)
 				if err != nil {
 					rt.Fatalf("k=%d %v: %v", k, q, err)
@@ -103,6 +105,7 @@ func TestProp_CheckpointMatchesOracle(t *testing.T) {
 			}).Draw(rt, "queries")
 			for _, q := range qs {
 				want := oracle.Lookup(iv, q)
+				want.PeersSeen = 0 // baselines answer origins, not peers seen
 				got, err := cp.Lookup(q.IP, q.T)
 				if err != nil {
 					rt.Fatalf("k=1000 %v: %v", q, err)
@@ -160,7 +163,7 @@ func TestCheckpointDropsDeadPoints(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if want := oracle.Lookup(iv, q); got != want {
+			if want := noPeers(oracle.Lookup(iv, q)); got != want {
 				t.Errorf("%v: Checkpoint %+v, oracle %+v", q, got, want)
 			}
 		}
@@ -389,6 +392,7 @@ func TestSnapshotSemantics(t *testing.T) {
 					continue
 				}
 				want := oracle.Lookup(iv, oracle.Query{IP: ip, T: snapT})
+				want.PeersSeen = 0 // baselines answer origins, not peers seen
 				if got.Found != want.Found || got.Prefix != want.Prefix || got.Set != want.Set {
 					t.Fatalf("%s (%v, %d) [snap=%d]: got %+v, want %+v", name, ip, qt, snapT, got, want)
 				}
@@ -410,4 +414,10 @@ func internerSets(in *reduce.Interner) [][]uint32 {
 		sets[i] = in.Set(uint32(i)) //nolint:gosec // set ids are uint32
 	}
 	return sets
+}
+
+// noPeers drops what the baselines do not answer: how many peers saw it.
+func noPeers(a oracle.Answer) oracle.Answer {
+	a.PeersSeen = 0
+	return a
 }

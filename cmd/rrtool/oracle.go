@@ -78,7 +78,7 @@ func runOracle(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 		sets[i] = in.Set(uint32(i)) //nolint:gosec // set ids are uint32
 	}
 	base, end := res.start.Unix(), res.end.Unix()
-	ix, err := index.Build(base, end, changes, sets)
+	ix, err := index.Build(base, end, changes, sets, nil)
 	if err != nil {
 		return fmt.Errorf("oracle: %w", err)
 	}
@@ -149,7 +149,9 @@ func runOracle(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 		began := time.Now()
 		for i, q := range qs {
 			got, err := a.Lookup(q.IP, q.T)
-			if err == nil && got == want[i] && slices.Equal(a.Origins(got.Set), sets[want[i].Set]) {
+			w := want[i]
+			w.PeersSeen = 0 // the baselines answer the origins, not how many peers saw them
+			if err == nil && got == w && slices.Equal(a.Origins(got.Set), sets[w.Set]) {
 				continue
 			}
 			if bad++; bad <= 10 {
@@ -179,5 +181,5 @@ func runOracle(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 
 func sameAnswer(r index.Result, a oracle.Answer, sets [][]uint32) bool {
 	return r.Found == a.Found && r.Prefix == a.Prefix && r.Since == a.Since && r.Until == a.End &&
-		slices.Equal(r.Origins, sets[a.Set])
+		r.PeersSeen == a.PeersSeen && slices.Equal(r.Origins, sets[a.Set])
 }

@@ -38,14 +38,28 @@ type lookupResponse struct {
 	Until      string   `json:"until"`
 	Gap        bool     `json:"gap"`
 	Stale      bool     `json:"stale"`
-	PeersSeen  *int     `json:"peers_seen"`
+	PeersSeen  *int     `json:"peers_seen"` // null for a miss
 	PeersTotal int      `json:"peers_total"`
 	Collector  string   `json:"collector"`
 	Generation uint64   `json:"generation"`
 	TimeBasis  string   `json:"time_basis"`
+	Semantics  string   `json:"semantics"`
 }
 
 const timeBasis = "collector receive time"
+
+// semantics says what an answer means (G11, R78): what the collector's peers
+// saw, to the second, when the collector received it; not ground truth.
+func semantics(found bool, peersSeen, peersTotal int) string {
+	const rest = "; whole-second resolution; " + timeBasis
+	switch {
+	case !found:
+		return fmt.Sprintf("no announcement seen by any of %d peers", peersTotal) + rest
+	case peersSeen == 0:
+		return fmt.Sprintf("announced; how many of %d peers saw it is not recorded in this generation", peersTotal) + rest
+	}
+	return fmt.Sprintf("announced as seen by %d of %d peers", peersSeen, peersTotal) + rest
+}
 
 func writeError(w http.ResponseWriter, status int, code, msg, field string) {
 	body, err := json.Marshal(errorEnvelope{
@@ -142,15 +156,23 @@ func lookupHandler(cfg config.Config, ready Readiness) http.HandlerFunc {
 			Origins:    []uint32{},
 			Gap:        res.Gap,
 			Stale:      false,
-			PeersSeen:  nil, // TODO(phase-12): populate from Result.PeersSeen once KindPeersSeen is enabled
 			PeersTotal: cfg.PeersTotal,
 			Collector:  cfg.Collector,
 			Generation: ix.Gen,
 			TimeBasis:  timeBasis,
+			Semantics:  semantics(false, 0, cfg.PeersTotal),
 		}
 		if res.Found {
 			pfx := res.Prefix.String()
 			resp.Prefix = &pfx
+			// A hit is seen by at least one peer. 0 comes only from a
+			// segment written before peers_seen existed (format version 1
+			// or 2): unknown, so null rather than a false 0.
+			seen := int(res.PeersSeen)
+			if seen > 0 {
+				resp.PeersSeen = &seen
+			}
+			resp.Semantics = semantics(true, seen, cfg.PeersTotal)
 			if res.Origins != nil {
 				resp.Origins = res.Origins
 			}

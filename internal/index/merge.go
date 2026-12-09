@@ -28,7 +28,12 @@ import (
 // cutoff, end) is Build(base, end, A+B) re-based at cutoff the same way
 // (TestProp_MergeEqualsBuild). O(P + E_old + E_new), apart from sorting the
 // prefixes that old does not have.
-func Merge(old *Index, changes []reduce.Change, sets [][]uint32, cutoff, newEnd int64) (*Index, error) {
+//
+// Each event keeps its PeersSeen; a baseline event has the PeersSeen of the
+// event it stands for. The gaps are old's and the new ones (Unix seconds, as
+// Build takes them), cut to the new window and joined where they overlap or
+// touch.
+func Merge(old *Index, changes []reduce.Change, sets [][]uint32, gaps []Interval, cutoff, newEnd int64) (*Index, error) {
 	switch {
 	case cutoff < old.Base:
 		return nil, fmt.Errorf("index: merge: cutoff %d before the old window's base %d", cutoff, old.Base)
@@ -36,6 +41,8 @@ func Merge(old *Index, changes []reduce.Change, sets [][]uint32, cutoff, newEnd 
 		return nil, fmt.Errorf("index: merge: new end %d before the old window's end %d", newEnd, old.End)
 	case newEnd <= cutoff || newEnd-cutoff > math.MaxUint32:
 		return nil, fmt.Errorf("index: merge: bad window [%d, %d)", cutoff, newEnd)
+	case len(old.PeersSeen) != len(old.Ev):
+		return nil, fmt.Errorf("index: merge: the old index has %d peers_seen for %d events", len(old.PeersSeen), len(old.Ev))
 	case uint64(len(old.Ev))+uint64(len(changes)) >= dropped:
 		return nil, fmt.Errorf("index: merge: %d + %d events do not fit 32-bit offsets", len(old.Ev), len(changes))
 	}
@@ -129,15 +136,17 @@ func Merge(old *Index, changes []reduce.Change, sets [][]uint32, cutoff, newEnd 
 	// Per prefix in new id order: old events, then new ones, cut at cutoff.
 	ix.Off = make([]uint32, total+1)
 	ix.Ev = make([]Event, 0, len(old.Ev)+len(changes))
+	ix.PeersSeen = make([]uint8, 0, len(old.Ev)+len(changes))
 	for id := range total {
 		n := byNew[id]
 		var cut cutter
 		cut.init(ix, cutoff)
 		lastT := int64(math.MinInt64)
 		if int(n) < oldP {
-			for _, e := range old.Ev[old.Off[n]:old.Off[n+1]] {
+			for k := old.Off[n]; k < old.Off[n+1]; k++ {
+				e := old.Ev[k]
 				lastT = old.Base + int64(e.T)
-				cut.add(lastT, e.Set)
+				cut.add(lastT, e.Set, old.PeersSeen[k])
 			}
 		}
 		for _, i := range grouped[start[n]:start[n+1]] {
@@ -146,13 +155,14 @@ func Merge(old *Index, changes []reduce.Change, sets [][]uint32, cutoff, newEnd 
 				return nil, fmt.Errorf("index: merge: change %d: %v changes at %d, after its event at %d", i, c.Prefix, c.T, lastT)
 			}
 			lastT = int64(c.T)
-			cut.add(lastT, c.Set)
+			cut.add(lastT, c.Set, c.PeersSeen)
 		}
 		cut.finish()
 		ix.Off[id+1] = uint32(len(ix.Ev)) //nolint:gosec // below dropped
 	}
 	ix.Ev = slices.Clip(ix.Ev)
-	ix.Gaps = rebaseGaps(old, cutoff, newEnd)
+	ix.PeersSeen = slices.Clip(ix.PeersSeen)
+	ix.Gaps = normalizeGaps(old, gaps, cutoff, newEnd)
 	ix.BuildForest()
 	return ix, nil
 }
@@ -161,41 +171,45 @@ func Merge(old *Index, changes []reduce.Change, sets [][]uint32, cutoff, newEnd 
 // before cutoff collapse into a baseline event at cutoff, and an event that
 // repeats the set before it is dropped.
 type cutter struct {
-	ix       *Index
-	cutoff   int64
-	baseline uint32 // set as of the events before cutoff seen so far
-	past     bool   // an event at or after cutoff was added
-	prev     uint32 // set of the last appended event, 0 before the first
+	ix        *Index
+	cutoff    int64
+	baseline  uint32 // set as of the events before cutoff seen so far
+	basePeers uint8  // its PeersSeen
+	past      bool   // an event at or after cutoff was added
+	prev      uint32 // set of the last appended event, 0 before the first
 }
 
 func (c *cutter) init(ix *Index, cutoff int64) { *c = cutter{ix: ix, cutoff: cutoff} }
 
-func (c *cutter) add(t int64, set uint32) {
+func (c *cutter) add(t int64, set uint32, peers uint8) {
 	if t < c.cutoff {
-		c.baseline = set
+		if set != c.baseline { // a repeat keeps the PeersSeen of the event it repeats
+			c.baseline, c.basePeers = set, peers
+		}
 		return
 	}
 	if !c.past {
 		c.past = true
-		if t > c.cutoff {
-			c.put(c.cutoff, c.baseline)
+		if t > c.cutoff || set == c.baseline { // at cutoff, a repeat of the baseline is the baseline
+			c.put(c.cutoff, c.baseline, c.basePeers)
 		}
 	}
-	c.put(t, set)
+	c.put(t, set, peers)
 }
 
 func (c *cutter) finish() {
 	if !c.past {
-		c.put(c.cutoff, c.baseline)
+		c.put(c.cutoff, c.baseline, c.basePeers)
 	}
 }
 
-func (c *cutter) put(t int64, set uint32) {
+func (c *cutter) put(t int64, set uint32, peers uint8) {
 	if set == c.prev {
 		return
 	}
 	c.prev = set
 	c.ix.Ev = append(c.ix.Ev, Event{T: uint32(t - c.cutoff), Set: set}) //nolint:gosec // inside the window, checked by Merge
+	c.ix.PeersSeen = append(c.ix.PeersSeen, peers)
 }
 
 // sameSets checks that old's sets are the first sets of ix.
@@ -211,16 +225,4 @@ func sameSets(old, ix *Index) error {
 		return fmt.Errorf("index: merge: the old index's sets are not the first of the new table")
 	}
 	return nil
-}
-
-// rebaseGaps returns old's gaps inside [cutoff, newEnd), clipped and re-based.
-func rebaseGaps(old *Index, cutoff, newEnd int64) []Interval {
-	var out []Interval
-	for _, g := range old.Gaps {
-		s, e := max(old.Base+int64(g.Start), cutoff), min(old.Base+int64(g.End), newEnd)
-		if s < e {
-			out = append(out, Interval{Start: uint32(s - cutoff), End: uint32(e - cutoff)}) //nolint:gosec // inside the window
-		}
-	}
-	return out
 }

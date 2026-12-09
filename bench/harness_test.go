@@ -18,7 +18,7 @@ func TestHarnessOnFixture(t *testing.T) {
 	t.Chdir("../internal/index") // Fixture reads ../mrt/testdata
 	changes, sets := indextest.Fixture(t, base)
 	in := &Input{Days: 1, From: "2018-04-24", Collector: "route-views2", Peers: 1, Base: base, End: end, Changes: changes, Sets: sets}
-	ix, err := index.Build(base, end, changes, sets)
+	ix, err := index.Build(base, end, changes, sets, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

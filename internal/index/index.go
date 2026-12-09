@@ -4,6 +4,7 @@
 package index
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"encoding/binary"
 	"errors"
@@ -48,7 +49,15 @@ type Index struct {
 	SetOff []uint32 // set s is ASNs[SetOff[s]:SetOff[s+1]]; s = 0 is the empty set
 	ASNs   []uint32
 
-	Gaps []Interval // coverage gaps, sorted and disjoint; empty for now
+	// PeersSeen[k] is how many of the collector's listed peers announced
+	// Ev[k]'s set when it began: 0 for a withdrawal, else 1 to the number of
+	// peers. Parallel to Ev rather than in Event, so that Event stays 8 bytes.
+	PeersSeen []uint8
+
+	// Coverage gaps: spans where input is missing (absent update files,
+	// records that failed to decode, collector outages), sorted, disjoint and
+	// not touching, in seconds since Base. A Lookup inside one sets Gap.
+	Gaps []Interval
 }
 
 // Encoding of family and prefix length in a Lens byte. The top bit is the
@@ -106,16 +115,19 @@ func comparePrefix(a, b netip.Prefix) int {
 const dropped = math.MaxUint32
 
 // Build builds the index of the window [base, end) from changes, which must be
-// in time order per prefix, and the origin sets their Set values refer to. An
+// in time order per prefix, the origin sets their Set values refer to, and the
+// coverage gaps, in Unix seconds like Change.T (see normalizeGaps). An
 // event that leaves a prefix's set as it was is dropped, so a withdrawal of a
 // prefix not announced before is too.
 //
 // Two changes of one prefix must not share a second (the reducer collapses
 // them): Build fails on that as on times that go backwards.
 //
+// Each event's PeersSeen is its change's.
+//
 // O(E) plus O(P log P) to sort the P prefixes; the events are placed by a
 // stable two-pass counting sort, never compared.
-func Build(base, end int64, changes []reduce.Change, sets [][]uint32) (*Index, error) {
+func Build(base, end int64, changes []reduce.Change, sets [][]uint32, gaps []Interval) (*Index, error) {
 	if end <= base || end-base > math.MaxUint32 {
 		return nil, fmt.Errorf("index: bad window [%d, %d)", base, end)
 	}
@@ -195,13 +207,16 @@ func Build(base, end int64, changes []reduce.Change, sets [][]uint32) (*Index, e
 
 	// Place, keeping the order of the changes within a prefix.
 	ix.Ev = make([]Event, ix.Off[len(order)])
+	ix.PeersSeen = make([]uint8, len(ix.Ev))
 	for i, n := range ids {
 		if n == dropped {
 			continue
 		}
 		ix.Ev[next[n]] = Event{T: uint32(int64(changes[i].T) - base), Set: changes[i].Set} //nolint:gosec // inside the window
+		ix.PeersSeen[next[n]] = changes[i].PeersSeen
 		next[n]++
 	}
+	ix.Gaps = normalizeGaps(nil, gaps, base, end)
 	ix.BuildForest()
 	return ix, nil
 }
@@ -245,7 +260,10 @@ type Result struct {
 	// The prefix has had Origins since Since, until Until (exclusive), both
 	// Unix seconds. Until is the window's end when no later event is known.
 	Since, Until int64
-	Gap          bool // t is in a coverage gap; never set until Gaps is filled
+	// PeersSeen is how many listed peers announced Origins at Since.
+	PeersSeen uint8
+	// Gap: t is in a coverage gap, so the answer may miss changes there.
+	Gap bool
 }
 
 // Errors of Lookup.
@@ -279,10 +297,11 @@ func (ix *Index) Lookup(ip netip.Addr, t int64) (Result, error) {
 	}
 	ip = ip.Unmap()
 	rel := uint32(t - ix.Base) //nolint:gosec // inside the window
+	gap := ix.inGap(rel)
 
 	lpm, ok := ix.LPM.Lookup(ip)
 	if !ok {
-		return Result{}, nil
+		return Result{Gap: gap}, nil
 	}
 	for id := int32(lpm); id >= 0; id = ix.Parent[id] { //nolint:gosec // ids fit int32 (MaxPrefixes)
 		first, end := ix.Off[id], ix.Off[id+1]
@@ -304,18 +323,72 @@ func (ix *Index) Lookup(ip netip.Addr, t int64) (Result, error) {
 			continue // withdrawn
 		}
 		r := Result{
-			Found:   true,
-			Prefix:  ix.Prefix(uint32(id)), //nolint:gosec // id >= 0
-			Origins: ix.set(e.Set),
-			Since:   ix.Base + int64(e.T),
-			Until:   ix.End,
+			Found:     true,
+			Prefix:    ix.Prefix(uint32(id)), //nolint:gosec // id >= 0
+			Origins:   ix.set(e.Set),
+			Since:     ix.Base + int64(e.T),
+			Until:     ix.End,
+			PeersSeen: ix.PeersSeen[lo-1],
+			Gap:       gap,
 		}
 		if lo < end {
 			r.Until = ix.Base + int64(ix.Ev[lo].T)
 		}
 		return r, nil
 	}
-	return Result{}, nil
+	return Result{Gap: gap}, nil
+}
+
+// inGap reports whether rel (seconds since Base) is in a coverage gap: a
+// binary search for the first gap that ends after rel. O(log gaps).
+func (ix *Index) inGap(rel uint32) bool {
+	lo, hi := 0, len(ix.Gaps)
+	for lo < hi {
+		mid := lo + (hi-lo)/2
+		if ix.Gaps[mid].End <= rel {
+			lo = mid + 1
+		} else {
+			hi = mid
+		}
+	}
+	return lo < len(ix.Gaps) && ix.Gaps[lo].Start <= rel
+}
+
+// span is an interval [s, e) in Unix seconds.
+type span struct{ s, e int64 }
+
+// normalizeGaps returns the gaps of old (relative to its Base; old may be
+// nil) and of add (in Unix seconds) inside the window [winBase, winEnd),
+// relative to winBase: clipped, sorted, with overlapping and touching gaps joined into
+// one. Joining touching gaps makes the result independent of how the input
+// was cut into runs, which incremental-equals-full relies on.
+func normalizeGaps(old *Index, add []Interval, winBase, winEnd int64) []Interval {
+	var all []span
+	if old != nil {
+		for _, g := range old.Gaps {
+			all = append(all, span{old.Base + int64(g.Start), old.Base + int64(g.End)})
+		}
+	}
+	for _, g := range add {
+		all = append(all, span{int64(g.Start), int64(g.End)})
+	}
+	var clipped []span
+	for _, g := range all {
+		if g.s, g.e = max(g.s, winBase), min(g.e, winEnd); g.s < g.e {
+			clipped = append(clipped, g)
+		}
+	}
+	slices.SortFunc(clipped, func(a, b span) int { return cmp.Or(cmp.Compare(a.s, b.s), cmp.Compare(a.e, b.e)) })
+	var out []Interval
+	for _, g := range clipped {
+		s, e := uint32(g.s-winBase), uint32(g.e-winBase) //nolint:gosec // inside the window
+		if n := len(out); n > 0 && s <= out[n-1].End {
+			out[n-1].End = max(out[n-1].End, e)
+			continue
+		}
+		out = append(out, Interval{Start: s, End: e})
+	}
+	return out
 }
 
 // set returns the ASNs of set s, with no spare capacity to append into.
@@ -370,6 +443,9 @@ func (ix *Index) SHA256() [32]byte {
 		u32(e.T)
 		u32(e.Set)
 	}
+	u64(uint64(len(ix.PeersSeen)))
+	flush()
+	h.Write(ix.PeersSeen)
 	u32s(ix.SetOff)
 	u32s(ix.ASNs)
 	u64(uint64(len(ix.Gaps)))

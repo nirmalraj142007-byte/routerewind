@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ApiError, fetchLookup, isValidIPv4, type LookupResult } from './api.ts'
+import { ApiError, fetchLookup, isValidIPv4, type LookupPayload, type LookupResult } from './api.ts'
 
 const MAX_BULK_IPS = 100
 const BULK_CONCURRENCY = 4
@@ -32,9 +32,10 @@ function formatOrigins(origins: number[]): string {
   return origins.map((asn) => `AS${asn}`).join(', ')
 }
 
-function formatPeersSeen(peersSeen: number | null, peersTotal: number): string {
-  const seen = peersSeen === null ? '—' : String(peersSeen)
-  return `${seen} (of ${peersTotal} total)`
+// "N of M" for a hit; "—" only for a miss, where no peer saw an announcement.
+function formatPeersSeen(res: LookupPayload): string {
+  if (res.prefix === null || res.peers_seen === null) return '—'
+  return `${res.peers_seen} of ${res.peers_total}`
 }
 
 function formatServerMs(ms: number | null): string {
@@ -457,9 +458,11 @@ export function Lookup() {
             </div>
             <div className="kv-item">
               <dt>Peers seen</dt>
-              <dd className="mono">
-                {view.result.peers_seen === null ? '—' : String(view.result.peers_seen)}
-              </dd>
+              <dd className="mono">{formatPeersSeen(view.result)}</dd>
+            </div>
+            <div className="kv-item">
+              <dt>Semantics</dt>
+              <dd>{view.result.semantics}</dd>
             </div>
             <div className="kv-item">
               <dt>Peers total</dt>
@@ -574,7 +577,7 @@ export function Lookup() {
                         {res && res.prefix !== null ? `${res.since} – ${res.until}` : '—'}
                       </td>
                       <td className="mono">
-                        {res ? formatPeersSeen(res.peers_seen, res.peers_total) : '—'}
+                        {res ? formatPeersSeen(res) : '—'}
                       </td>
                       <td className="mono">{res ? res.generation : '—'}</td>
                       <td className="mono">{res ? formatServerMs(res.server_ms) : '—'}</td>

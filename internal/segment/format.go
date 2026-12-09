@@ -5,7 +5,7 @@
 //
 //	header        72 bytes
 //	  magic       [4]byte "RRWD"
-//	  version     uint16      2 (1 is still loaded)
+//	  version     uint16      3 (1 and 2 are still loaded)
 //	  gen         uint64
 //	  base, end   int64       window [base, end), Unix seconds
 //	  p, e        uint32      prefixes, events
@@ -24,8 +24,14 @@
 // lengths are checked against each other and the file size, and the SHA-256 of
 // the whole file covers the rest.
 //
+// Version 3 adds the peers_seen section (uint8 per event, after ev).
 // Version 2 adds the parent section (the prefix forest, int32 per prefix).
 // Version 1 has 7 sections and no parent: Load rebuilds the forest for it.
+// Versions 1 and 2 have no peers_seen: Load gives every event 0 peers.
+//
+// The header's counts are capped (MaxEvents, MaxPrefixes, MaxSets, MaxGaps)
+// and checked, with every section length, against the file size before
+// anything they size is allocated.
 package segment
 
 import (
@@ -38,16 +44,21 @@ import (
 	"github.com/nirmalraj142007-byte/routerewind/internal/index"
 )
 
-// Version is the format version written. Load reads it and version 1.
-const Version uint16 = 2
+// Version is the format version written. Load reads it and versions 1 and 2.
+const Version uint16 = 3
 
-// version1 is the format without the parent section (Phases 7 to 9).
-const version1 uint16 = 1
+const (
+	version1 uint16 = 1 // without the parent section (Phases 7 to 9)
+	version2 uint16 = 2 // without the peers_seen section (Phases 10 and 11)
+)
 
-// Limits on the counts of a header.
+// Limits on the counts of a header (R15). A header above one is rejected
+// before anything is allocated.
 const (
 	MaxEvents   = 1 << 31
 	MaxPrefixes = 1 << 24
+	MaxSets     = 1 << 24
+	MaxGaps     = 1 << 20
 )
 
 const (
@@ -69,15 +80,14 @@ var (
 // Kind is what a section holds.
 type Kind uint16
 
-// Section kinds. Version 2 writes Parent, version 1 does not. PeersSeen is
-// reserved: no version writes it, and Load rejects it.
+// Section kinds. Versions 2 and 3 have Parent, version 3 has PeersSeen.
 const (
 	KindPrefixes Kind = iota + 1
 	KindLens
 	KindParent
 	KindOff
 	KindEv
-	KindPeersSeen // reserved for Phase 12
+	KindPeersSeen
 	KindSetOff
 	KindASNs
 	KindGaps
@@ -156,11 +166,12 @@ type Section struct {
 	CRC    uint32
 }
 
-// numSections is the number of sections of version 2: one of each kind that
-// is not reserved. Version 1 has one fewer, the parent.
+// numSections is the number of sections of version 3: one of each kind.
+// Version 2 has one fewer (peers_seen), version 1 two fewer (and parent).
 const (
-	numSections   = 8
-	numSectionsV1 = numSections - 1
+	numSections   = 9
+	numSectionsV2 = numSections - 1
+	numSectionsV1 = numSections - 2
 )
 
 // header is the fixed part of a segment.
@@ -175,8 +186,11 @@ type header struct {
 
 // sections is the number of sections of h's version.
 func (h *header) sections() int {
-	if h.version == version1 {
+	switch h.version {
+	case version1:
 		return numSectionsV1
+	case version2:
+		return numSectionsV2
 	}
 	return numSections
 }
@@ -196,26 +210,43 @@ func (h *header) lengths() [numSections]Section {
 			{Kind: KindGaps, Length: uint64(h.gaps) * 8},
 		}
 	}
+	if h.version == version2 {
+		return [numSections]Section{
+			{Kind: KindPrefixes, Length: uint64(h.p) * 16},
+			{Kind: KindLens, Length: uint64(h.p)},
+			{Kind: KindParent, Length: uint64(h.p) * 4},
+			{Kind: KindOff, Length: (uint64(h.p) + 1) * 4},
+			{Kind: KindEv, Length: uint64(h.e) * 8},
+			{Kind: KindSetOff, Length: (uint64(h.sets) + 1) * 4},
+			{Kind: KindASNs, Length: uint64(h.asns) * 4},
+			{Kind: KindGaps, Length: uint64(h.gaps) * 8},
+		}
+	}
 	return [numSections]Section{
 		{Kind: KindPrefixes, Length: uint64(h.p) * 16},
 		{Kind: KindLens, Length: uint64(h.p)},
 		{Kind: KindParent, Length: uint64(h.p) * 4},
 		{Kind: KindOff, Length: (uint64(h.p) + 1) * 4},
 		{Kind: KindEv, Length: uint64(h.e) * 8},
+		{Kind: KindPeersSeen, Length: uint64(h.e)},
 		{Kind: KindSetOff, Length: (uint64(h.sets) + 1) * 4},
 		{Kind: KindASNs, Length: uint64(h.asns) * 4},
 		{Kind: KindGaps, Length: uint64(h.gaps) * 8},
 	}
 }
 
-// checkCounts rejects counts above the maxima. sets, asns and gaps have no
-// maximum of their own: the file size bounds them.
+// checkCounts rejects counts above the maxima. asns has no maximum of its
+// own: the file size bounds it.
 func (h *header) checkCounts() error {
-	if h.p > MaxPrefixes {
+	switch {
+	case h.p > MaxPrefixes:
 		return fmt.Errorf("%w: %d prefixes, at most %d", ErrBounds, h.p, MaxPrefixes)
-	}
-	if h.e > MaxEvents {
+	case h.e > MaxEvents:
 		return fmt.Errorf("%w: %d events, at most %d", ErrBounds, h.e, uint32(MaxEvents))
+	case h.sets > MaxSets:
+		return fmt.Errorf("%w: %d sets, at most %d", ErrBounds, h.sets, MaxSets)
+	case h.gaps > MaxGaps:
+		return fmt.Errorf("%w: %d gaps, at most %d", ErrBounds, h.gaps, MaxGaps)
 	}
 	return nil
 }
@@ -241,8 +272,8 @@ func parseHeader(b []byte) (header, error) {
 		return header{}, fmt.Errorf("%w: % x", ErrBadMagic, b[:4])
 	}
 	v := le.Uint16(b[4:])
-	if v != Version && v != version1 {
-		return header{}, fmt.Errorf("%w: %d, want %d or %d", ErrVersion, v, version1, Version)
+	if v != Version && v != version1 && v != version2 {
+		return header{}, fmt.Errorf("%w: %d, want %d to %d", ErrVersion, v, version1, Version)
 	}
 	return header{
 		version:      v,

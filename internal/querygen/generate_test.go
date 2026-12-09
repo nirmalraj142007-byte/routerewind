@@ -50,7 +50,7 @@ func buildMixTestIndex(t *testing.T) (ix *index.Index, nestedOnly []netip.Prefix
 		churnedOnly = append(churnedOnly, p)
 	}
 
-	ix, err := index.Build(base, end, changes, sets)
+	ix, err := index.Build(base, end, changes, sets, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,7 +123,7 @@ func TestGenerateEdgeCases(t *testing.T) {
 	if got := Generate(nil, 1, 10); got != nil {
 		t.Errorf("nil index: got %v", got)
 	}
-	empty, err := index.Build(100, 200, nil, [][]uint32{nil})
+	empty, err := index.Build(100, 200, nil, [][]uint32{nil}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -131,7 +131,7 @@ func TestGenerateEdgeCases(t *testing.T) {
 		t.Errorf("empty index: got %v", got)
 	}
 	// Withdrawal-only prefix is not announced, so Generate returns nil.
-	unannounced, err := index.Build(100, 200, []reduce.Change{{T: 100, Prefix: netip.MustParsePrefix("10.0.0.0/8"), Set: 0}}, [][]uint32{nil})
+	unannounced, err := index.Build(100, 200, []reduce.Change{{T: 100, Prefix: netip.MustParsePrefix("10.0.0.0/8"), Set: 0}}, [][]uint32{nil}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

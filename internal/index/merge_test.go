@@ -18,22 +18,24 @@ import (
 // prefix is kept) and its changes after cutoff.
 func trimmed(changes []reduce.Change, cutoff int64) []reduce.Change {
 	var order []netip.Prefix
-	at := make(map[netip.Prefix]uint32)
+	at := make(map[netip.Prefix]reduce.Change)
 	var after []reduce.Change
 	for _, c := range changes {
 		if _, ok := at[c.Prefix]; !ok {
 			order = append(order, c.Prefix)
-			at[c.Prefix] = 0
+			at[c.Prefix] = reduce.Change{}
 		}
 		if int64(c.T) <= cutoff {
-			at[c.Prefix] = c.Set
+			if c.Set != at[c.Prefix].Set { // a repeat keeps the first's PeersSeen
+				at[c.Prefix] = c
+			}
 		} else {
 			after = append(after, c)
 		}
 	}
 	out := make([]reduce.Change, 0, len(order)+len(after))
 	for _, p := range order {
-		out = append(out, reduce.Change{T: uint32(cutoff), Prefix: p, Set: at[p]}) //nolint:gosec // test window
+		out = append(out, reduce.Change{T: uint32(cutoff), Prefix: p, Set: at[p].Set, PeersSeen: at[p].PeersSeen}) //nolint:gosec // test window
 	}
 	return append(out, after...)
 }
@@ -54,22 +56,27 @@ func TestProp_MergeEqualsBuild(t *testing.T) {
 			}
 		}
 		// The old generation knew only the sets its changes used.
-		old, err := index.Build(c.Base, max(split, c.Base+1), a, c.Sets[:need])
+		old, err := index.Build(c.Base, max(split, c.Base+1), a, c.Sets[:need], nil)
 		if err != nil {
 			rt.Fatal(err)
 		}
-		merged, err := index.Merge(old, b, c.Sets, cutoff, c.End)
+		merged, err := index.Merge(old, b, c.Sets, nil, cutoff, c.End)
 		if err != nil {
 			rt.Fatal(err)
 		}
-		full, err := index.Build(c.Base, c.End, c.Changes, c.Sets)
+		full, err := index.Build(c.Base, c.End, c.Changes, c.Sets, nil)
 		if err != nil {
 			rt.Fatal(err)
 		}
 		// The same bytes as an index built straight at cutoff.
-		direct, err := index.Build(cutoff, c.End, trimmed(c.Changes, cutoff), c.Sets)
+		direct, err := index.Build(cutoff, c.End, trimmed(c.Changes, cutoff), c.Sets, nil)
 		if err != nil {
 			rt.Fatal(err)
+		}
+		for name, ix := range map[string]*index.Index{"old": old, "merged": merged, "full": full, "direct": direct} {
+			if err := ix.Validate(); err != nil {
+				rt.Fatalf("%s: %v", name, err)
+			}
 		}
 		if merged.SHA256() != direct.SHA256() {
 			rt.Fatalf("merge %x != build at cutoff %x", merged.SHA256(), direct.SHA256())
@@ -98,7 +105,7 @@ func TestProp_MergeEqualsBuild(t *testing.T) {
 				want.Since = max(want.Since, cutoff)
 			}
 			if got.Found != want.Found || got.Prefix != want.Prefix || got.Since != want.Since ||
-				got.Until != want.Until || !slices.Equal(got.Origins, want.Origins) {
+				got.Until != want.Until || got.PeersSeen != want.PeersSeen || !slices.Equal(got.Origins, want.Origins) {
 				rt.Fatalf("%v: merge %+v, build %+v", q, got, want)
 			}
 			o := oracle.Lookup(iv, q)
@@ -115,16 +122,16 @@ func TestProp_MergeEqualsBuild(t *testing.T) {
 func TestMergeRejectsEarlierChange(t *testing.T) {
 	p := netip.MustParsePrefix("10.0.0.0/8")
 	sets := indextest.Sets()
-	old, err := index.Build(100, 200, []reduce.Change{{T: 150, Prefix: p, Set: 1}}, sets)
+	old, err := index.Build(100, 200, []reduce.Change{{T: 150, Prefix: p, Set: 1}}, sets, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, tt := range []uint32{120, 150} {
-		if _, err := index.Merge(old, []reduce.Change{{T: tt, Prefix: p, Set: 2}}, sets, 100, 300); err == nil {
+		if _, err := index.Merge(old, []reduce.Change{{T: tt, Prefix: p, Set: 2}}, sets, nil, 100, 300); err == nil {
 			t.Errorf("change at %d after an event at 150: no error", tt)
 		}
 	}
-	if _, err := index.Merge(old, nil, sets[:1], 100, 300); err == nil {
+	if _, err := index.Merge(old, nil, sets[:1], nil, 100, 300); err == nil {
 		t.Error("a set table shorter than the old one: no error")
 	}
 }
@@ -135,11 +142,11 @@ func TestMergeBaselineAtCutoff(t *testing.T) {
 	sets := indextest.Sets()
 	old, err := index.Build(100, 200, []reduce.Change{
 		{T: 110, Prefix: p, Set: 1}, {T: 120, Prefix: q, Set: 2}, {T: 130, Prefix: p, Set: 3}, {T: 140, Prefix: q, Set: 0},
-	}, sets)
+	}, sets, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	ix, err := index.Merge(old, []reduce.Change{{T: 210, Prefix: p, Set: 3}, {T: 220, Prefix: p, Set: 1}}, sets, 150, 300)
+	ix, err := index.Merge(old, []reduce.Change{{T: 210, Prefix: p, Set: 3}, {T: 220, Prefix: p, Set: 1}}, sets, nil, 150, 300)
 	if err != nil {
 		t.Fatal(err)
 	}

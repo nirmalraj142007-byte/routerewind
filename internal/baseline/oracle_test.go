@@ -35,7 +35,7 @@ func TestOracle_RealFixture(t *testing.T) {
 			if err != nil {
 				t.Fatalf("%v: %v", q, err)
 			}
-			if got != answers[i] {
+			if got != noPeers(answers[i]) {
 				if mismatches++; mismatches <= 10 {
 					t.Errorf("%v: got %+v, oracle %+v", q, got, answers[i])
 				}

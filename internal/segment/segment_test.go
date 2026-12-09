@@ -39,20 +39,20 @@ const base, end = 1000, 2000
 
 var meta = Meta{Gen: 7, CodeVersion: [20]byte{0xde, 0xad, 19: 0xbe}}
 
-// tiny has both families and no empty section: Gaps, which Build leaves
-// empty, is filled in.
+// tiny has both families, peers seen and a gap, so no section is empty. Its
+// events: 10.0.0.0/8 at 1010 (set 1, 5 peers) and 1030 (withdrawn), then
+// 2001:db8::1/128 at 1020 (set 3, 2 peers).
 func tiny(t testing.TB) *index.Index {
 	t.Helper()
 	p4, p6 := netip.MustParsePrefix("10.0.0.0/8"), netip.MustParsePrefix("2001:db8::1/128")
 	ix, err := index.Build(base, end, []reduce.Change{
-		{T: 1010, Prefix: p4, Set: 1},
-		{T: 1020, Prefix: p6, Set: 3},
+		{T: 1010, Prefix: p4, Set: 1, PeersSeen: 5},
+		{T: 1020, Prefix: p6, Set: 3, PeersSeen: 2},
 		{T: 1030, Prefix: p4, Set: 0},
-	}, indextest.Sets())
+	}, indextest.Sets(), []index.Interval{{Start: base + 5, End: base + 9}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	ix.Gaps = []index.Interval{{Start: 5, End: 9}}
 	return ix
 }
 
@@ -74,11 +74,14 @@ func loadBytes(b []byte) (*index.Index, LoadStats, error) {
 }
 
 // parseTable parses the section table without checking it: as many entries as
-// the version in the header has, version 2's when it is not 1.
+// the version in the header has, the current version's when it is not 1 or 2.
 func parseTable(b []byte) []Section {
 	n := numSections
-	if binary.LittleEndian.Uint16(b[4:]) == version1 {
+	switch binary.LittleEndian.Uint16(b[4:]) {
+	case version1:
 		n = numSectionsV1
+	case version2:
+		n = numSectionsV2
 	}
 	out := make([]Section, n)
 	for i := range out {
@@ -93,7 +96,7 @@ func TestFormat(t *testing.T) {
 	b := mustWrite(t, tiny(t))
 	le := binary.LittleEndian
 	want := []byte("RRWD")
-	want = le.AppendUint16(want, 2)
+	want = le.AppendUint16(want, 3)
 	want = le.AppendUint64(want, 7)
 	want = le.AppendUint64(want, base)
 	want = le.AppendUint64(want, end)
@@ -101,13 +104,14 @@ func TestFormat(t *testing.T) {
 		want = le.AppendUint32(want, n)
 	}
 	want = append(want, meta.CodeVersion[:]...)
-	want = le.AppendUint16(want, 8)
+	want = le.AppendUint16(want, 9)
 	if len(want) != 72 {
 		t.Fatalf("header has %d bytes", len(want))
 	}
-	// {kind, offset, length}: 72 + 8*22 = 248, the first section's offset.
+	// {kind, offset, length}: 72 + 9*22 = 270, aligned to 272, the first
+	// section's offset.
 	var order []Section
-	for _, s := range [][3]uint64{{1, 248, 32}, {2, 280, 2}, {3, 288, 8}, {4, 296, 12}, {5, 312, 24}, {7, 336, 24}, {8, 360, 28}, {9, 392, 8}} {
+	for _, s := range [][3]uint64{{1, 272, 32}, {2, 304, 2}, {3, 312, 8}, {4, 320, 12}, {5, 336, 24}, {6, 360, 3}, {7, 368, 24}, {8, 392, 28}, {9, 424, 8}} {
 		order = append(order, Section{Kind: Kind(s[0]), Offset: s[1], Length: s[2]}) //nolint:gosec // small
 	}
 	for i, s := range order {
@@ -121,14 +125,20 @@ func TestFormat(t *testing.T) {
 	if !bytes.Equal(b[:len(want)], want) {
 		t.Errorf("header and table\n% x\nwant\n% x", b[:len(want)], want)
 	}
-	if len(b) != 400 {
-		t.Errorf("%d bytes, want 400", len(b))
+	if len(b) != 432 {
+		t.Errorf("%d bytes, want 432", len(b))
 	}
-	if got := b[288:296]; !bytes.Equal(got, []byte{0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff}) {
+	if got := b[312:320]; !bytes.Equal(got, []byte{0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff}) {
 		t.Errorf("parent is % x, want two roots", got)
 	}
-	if got := b[312:336]; !bytes.Equal(got, []byte{10, 0, 0, 0, 1, 0, 0, 0, 30, 0, 0, 0, 0, 0, 0, 0, 20, 0, 0, 0, 3, 0, 0, 0}) {
+	if got := b[336:360]; !bytes.Equal(got, []byte{10, 0, 0, 0, 1, 0, 0, 0, 30, 0, 0, 0, 0, 0, 0, 0, 20, 0, 0, 0, 3, 0, 0, 0}) {
 		t.Errorf("ev is % x", got)
+	}
+	if got := b[360:363]; !bytes.Equal(got, []byte{5, 0, 2}) {
+		t.Errorf("peers_seen is % x", got)
+	}
+	if got := b[424:432]; !bytes.Equal(got, []byte{5, 0, 0, 0, 9, 0, 0, 0}) {
+		t.Errorf("gaps is % x", got)
 	}
 	got, err := Sections(bytes.NewReader(b), int64(len(b)))
 	if err != nil || !reflect.DeepEqual(got, order) {
@@ -139,12 +149,14 @@ func TestFormat(t *testing.T) {
 func TestProp_RoundTrip(t *testing.T) {
 	rapid.Check(t, func(rt *rapid.T) {
 		c := indextest.Cases().Draw(rt, "case")
-		ix, err := index.Build(c.Base, c.End, c.Changes, c.Sets)
+		var gaps []index.Interval
+		if rapid.Bool().Draw(rt, "gaps") {
+			b := uint32(c.Base) //nolint:gosec // 2023
+			gaps = []index.Interval{{Start: b, End: b + 1}, {Start: b + 3, End: b + 5}}
+		}
+		ix, err := index.Build(c.Base, c.End, c.Changes, c.Sets, gaps)
 		if err != nil {
 			rt.Fatal(err)
-		}
-		if rapid.Bool().Draw(rt, "gaps") {
-			ix.Gaps = []index.Interval{{Start: 0, End: 1}, {Start: 3, End: 5}}
 		}
 		var buf bytes.Buffer
 		if _, _, err := Write(&buf, ix, meta); err != nil {
@@ -215,7 +227,7 @@ func TestTruncated(t *testing.T) {
 func TestProp_TruncatedNeverPanics(t *testing.T) {
 	rapid.Check(t, func(rt *rapid.T) {
 		c := indextest.Cases().Draw(rt, "case")
-		ix, err := index.Build(c.Base, c.End, c.Changes, c.Sets)
+		ix, err := index.Build(c.Base, c.End, c.Changes, c.Sets, nil)
 		if err != nil {
 			rt.Fatal(err)
 		}
@@ -292,6 +304,14 @@ func TestHostileHeader(t *testing.T) {
 	for at, name := range map[int]string{38: "sets", 42: "asns", 46: "gaps"} {
 		cases[name+"=2^32-1"] = put32(good, at, 1<<32-1)
 	}
+	// The caps on sets and gaps, with lengths that agree with the count.
+	const setoff, gaps = 6, 8
+	for _, n := range []uint32{MaxSets + 1, 1<<32 - 2} {
+		cases[fmt.Sprintf("sets=%d", n)] = put64(put32(good, 38, n), atLength(setoff), (uint64(n)+1)*4)
+	}
+	for _, n := range []uint32{MaxGaps + 1, 1 << 21} {
+		cases[fmt.Sprintf("gaps=%d", n)] = put64(put32(good, 46, n), atLength(gaps), uint64(n)*8)
+	}
 	for name, b := range cases {
 		for _, size := range []int{100, len(b)} {
 			t.Run(fmt.Sprintf("%s/size=%d", name, size), func(t *testing.T) {
@@ -338,26 +358,33 @@ func TestLoadErrors(t *testing.T) {
 		{"empty", nil, ErrBounds},
 		{"magic", edit(func(b []byte) { b[0] = 'X' }), ErrBadMagic},
 		{"version 0", edit(func(b []byte) { b[4] = 0 }), ErrVersion},
-		{"version 3", edit(func(b []byte) { b[4] = 3 }), ErrVersion},
-		{"version 1 with 8 sections", put16(good, 4, 1), ErrBounds},
-		{"too few sections", edit(func(b []byte) { b[70] = 7 }), ErrBounds},
+		{"version 4", edit(func(b []byte) { b[4] = 4 }), ErrVersion},
+		{"version 1 with 9 sections", put16(good, 4, 1), ErrBounds},
+		{"version 2 with 9 sections", put16(good, 4, 2), ErrBounds},
+		{"too few sections", edit(func(b []byte) { b[70] = 8 }), ErrBounds},
 		{"too many sections", edit(func(b []byte) { b[70], b[71] = 0xff, 0xff }), ErrBounds},
 		{"unknown kind", edit(func(b []byte) { b[headerSize] = 99 }), ErrBounds},
-		{"reserved kind", edit(func(b []byte) { b[headerSize] = byte(KindPeersSeen) }), ErrBounds},
+		{"peers_seen twice", edit(func(b []byte) { b[headerSize] = byte(KindPeersSeen) }), ErrBounds},
 		{"no parent, gaps twice", edit(func(b []byte) { b[headerSize+2*entrySize] = byte(KindGaps) }), ErrBounds},
 		{"a kind twice", edit(func(b []byte) { b[headerSize] = byte(KindOff) }), ErrBounds},
-		{"unaligned", put64(good, atOffset(7), tab[7].Offset-4), ErrBounds},
+		{"unaligned", put64(good, atOffset(8), tab[8].Offset-4), ErrBounds},
 		{"inside the header", put64(good, atOffset(0), 0), ErrBounds},
-		{"overlap", put64(good, atOffset(7), tab[6].Offset), ErrBounds},
+		{"overlap", put64(good, atOffset(8), tab[7].Offset), ErrBounds},
 		{"one byte short", put64(good, atLength(1), tab[1].Length-1), ErrBounds},
-		{"off starts above 0", edit(func(b []byte) { b[tab[3].Offset] = 1 }), ErrBounds},
-		{"off decreases", edit(func(b []byte) { b[tab[3].Offset+4] = 4 }), ErrBounds},
-		{"off ends early", edit(func(b []byte) { b[tab[3].Offset+8] = 2 }), ErrBounds},
-		{"parent is a later id", edit(func(b []byte) { binary.LittleEndian.PutUint32(b[tab[2].Offset:], 1) }), index.ErrForest},
-		{"parent is itself", edit(func(b []byte) { binary.LittleEndian.PutUint32(b[tab[2].Offset+4:], 1) }), index.ErrForest},
-		{"parent below -1", edit(func(b []byte) { binary.LittleEndian.PutUint32(b[tab[2].Offset+4:], 0xfffffffe) }), index.ErrForest},
-		{"parent of the other family", edit(func(b []byte) { binary.LittleEndian.PutUint32(b[tab[2].Offset+4:], 0) }), index.ErrForest},
-		{"IPv4 length 33", edit(func(b []byte) { b[tab[1].Offset] = 33 }), ErrBounds},
+		// Contents that pass the checksums: index.Validate rejects them.
+		{"off starts above 0", edit(func(b []byte) { b[tab[3].Offset] = 1 }), index.ErrInvalid},
+		{"off decreases", edit(func(b []byte) { b[tab[3].Offset+4] = 4 }), index.ErrInvalid},
+		{"off ends early", edit(func(b []byte) { b[tab[3].Offset+8] = 2 }), index.ErrInvalid},
+		{"parent is a later id", edit(func(b []byte) { binary.LittleEndian.PutUint32(b[tab[2].Offset:], 1) }), index.ErrInvalid},
+		{"parent is itself", edit(func(b []byte) { binary.LittleEndian.PutUint32(b[tab[2].Offset+4:], 1) }), index.ErrInvalid},
+		{"parent below -1", edit(func(b []byte) { binary.LittleEndian.PutUint32(b[tab[2].Offset+4:], 0xfffffffe) }), index.ErrInvalid},
+		{"parent of the other family", edit(func(b []byte) { binary.LittleEndian.PutUint32(b[tab[2].Offset+4:], 0) }), index.ErrInvalid},
+		{"IPv4 length 33", edit(func(b []byte) { b[tab[1].Offset] = 33 }), index.ErrInvalid},
+		{"prefix not masked", edit(func(b []byte) { b[tab[0].Offset+3] = 1 }), index.ErrInvalid},
+		{"event after the end", edit(func(b []byte) { binary.LittleEndian.PutUint32(b[tab[4].Offset+8:], end-base) }), index.ErrInvalid},
+		{"set out of range", edit(func(b []byte) { b[tab[4].Offset+4] = 5 }), index.ErrInvalid},
+		{"set 0 not empty", edit(func(b []byte) { b[tab[6].Offset+4] = 1 }), index.ErrInvalid},
+		{"gap past the end", edit(func(b []byte) { binary.LittleEndian.PutUint32(b[tab[8].Offset+4:], end-base+1) }), index.ErrInvalid},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if ix, _, err := loadBytes(tc.b); ix != nil || !errors.Is(err, tc.want) {
@@ -417,6 +444,7 @@ func TestWriteErrors(t *testing.T) {
 		"no off":    func(ix *index.Index) { ix.Off = nil },
 		"lens":      func(ix *index.Index) { ix.Lens = ix.Lens[1:] },
 		"no setoff": func(ix *index.Index) { ix.SetOff = nil },
+		"peers":     func(ix *index.Index) { ix.PeersSeen = ix.PeersSeen[1:] },
 	} {
 		ix := tiny(t)
 		mutate(ix)
@@ -485,7 +513,7 @@ func TestZeroCopyAllocs(t *testing.T) {
 			lpm.Insert(ix.Prefix(id), id)
 		}
 	})
-	const sections, other = numSections, 4
+	const sections, other = numSections, 4 // Validate allocates nothing
 	if got != sections+other+n {
 		t.Errorf("%v allocations, want %d sections + %d of fixed size + %v for the LPM", got, sections, other, n)
 	}
@@ -494,7 +522,7 @@ func TestZeroCopyAllocs(t *testing.T) {
 	}
 	for i, c := range []struct{ length, capacity, size int }{
 		{len(ix.Prefixes), cap(ix.Prefixes), 16}, {len(ix.Lens), cap(ix.Lens), 1}, {len(ix.Parent), cap(ix.Parent), 4},
-		{len(ix.Off), cap(ix.Off), 4}, {len(ix.Ev), cap(ix.Ev), 8},
+		{len(ix.Off), cap(ix.Off), 4}, {len(ix.Ev), cap(ix.Ev), 8}, {len(ix.PeersSeen), cap(ix.PeersSeen), 1},
 		{len(ix.SetOff), cap(ix.SetOff), 4}, {len(ix.ASNs), cap(ix.ASNs), 4}, {len(ix.Gaps), cap(ix.Gaps), 8},
 	} {
 		s := parseTable(b)[i]
@@ -508,8 +536,18 @@ func TestZeroCopyAllocs(t *testing.T) {
 // copy of the file, or of the largest section, would double it.
 func TestZeroCopyBytes(t *testing.T) {
 	ix := tiny(t)
-	ix.Ev = make([]index.Event, 2_000_000)
-	ix.Off = []uint32{0, 1, uint32(len(ix.Ev))} //nolint:gosec // 2,000,000
+	// The IPv6 prefix flaps between sets 1 and 2 every second.
+	const n = 2_000_000
+	ix.End = ix.Base + n + 1
+	ix.Ev = append(make([]index.Event, 0, n+1), ix.Ev[0])
+	for i := range uint32(n) {
+		ix.Ev = append(ix.Ev, index.Event{T: i + 1, Set: 1 + i%2})
+	}
+	ix.PeersSeen = make([]uint8, len(ix.Ev))
+	ix.Off = []uint32{0, 1, uint32(len(ix.Ev))} //nolint:gosec // 2,000,001
+	if err := ix.Validate(); err != nil {
+		t.Fatal(err)
+	}
 	b := mustWrite(t, ix)
 	var before, after runtime.MemStats
 	runtime.ReadMemStats(&before)
@@ -526,31 +564,38 @@ func TestZeroCopyBytes(t *testing.T) {
 	}
 }
 
-// A version-1 segment (no parent section, Phases 7 to 9) still loads: the
-// forest is rebuilt, and the index is the one that was written.
-func TestLoadVersion1(t *testing.T) {
+// Version-1 (no parent section, Phases 7 to 9) and version-2 segments (no
+// peers_seen, Phases 10 and 11) still load: the forest is rebuilt for version
+// 1, every event is seen by 0 peers, and otherwise the index is the one that
+// was written.
+func TestLoadVersions1And2(t *testing.T) {
 	rapid.Check(t, func(rt *rapid.T) {
 		c := indextest.Cases().Draw(rt, "case")
-		ix, err := index.Build(c.Base, c.End, c.Changes, c.Sets)
+		version := rapid.SampledFrom([]uint16{version1, version2}).Draw(rt, "version")
+		ix, err := index.Build(c.Base, c.End, c.Changes, c.Sets, nil)
 		if err != nil {
 			rt.Fatal(err)
 		}
 		var buf bytes.Buffer
-		if _, _, err := write(&buf, ix, meta, version1); err != nil {
+		if _, _, err := write(&buf, ix, meta, version); err != nil {
 			rt.Fatal(err)
 		}
+		n := map[uint16]int{version1: numSectionsV1, version2: numSectionsV2}[version]
 		b := buf.Bytes()
-		if binary.LittleEndian.Uint16(b[4:]) != 1 || binary.LittleEndian.Uint16(b[70:]) != numSectionsV1 {
-			rt.Fatal("not a version-1 header")
+		if binary.LittleEndian.Uint16(b[4:]) != version || int(binary.LittleEndian.Uint16(b[70:])) != n {
+			rt.Fatalf("not a version-%d header", version)
 		}
 		secs, err := Sections(bytes.NewReader(b), int64(len(b)))
-		if err != nil || len(secs) != numSectionsV1 || slices.ContainsFunc(secs, func(s Section) bool { return s.Kind == KindParent }) {
+		if err != nil || len(secs) != n || slices.ContainsFunc(secs, func(s Section) bool {
+			return s.Kind == KindPeersSeen || (version == version1 && s.Kind == KindParent)
+		}) {
 			rt.Fatalf("sections %v, %v", secs, err)
 		}
 		got, _, err := loadBytes(b)
 		if err != nil {
 			rt.Fatal(err)
 		}
+		ix.PeersSeen = make([]uint8, len(ix.Ev)) // what the old versions say
 		if got.SHA256() != ix.SHA256() || !slices.Equal(got.Parent, ix.Parent) {
 			rt.Fatal("another index, or another forest")
 		}
@@ -580,6 +625,75 @@ func TestFormatVersion1(t *testing.T) {
 		if uint64(s.Kind) != w[0] || s.Offset != w[1] || s.Length != w[2] {
 			t.Errorf("section %d: %+v, want %v", i, s, w)
 		}
+	}
+}
+
+// The fixed part of version 2 is as Phases 10 and 11 wrote it.
+func TestFormatVersion2(t *testing.T) {
+	var buf bytes.Buffer
+	if _, _, err := write(&buf, tiny(t), meta, version2); err != nil {
+		t.Fatal(err)
+	}
+	b := buf.Bytes()
+	want := [][3]uint64{{1, 248, 32}, {2, 280, 2}, {3, 288, 8}, {4, 296, 12}, {5, 312, 24}, {7, 336, 24}, {8, 360, 28}, {9, 392, 8}}
+	if len(b) != 400 || binary.LittleEndian.Uint16(b[4:]) != 2 || binary.LittleEndian.Uint16(b[70:]) != 8 {
+		t.Fatalf("%d bytes, version %d, %d sections", len(b), binary.LittleEndian.Uint16(b[4:]), binary.LittleEndian.Uint16(b[70:]))
+	}
+	for i, w := range want {
+		s := parseEntry(b[headerSize+i*entrySize:])
+		if uint64(s.Kind) != w[0] || s.Offset != w[1] || s.Length != w[2] {
+			t.Errorf("section %d: %+v, want %v", i, s, w)
+		}
+	}
+}
+
+// PeersSeen survives Write, Load, and a Merge of what was loaded; Lookup
+// returns it.
+func TestPeersSeenRoundTrip(t *testing.T) {
+	ix, _, err := loadBytes(mustWrite(t, tiny(t)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(ix.PeersSeen, []uint8{5, 0, 2}) {
+		t.Fatalf("peers seen %v, want [5 0 2]", ix.PeersSeen)
+	}
+	p4 := netip.MustParsePrefix("10.0.0.0/8")
+	merged, err := index.Merge(ix, []reduce.Change{{T: 1500, Prefix: p4, Set: 2, PeersSeen: 11}}, indextest.Sets(), nil, 1015, 2000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	again, _, err := loadBytes(mustWrite(t, merged))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []struct {
+		ip   string
+		t    int64
+		want uint8
+	}{{"10.1.2.3", 1020, 5}, {"10.1.2.3", 1600, 11}, {"2001:db8::1", 1100, 2}} {
+		r, err := again.Lookup(netip.MustParseAddr(q.ip), q.t)
+		if err != nil || !r.Found || r.PeersSeen != q.want {
+			t.Errorf("%s at %d: %+v, %v, want %d peers", q.ip, q.t, r, err, q.want)
+		}
+	}
+}
+
+// A header with gaps = 2^21 (twice MaxGaps), lengths that agree and a file
+// as large as they say: rejected by the count, with < 1 MiB allocated.
+func TestGapsCap(t *testing.T) {
+	good := mustWrite(t, tiny(t))
+	const gaps = 8
+	b := put64(put32(good, 46, 1<<21), atLength(gaps), 1<<21*8)
+	size := int64(parseTable(good)[gaps].Offset) + 1<<21*8 //nolint:gosec // a few hundred bytes
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	ix, _, err := Load(context.Background(), bytes.NewReader(b), size)
+	runtime.ReadMemStats(&after)
+	if ix != nil || !errors.Is(err, ErrBounds) || !strings.Contains(err.Error(), "gaps") {
+		t.Errorf("err = %v, want ErrBounds naming the gaps", err)
+	}
+	if got := after.TotalAlloc - before.TotalAlloc; got >= 1<<20 {
+		t.Errorf("allocated %d bytes, want < 1 MiB", got)
 	}
 }
 

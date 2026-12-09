@@ -12,6 +12,10 @@ import (
 	"github.com/nirmalraj142007-byte/routerewind/internal/reduce"
 )
 
+// MaxPeersSeen is the most peers a generated change is seen by: the listed
+// peers of route-views2.
+const MaxPeersSeen = 17
+
 // MaxDepth is the largest number of generated prefixes that contain one
 // another, the innermost included.
 const MaxDepth = 6
@@ -109,11 +113,16 @@ func Changes(prefixes []netip.Prefix, base, end int64, sets int) *rapid.Generato
 				continue // one change per prefix and second
 			}
 			last[p] = now
+			set := uint32(rapid.IntRange(0, sets-1).Draw(t, "set")) //nolint:gosec // small
+			var peers uint8                                         // none for a withdrawal, as the reducer counts
+			if set != 0 {
+				peers = uint8(rapid.IntRange(1, MaxPeersSeen).Draw(t, "peers")) //nolint:gosec // small
+			}
 			out = append(out, reduce.Change{
 				T:         uint32(now), //nolint:gosec // caller's window is in MRT time range
 				Prefix:    p,
-				Set:       uint32(rapid.IntRange(0, sets-1).Draw(t, "set")), //nolint:gosec // small
-				PeersSeen: 1,
+				Set:       set,
+				PeersSeen: peers,
 			})
 		}
 		return out

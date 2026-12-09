@@ -36,7 +36,7 @@ func realPeers(t *testing.T) []mrt.PeerKey {
 	return out
 }
 
-// TestIncrementalEqualsFull_Real is TestIncrementalEqualsFull on RouteViews
+// TestIncrementalEqualsFull_Real is TestProp_IncrementalEqualsFull on RouteViews
 // data: Full over day 1 then Incremental to the end of day 2, against Full over
 // days 1-2, with a 1-day window so the retention cut drops day 1. Skipped
 // unless data/raw holds both days and RR_REAL_DATA=1: it decodes four days of
@@ -66,7 +66,8 @@ func TestIncrementalEqualsFull_Real(t *testing.T) {
 	}
 	peers := realPeers(t)
 	cfg := testConfig(peers, 1, time.Date(2026, 12, 8, 0, 0, 0, 0, time.UTC))
-	cfg.Log = nil // progress to the test log via the default logger
+	cfg.Log = nil       // progress to the test log via the default logger
+	cfg.UpdateEvery = 0 // RouteViews: a file every 15 minutes
 
 	ctx := t.Context()
 	inc := newStore(t)

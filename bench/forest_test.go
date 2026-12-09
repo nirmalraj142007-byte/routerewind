@@ -27,7 +27,7 @@ func TestForestDepth(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		ix, err := index.Build(in.Base, in.End, in.Changes, in.Sets)
+		ix, err := index.Build(in.Base, in.End, in.Changes, in.Sets, nil)
 		if err != nil {
 			t.Fatal(err)
 		}

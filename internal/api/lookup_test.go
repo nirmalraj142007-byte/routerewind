@@ -9,6 +9,7 @@ import (
 	"net/netip"
 	"regexp"
 	"slices"
+	"strings"
 	"testing"
 	"testing/fstest"
 	"time"
@@ -27,10 +28,10 @@ func buildTestIndex(t testing.TB) *index.Index {
 	parent := netip.MustParsePrefix("10.0.0.0/8")
 	child := netip.MustParsePrefix("10.1.0.0/16")
 	ix, err := index.Build(base, end, []reduce.Change{
-		{T: uint32(base + 10), Prefix: parent, Set: 1},
-		{T: uint32(base + 60), Prefix: child, Set: 2},
+		{T: uint32(base + 10), Prefix: parent, Set: 1, PeersSeen: 17},
+		{T: uint32(base + 60), Prefix: child, Set: 2, PeersSeen: 3},
 		{T: uint32(base + 200), Prefix: child, Set: 0},
-	}, indextest.Sets())
+	}, indextest.Sets(), []index.Interval{{Start: uint32(base + 500), End: uint32(base + 600)}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -65,7 +66,7 @@ func TestLookup(t *testing.T) {
 	holder.Store(ix)
 
 	// Hit with Unix seconds and RFC 3339 produce identical exact JSON.
-	wantHit := `{"ip":"10.1.2.3","t":"2023-11-14T22:15:00Z","dataset":"current","prefix":"10.1.0.0/16","origins":[64497],"since":"2023-11-14T22:14:20Z","until":"2023-11-14T22:16:40Z","gap":false,"stale":false,"peers_seen":null,"peers_total":17,"collector":"route-views2","generation":7,"time_basis":"collector receive time"}`
+	wantHit := `{"ip":"10.1.2.3","t":"2023-11-14T22:15:00Z","dataset":"current","prefix":"10.1.0.0/16","origins":[64497],"since":"2023-11-14T22:14:20Z","until":"2023-11-14T22:16:40Z","gap":false,"stale":false,"peers_seen":3,"peers_total":17,"collector":"route-views2","generation":7,"time_basis":"collector receive time","semantics":"announced as seen by 3 of 17 peers; whole-second resolution; collector receive time"}`
 	for _, q := range []string{
 		"/v1/lookup?ip=10.1.2.3&t=1700000100",
 		"/v1/lookup?ip=10.1.2.3&t=2023-11-14T22:15:00Z&dataset=current",
@@ -110,9 +111,62 @@ func TestLookup(t *testing.T) {
 		if st := r.Header.Get("Server-Timing"); !serverTimingRE.MatchString(st) {
 			t.Errorf("Server-Timing = %q, want app;dur=<ms with 2 decimals>", st)
 		}
-		wantMiss := `{"ip":"8.8.8.8","t":"2023-11-14T22:15:00Z","dataset":"current","prefix":null,"origins":[],"since":"","until":"","gap":false,"stale":false,"peers_seen":null,"peers_total":17,"collector":"route-views2","generation":7,"time_basis":"collector receive time"}`
+		wantMiss := `{"ip":"8.8.8.8","t":"2023-11-14T22:15:00Z","dataset":"current","prefix":null,"origins":[],"since":"","until":"","gap":false,"stale":false,"peers_seen":null,"peers_total":17,"collector":"route-views2","generation":7,"time_basis":"collector receive time","semantics":"no announcement seen by any of 17 peers; whole-second resolution; collector receive time"}`
 		if got := body(t, r); got != wantMiss {
 			t.Errorf("body =\n%s\nwant\n%s", got, wantMiss)
+		}
+	})
+
+	// Inside the coverage gap [base+500, base+600): "gap": true, for a hit
+	// and a miss; just outside it, false.
+	for _, tc := range []struct {
+		q   string
+		gap bool
+	}{
+		{"/v1/lookup?ip=10.9.9.9&t=1700000500", true},
+		{"/v1/lookup?ip=10.9.9.9&t=1700000599", true},
+		{"/v1/lookup?ip=8.8.8.8&t=1700000550", true},
+		{"/v1/lookup?ip=10.9.9.9&t=1700000499", false},
+		{"/v1/lookup?ip=10.9.9.9&t=1700000600", false},
+	} {
+		t.Run("gap/"+tc.q, func(t *testing.T) {
+			r := do(t, h, tc.q)
+			defer func() { _ = r.Body.Close() }()
+			var got map[string]any
+			if err := json.NewDecoder(r.Body).Decode(&got); err != nil {
+				t.Fatal(err)
+			}
+			if r.StatusCode != http.StatusOK || got["gap"] != tc.gap {
+				t.Errorf("status %d, gap %v, want 200 and %v", r.StatusCode, got["gap"], tc.gap)
+			}
+		})
+	}
+	// A hit from a segment without peers_seen (version 1 or 2): unknown.
+	t.Run("peers_seen_unknown", func(t *testing.T) {
+		var old serve.Holder
+		ix := buildTestIndex(t)
+		ix.PeersSeen = make([]uint8, len(ix.Ev)) // as Load gives a version-2 segment
+		old.Store(ix)
+		r := do(t, NewHandler(cfg, discard(), &old, fstest.MapFS{}), "/v1/lookup?ip=10.1.2.3&t=1700000100")
+		defer func() { _ = r.Body.Close() }()
+		var got lookupResponse
+		if err := json.NewDecoder(r.Body).Decode(&got); err != nil {
+			t.Fatal(err)
+		}
+		if got.Prefix == nil || got.PeersSeen != nil || !strings.Contains(got.Semantics, "not recorded") {
+			t.Errorf("prefix %v, peers_seen %v, semantics %q", got.Prefix, got.PeersSeen, got.Semantics)
+		}
+	})
+	// A hit on the parent: all 17 peers.
+	t.Run("peers_seen", func(t *testing.T) {
+		r := do(t, h, "/v1/lookup?ip=10.9.9.9&t=1700000100")
+		defer func() { _ = r.Body.Close() }()
+		var got lookupResponse
+		if err := json.NewDecoder(r.Body).Decode(&got); err != nil {
+			t.Fatal(err)
+		}
+		if got.PeersSeen == nil || *got.PeersSeen != 17 || got.Semantics != "announced as seen by 17 of 17 peers; whole-second resolution; collector receive time" {
+			t.Errorf("peers_seen %v, semantics %q", got.PeersSeen, got.Semantics)
 		}
 	})
 
@@ -195,7 +249,7 @@ func TestProp_LookupMatchesIndex(t *testing.T) {
 	cfg := testCfg(t)
 	rapid.Check(t, func(rt *rapid.T) {
 		c := indextest.Cases().Draw(rt, "case")
-		ix, err := index.Build(c.Base, c.End, c.Changes, c.Sets)
+		ix, err := index.Build(c.Base, c.End, c.Changes, c.Sets, nil)
 		if err != nil {
 			rt.Fatal(err)
 		}
@@ -233,14 +287,19 @@ func TestProp_LookupMatchesIndex(t *testing.T) {
 			}
 			_ = res.Body.Close()
 
-			if got.Generation != ix.Gen || got.Collector != cfg.Collector || got.PeersTotal != cfg.PeersTotal || got.PeersSeen != nil {
+			if got.Generation != ix.Gen || got.Collector != cfg.Collector || got.PeersTotal != cfg.PeersTotal || got.Gap != want.Gap {
 				rt.Fatalf("metadata mismatch: %+v", got)
 			}
 			if want.Found {
-				if got.Prefix == nil || *got.Prefix != want.Prefix.String() || !slices.Equal(got.Origins, want.Origins) {
+				if got.Prefix == nil || *got.Prefix != want.Prefix.String() || !slices.Equal(got.Origins, want.Origins) ||
+					got.PeersSeen == nil || *got.PeersSeen != int(want.PeersSeen) {
 					rt.Fatalf("%s: got %+v, want %+v", url, got, want)
 				}
-			} else if got.Prefix != nil || len(got.Origins) != 0 || got.Since != "" || got.Until != "" {
+				// A hit is seen by at least one peer and at most all of them.
+				if *got.PeersSeen < 1 || *got.PeersSeen > got.PeersTotal {
+					rt.Fatalf("%s: peers_seen %d of %d", url, *got.PeersSeen, got.PeersTotal)
+				}
+			} else if got.Prefix != nil || got.PeersSeen != nil || len(got.Origins) != 0 || got.Since != "" || got.Until != "" {
 				rt.Fatalf("%s: miss got %+v", url, got)
 			}
 		}

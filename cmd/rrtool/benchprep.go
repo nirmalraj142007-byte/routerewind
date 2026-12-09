@@ -172,7 +172,7 @@ func benchprepSize(ctx context.Context, o benchprepOpts, from time.Time, days in
 		input.Sets[i] = in.Set(uint32(i)) //nolint:gosec // set ids are uint32
 	}
 
-	ix, err := index.Build(input.Base, input.End, input.Changes, input.Sets)
+	ix, err := index.Build(input.Base, input.End, input.Changes, input.Sets, nil)
 	if err != nil {
 		return "", fmt.Errorf("benchprep: %w", err)
 	}

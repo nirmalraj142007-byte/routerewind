@@ -45,3 +45,27 @@ func TestHolderConcurrent(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+func TestHolderSnapshot(t *testing.T) {
+	var h Holder
+	if h.Snapshot() != nil || h.Swaps() != 0 || h.Swapping() {
+		t.Fatal("empty holder has state")
+	}
+	n := int64(5)
+	h.Publish(Snapshot{Index: &index.Index{Gen: 1}, Meta: Meta{ChangesIndexed: 3, UpdatesProcessed: &n}})
+	first := h.Snapshot()
+	if h.Swaps() != 0 {
+		t.Errorf("first publish counted as a swap")
+	}
+	h.Store(&index.Index{Gen: 2, Ev: make([]index.Event, 4)})
+	if first.Index.Gen != 1 || first.Meta.ChangesIndexed != 3 {
+		t.Errorf("a held snapshot changed: %+v", first)
+	}
+	if s := h.Snapshot(); s.Index.Gen != 2 || s.Meta.ChangesIndexed != 4 || s.Meta.UpdatesProcessed != nil || h.Swaps() != 1 {
+		t.Errorf("after swap: %+v, swaps %d", s, h.Swaps())
+	}
+	h.SetSwapping(true)
+	if !h.Swapping() {
+		t.Error("Swapping not recorded")
+	}
+}

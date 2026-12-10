@@ -1,28 +1,81 @@
-// Package serve holds the read-side serving state and atomic generation swap.
+// Package serve holds the read-side serving state, the atomic generation swap
+// and the shutdown sequence.
 package serve
 
 import (
+	"context"
+	"errors"
 	"sync/atomic"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/index"
 )
 
-// Holder holds the currently serving immutable Index generation and whether
-// the server is running in degraded mode.
+// ErrSwapRunning is returned (wrapped) by a Swapper that is already swapping.
+var ErrSwapRunning = errors.New("serve: a swap is already running")
+
+// Swapper forces an immediate poll for a newer generation and swaps to it. It
+// does nothing if the current one is the newest.
+type Swapper interface {
+	Swap(ctx context.Context) error
+}
+
+// Meta describes a generation: what its Index does not itself record.
+type Meta struct {
+	ChangesIndexed int64
+	// UpdatesProcessed is how many updates went into the generation, nil when
+	// unknown: only the manifest records it, not the segment.
+	UpdatesProcessed *int64
+}
+
+// Snapshot is one generation and its description. It is immutable once
+// published, so a reader that loads it once sees a consistent pair.
+type Snapshot struct {
+	Index *index.Index
+	Meta  Meta
+}
+
+// Holder holds the currently serving generation and the server's state around
+// it.
 type Holder struct {
-	p        atomic.Pointer[index.Index]
+	p        atomic.Pointer[Snapshot]
+	swaps    atomic.Uint64
+	swapping atomic.Bool
 	degraded atomic.Bool
+}
+
+// Snapshot returns the serving generation, or nil before one has been stored.
+func (h *Holder) Snapshot() *Snapshot {
+	return h.p.Load()
 }
 
 // Load returns the active Index, or nil before one has been stored.
 func (h *Holder) Load() *index.Index {
-	return h.p.Load()
+	if s := h.p.Load(); s != nil {
+		return s.Index
+	}
+	return nil
 }
 
-// Store atomically publishes ix as the active Index.
-func (h *Holder) Store(ix *index.Index) {
-	h.p.Store(ix)
+// Publish atomically makes s the serving generation. s.Index must not be nil.
+func (h *Holder) Publish(s Snapshot) {
+	if old := h.p.Swap(&s); old != nil {
+		h.swaps.Add(1)
+	}
 }
+
+// Store publishes ix with what the index itself tells about the generation.
+func (h *Holder) Store(ix *index.Index) {
+	h.Publish(Snapshot{Index: ix, Meta: Meta{ChangesIndexed: int64(len(ix.Ev))}})
+}
+
+// Swaps counts the generations that replaced an earlier one.
+func (h *Holder) Swaps() uint64 { return h.swaps.Load() }
+
+// SetSwapping records whether a swap is in progress.
+func (h *Holder) SetSwapping(swapping bool) { h.swapping.Store(swapping) }
+
+// Swapping reports whether a swap is in progress.
+func (h *Holder) Swapping() bool { return h.swapping.Load() }
 
 // SetDegraded records whether the server is degraded (for example, keeping an
 // older generation after a newer one failed validation).
@@ -32,7 +85,7 @@ func (h *Holder) SetDegraded(degraded bool) {
 
 // Ready implements api.Readiness.
 func (h *Holder) Ready() (ready, degraded bool, generation uint64) {
-	ix := h.p.Load()
+	ix := h.Load()
 	if ix == nil {
 		return false, h.degraded.Load(), 0
 	}

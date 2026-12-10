@@ -8,8 +8,8 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
-	"sync"
 	"syscall"
+	"time"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/api"
 	"github.com/nirmalraj142007-byte/routerewind/internal/config"
@@ -17,6 +17,12 @@ import (
 	"github.com/nirmalraj142007-byte/routerewind/internal/serve"
 	"github.com/nirmalraj142007-byte/routerewind/internal/store"
 	"github.com/nirmalraj142007-byte/routerewind/web"
+)
+
+// Bounds of the shutdown steps after the HTTP drain.
+const (
+	loaderTimeout = 5 * time.Second
+	flushTimeout  = time.Second
 )
 
 func main() {
@@ -56,22 +62,39 @@ func run() int {
 		"admin_enabled", cfg.AdminToken != "")
 
 	holder := &serve.Holder{}
-	loadCtx, cancelLoad := context.WithCancel(ctx)
+	// The loader is not cancelled by the signal itself but by its shutdown
+	// step, which runs after the HTTP server has drained.
+	loadCtx, cancelLoad := context.WithCancel(context.WithoutCancel(ctx))
 	defer cancelLoad()
-
-	var wg sync.WaitGroup
-	if cfg.Segment != "" {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	loaded := make(chan struct{})
+	go func() {
+		defer close(loaded)
+		if cfg.Segment != "" {
 			loadSegment(loadCtx, st, cfg.Segment, holder, log)
-		}()
-	}
+		}
+	}()
 
 	h := api.NewHandler(cfg, log, holder, static)
-	serveErr := api.Run(ctx, api.NewHTTPServer(cfg, h), log)
+	serveErr := api.Run(ctx, api.NewHTTPServer(cfg, h), log,
+		serve.Step{Name: "cancel loader", Timeout: loaderTimeout, Run: func(ctx context.Context) error {
+			cancelLoad()
+			select {
+			case <-loaded:
+				return nil
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		}},
+		serve.Step{Name: "flush logs", Timeout: flushTimeout, Run: func(context.Context) error {
+			// slog writes straight to stdout; Sync only matters when stdout
+			// is a file, and fails harmlessly on a pipe or terminal.
+			_ = os.Stdout.Sync()
+			return nil
+		}},
+	)
+	// Also reached when the listener failed and no step ran.
 	cancelLoad()
-	wg.Wait()
+	<-loaded
 
 	if serveErr != nil {
 		log.Error("server", "err", serveErr)

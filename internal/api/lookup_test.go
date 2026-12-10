@@ -42,7 +42,7 @@ func buildTestIndex(t testing.TB) *index.Index {
 func TestLookup(t *testing.T) {
 	cfg := testCfg(t)
 	var holder serve.Holder
-	h := NewHandler(cfg, discard(), &holder, fstest.MapFS{})
+	h := NewHandler(cfg, discard(), &holder, fstest.MapFS{}, WithClock(freshClock))
 	serverTimingRE := regexp.MustCompile(`^app;dur=\d+\.\d{2}$`)
 
 	// 503 before an index is loaded.

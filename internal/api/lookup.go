@@ -10,13 +10,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/nirmalraj142007-byte/routerewind/internal/config"
 	"github.com/nirmalraj142007-byte/routerewind/internal/index"
 )
-
-type indexLoader interface {
-	Load() *index.Index
-}
 
 type errorEnvelope struct {
 	Error apiError `json:"error"`
@@ -40,7 +35,7 @@ type lookupResponse struct {
 	Stale      bool     `json:"stale"`
 	PeersSeen  *int     `json:"peers_seen"` // null for a miss
 	PeersTotal int      `json:"peers_total"`
-	Collector  string   `json:"collector"`
+	Collector  string   `json:"collector,omitempty"` // left out by /v1/enrich
 	Generation uint64   `json:"generation"`
 	TimeBasis  string   `json:"time_basis"`
 	Semantics  string   `json:"semantics"`
@@ -79,117 +74,123 @@ func setServerTiming(w http.ResponseWriter, start time.Time) {
 	w.Header().Set("Server-Timing", fmt.Sprintf("app;dur=%.2f", ms))
 }
 
-func lookupHandler(cfg config.Config, ready Readiness) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		start := time.Now()
-		fail := func(status int, code, msg, field string) {
-			setServerTiming(w, start)
-			writeError(w, status, code, msg, field)
-		}
-
-		ctx, cancel := context.WithTimeout(r.Context(), cfg.RequestTimeout)
-		defer cancel()
-
-		q := r.URL.Query()
-		dataset := q.Get("dataset")
-		if dataset == "" {
-			dataset = "current"
-		}
-		if dataset != "current" {
-			fail(http.StatusNotFound, "unknown_dataset", fmt.Sprintf("unknown dataset %q", dataset), "dataset")
-			return
-		}
-
-		ip, err := netip.ParseAddr(q.Get("ip"))
-		if err != nil {
-			fail(http.StatusBadRequest, "bad_ip", "ip must be a valid IPv4 address (only IPv4 is indexed)", "ip")
-			return
-		}
-		ip = ip.Unmap()
-		if !ip.Is4() {
-			fail(http.StatusBadRequest, "bad_ip", "only IPv4 addresses are indexed", "ip")
-			return
-		}
-
-		tSec, err := parseTimeParam(q.Get("t"))
-		if err != nil {
-			fail(http.StatusBadRequest, "bad_t", "t must be RFC 3339 or integer Unix seconds", "t")
-			return
-		}
-
-		var ix *index.Index
-		if loader, ok := ready.(indexLoader); ok {
-			ix = loader.Load()
-		}
-		if ix == nil {
-			fail(http.StatusServiceUnavailable, "not_ready", "index is not loaded", "")
-			return
-		}
-
-		if err := ctx.Err(); err != nil {
-			fail(http.StatusServiceUnavailable, "timeout", "request cancelled or timed out", "")
-			return
-		}
-
-		w.Header().Set("X-Generation", strconv.FormatUint(ix.Gen, 10))
-		tStr := time.Unix(tSec, 0).UTC().Format(time.RFC3339)
-
-		res, err := ix.Lookup(ip, tSec)
-		if err != nil {
-			if errors.Is(err, index.ErrOutsideWindow) {
-				msg := fmt.Sprintf("t=%s is outside the index window [%s, %s)",
-					tStr,
-					time.Unix(ix.Base, 0).UTC().Format(time.RFC3339),
-					time.Unix(ix.End, 0).UTC().Format(time.RFC3339),
-				)
-				fail(http.StatusUnprocessableEntity, "outside_window", msg, "t")
-				return
-			}
-			fail(http.StatusBadRequest, "bad_ip", "invalid ip address", "ip")
-			return
-		}
-
-		resp := lookupResponse{
-			IP:         ip.String(),
-			T:          tStr,
-			Dataset:    dataset,
-			Origins:    []uint32{},
-			Gap:        res.Gap,
-			Stale:      false,
-			PeersTotal: cfg.PeersTotal,
-			Collector:  cfg.Collector,
-			Generation: ix.Gen,
-			TimeBasis:  timeBasis,
-			Semantics:  semantics(false, 0, cfg.PeersTotal),
-		}
-		if res.Found {
-			pfx := res.Prefix.String()
-			resp.Prefix = &pfx
-			// A hit is seen by at least one peer. 0 comes only from a
-			// segment written before peers_seen existed (format version 1
-			// or 2): unknown, so null rather than a false 0.
-			seen := int(res.PeersSeen)
-			if seen > 0 {
-				resp.PeersSeen = &seen
-			}
-			resp.Semantics = semantics(true, seen, cfg.PeersTotal)
-			if res.Origins != nil {
-				resp.Origins = res.Origins
-			}
-			resp.Since = time.Unix(res.Since, 0).UTC().Format(time.RFC3339)
-			resp.Until = time.Unix(res.Until, 0).UTC().Format(time.RFC3339)
-		}
-
-		body, err := json.Marshal(resp)
-		if err != nil {
-			fail(http.StatusInternalServerError, "internal_error", "failed to encode response", "")
-			return
-		}
+func (s *server) lookup(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
+	fail := func(status int, code, msg, field string) {
 		setServerTiming(w, start)
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write(body)
+		writeError(w, status, code, msg, field)
 	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), s.cfg.RequestTimeout)
+	defer cancel()
+
+	q := r.URL.Query()
+	dataset := q.Get("dataset")
+	if dataset == "" {
+		dataset = "current"
+	}
+	if dataset != "current" {
+		fail(http.StatusNotFound, "unknown_dataset", fmt.Sprintf("unknown dataset %q", dataset), "dataset")
+		return
+	}
+	info(r).dataset = dataset
+
+	ip, msg := parseIP(q.Get("ip"))
+	if msg != "" {
+		fail(http.StatusBadRequest, "bad_ip", msg, "ip")
+		return
+	}
+
+	tSec, err := parseTimeParam(q.Get("t"))
+	if err != nil {
+		fail(http.StatusBadRequest, "bad_t", badTime, "t")
+		return
+	}
+
+	snap := s.snapshot()
+	if snap == nil {
+		fail(http.StatusServiceUnavailable, "not_ready", "index is not loaded", "")
+		return
+	}
+	ix := snap.Index
+	info(r).generation = ix.Gen
+
+	if err := ctx.Err(); err != nil {
+		fail(http.StatusServiceUnavailable, "timeout", "request cancelled or timed out", "")
+		return
+	}
+
+	w.Header().Set("X-Generation", strconv.FormatUint(ix.Gen, 10))
+
+	res, err := ix.Lookup(ip, tSec)
+	if err != nil {
+		if errors.Is(err, index.ErrOutsideWindow) {
+			fail(http.StatusUnprocessableEntity, "outside_window", outsideWindow(ix, tSec), "t")
+			return
+		}
+		fail(http.StatusBadRequest, "bad_ip", "invalid ip address", "ip")
+		return
+	}
+
+	resp := s.answer(ix, res, ip, tSec, dataset, s.stale(ix))
+	resp.Collector = s.cfg.Collector
+	writeTimed(w, start, http.StatusOK, resp)
+}
+
+// answer is the body for one lookup of ip at tSec in ix, without collector.
+func (s *server) answer(ix *index.Index, res index.Result, ip netip.Addr, tSec int64, dataset string, stale bool) lookupResponse {
+	resp := lookupResponse{
+		IP:         ip.String(),
+		T:          rfc3339(tSec),
+		Dataset:    dataset,
+		Origins:    []uint32{},
+		Gap:        res.Gap,
+		Stale:      stale,
+		PeersTotal: s.cfg.PeersTotal,
+		Generation: ix.Gen,
+		TimeBasis:  timeBasis,
+		Semantics:  semantics(false, 0, s.cfg.PeersTotal),
+	}
+	if res.Found {
+		pfx := res.Prefix.String()
+		resp.Prefix = &pfx
+		// A hit is seen by at least one peer. 0 comes only from a segment
+		// written before peers_seen existed (format version 1 or 2):
+		// unknown, so null rather than a false 0.
+		seen := int(res.PeersSeen)
+		if seen > 0 {
+			resp.PeersSeen = &seen
+		}
+		resp.Semantics = semantics(true, seen, s.cfg.PeersTotal)
+		if res.Origins != nil {
+			resp.Origins = res.Origins
+		}
+		resp.Since = rfc3339(res.Since)
+		resp.Until = rfc3339(res.Until)
+	}
+	return resp
+}
+
+// parseIP parses an IPv4 (or IPv4-mapped) address. On failure it returns the
+// message of the bad_ip error.
+func parseIP(raw string) (netip.Addr, string) {
+	ip, err := netip.ParseAddr(raw)
+	if err != nil {
+		return netip.Addr{}, "ip must be a valid IPv4 address (only IPv4 is indexed)"
+	}
+	ip = ip.Unmap()
+	if !ip.Is4() {
+		return netip.Addr{}, "only IPv4 addresses are indexed"
+	}
+	return ip, ""
+}
+
+const badTime = "t must be RFC 3339 or integer Unix seconds"
+
+func rfc3339(sec int64) string { return time.Unix(sec, 0).UTC().Format(time.RFC3339) }
+
+func outsideWindow(ix *index.Index, tSec int64) string {
+	return fmt.Sprintf("t=%s is outside the index window [%s, %s)", rfc3339(tSec), rfc3339(ix.Base), rfc3339(ix.End))
 }
 
 func parseTimeParam(raw string) (int64, error) {

@@ -1,0 +1,177 @@
+# RouteRewind HTTP API
+
+Examples assume `BASE=http://localhost:8080`. The data is IPv4 only, from the
+route-views2 collector with 17 listed peers.
+
+## Common to every endpoint
+
+- **Errors** have one body: `{"error":{"code":"...","message":"...","field":"..."}}`
+  (`field` only when one input is at fault).
+- **Headers:** every response has `X-Request-ID`. `/v1/*` and the admin
+  endpoints send `Cache-Control: no-store`. No `Access-Control-*` header is
+  ever sent: the API is same-origin only.
+- **`stale`:** every data answer (lookup, enrich, meta, metrics) says whether
+  the data ends more than 7 h 05 min ago, the pipeline's worst-case freshness
+  lag. Error bodies carry no data and have no `stale`.
+- **Rate limit:** there is no per-client limiter. The limit is capacity: 2
+  instances × 80 concurrent requests, beyond which Cloud Run answers 429.
+- **Deadline:** 2 s per query request (`RR_REQUEST_TIMEOUT`).
+- **Logs:** one line per request with `request_id`, `route`, `status`,
+  `duration_ms` and `generation`. Query strings and headers are not logged.
+
+## Public
+
+### GET /v1/lookup
+
+| | |
+| --- | --- |
+| Auth | none |
+| Request | query `ip` (IPv4 text), `t` (RFC 3339 or Unix seconds), `dataset` (`current`, the default) |
+| Response 200 | `ip, t, dataset, prefix\|null, origins[], since, until, gap, stale, peers_seen\|null, peers_total, collector, generation, time_basis, semantics` |
+| Errors | 400 `bad_ip` (IPv6 included), `bad_t`; 404 `unknown_dataset`; 422 `outside_window`; 503 `not_ready`, `timeout` |
+| Idempotent | yes (read) |
+| Limit | capacity |
+
+```bash
+curl -s "$BASE/v1/lookup?ip=8.8.8.8&t=2026-11-28T12:00:00Z"
+```
+
+### POST /v1/enrich
+
+Many lookups in one request, all answered by the same generation.
+
+| | |
+| --- | --- |
+| Auth | none |
+| Request | `Content-Type: application/json`; `{"dataset":"current","pairs":[{"ip":"...","t":"RFC 3339" \| unix}]}`; no other fields |
+| Response 200 | `{generation, stale, results:[...]}` in input order; each result has the fields of `/v1/lookup` except `collector` |
+| Errors | 400 `bad_request` (malformed), `bad_ip`, `bad_t`; 404 `unknown_dataset`; 413 `too_large`; 415 `unsupported_media_type`; 422 `too_many_pairs`, `outside_window`; 503 `not_ready`, `timeout` |
+| Idempotent | yes (read, although a POST) |
+| Limit | 10,000 pairs, 1 MiB body, 2 s |
+
+A bad pair fails the whole request; `field` names the first one, such as
+`pairs[37].ip` or `pairs[5].t`. If the client disconnects, the work stops,
+nothing is written and the log says status 499.
+
+```bash
+curl -s -H 'Content-Type: application/json' "$BASE/v1/enrich" \
+  -d '{"dataset":"current","pairs":[{"ip":"8.8.8.8","t":"2026-11-28T12:00:00Z"},{"ip":"1.1.1.1","t":1795867200}]}'
+```
+
+### GET /v1/meta
+
+| | |
+| --- | --- |
+| Auth | none |
+| Request | none |
+| Response 200 | `collector, peers_total, window_start, window_end, generation, changes_indexed, updates_processed\|null, freshness_lag_s, stale, swapping, degraded` |
+| Errors | 503 `not_ready` |
+| Idempotent | yes |
+| Limit | capacity |
+
+`freshness_lag_s` is now minus `window_end`. `updates_processed` is `null`
+while the server loads a bare segment (`RR_SEGMENT`): only the manifest records
+it.
+
+```bash
+curl -s "$BASE/v1/meta"
+```
+
+### GET / and /assets/*
+
+The embedded web console. No auth; 404 for a missing file; idempotent.
+
+```bash
+curl -s "$BASE/"
+```
+
+## Health
+
+### GET /healthz
+
+Liveness: `ok`. No auth, no errors, idempotent. Google's front end reserves
+`/healthz` on `*.run.app` and answers 404 itself, so use `/readyz` there.
+
+```bash
+curl -s "$BASE/healthz"
+```
+
+### GET /readyz
+
+Startup probe: `{ready, degraded, generation}`; 503 with `ready:false` until a
+validated generation has loaded. No auth, idempotent.
+
+```bash
+curl -s "$BASE/readyz"
+```
+
+## Admin
+
+These exist only when `RR_ADMIN_TOKEN` is set (Cloud Run takes it from Secret
+Manager, `rr-admin-token`); otherwise each answers 404. Each needs
+`Authorization: Bearer <token>`; anything else is 401 `unauthorized`. The token
+is compared in constant time and never logged.
+
+```bash
+TOKEN="$(gcloud secrets versions access latest --secret=rr-admin-token)"
+```
+
+### GET /metrics
+
+| | |
+| --- | --- |
+| Auth | Bearer |
+| Response 200 | `{routes:{"/v1/lookup":{count,p50_ms,p95_ms,p99_ms,errors}}, runtime:{goroutines,heap_bytes,gc_cycles,gc_pause_p99_ms,gc_cpu_fraction}, generation, freshness_lag_s\|null, stale, swaps}` |
+| Errors | 401, 404 |
+| Idempotent | yes |
+
+Counts are per instance, since it started. Percentiles come from log buckets
+about 19% wide. `errors` counts answers with status 400 or above.
+
+```bash
+curl -s -H "Authorization: Bearer $TOKEN" "$BASE/metrics"
+```
+
+### GET /debug/pprof/
+
+The index, `cmdline`, `profile`, `symbol` (also POST), `trace`, `heap`,
+`goroutine` and `allocs`, with the standard pprof parameters. Errors 401, 404.
+Idempotent. Keep `seconds` under Cloud Run's 30 s request timeout.
+
+```bash
+curl -s -H "Authorization: Bearer $TOKEN" -o cpu.pprof "$BASE/debug/pprof/profile?seconds=20"
+```
+
+### POST /admin/crash
+
+Ends the process with status 2, for failure test F7.
+
+| | |
+| --- | --- |
+| Auth | Bearer |
+| Request | `{"confirm":"F7"}` |
+| Response 202 | `{status:"crashing", stale}`, then exit after 100 ms |
+| Errors | 400 `confirm_required`; 401; 404 |
+| Idempotent | no, by design |
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $TOKEN" -d '{"confirm":"F7"}' "$BASE/admin/crash"
+```
+
+### POST /admin/swap
+
+Forces an immediate manifest poll and swap.
+
+| | |
+| --- | --- |
+| Auth | Bearer |
+| Request | none |
+| Response 200 | `{generation, stale}` |
+| Errors | 401; 404; 409 `swap_running`; 500 `swap_failed`; 503 `no_poller` |
+| Idempotent | yes (nothing to do if current) |
+
+The server has no poller yet, so it answers 503 `no_poller`.
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $TOKEN" "$BASE/admin/swap"
+```

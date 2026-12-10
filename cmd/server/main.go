@@ -9,7 +9,6 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
-	"time"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/api"
 	"github.com/nirmalraj142007-byte/routerewind/internal/config"
@@ -17,12 +16,6 @@ import (
 	"github.com/nirmalraj142007-byte/routerewind/internal/serve"
 	"github.com/nirmalraj142007-byte/routerewind/internal/store"
 	"github.com/nirmalraj142007-byte/routerewind/web"
-)
-
-// Bounds of the shutdown steps after the HTTP drain.
-const (
-	loaderTimeout = 5 * time.Second
-	flushTimeout  = time.Second
 )
 
 func main() {
@@ -76,21 +69,8 @@ func run() int {
 
 	h := api.NewHandler(cfg, log, holder, static)
 	serveErr := api.Run(ctx, api.NewHTTPServer(cfg, h), log,
-		serve.Step{Name: "cancel loader", Timeout: loaderTimeout, Run: func(ctx context.Context) error {
-			cancelLoad()
-			select {
-			case <-loaded:
-				return nil
-			case <-ctx.Done():
-				return ctx.Err()
-			}
-		}},
-		serve.Step{Name: "flush logs", Timeout: flushTimeout, Run: func(context.Context) error {
-			// slog writes straight to stdout; Sync only matters when stdout
-			// is a file, and fails harmlessly on a pipe or terminal.
-			_ = os.Stdout.Sync()
-			return nil
-		}},
+		serve.LoaderStep(cancelLoad, loaded),
+		serve.FlushStep(os.Stdout.Sync),
 	)
 	// Also reached when the listener failed and no step ran.
 	cancelLoad()

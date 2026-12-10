@@ -71,11 +71,14 @@ func (s *server) registerAdmin(handle func(string, http.HandlerFunc)) {
 }
 
 type routeReport struct {
-	Count  uint64  `json:"count"`
-	P50Ms  float64 `json:"p50_ms"`
-	P95Ms  float64 `json:"p95_ms"`
-	P99Ms  float64 `json:"p99_ms"`
-	Errors uint64  `json:"errors"` // answers with status 400 or above, 499 included
+	Count uint64  `json:"count"`
+	P50Ms float64 `json:"p50_ms"`
+	P95Ms float64 `json:"p95_ms"`
+	P99Ms float64 `json:"p99_ms"`
+	// The client's errors (499 included) and the server's, counted apart:
+	// alerts watch Errors5xx only.
+	Errors4xx uint64 `json:"errors_4xx"`
+	Errors5xx uint64 `json:"errors_5xx"`
 }
 
 type metricsResponse struct {
@@ -96,11 +99,12 @@ func (s *server) metricsJSON(w http.ResponseWriter, _ *http.Request) {
 			continue
 		}
 		resp.Routes[route] = routeReport{
-			Count:  n,
-			P50Ms:  ms(st.latency.Quantile(0.50)),
-			P95Ms:  ms(st.latency.Quantile(0.95)),
-			P99Ms:  ms(st.latency.Quantile(0.99)),
-			Errors: st.errors.Load(),
+			Count:     n,
+			P50Ms:     ms(st.latency.Quantile(0.50)),
+			P95Ms:     ms(st.latency.Quantile(0.95)),
+			P99Ms:     ms(st.latency.Quantile(0.99)),
+			Errors4xx: st.errors4xx.Load(),
+			Errors5xx: st.errors5xx.Load(),
 		}
 	}
 	if g, ok := s.ready.(generations); ok {

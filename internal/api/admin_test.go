@@ -150,6 +150,10 @@ func TestMetrics(t *testing.T) {
 	holder.Store(next)
 	h := NewHandler(cfg, discard(), holder, fstest.MapFS{}, WithClock(freshClock))
 
+	// A 5xx: no poller. Two 4xx: a bad lookup here, a missing token below.
+	request(h, "POST", "/admin/swap", "Bearer "+testToken, "")
+	request(h, "GET", "/metrics", "", "")
+
 	for range 3 {
 		request(h, "GET", "/v1/lookup?ip=10.1.2.3&t=1700000100", "", "")
 	}
@@ -161,8 +165,19 @@ func TestMetrics(t *testing.T) {
 		t.Fatalf("%d %s: %v", rec.Code, rec.Body.String(), err)
 	}
 	l := m.Routes["/v1/lookup"]
-	if l.Count != 4 || l.Errors != 1 || l.P50Ms <= 0 || l.P99Ms < l.P95Ms || l.P95Ms < l.P50Ms {
+	if l.Count != 4 || l.Errors4xx != 1 || l.Errors5xx != 0 || l.P50Ms <= 0 || l.P99Ms < l.P95Ms || l.P95Ms < l.P50Ms {
 		t.Errorf("/v1/lookup = %+v", l)
+	}
+	if s := m.Routes["/admin/swap"]; s.Errors4xx != 0 || s.Errors5xx != 1 {
+		t.Errorf("/admin/swap = %+v, want one 5xx", s)
+	}
+	if s := m.Routes["/metrics"]; s.Errors4xx != 1 || s.Errors5xx != 0 {
+		t.Errorf("/metrics = %+v, want one 4xx", s)
+	}
+	for _, key := range []string{`"errors_4xx"`, `"errors_5xx"`} {
+		if !strings.Contains(rec.Body.String(), key) {
+			t.Errorf("%s missing: %s", key, rec.Body.String())
+		}
 	}
 	if m.Generation != 8 || m.Swaps != 1 || m.FreshnessLagS == nil || *m.FreshnessLagS != 60 || m.Stale || m.Runtime.Goroutines == 0 {
 		t.Errorf("metrics = %+v", m)

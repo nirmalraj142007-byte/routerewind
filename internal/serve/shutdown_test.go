@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strings"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -69,4 +70,85 @@ func TestShutdownBoundsEachStep(t *testing.T) {
 			t.Errorf("ran %v, want all three steps after the failures", order)
 		}
 	})
+}
+
+// slowServer needs `needs` to drain.
+type slowServer struct {
+	needs  time.Duration
+	closed bool
+}
+
+func (s *slowServer) Shutdown(ctx context.Context) error {
+	select {
+	case <-time.After(s.needs):
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+func (s *slowServer) Close() error {
+	s.closed = true
+	return nil
+}
+
+// The server's own steps: a drain that would take 30 s is cut at 7 s, the
+// later steps still run, and all of it fits in what Cloud Run allows, even
+// with a loader that never stops.
+func TestShutdownFitsCloudRun(t *testing.T) {
+	if sum := DrainTimeout + LoaderTimeout + FlushTimeout; DrainTimeout != 7*time.Second || sum >= ShutdownBudget {
+		t.Fatalf("drain %v, all steps %v, budget %v", DrainTimeout, sum, ShutdownBudget)
+	}
+	for _, tc := range []struct {
+		name        string
+		loaderTakes time.Duration // after being cancelled
+		total       time.Duration
+		wantErrs    []string
+	}{
+		{"loader stops", time.Second, 8 * time.Second, []string{"drain http"}},
+		{"loader hangs", time.Hour, 9 * time.Second, []string{"drain http", "cancel loader"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				srv := &slowServer{needs: 30 * time.Second}
+				ctx, cancel := context.WithCancel(t.Context())
+				loaded := make(chan struct{})
+				stopped := make(chan struct{})
+				var cancelledAt, flushedAt time.Duration
+				start := time.Now()
+				// Stands for the loader: it takes a while to stop. The test
+				// ends it too, so that a hung one does not outlive the bubble.
+				go func() {
+					defer close(loaded)
+					<-ctx.Done()
+					cancelledAt = time.Since(start)
+					select {
+					case <-time.After(tc.loaderTakes):
+					case <-stopped:
+					}
+				}()
+
+				err := Shutdown(t.Context(), DrainStep(srv), LoaderStep(cancel, loaded),
+					FlushStep(func() error { flushedAt = time.Since(start); return nil }))
+				took := time.Since(start)
+				close(stopped)
+				<-loaded
+
+				if !errors.Is(err, context.DeadlineExceeded) {
+					t.Fatalf("Shutdown = %v, want deadline exceeded", err)
+				}
+				for _, name := range tc.wantErrs {
+					if !strings.Contains(err.Error(), name) {
+						t.Errorf("error %q does not name %q", err, name)
+					}
+				}
+				if !srv.closed || cancelledAt != 7*time.Second {
+					t.Errorf("closed %v, loader cancelled at %v, want the drain cut at 7s", srv.closed, cancelledAt)
+				}
+				if flushedAt != tc.total || took != tc.total || took >= ShutdownBudget {
+					t.Errorf("flushed at %v, took %v, want %v", flushedAt, took, tc.total)
+				}
+			})
+		})
+	}
 }

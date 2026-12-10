@@ -34,7 +34,6 @@ const (
 	writeTimeout      = 30 * time.Second
 	idleTimeout       = 60 * time.Second
 	maxHeaderBytes    = 1 << 16
-	shutdownTimeout   = 10 * time.Second
 )
 
 // staleAfter is the worst-case freshness lag of the batch pipeline (blueprint
@@ -94,8 +93,9 @@ type server struct {
 }
 
 type routeStats struct {
-	latency metrics.Histogram
-	errors  atomic.Uint64
+	latency   metrics.Histogram
+	errors4xx atomic.Uint64
+	errors5xx atomic.Uint64
 }
 
 // Option changes a dependency of the handler.
@@ -230,7 +230,7 @@ func NewHTTPServer(cfg config.Config, h http.Handler) *http.Server {
 }
 
 // Run serves srv until ctx is cancelled, then shuts down: it stops accepting
-// and gives in-flight requests up to 10 s to finish, then runs the steps in
+// and gives in-flight requests up to serve.DrainTimeout to finish, then runs the steps in
 // after in order (serve.Shutdown). It returns nil after a clean shutdown, or
 // an error if the listener fails or a step does. The steps do not run if the
 // listener fails.
@@ -252,14 +252,7 @@ func Run(ctx context.Context, srv *http.Server, log *slog.Logger, after ...serve
 	}
 
 	log.Info("shutdown started")
-	drain := serve.Step{Name: "drain http", Timeout: shutdownTimeout, Run: func(ctx context.Context) error {
-		if err := srv.Shutdown(ctx); err != nil {
-			_ = srv.Close()
-			return err
-		}
-		return nil
-	}}
-	shutdownErr := serve.Shutdown(context.WithoutCancel(ctx), append([]serve.Step{drain}, after...)...)
+	shutdownErr := serve.Shutdown(context.WithoutCancel(ctx), append([]serve.Step{serve.DrainStep(srv)}, after...)...)
 	if err := <-serveErr; err != nil && !errors.Is(err, http.ErrServerClosed) {
 		return fmt.Errorf("api: serve: %w", err)
 	}
@@ -388,8 +381,11 @@ func (s *server) accessLog(next http.Handler) http.Handler {
 			st = s.routes[unmatchedRoute]
 		}
 		st.latency.Observe(took)
-		if status >= http.StatusBadRequest {
-			st.errors.Add(1)
+		switch {
+		case status >= http.StatusInternalServerError:
+			st.errors5xx.Add(1)
+		case status >= http.StatusBadRequest:
+			st.errors4xx.Add(1)
 		}
 
 		attrs := []slog.Attr{

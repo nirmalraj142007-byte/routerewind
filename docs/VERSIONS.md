@@ -43,6 +43,10 @@ v3), using the Go vulnerability database, OSV and the upstream fix commits.
 **Re-check by 2026-12-18** (Day 24, before the evidence freeze), and whenever
 a new gobgp v3 release or a new gobgp advisory appears.
 
+Re-checked GO-2026-4736 on 2026-12-10: v3.37.0 is still the latest v3, the Go
+database still lists no fixed v3 version, and `go list -deps -test ./...`
+contains no gobgp `pkg/server`.
+
 ### Accepted advisories
 
 `scripts/govulncheck.sh` (CI step `govulncheck`, `make vuln`) fails on every

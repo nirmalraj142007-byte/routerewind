@@ -19,6 +19,12 @@ route-views2 collector with 17 listed peers.
 - **Logs:** one line per request with `request_id`, `route`, `status`,
   `duration_ms` and `generation`. Query strings and headers are not logged.
 
+## Shutdown
+
+On SIGTERM the server stops accepting and gives in-flight requests 7 s to
+finish, then up to 2 s to stop the data loader and 0.5 s to flush logs, within
+the 10 s Cloud Run allows. A request still running after 7 s is cut off.
+
 ## Public
 
 ### GET /v1/lookup
@@ -121,12 +127,15 @@ TOKEN="$(gcloud secrets versions access latest --secret=rr-admin-token)"
 | | |
 | --- | --- |
 | Auth | Bearer |
-| Response 200 | `{routes:{"/v1/lookup":{count,p50_ms,p95_ms,p99_ms,errors}}, runtime:{goroutines,heap_bytes,gc_cycles,gc_pause_p99_ms,gc_cpu_fraction}, generation, freshness_lag_s\|null, stale, swaps}` |
+| Response 200 | `{routes:{"/v1/lookup":{count,p50_ms,p95_ms,p99_ms,errors_4xx,errors_5xx}}, runtime:{goroutines,heap_bytes,gc_cycles,gc_pause_p99_ms,gc_cpu_fraction}, generation, freshness_lag_s\|null, stale, swaps}` |
 | Errors | 401, 404 |
 | Idempotent | yes |
 
 Counts are per instance, since it started. Percentiles come from log buckets
-about 19% wide. `errors` counts answers with status 400 or above.
+about 19% wide. `errors_4xx` counts client errors (statuses 400 to 499,
+including 499 for a client that disconnected) and `errors_5xx` server errors
+(500 and above, including 503 `not_ready` and `timeout`). Alert on
+`errors_5xx` only: a 4xx says the request was wrong, not the service.
 
 ```bash
 curl -s -H "Authorization: Bearer $TOKEN" "$BASE/metrics"

@@ -7,6 +7,56 @@ import (
 	"time"
 )
 
+// Cloud Run kills the container about ShutdownBudget after SIGTERM. The three
+// steps' bounds add up to less, so a slow drain cannot starve the later ones.
+const (
+	ShutdownBudget = 10 * time.Second
+	DrainTimeout   = 7 * time.Second
+	LoaderTimeout  = 2 * time.Second
+	FlushTimeout   = 500 * time.Millisecond
+)
+
+// Server is the part of *http.Server that draining needs.
+type Server interface {
+	Shutdown(ctx context.Context) error
+	Close() error
+}
+
+// DrainStep stops srv accepting and gives in-flight requests DrainTimeout to
+// finish; then it closes the connections of those still running.
+func DrainStep(srv Server) Step {
+	return Step{Name: "drain http", Timeout: DrainTimeout, Run: func(ctx context.Context) error {
+		if err := srv.Shutdown(ctx); err != nil {
+			_ = srv.Close() // the drain error is the one to report
+			return err
+		}
+		return nil
+	}}
+}
+
+// LoaderStep cancels the goroutine that loads generations and waits for it to
+// close done.
+func LoaderStep(cancel context.CancelFunc, done <-chan struct{}) Step {
+	return Step{Name: "cancel loader", Timeout: LoaderTimeout, Run: func(ctx context.Context) error {
+		cancel()
+		select {
+		case <-done:
+			return nil
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}}
+}
+
+// FlushStep flushes the logs with sync. Its error is ignored: slog writes
+// straight to stdout, and syncing a pipe or terminal fails harmlessly.
+func FlushStep(sync func() error) Step {
+	return Step{Name: "flush logs", Timeout: FlushTimeout, Run: func(context.Context) error {
+		_ = sync()
+		return nil
+	}}
+}
+
 // Step is one stage of a shutdown.
 type Step struct {
 	Name    string

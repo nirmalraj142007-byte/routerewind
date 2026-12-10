@@ -13,6 +13,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/nirmalraj142007-byte/routerewind/internal/fetch"
 	"github.com/nirmalraj142007-byte/routerewind/internal/index"
 	"github.com/nirmalraj142007-byte/routerewind/internal/manifest"
 	"github.com/nirmalraj142007-byte/routerewind/internal/mrt"
@@ -37,6 +38,13 @@ type Config struct {
 	Now func() time.Time
 	// Log, when nil, is slog.Default().
 	Log *slog.Logger
+
+	// Pipeline sizes the concurrent decode pipeline (its Peers are set from
+	// Peers). The output does not depend on it.
+	Pipeline PipelineConfig
+	// Sequential decodes one file at a time (RunSequential): the reference
+	// the pipeline is tested against.
+	Sequential bool
 }
 
 func (c *Config) now() time.Time {
@@ -269,7 +277,8 @@ func checkConfig(cfg Config) error {
 type run struct {
 	cfg     *Config
 	red     *reduce.Reducer
-	peerSet map[mrt.PeerKey]bool
+	peers   []mrt.PeerKey // Record.Peer indexes these
+	pipe    Stats
 	changes []reduce.Change
 	updates int64
 	cursor  manifest.Cursor
@@ -297,38 +306,53 @@ func (r *run) gaps(from, to time.Time, extra []FileRef) []index.Interval {
 
 func (r *run) collect(c reduce.Change) { r.changes = append(r.changes, c) }
 
-// apply feeds files to the reducer in order, one at a time, each record
-// reduced as it is decoded. A table dump initialises the reducer when init is
-// set and it is the first file, and resyncs it otherwise; a dump that does not
-// decode completely is skipped (logged), as applying part of it would
-// withdraw what is missing. The second is sealed at every file boundary, so
-// where a run stops does not change the Changes (incremental equals full).
+// apply feeds files to the reducer in order, one at a time. A table dump
+// initialises the reducer when init is set and it is the first file, and
+// resyncs it otherwise; a dump that does not decode completely is skipped
+// (logged), as applying part of it would withdraw what is missing. The second
+// is sealed at every file boundary, so where a run stops does not change the
+// Changes (incremental equals full).
 //
-// Sequential for now; the concurrent decode pipeline (R18) replaces the loop
-// in Phase 14 behind the same reorder-by-file contract.
+// Update files are opened and decoded concurrently by Run (R18) and reach the
+// reducer strictly in file order on this goroutine, so the reducer sees
+// exactly the record stream RunSequential (Config.Sequential) gives it. Table
+// dumps come through in their place unopened, and are streamed from src into
+// the reducer here, entry by entry, never held whole in memory.
 func (r *run) apply(ctx context.Context, src Source, files []FileRef, init bool) error {
-	r.peerSet = make(map[mrt.PeerKey]bool, len(r.cfg.Peers))
-	for _, p := range r.cfg.Peers {
-		r.peerSet[p] = true
+	pc := r.cfg.Pipeline
+	pc.Peers = r.cfg.Peers
+	r.peers = pc.Peers
+	runner := Run
+	if r.cfg.Sequential {
+		runner = RunSequential
 	}
-	for i, f := range files {
+	st, err := runner(ctx, src, files, pc, func(b *Batch) error {
 		if err := ctx.Err(); err != nil {
 			return fmt.Errorf("ingest: %w", err)
 		}
 		var err error
-		if f.Kind == KindRIB {
-			err = r.dump(ctx, src, f, init && i == 0)
+		if b.Deferred {
+			err = r.dump(ctx, src, b.File, init && b.Index == 0)
 		} else {
-			err = r.updateFile(ctx, src, f)
+			err = r.updateFile(ctx, b)
 		}
 		if err != nil {
 			return err
 		}
 		r.red.Seal()
-	}
-	return nil
+		return nil
+	})
+	r.pipe = st
+	r.cfg.log().Info("decode pipeline", "files", st.Files, "records", st.Records,
+		"dumps", st.Dumps, "downloaders", st.Downloaders, "decoders", st.Decoders, "wall", st.Wall,
+		"open_busy", st.OpenBusy, "decode_busy", st.DecodeBusy, "reduce_busy", st.ConsumeBusy,
+		"admit_wait", st.AdmitWait, "max_reorder", st.MaxReorder)
+	return err
 }
 
+// dump initialises or resyncs the reducer from table dump f, streamed: each
+// entry goes to the reducer as it is decoded, so a dump (about 18M entries
+// for 17 peers) is never held whole.
 func (r *run) dump(ctx context.Context, src Source, f FileRef, isInit bool) error {
 	t := uint32(f.Start.Unix()) //nolint:gosec // MRT time range
 	dump := func(yield func(mrt.RIBEntry) error) error {
@@ -366,27 +390,31 @@ func (r *run) dump(ctx context.Context, src Source, f FileRef, isInit bool) erro
 	return nil
 }
 
-func (r *run) updateFile(ctx context.Context, src Source, f FileRef) error {
-	rc, err := src.Open(ctx, f)
-	if err != nil {
-		return err
+func (r *run) updateFile(ctx context.Context, b *Batch) error {
+	f := b.File
+	if !b.Opened {
+		// Not opened. A file missing upstream (404) is a coverage gap: it
+		// never joins r.updated. Any other open error fails the run.
+		if errors.Is(b.Err, fetch.ErrMissing) {
+			r.cfg.log().Warn("update file missing upstream", "file", f.Name)
+			return nil
+		}
+		if ctx.Err() != nil {
+			return fmt.Errorf("ingest: %w", ctx.Err())
+		}
+		return b.Err
 	}
-	defer func() { _ = rc.Close() }() // read-only
 	r.updated = append(r.updated, f.Start)
-	s, err := mrt.ReadUpdates(ctx, rc,
-		func(u mrt.Update) error {
-			if r.peerSet[u.Peer] {
-				r.updates++
-				r.red.ApplyUpdate(u)
-			}
-			return nil
-		},
-		func(s mrt.StateChange) error {
-			if r.peerSet[s.Peer] {
-				r.red.ApplyState(s)
-			}
-			return nil
-		})
+	for i := range b.Records {
+		rec := &b.Records[i]
+		if rec.Kind() == RecState {
+			r.red.ApplyState(rec.State(r.peers))
+		} else {
+			r.updates++
+			r.red.ApplyUpdate(rec.Update(r.peers))
+		}
+	}
+	err := b.Err
 	switch {
 	case ctx.Err() != nil:
 		return fmt.Errorf("ingest: %w", ctx.Err())
@@ -396,8 +424,8 @@ func (r *run) updateFile(ctx context.Context, src Source, f FileRef) error {
 	case err != nil:
 		return fmt.Errorf("ingest: %s: %w", f.Name, err)
 	}
-	if s.Errors > 0 {
-		r.cfg.log().Warn("update records failed to decode", "file", f.Name, "errors", s.Errors)
+	if b.Stats.Errors > 0 {
+		r.cfg.log().Warn("update records failed to decode", "file", f.Name, "errors", b.Stats.Errors)
 		if !slices.Contains(r.bad, f.Start) {
 			r.bad = append(r.bad, f.Start)
 		}

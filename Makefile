@@ -1,4 +1,4 @@
-.PHONY: web build test test-real up down check vuln fuzz-short bench latency-pinned fetch fetch-incident fetch-day2 fetch-pinned fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
+.PHONY: bench-ingest web build test test-real up down check vuln fuzz-short bench latency-pinned fetch fetch-incident fetch-day2 fetch-pinned fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
 
 web:
 	cd web && npm ci && npm run build
@@ -108,3 +108,17 @@ bench:
 # DDR-2 latency series: a warm-up run, then RUNS pinned runs and their median p99.
 latency-pinned:
 	RR_BENCH_DIR=$(abspath $(RR_BENCH_DIR)) SIZE=$(SIZE) RUNS=$(RUNS) CPUS=$(CPUS) PROCS=$(PROCS) scripts/latency-pinned.sh
+
+# Decode speed-up of the ingest pipeline (V25, R18, R53): the pinned window's
+# first day of update files (96), decoded REPS times with each decoder count.
+# Writes the machine record first (power state included: run on mains).
+WORKERS ?= 1,2,4,8
+INGEST_REPS ?= 3
+INGEST_DAY ?= $(BENCH_FROM)
+
+bench-ingest:
+	mkdir -p results/raw/concurrency
+	go run ./cmd/rrtool machine -out results/raw/machine.txt
+	go build -o $(RR_BENCH_DIR)/rrtool ./cmd/rrtool
+	$(RR_BENCH_DIR)/rrtool bench-ingest -day $(INGEST_DAY) -workers $(WORKERS) -reps $(INGEST_REPS) \
+		-out results/raw/concurrency/$(BENCH_DATE)-speedup-local.txt

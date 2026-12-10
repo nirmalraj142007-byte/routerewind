@@ -329,6 +329,33 @@ func (f *fetcher) download(ctx context.Context, url, p, want string) (sum string
 	return sum, n, nil
 }
 
+// Get issues one GET with the downloader's User-Agent and classifies the
+// response: on success the caller owns resp.Body; 404 is ErrMissing; 429,
+// 5xx and network errors are retryable (IsRetryable); other statuses are
+// permanent. It does not retry.
+func Get(ctx context.Context, c *http.Client, url string) (*http.Response, error) {
+	return get(ctx, c, url)
+}
+
+// IsRetryable reports whether err is transient: a network error, 429 or 5xx.
+func IsRetryable(err error) bool { return isRetryable(err) }
+
+// MarkRetryable marks err as transient for IsRetryable.
+func MarkRetryable(err error) error { return retryable(err) }
+
+// FullJitter returns the sleep before retry n (0-based): a uniform random
+// duration in [0, min(maxSleep, base*2^n)).
+func FullJitter(n int, base, maxSleep time.Duration) time.Duration {
+	return retrier{base: base, cap: maxSleep}.backoff(n)
+}
+
+// Backoff policy of Fetch, also used by the streamed ingest source.
+const (
+	MaxAttempts = maxAttempts
+	BackoffBase = backoffBase
+	BackoffCap  = backoffCap
+)
+
 // get issues one GET and classifies the response. On success the caller
 // owns resp.Body. 404 is ErrMissing; 429, 5xx and network errors are
 // retryable; other statuses are permanent.

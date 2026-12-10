@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"flag"
+	"fmt"
 	"io"
 	"log/slog"
 	"slices"
@@ -137,6 +138,7 @@ func TestProp_IncrementalEqualsFull(t *testing.T) {
 	}
 	ctx := t.Context()
 	clock := time.Date(2026, 12, 8, 0, 0, 0, 0, time.UTC)
+	var last string // the last case's SHA-256 pairs, for the log
 	rapid.Check(t, func(rt *rapid.T) {
 		k := rapid.IntRange(1, 3).Draw(rt, "k")
 		j := rapid.IntRange(1, k).Draw(rt, "full days")
@@ -159,7 +161,8 @@ func TestProp_IncrementalEqualsFull(t *testing.T) {
 			rt.Fatal(err)
 		}
 		pi, pf := current(rt, inc), current(rt, full)
-		sameAsFull(rt, pi, pf)
+		is, ist, fs, fst := sameAsFull(rt, pi, pf)
+		last = fmt.Sprintf("k=%d j=%d decoders=GOMAXPROCS\nsegment sha256  incremental %s  full %s\nstate sha256    incremental %s  full %s", k, j, is, fs, ist, fst)
 		checkGaps(rt, pf.ix, src, dropped, damaged)
 		if want := uint64(1 + k + 1 - j); pi.m.Current.Gen != want { //nolint:gosec // small, positive
 			rt.Fatalf("generation %d, want %d", pi.m.Current.Gen, want)
@@ -175,6 +178,7 @@ func TestProp_IncrementalEqualsFull(t *testing.T) {
 			}
 		}
 	})
+	t.Logf("last case: %s", last)
 }
 
 // TestIncrementalDeterministic: Incremental from the same starting state into

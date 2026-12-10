@@ -1,0 +1,19 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.4 · GOMAXPROCS=16
+# Full ingest of one real day (route-views2 2026-11-07: 12 table dumps + 96 update files, 17 listed peers),
+# cmd/ingest full -from 2026-11-07T00:00:00Z -to 2026-11-08T00:00:00Z -window-days 28 -decoders N, store dir.
+# wall and peak RSS from /usr/bin/time (%e, %M). Table dumps are streamed into the reducer on its goroutine;
+# only update files are decoded by the pool. Segment sha256 with the code-version stamp zeroed (bytes 51-70).
+# pre-change = the sequential build of commit 37289a7 (its segment differs only in the stamp bytes).
+# Power was not recorded per run: mains at 11:00Z; the machine record above (13:0xZ) shows battery.
+# The GOMEMLIMIT rows ran beside `make test-real` (CPU contention): their wall times are not comparable.
+
+binary       GOMEMLIMIT  decoders  wall_s  peak_rss_KB  peak_rss_GiB  under_2GiB  segment_sha256 (stamp zeroed)
+pre-change   unset       1         538.57      1630824          1.56  yes         aee0792dda0a9e87137c726e0fba8ff282d67b6a11bdc04d1c0e4a5ddc93009a
+pipeline     unset       1         451.44      1662232          1.59  yes         aee0792dda0a9e87137c726e0fba8ff282d67b6a11bdc04d1c0e4a5ddc93009a
+pipeline     unset       2         438.14      1647440          1.57  yes         aee0792dda0a9e87137c726e0fba8ff282d67b6a11bdc04d1c0e4a5ddc93009a
+pipeline     unset       4         411.50      1639824          1.56  yes         aee0792dda0a9e87137c726e0fba8ff282d67b6a11bdc04d1c0e4a5ddc93009a
+pipeline     unset       8         411.29      1721884          1.64  yes         aee0792dda0a9e87137c726e0fba8ff282d67b6a11bdc04d1c0e4a5ddc93009a
+pipeline     1700MiB     1         489.06      1528268          1.46  yes         aee0792dda0a9e87137c726e0fba8ff282d67b6a11bdc04d1c0e4a5ddc93009a
+pipeline     1700MiB     2         493.71      1641348          1.57  yes         aee0792dda0a9e87137c726e0fba8ff282d67b6a11bdc04d1c0e4a5ddc93009a
+pipeline     1700MiB     4         463.48      1733124          1.65  yes         aee0792dda0a9e87137c726e0fba8ff282d67b6a11bdc04d1c0e4a5ddc93009a
+pipeline     1700MiB     8         459.99      1713800          1.63  yes         aee0792dda0a9e87137c726e0fba8ff282d67b6a11bdc04d1c0e4a5ddc93009a

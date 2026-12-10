@@ -100,11 +100,16 @@ func entryFor(collector, kind, prefix string, t time.Time) Entry {
 
 // urlFor builds the archive URL of one file.
 func urlFor(collector, month, kind, file string) string {
-	base := ArchiveBase
+	return ArchiveURL(ArchiveBase, collector, month+"/"+kind+"/"+file)
+}
+
+// ArchiveURL is the URL of rel ("2026.11/UPDATES/updates.20261107.0000.bz2")
+// for collector under an archive laid out like base (ArchiveBase).
+func ArchiveURL(base, collector, rel string) string {
 	if collector != DefaultCollector {
 		base += "/" + collector
 	}
-	return base + "/bgpdata/" + month + "/" + kind + "/" + file
+	return base + "/bgpdata/" + rel
 }
 
 // validCollector accepts RouteViews collector names such as route-views2 or

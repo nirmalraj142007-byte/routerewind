@@ -43,13 +43,15 @@ func main() {
 	}
 }
 
-const usage = "usage: ingest full -from RFC3339 -to RFC3339 | ingest incremental -upto RFC3339 [-root data/raw] [-peers data/peers.json] [-window-days 28]"
+const usage = "usage: ingest full -from RFC3339 -to RFC3339 | ingest incremental -upto RFC3339 [-source dir|http] [-root data/raw] [-peers data/peers.json] [-window-days 28] [-downloaders 4] [-decoders GOMAXPROCS]"
 
 type opts struct {
 	mode            string
 	from, to, upTo  time.Time
 	root, peersPath string
 	windowDays      int
+	source          string
+	pipe            ingest.PipelineConfig
 }
 
 func parse(args []string) (opts, error) {
@@ -62,6 +64,9 @@ func parse(args []string) (opts, error) {
 	fs.StringVar(&o.root, "root", "data/raw", "raw data root")
 	fs.StringVar(&o.peersPath, "peers", "data/peers.json", "peers JSON file")
 	fs.IntVar(&o.windowDays, "window-days", 28, "retention window in days")
+	fs.StringVar(&o.source, "source", "dir", "input: dir (files under -root) or http (stream the RouteViews archive)")
+	fs.IntVar(&o.pipe.Downloaders, "downloaders", ingest.DefaultDownloaders, "files opened (downloaded) at once")
+	fs.IntVar(&o.pipe.Decoders, "decoders", 0, "files decoded at once (0: GOMAXPROCS)")
 	times := map[string]*time.Time{}
 	switch o.mode {
 	case "full":
@@ -94,6 +99,9 @@ func parse(args []string) (opts, error) {
 	if o.windowDays <= 0 {
 		return o, fmt.Errorf("-window-days %d", o.windowDays)
 	}
+	if o.source != "dir" && o.source != "http" {
+		return o, fmt.Errorf("-source %q: want dir or http", o.source)
+	}
 	return o, nil
 }
 
@@ -118,10 +126,13 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdout 
 
 	icfg := ingest.Config{
 		Env: cfg.Prefix, Collector: cfg.Collector, Peers: peers, WindowDays: o.windowDays,
-		CodeVersion: codeVersion(log), Log: log,
+		CodeVersion: codeVersion(log), Log: log, Pipeline: o.pipe,
 	}
-	src := ingest.DirSource{Root: o.root, Collector: cfg.Collector}
-	log.Info("ingest", "mode", o.mode, "env", cfg.Prefix, "store", cfg.Store, "peers", len(peers), "window_days", o.windowDays)
+	var src ingest.Source = ingest.DirSource{Root: o.root, Collector: cfg.Collector}
+	if o.source == "http" {
+		src = &ingest.HTTPSource{Collector: cfg.Collector, Log: log}
+	}
+	log.Info("ingest", "mode", o.mode, "source", o.source, "env", cfg.Prefix, "store", cfg.Store, "peers", len(peers), "window_days", o.windowDays)
 	var res ingest.Result
 	if o.mode == "full" {
 		res, err = ingest.Full(ctx, icfg, src, st, o.from, o.to)

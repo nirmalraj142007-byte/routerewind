@@ -39,7 +39,7 @@ func TestParse(t *testing.T) {
 
 	// Job mode: incremental only, streamed, -upto optional, bounded span.
 	o, err = parse([]string{"incremental", "-decoders=4"}, true)
-	if err != nil || !o.upTo.IsZero() || o.source != "http" || o.peersPath != jobPeers || o.maxSpan != jobMaxSpan || o.pipe.Decoders != 4 {
+	if err != nil || !o.upTo.IsZero() || o.source != "http" || o.peersPath != jobPeers || o.maxSpan != jobMaxSpan || o.budget != jobBudget || o.pipe.Decoders != 4 {
 		t.Fatalf("job: %+v, %v", o, err)
 	}
 	for _, args := range [][]string{

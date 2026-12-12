@@ -493,6 +493,22 @@ func TestCatchUpAndGarbage(t *testing.T) {
 				rt.Fatalf("run %d: gen %d up to %v, want %v", i, res.Gen, res.UpTo, want)
 			}
 			deleted = append(deleted, res.Deleted...)
+			// The manifest's current and previous objects all survive the
+			// collection, and the current generation still loads.
+			p := current(rt, st)
+			for _, ref := range append([]manifest.GenRef{p.m.Current}, p.m.Previous...) {
+				for _, name := range []string{ref.Segment, ref.State} {
+					if slices.Contains(res.Deleted, name) {
+						rt.Fatalf("run %d deleted %s, named by the manifest", i, name)
+					}
+					if _, err := st.Attrs(ctx, name); err != nil {
+						rt.Fatalf("run %d: %s named by the manifest: %v", i, name, err)
+					}
+				}
+			}
+			if p.ix.Gen != res.Gen {
+				rt.Fatalf("run %d: current segment holds gen %d", i, p.ix.Gen)
+			}
 		}
 		slices.Sort(deleted)
 		want := []string{first.Segment, orphan, first.State}
@@ -520,4 +536,47 @@ func TestObjectGen(t *testing.T) {
 			t.Errorf("objectGen(%q) = %d, %v", name, g, ok)
 		}
 	}
+}
+
+// TestCatchUp: a store two days behind catches up in 6-hour windows, each
+// its own generation, while the budget lasts; a budget spent after the first
+// window stops there, and the next call carries on; once caught up, a further
+// call finds nothing new.
+func TestCatchUp(t *testing.T) {
+	ctx := t.Context()
+	rapid.Check(t, func(rt *rapid.T) {
+		src := synthSource(rt, 3)
+		st := newStore(t)
+		cfg := testConfig(synthPeers, 28, time.Date(2026, 12, 8, 0, 0, 0, 0, time.UTC))
+		if _, err := Full(ctx, cfg, src, st, day(0), day(1)); err != nil {
+			rt.Fatal(err)
+		}
+		cfg.MaxSpan = 6 * time.Hour
+
+		// A clock that moves 10 minutes per reading: the budget of 25
+		// minutes allows one window (began, start, end: 20 min spent, +10
+		// longest > 25).
+		var now time.Time
+		tick := func() time.Time { now = now.Add(10 * time.Minute); return now }
+		got, err := CatchUp(ctx, cfg, src, st, day(3), 25*time.Minute, tick)
+		if err != nil || len(got) != 1 || !got[0].UpTo.Equal(day(1).Add(6*time.Hour)) || got[0].Gen != 2 {
+			rt.Fatalf("budget for one window: %+v, %v", got, err)
+		}
+
+		got, err = CatchUp(ctx, cfg, src, st, day(3), time.Hour, nil)
+		if err != nil || len(got) != 7 {
+			rt.Fatalf("catch-up: %d windows, %v", len(got), err)
+		}
+		for i, r := range got {
+			if want := day(1).Add(time.Duration(i+2) * 6 * time.Hour); !r.UpTo.Equal(want) || r.Gen != uint64(i+3) { //nolint:gosec // small
+				rt.Fatalf("window %d: gen %d up to %v, want %v", i, r.Gen, r.UpTo, want)
+			}
+		}
+		if p := current(rt, st); p.m.Current.Gen != 9 || p.ix.End != day(3).Unix() {
+			rt.Fatalf("after catch-up: gen %d, end %d", p.m.Current.Gen, p.ix.End)
+		}
+		if _, err := CatchUp(ctx, cfg, src, st, day(3), time.Hour, nil); !errors.Is(err, ErrUpToDate) {
+			rt.Fatalf("caught up: %v", err)
+		}
+	})
 }

@@ -13,13 +13,17 @@
 // that manifest's object generation, so a backfill replaces the lineage.
 //
 // With RR_JOB=1 only incremental runs: it streams the RouteViews archive
-// (-source http), up to the end of the newest complete 15-minute update file
-// the archive lists (or -upto), advancing at most -max-span (default 24h) past
-// the current window, and reads the peers from /etc/routerewind/peers.json.
+// (-source http) towards the end of the newest complete 15-minute update file
+// the archive lists (or -upto), in windows of at most -max-span (default 6h),
+// each committed as its own generation, for as many windows as fit in
+// -budget (default 22m, inside the job's 30-minute timeout): a job that has
+// fallen behind catches up over its runs. It reads the peers from
+// /etc/routerewind/peers.json.
 //
 // Exit status 0: published; or lost the manifest race (another run
 // published); or nothing new (the window already ends there: a retried or
-// duplicate trigger). 1: failed, and nothing was published.
+// duplicate trigger). 1: failed; the window that failed published nothing
+// (windows of the same run before it stay published).
 package main
 
 import (
@@ -58,10 +62,14 @@ func main() {
 
 const usage = "usage: ingest full -from RFC3339 -to RFC3339 | ingest incremental -upto RFC3339 [-source dir|http] [-root data/raw] [-peers data/peers.json] [-window-days 28] [-max-span 0] [-downloaders 4] [-decoders GOMAXPROCS]; with RR_JOB=1: ingest incremental [-upto RFC3339]"
 
-// Job-mode defaults (RR_JOB=1): the image's peers file and the catch-up step.
+// Job-mode defaults (RR_JOB=1): the image's peers file, the catch-up window
+// (one Scheduler period) and the time budget for windows, which leaves the
+// longest window seen (about 4 min for 6 h on the job's 2 vCPU) and margin
+// inside the job's 30-minute task timeout.
 const (
 	jobPeers   = "/etc/routerewind/peers.json"
-	jobMaxSpan = 24 * time.Hour
+	jobMaxSpan = 6 * time.Hour
+	jobBudget  = 22 * time.Minute
 )
 
 // sys is what run takes from the process.
@@ -79,7 +87,7 @@ type opts struct {
 	from, to, upTo  time.Time
 	root, peersPath string
 	windowDays      int
-	maxSpan         time.Duration
+	maxSpan, budget time.Duration
 	source          string
 	pipe            ingest.PipelineConfig
 }
@@ -93,15 +101,16 @@ func parse(args []string, job bool) (opts, error) {
 	if job && o.mode != "incremental" {
 		return o, fmt.Errorf("RR_JOB=1 runs only incremental, not %q", o.mode)
 	}
-	peersDefault, sourceDefault, spanDefault := "data/peers.json", "dir", time.Duration(0)
+	peersDefault, sourceDefault, spanDefault, budgetDefault := "data/peers.json", "dir", time.Duration(0), time.Duration(0)
 	if job {
-		peersDefault, sourceDefault, spanDefault = jobPeers, "http", jobMaxSpan
+		peersDefault, sourceDefault, spanDefault, budgetDefault = jobPeers, "http", jobMaxSpan, jobBudget
 	}
 	fs := flag.NewFlagSet("ingest "+o.mode, flag.ContinueOnError)
 	fs.StringVar(&o.root, "root", "data/raw", "raw data root")
 	fs.StringVar(&o.peersPath, "peers", peersDefault, "peers JSON file")
 	fs.IntVar(&o.windowDays, "window-days", 28, "retention window in days")
-	fs.DurationVar(&o.maxSpan, "max-span", spanDefault, "incremental: advance the window at most this far per run (0: no bound)")
+	fs.DurationVar(&o.maxSpan, "max-span", spanDefault, "incremental: advance the window at most this far per generation (0: no bound)")
+	fs.DurationVar(&o.budget, "budget", budgetDefault, "incremental: publish windows of -max-span until this much time is spent (0: one window)")
 	fs.StringVar(&o.source, "source", sourceDefault, "input: dir (files under -root) or http (stream the RouteViews archive)")
 	fs.IntVar(&o.pipe.Downloaders, "downloaders", ingest.DefaultDownloaders, "files opened (downloaded) at once")
 	fs.IntVar(&o.pipe.Decoders, "decoders", 0, "files decoded at once (0: GOMAXPROCS)")
@@ -134,8 +143,8 @@ func parse(args []string, job bool) (opts, error) {
 		}
 		*dst = t.UTC()
 	}
-	if o.maxSpan < 0 {
-		return o, fmt.Errorf("-max-span %v", o.maxSpan)
+	if o.maxSpan < 0 || o.budget < 0 {
+		return o, fmt.Errorf("-max-span %v, -budget %v", o.maxSpan, o.budget)
 	}
 	if job && o.source != "http" {
 		return o, fmt.Errorf("RR_JOB=1 streams the archive: -source %q", o.source)
@@ -189,31 +198,57 @@ func run(ctx context.Context, args []string, sy sys) error {
 	log.Info("ingest", "mode", o.mode, "job", o.job, "source", o.source, "env", cfg.Prefix, "store", cfg.Store,
 		"peers", len(peers), "window_days", o.windowDays, "upto", o.upTo, "max_span", o.maxSpan.String(),
 		"decoders", o.pipe.Decoders)
-	var res ingest.Result
-	if o.mode == "full" {
-		res, err = ingest.Full(ctx, icfg, src, st, o.from, o.to)
-	} else {
-		res, err = ingest.Incremental(ctx, icfg, src, st, o.upTo)
-	}
+	var results []ingest.Result
 	switch {
-	case errors.Is(err, ingest.ErrUpToDate):
-		// A retried or duplicate trigger whose work is already published.
-		log.Info("nothing new, exiting cleanly", "gen", res.Gen, "err", err)
-		return nil
-	case err != nil:
-		return err
-	case res.LostRace:
-		log.Info("lost manifest race, exiting cleanly", "gen", res.Gen)
+	case o.mode == "full":
+		var res ingest.Result
+		if res, err = ingest.Full(ctx, icfg, src, st, o.from, o.to); err == nil {
+			results = []ingest.Result{res}
+		}
+	case o.budget > 0:
+		results, err = ingest.CatchUp(ctx, icfg, src, st, o.upTo, o.budget, sy.now)
 	default:
-		log.Info("published", "gen", res.Gen, "up_to", res.UpTo, "files", res.Files,
-			"changes_indexed", res.ChangesIndexed, "bytes_written", res.BytesWritten,
-			"duration_s", res.Duration.Seconds(), "deleted", len(res.Deleted))
+		var res ingest.Result
+		if res, err = ingest.Incremental(ctx, icfg, src, st, o.upTo); err == nil {
+			results = []ingest.Result{res}
+		}
 	}
-	b, err := json.MarshalIndent(res, "", "  ")
+	for _, res := range results {
+		switch {
+		case res.LostRace:
+			log.Info("lost manifest race, exiting cleanly", "gen", res.Gen)
+		default:
+			log.Info("published", "gen", res.Gen, "up_to", res.UpTo, "files", res.Files,
+				"changes_indexed", res.ChangesIndexed, "bytes_written", res.BytesWritten,
+				"duration_s", res.Duration.Seconds(), "deleted", len(res.Deleted))
+		}
+	}
+	if errors.Is(err, ingest.ErrUpToDate) {
+		// A retried or duplicate trigger whose work is already published.
+		log.Info("nothing new, exiting cleanly", "err", err)
+		return nil
+	}
+	if out := printResults(sy.stdout, results); err == nil {
+		err = out
+	}
+	return err
+}
+
+// printResults writes the published windows' Results as JSON: one object for
+// a single run, an array for a catch-up.
+func printResults(w io.Writer, results []ingest.Result) error {
+	if len(results) == 0 {
+		return nil
+	}
+	var v any = results
+	if len(results) == 1 {
+		v = results[0]
+	}
+	b, err := json.MarshalIndent(v, "", "  ")
 	if err != nil {
 		return fmt.Errorf("ingest: %w", err)
 	}
-	_, err = fmt.Fprintf(sy.stdout, "%s\n", b)
+	_, err = fmt.Fprintf(w, "%s\n", b)
 	return err
 }
 

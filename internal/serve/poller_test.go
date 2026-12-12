@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -446,21 +447,26 @@ func TestPoller_CancelMidLoad(t *testing.T) {
 	})
 }
 
-// R26: 64 readers look up against the oracle while the poller swaps between
-// two prebuilt generations every 10 ms, for 2 s of real time (-race in CI).
+// R26: 64 readers look up against the oracle while the poller makes exactly
+// stressSwaps swaps between two prebuilt generations, one every 10 ms or as
+// fast as loads allow (-race in CI). Count-based, not time-based: a slow
+// runner takes longer but checks the same thing. After every swap the test
+// waits for the readers to do at least another 1,024 lookups, so each
+// generation is read before the next replaces it.
 // Each reader loads the snapshot once per "request" and answers every query
 // of it from that snapshot: zero mismatches means no reader ever saw a mix of
 // two generations or a half-loaded one.
 func TestPoller_SwapStress(t *testing.T) {
 	if testing.Short() {
-		t.Skip("2 s stress")
+		t.Skip("stress")
 	}
+	const stressSwaps = 50
 	a, b := buildGens(t)
 	byEnd := map[int64]gen{a.ix.End: a, b.ix.End: b}
 	// Segments for every generation the loop can publish, built beforehand
 	// (the header carries the generation, so each is written for its own).
 	segs := make(map[uint64][]byte)
-	for n := uint64(1); n <= 400; n++ {
+	for n := uint64(1); n <= stressSwaps+1; n++ {
 		ix := a.ix
 		if n%2 == 0 {
 			ix = b.ix
@@ -512,22 +518,23 @@ func TestPoller_SwapStress(t *testing.T) {
 
 	tick := time.NewTicker(10 * time.Millisecond)
 	defer tick.Stop()
-	deadline := time.Now().Add(2 * time.Second)
-	for n := uint64(2); n <= 400 && time.Now().Before(deadline); n++ {
+	overlapped := 0 // swaps during which readers did lookups
+	for n := uint64(2); n <= stressSwaps+1; n++ {
 		<-tick.C
 		publish(t, st, n, segs[n])
-		for {
-			err := p.Swap(ctx)
-			if err == nil {
-				break
-			}
-			if !errors.Is(err, serve.ErrBusy) {
-				t.Fatal(err)
-			}
-			time.Sleep(time.Millisecond)
+		before := lookups.Load()
+		if err := p.Swap(ctx); err != nil {
+			t.Fatal(err) // only this loop triggers polls: never ErrBusy
+		}
+		after := lookups.Load()
+		if after > before {
+			overlapped++
 		}
 		if g := h.Load().Gen; g != n {
 			t.Fatalf("after Swap: gen %d, want %d", g, n)
+		}
+		for lookups.Load() < after+1024 {
+			runtime.Gosched()
 		}
 	}
 	close(stop)
@@ -536,9 +543,10 @@ func TestPoller_SwapStress(t *testing.T) {
 	if err := <-done; err != nil {
 		t.Fatal(err)
 	}
-	t.Logf("%d swaps, %d lookups by 64 readers, %d mismatches", h.Swaps(), lookups.Load(), mismatches.Load())
-	if h.Swaps() < 20 { // each load takes tens of ms while 64 readers hold the CPUs
-		t.Errorf("only %d swaps in 2 s", h.Swaps())
+	t.Logf("%d swaps (%d with lookups running during the load), %d lookups by 64 readers, %d mismatches",
+		h.Swaps(), overlapped, lookups.Load(), mismatches.Load())
+	if h.Swaps() != stressSwaps {
+		t.Errorf("%d swaps, want %d", h.Swaps(), stressSwaps)
 	}
 	if mismatches.Load() != 0 {
 		t.Errorf("%d oracle mismatches", mismatches.Load())

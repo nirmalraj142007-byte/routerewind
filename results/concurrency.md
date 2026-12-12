@@ -65,28 +65,30 @@ sequential. Peak memory stays near 1.6 GiB with 4 decoders, which is why the
 Cloud Run job runs with 2 GiB, `GOMEMLIMIT=1700MiB` and `-decoders=4`.
 
 Consequence for the job (Phase 15): one day of input costs about 7 minutes
-here, so a job that has fallen days behind would not fit its 30-minute
-timeout. `RR_JOB=1` therefore advances the window at most 24 h per run
-(`-max-span`); a normal 6-hourly run covers 6 h.
+here (14.7 min on the job's 2 vCPU, measured on 2026-12-12), so a job that
+has fallen days behind cannot catch up in one 30-minute run. With `RR_JOB=1`
+the job publishes 6-hour windows (`-max-span 6h`), each its own generation,
+for as long as `-budget 22m` allows (it starts a window only if the time
+spent plus the longest window so far fits), so every run gains several
+windows and every finished window stays published.
 
 ## 3. Generation swap under load (Phase 15, R26)
 
 `TestPoller_SwapStress` (`internal/serve`, in CI under `-race`): 64 readers
-look up the oracle's queries for 2 s while the poller publishes and swaps
-between two prebuilt generations (the real RouteViews fixture over two
-different windows, so they answer differently), one swap attempt every 10 ms.
-Each reader loads the snapshot once per 16-query "request" and answers all of
-it from that snapshot.
+look up the oracle's queries while the poller makes exactly 50 swaps between
+two prebuilt generations (the real RouteViews fixture over two different
+windows, so they answer differently), one every 10 ms or as fast as loads
+allow. It is count-based, not time-based: after each swap the test waits for
+another 1,024 lookups, so every generation is read before the next replaces
+it. Each reader loads the snapshot once per 16-query "request" and answers all
+of it from that snapshot.
 
-| run (local) | swaps | lookups | oracle mismatches |
-| --- | ---: | ---: | ---: |
-| `go test -race` | 56 | 5,324,480 | 0 |
-| `go test` | 78 | 97,292,768 | 0 |
+| run (local) | swaps | swaps with lookups during the load | lookups | oracle mismatches | wall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `go test -race` | 50 | 50 | 11,912,272 | 0 | 4.5 s |
+| `go test -race -cpu 4` | 50 | 50 | 53,368,320 | 0 | 22.5 s |
 
-The swap rate is bounded by the load itself (each one reads, checks and
-validates a segment and rebuilds its LPM table while 64 readers keep every CPU
-busy), not by the 10 ms ticker. Zero mismatches: no reader saw a mix of two
-generations or a half-loaded one.
+Zero mismatches: no reader saw a mix of two generations or a half-loaded one.
 
 `testing/synctest` tests for the poller and the swap (fake 5-minute clock):
 `TestPoller_SwapOnTick`, `TestPoller_CorruptGenerationKeepsOld`,

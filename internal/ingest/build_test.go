@@ -233,8 +233,9 @@ func TestIncrementalDeterministic(t *testing.T) {
 }
 
 // TestIncrementalLostRace: two runs from the same manifest, one commits, the
-// other reports LostRace with no error; the store holds the winner's
-// generation.
+// other reports LostRace with no error (or, if it read the manifest only
+// after the winner's commit, ErrUpToDate: nothing new); either way it
+// publishes nothing and the store holds the winner's generation.
 func TestIncrementalLostRace(t *testing.T) {
 	ctx := t.Context()
 	rapid.Check(t, func(rt *rapid.T) {
@@ -256,10 +257,12 @@ func TestIncrementalLostRace(t *testing.T) {
 		wg.Wait()
 		lost := 0
 		for i := range results {
-			if errs[i] != nil {
+			switch {
+			case errors.Is(errs[i], ErrUpToDate):
+				lost++ // started after the other's commit
+			case errs[i] != nil:
 				rt.Fatal(errs[i])
-			}
-			if results[i].LostRace {
+			case results[i].LostRace:
 				lost++
 			}
 		}

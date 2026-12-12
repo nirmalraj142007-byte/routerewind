@@ -60,7 +60,7 @@ jobs:
         env:
           IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/rr/server:${{ github.sha }}
         run: |
-          docker build --platform linux/amd64 -t "$IMAGE" .
+          docker build --platform linux/amd64 --build-arg "CODE_VERSION=${{ github.sha }}" -t "$IMAGE" .
           docker push "$IMAGE"
 
       # scripts/deploy.sh deploys service rewind (/server) and job rr-ingest

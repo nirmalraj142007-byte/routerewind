@@ -509,6 +509,9 @@ func TestCatchUpAndGarbage(t *testing.T) {
 			if p.ix.Gen != res.Gen {
 				rt.Fatalf("run %d: current segment holds gen %d", i, p.ix.Gen)
 			}
+			if p.m.CodeVersion != cfg.CodeVersion || cfg.CodeVersion == "" {
+				rt.Fatalf("run %d: manifest code_version %q, want %q", i, p.m.CodeVersion, cfg.CodeVersion)
+			}
 		}
 		slices.Sort(deleted)
 		want := []string{first.Segment, orphan, first.State}

@@ -10,13 +10,13 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
-	"runtime/debug"
 	"strings"
 	"time"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/index"
 	"github.com/nirmalraj142007-byte/routerewind/internal/reduce"
 	"github.com/nirmalraj142007-byte/routerewind/internal/segment"
+	"github.com/nirmalraj142007-byte/routerewind/internal/version"
 )
 
 // buildGen is the generation of a segment built from nothing.
@@ -145,23 +145,14 @@ func writeSegment(path string, ix *index.Index, m segment.Meta) (sum [32]byte, s
 	return sum, size, sections, nil
 }
 
-// codeVersion returns the git SHA this binary was built from; zero when it is
-// not known or the tree had uncommitted changes.
+// codeVersion returns the git SHA this binary was built from
+// (internal/version); zero when it is not known or the tree had uncommitted
+// changes.
 func codeVersion(log *slog.Logger) (v [20]byte) {
-	var rev, modified string
-	if bi, ok := debug.ReadBuildInfo(); ok {
-		for _, s := range bi.Settings {
-			switch s.Key {
-			case "vcs.revision":
-				rev = s.Value
-			case "vcs.modified":
-				modified = s.Value
-			}
-		}
-	}
-	b, err := hex.DecodeString(rev)
-	if err != nil || len(b) != len(v) || modified != "false" {
-		log.Warn("code version not recorded", "revision", rev, "modified", modified)
+	sha, _ := version.Revision()
+	b, err := hex.DecodeString(sha)
+	if err != nil || len(b) != len(v) {
+		log.Warn("code version not recorded")
 		return v
 	}
 	copy(v[:], b)

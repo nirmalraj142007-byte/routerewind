@@ -65,12 +65,8 @@ sequential. Peak memory stays near 1.6 GiB with 4 decoders, which is why the
 Cloud Run job runs with 2 GiB, `GOMEMLIMIT=1700MiB` and `-decoders=4`.
 
 Consequence for the job (Phase 15): one day of input costs about 7 minutes
-here (14.7 min on the job's 2 vCPU, measured on 2026-12-12), so a job that
-has fallen days behind cannot catch up in one 30-minute run. With `RR_JOB=1`
-the job publishes 6-hour windows (`-max-span 6h`), each its own generation,
-for as long as `-budget 22m` allows (it starts a window only if the time
-spent plus the longest window so far fits), so every run gains several
-windows and every finished window stays published.
+here and about 14.6 minutes on the job's 2 vCPU (section 4), so a job that
+has fallen days behind cannot catch up in one 30-minute run.
 
 ## 3. Generation swap under load (Phase 15, R26)
 
@@ -94,3 +90,56 @@ Zero mismatches: no reader saw a mix of two generations or a half-loaded one.
 `TestPoller_SwapOnTick`, `TestPoller_CorruptGenerationKeepsOld`,
 `TestPoller_CancelMidLoad`; for shutdown, `internal/serve/shutdown_test.go`; for
 pipeline cancellation, `internal/ingest/pipeline_test.go`.
+
+## 4. Ingest job on Cloud Run: catch-up and memory (Phase 15)
+
+**Where measured: cloud.** Cloud Run job `rr-ingest`, us-central1, 2 vCPU,
+2 GiB, `GOMEMLIMIT=1700MiB`, `-decoders=4`, input streamed from
+archive.routeviews.org, on 2026-12-12 (UTC). Prod was seeded with gen 1
+(2026-12-03 to 12-05) and then caught up to the present over 7 executions.
+Window durations are the job's own `published` log (`duration_s`); memory is
+Cloud Monitoring `run.googleapis.com/container/memory/usage`
+(`resource.type="cloud_run_job"`), the largest sample in each execution.
+
+| execution | started–ended | args | windows | gens | span per window | seconds per window | peak memory |
+| --- | --- | --- | ---: | --- | ---: | --- | ---: |
+| rr-ingest-gq9zn | 15:06–15:21 | 24 h cap (first image) | 1 | 2 | 24 h | 882 | 1.29 GiB (1,322 MiB) |
+| rr-ingest-tpnpt | 15:25–15:41 | 24 h cap (first image) | 1 | 3 | 24 h | 875 | 1.35 GiB (1,382 MiB) |
+| rr-ingest-4plx8 | 15:53–16:11 | defaults: 6 h, budget 22m | 3 | 4–6 | 6 h | 339, 375, 374 | **1.56 GiB (1,600 MiB)** |
+| rr-ingest-g5hh4 | 16:12–16:33 | `-max-span=30h -budget=22m` | 1 | 7 | 30 h | 1,251 | 1.52 GiB (1,558 MiB) |
+| rr-ingest-md4b5 | 16:34–16:54 | `-max-span=30h -budget=22m` | 1 | 8 | 30 h | 1,155 | 1.49 GiB (1,528 MiB) |
+| rr-ingest-jkhk7 | 16:55–17:17 | `-max-span=30h -budget=22m` | 1 | 9 | 30 h | 1,225 | 1.39 GiB (1,420 MiB) |
+| rr-ingest-pjhpz | 17:17–17:39 | `-max-span=30h -budget=22m` | 1 | 10 | 29 h 15 m (to the newest file) | 1,236 | 1.39 GiB (1,418 MiB) |
+
+After the last run `/v1/meta` reported generation 10 and `freshness_lag_s`
+1,546 (26 min).
+
+**Fixed cost per window: about 3.2 minutes.** A 6-hour window took 363 s on
+average and a 24-hour one 879 s: 28.7 s per hour of input plus about 190 s
+(3.2 min) per window, whatever its span: loading the previous segment and
+state, merging, and writing about 150 MB of segment and state back. (The
+3.4 min quoted on 2026-12-12 came from the rounded 6.2 and 14.6 min.) The
+30-hour windows took longer than that line predicts (1,155–1,251 s against
+about 1,050 s), as the index grew towards the full window.
+
+**So 6-hour windows are the wrong size for a backlog.** With the default
+budget of 22 minutes (the job's task timeout is 30 minutes; a new window
+starts only if the time spent plus the longest window so far fits), a run of
+6-hour windows fits 3 of them: 18 hours of input per 19-minute run. The
+backlog was therefore run with `--args=incremental,-decoders=4,-max-span=30h,-budget=22m`
+on each execution: one 30-hour window per 20-minute run, 4 runs to close
+4.9 days. The 6-hour default stays for steady state, where each scheduled run
+has 6 hours to cover (one window, about 6 minutes). After an outage the
+default still catches up: each 6-hourly run gains 18 hours, a net 12.
+Note the budget is checked only before a window starts; a window itself is
+bounded by the 30-minute task timeout, and the 30-hour windows (up to 20.9
+min) leave about 9 minutes of margin.
+
+**Memory: 1.56 GiB peak in the cloud against the 2 GiB limit**, set by a
+6-hour-window run; the local 2-day seed (`cmd/ingest full`, 2026-12-03 to
+12-05, dir source, `/usr/bin/time` maximum RSS) peaked at **1.72 GiB**
+(1,799,308 KB), and the Phase 14 local full day at 1.56 GiB with 4 decoders.
+No execution was killed for memory. Caveats: Monitoring samples container
+memory about once a minute (150 points over the 7 executions; 23 of them
+average two samples), so a spike shorter than that would not show; and
+container memory is not the same measure as RSS.

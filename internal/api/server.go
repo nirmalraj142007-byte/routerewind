@@ -80,13 +80,15 @@ const notBuiltPage = `<!doctype html>
 type lookupFunc func(netip.Addr, int64) (index.Result, error)
 
 type server struct {
-	cfg      config.Config
-	log      *slog.Logger
-	ready    Readiness
-	now      func() time.Time
-	swapper  serve.Swapper
-	exit     func(code int)
-	lookupOf func(*index.Index) lookupFunc // replaced in tests to slow lookups down
+	cfg     config.Config
+	log     *slog.Logger
+	ready   Readiness
+	now     func() time.Time
+	swapper serve.Swapper
+	exit    func(code int)
+	// serverVersion is the git SHA of this binary, for /v1/meta.
+	serverVersion string
+	lookupOf      func(*index.Index) lookupFunc // replaced in tests to slow lookups down
 
 	// route -> stats. Filled while the handler is built, read-only after.
 	routes map[string]*routeStats
@@ -106,6 +108,9 @@ func WithClock(now func() time.Time) Option { return func(s *server) { s.now = n
 
 // WithSwapper sets what POST /admin/swap calls. Without one it answers 503.
 func WithSwapper(sw serve.Swapper) Option { return func(s *server) { s.swapper = sw } }
+
+// WithServerVersion sets the git SHA /v1/meta reports as server_version.
+func WithServerVersion(sha string) Option { return func(s *server) { s.serverVersion = sha } }
 
 // WithExit sets what POST /admin/crash calls instead of os.Exit.
 func WithExit(exit func(code int)) Option { return func(s *server) { s.exit = exit } }

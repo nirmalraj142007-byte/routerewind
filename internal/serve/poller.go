@@ -194,7 +194,9 @@ func (p *Poller) poll(ctx context.Context, started time.Time) error {
 	// The one write readers can observe. Everything the loader wrote into ix
 	// happens before this Store, so a reader whose Load returns it sees all
 	// of it (Go memory model, sync/atomic).
-	p.Holder.Publish(Snapshot{Index: ix, Meta: Meta{ChangesIndexed: ref.ChangesIndexed, UpdatesProcessed: &updates}})
+	p.Holder.Publish(Snapshot{Index: ix, Meta: Meta{
+		ChangesIndexed: ref.ChangesIndexed, UpdatesProcessed: &updates, CodeVersion: m.CodeVersion,
+	}})
 	p.Holder.SetDegraded(false)
 
 	ms := func(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }
@@ -210,6 +212,7 @@ func (p *Poller) poll(ctx context.Context, started time.Time) error {
 		"bytes", stats.Bytes,
 		"prefixes", len(ix.Prefixes),
 		"events", len(ix.Ev),
+		"code_version", m.CodeVersion,
 	}
 	if held == nil {
 		p.log().Info("generation loaded", append([]any{"event", "coldload"},

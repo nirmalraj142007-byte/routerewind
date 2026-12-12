@@ -17,6 +17,8 @@ type metaResponse struct {
 	Stale            bool   `json:"stale"`
 	Swapping         bool   `json:"swapping"`
 	Degraded         bool   `json:"degraded"`
+	CodeVersion      string `json:"code_version"`   // git SHA that built the generation; "" when unknown
+	ServerVersion    string `json:"server_version"` // git SHA of this server binary; "" when unknown
 }
 
 func (s *server) meta(w http.ResponseWriter, r *http.Request) {
@@ -43,5 +45,7 @@ func (s *server) meta(w http.ResponseWriter, r *http.Request) {
 		Stale:            s.stale(ix),
 		Swapping:         g.Swapping(),
 		Degraded:         degraded,
+		CodeVersion:      snap.Meta.CodeVersion,
+		ServerVersion:    s.serverVersion,
 	})
 }

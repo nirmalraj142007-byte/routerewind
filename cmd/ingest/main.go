@@ -37,7 +37,6 @@ import (
 	"net/netip"
 	"os"
 	"os/signal"
-	"runtime/debug"
 	"syscall"
 	"time"
 
@@ -45,6 +44,7 @@ import (
 	"github.com/nirmalraj142007-byte/routerewind/internal/ingest"
 	"github.com/nirmalraj142007-byte/routerewind/internal/mrt"
 	"github.com/nirmalraj142007-byte/routerewind/internal/store"
+	"github.com/nirmalraj142007-byte/routerewind/internal/version"
 )
 
 func main() {
@@ -292,23 +292,15 @@ func loadPeers(path string) ([]mrt.PeerKey, error) {
 	return peers, nil
 }
 
-// codeVersion is the git SHA the binary was built from, "" when unknown or
-// built from a modified tree.
+// codeVersion is the git SHA the binary was built from (internal/version:
+// the linker's value in the image, else Go's stamp of a clean tree), ""
+// when unknown or built from a modified tree.
 func codeVersion(log *slog.Logger) string {
-	var rev, modified string
-	if bi, ok := debug.ReadBuildInfo(); ok {
-		for _, s := range bi.Settings {
-			switch s.Key {
-			case "vcs.revision":
-				rev = s.Value
-			case "vcs.modified":
-				modified = s.Value
-			}
-		}
-	}
-	if len(rev) != 40 || modified != "false" {
-		log.Warn("code version not recorded", "revision", rev, "modified", modified)
+	sha, source := version.Revision()
+	if sha == "" {
+		log.Warn("code version not recorded: build with -ldflags -X .../internal/version.revision=<sha>, or from a clean tree")
 		return ""
 	}
-	return rev
+	log.Info("code version", "code_version", sha, "source", source)
+	return sha
 }

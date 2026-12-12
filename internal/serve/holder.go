@@ -22,6 +22,9 @@ type Meta struct {
 	// UpdatesProcessed is how many updates went into the generation, nil when
 	// unknown: only the manifest records it, not the segment.
 	UpdatesProcessed *int64
+	// CodeVersion is the git SHA of the code that built the generation, as
+	// its manifest records it; "" when unknown.
+	CodeVersion string
 }
 
 // Snapshot is one generation and its description. It is immutable once

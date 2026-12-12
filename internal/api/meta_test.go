@@ -22,17 +22,21 @@ func TestMeta(t *testing.T) {
 	holder.Store(buildTestIndex(t))
 	rec := request(h, "GET", "/v1/meta", "", "")
 	want := `{"collector":"route-views2","peers_total":17,"window_start":"2023-11-14T22:13:20Z","window_end":"2023-11-14T22:30:00Z",` +
-		`"generation":7,"changes_indexed":3,"updates_processed":null,"freshness_lag_s":60,"stale":false,"swapping":false,"degraded":false}`
+		`"generation":7,"changes_indexed":3,"updates_processed":null,"freshness_lag_s":60,"stale":false,"swapping":false,"degraded":false,` +
+		`"code_version":"","server_version":""}`
 	if rec.Code != 200 || rec.Body.String() != want {
 		t.Errorf("%d\n%s\nwant\n%s", rec.Code, rec.Body.String(), want)
 	}
 
+	const genSHA, srvSHA = "8f7435f0773ef87dc5b60700fa06dbfaced9014d", "08ab335900daafdd9630bb9c83d78450caf744b4"
+	h = NewHandler(testCfg(t), discard(), &holder, fstest.MapFS{}, WithClock(freshClock), WithServerVersion(srvSHA))
 	updates := int64(123)
-	holder.Publish(serve.Snapshot{Index: buildTestIndex(t), Meta: serve.Meta{ChangesIndexed: 99, UpdatesProcessed: &updates}})
+	holder.Publish(serve.Snapshot{Index: buildTestIndex(t), Meta: serve.Meta{ChangesIndexed: 99, UpdatesProcessed: &updates, CodeVersion: genSHA}})
 	holder.SetSwapping(true)
 	holder.SetDegraded(true)
 	rec = request(h, "GET", "/v1/meta", "", "")
-	for _, part := range []string{`"changes_indexed":99`, `"updates_processed":123`, `"swapping":true`, `"degraded":true`} {
+	for _, part := range []string{`"changes_indexed":99`, `"updates_processed":123`, `"swapping":true`, `"degraded":true`,
+		`"code_version":"` + genSHA + `"`, `"server_version":"` + srvSHA + `"`} {
 		if !strings.Contains(rec.Body.String(), part) {
 			t.Errorf("%s missing in %s", part, rec.Body.String())
 		}

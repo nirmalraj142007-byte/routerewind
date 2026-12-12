@@ -16,6 +16,7 @@ import (
 	"github.com/nirmalraj142007-byte/routerewind/internal/manifest"
 	"github.com/nirmalraj142007-byte/routerewind/internal/serve"
 	"github.com/nirmalraj142007-byte/routerewind/internal/store"
+	"github.com/nirmalraj142007-byte/routerewind/internal/version"
 	"github.com/nirmalraj142007-byte/routerewind/web"
 )
 
@@ -51,7 +52,8 @@ func run() int {
 		defer func() { _ = closer.Close() }()
 	}
 
-	log.Info("config loaded", "addr", cfg.Addr, "env", cfg.Env, "store", cfg.Store,
+	sha, shaSource := version.Revision()
+	log.Info("config loaded", "code_version", sha, "code_version_source", shaSource, "addr", cfg.Addr, "env", cfg.Env, "store", cfg.Store,
 		"prefix", cfg.Prefix, "manifest", manifest.Name(cfg.Prefix), "collector", cfg.Collector, "peers_total", cfg.PeersTotal,
 		"poll_interval", cfg.PollInterval.String(), "request_timeout", cfg.RequestTimeout.String(),
 		"admin_enabled", cfg.AdminToken != "")
@@ -71,7 +73,7 @@ func run() int {
 		}
 	}()
 
-	h := api.NewHandler(cfg, log, holder, static, api.WithSwapper(poller))
+	h := api.NewHandler(cfg, log, holder, static, api.WithSwapper(poller), api.WithServerVersion(sha))
 	serveErr := api.Run(ctx, api.NewHTTPServer(cfg, h), log,
 		serve.LoaderStep(cancelPoll, polled),
 		serve.FlushStep(os.Stdout.Sync),

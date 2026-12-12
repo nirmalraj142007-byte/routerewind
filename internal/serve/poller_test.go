@@ -33,6 +33,9 @@ import (
 
 const env = "test"
 
+// testSHA is the code version the test manifests record.
+const testSHA = "8f7435f0773ef87dc5b60700fa06dbfaced9014d"
+
 // gen is one prebuilt generation's index and its oracle: the real fixture
 // (internal/mrt/testdata) built over [base, end).
 type gen struct {
@@ -110,7 +113,7 @@ func publish(t testing.TB, st store.Store, n uint64, b []byte) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	m := manifest.Manifest{Schema: manifest.Schema, WindowDays: 28,
+	m := manifest.Manifest{Schema: manifest.Schema, WindowDays: 28, CodeVersion: testSHA,
 		Current: manifest.GenRef{Gen: n, Segment: seg, State: "state/test/unused.bin", ChangesIndexed: 7, UpdatesProcessed: int64(n)}} //nolint:gosec // n is small
 	if prev.Current.Gen != 0 && prev.Current.Gen == n-1 {
 		m.Previous = append([]manifest.GenRef{prev.Current}, prev.Previous...)
@@ -256,7 +259,7 @@ func TestPoller_SwapOnTick(t *testing.T) {
 		if now.Index.Gen != 2 || h.Swaps() != 1 {
 			t.Fatalf("after the tick: gen %d, swaps %d", now.Index.Gen, h.Swaps())
 		}
-		if now.Meta.UpdatesProcessed == nil || *now.Meta.UpdatesProcessed != 2 || now.Meta.ChangesIndexed != 7 {
+		if now.Meta.UpdatesProcessed == nil || *now.Meta.UpdatesProcessed != 2 || now.Meta.ChangesIndexed != 7 || now.Meta.CodeVersion != testSHA {
 			t.Errorf("meta of gen 2 = %+v, want the manifest's", now.Meta)
 		}
 		// The reader still holds gen 1, intact, and answers as gen 1's oracle.

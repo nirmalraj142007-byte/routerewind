@@ -50,10 +50,18 @@ fi
 
 if [[ -z "$image" ]]; then
   registry="${REGION}-docker.pkg.dev"
-  sha="$(git rev-parse --short HEAD)"
-  image="${registry}/${PROJECT_ID}/rr/server:${sha}"
+  sha="$(git rev-parse HEAD)"
+  image="${registry}/${PROJECT_ID}/rr/server:${sha:0:7}"
+  # The commit is recorded as the code version only if the image is exactly
+  # that commit: with uncommitted changes it is left unknown.
+  code_version="$sha"
+  if [[ -n "$(git status --porcelain)" ]]; then
+    echo "WARNING: uncommitted changes: the image records no code version" >&2
+    code_version=""
+    image="${image}-dirty"
+  fi
   gcloud auth configure-docker "$registry" --quiet >/dev/null
-  docker buildx build --platform linux/amd64 -t "$image" --push .
+  docker buildx build --platform linux/amd64 --build-arg "CODE_VERSION=${code_version}" -t "$image" --push .
 fi
 
 sa_email="rr-server@${PROJECT_ID}.iam.gserviceaccount.com"

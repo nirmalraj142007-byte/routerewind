@@ -15,8 +15,13 @@ COPY go.mod go.sum* ./
 RUN go mod download
 COPY . .
 COPY --from=web /src/web/dist ./web/dist
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/server ./cmd/server && \
-    CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/ingest ./cmd/ingest
+# CODE_VERSION is the full git SHA (40 hex digits) the image is built from:
+# .git is not in the build context, so it is linked in and recorded in every
+# manifest and segment header and in /v1/meta. Empty means unknown.
+ARG CODE_VERSION=""
+RUN LDFLAGS="-s -w -X github.com/nirmalraj142007-byte/routerewind/internal/version.revision=${CODE_VERSION}" && \
+    CGO_ENABLED=0 go build -trimpath -ldflags="$LDFLAGS" -o /out/server ./cmd/server && \
+    CGO_ENABLED=0 go build -trimpath -ldflags="$LDFLAGS" -o /out/ingest ./cmd/ingest
 
 # ---- Stage 3: minimal runtime ----
 # One image, two programs: the service runs /server (the entrypoint); the

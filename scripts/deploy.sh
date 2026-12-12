@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds and pushes the server image (unless --image is given) and deploys Cloud Run service `rewind`.
+# Builds and pushes the image (unless --image is given), deploys Cloud Run service `rewind`
+# (entrypoint /server) and Cloud Run job `rr-ingest` (same image, command /ingest).
 # Local path (no --image): builds/pushes and includes --allow-unauthenticated for first-time setup.
 # CI path (--image <ref>): deploys the prebuilt image without modifying IAM or ingress.
 # Usage: scripts/deploy.sh [--image <ref>]
@@ -69,7 +70,7 @@ deploy_args=(
   --concurrency=80
   --cpu-boost
   --timeout=30
-  --set-env-vars="RR_ENV=prod,RR_STORE=gcs,RR_BUCKET=${BUCKET},RR_SEGMENT=segments/prod/sample.rrwd,GOMEMLIMIT=850MiB"
+  --set-env-vars="RR_ENV=prod,RR_STORE=gcs,RR_BUCKET=${BUCKET},RR_PREFIX=prod,GOMEMLIMIT=850MiB"
   --set-secrets="RR_ADMIN_TOKEN=rr-admin-token:latest"
   --startup-probe="httpGet.port=8080,httpGet.path=/readyz,initialDelaySeconds=0,periodSeconds=2,timeoutSeconds=2,failureThreshold=30"
   --quiet
@@ -80,6 +81,25 @@ if [[ "$allow_unauthenticated" -eq 1 ]]; then
 fi
 
 gcloud run deploy rewind "${deploy_args[@]}"
+
+# The ingest job (blueprint §11): 2 vCPU, 2 GiB, 30 min, 1 retry. Phase 14
+# measured a 1.56 GiB peak with 4 decoders; GOMEMLIMIT keeps the GC ahead of
+# the 2 GiB limit. Invoked by Cloud Scheduler (scripts/scheduler.sh).
+ingest_sa="rr-ingest@${PROJECT_ID}.iam.gserviceaccount.com"
+gcloud run jobs deploy rr-ingest \
+  --project="$PROJECT_ID" \
+  --region="$REGION" \
+  --image="$image" \
+  --command=/ingest \
+  --args=incremental,-decoders=4 \
+  --tasks=1 \
+  --max-retries=1 \
+  --task-timeout=30m \
+  --cpu=2 \
+  --memory=2Gi \
+  --service-account="$ingest_sa" \
+  --set-env-vars="RR_JOB=1,RR_STORE=gcs,RR_BUCKET=${BUCKET},RR_PREFIX=prod,GOMEMLIMIT=1700MiB" \
+  --quiet >&2
 
 url="$(gcloud run services describe rewind --project="$PROJECT_ID" --region="$REGION" --format='value(status.url)')"
 printf '%s\n' "$url"

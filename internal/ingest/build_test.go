@@ -272,12 +272,15 @@ func TestIncrementalLostRace(t *testing.T) {
 	})
 }
 
-func TestFullRefusesExistingManifest(t *testing.T) {
+// TestFullReplacesLineage: two Full runs on an empty store are settled by the
+// commit; a later Full (a backfill) commits the next generation at the
+// manifest's object generation, keeps the old ones as previous, and the next
+// Incremental continues from the backfill.
+func TestFullReplacesLineage(t *testing.T) {
 	ctx := t.Context()
 	rapid.Check(t, func(rt *rapid.T) {
-		src := synthSource(rt, 1)
+		src := synthSource(rt, 2)
 		st := newStore(t)
-		// Two Full runs on an empty store: the commit settles it.
 		results := make([]Result, 2)
 		errs := make([]error, 2)
 		var wg sync.WaitGroup
@@ -287,25 +290,46 @@ func TestFullRefusesExistingManifest(t *testing.T) {
 			wg.Go(func() { results[i], errs[i] = Full(ctx, cfg, src, st, day(0), day(1)) })
 		}
 		wg.Wait()
-		// One may also see the other's manifest before starting.
-		won, lost := 0, 0
+		// Both read the empty store and one lost, or one started after the
+		// other's commit and published the next generation.
+		won := 0
 		for i := range results {
-			switch {
-			case errs[i] == nil && !results[i].LostRace:
-				won++
-			case errs[i] == nil || errors.Is(errs[i], ErrManifestExists):
-				lost++
-			default:
+			if errs[i] != nil {
 				rt.Fatal(errs[i])
 			}
+			if !results[i].LostRace {
+				won++
+			}
 		}
-		if won != 1 || lost != 1 {
-			rt.Fatalf("%d won, %d lost: %+v %v", won, lost, results, errs)
+		p := current(rt, st)
+		if won == 0 || p.m.Current.Gen != uint64(won) { //nolint:gosec // 1 or 2
+			rt.Fatalf("%d won, manifest at gen %d: %+v", won, p.m.Current.Gen, results)
 		}
-		// A later Full refuses before doing any work.
+
+		// A backfill over the same days: the next generation, same window.
 		cfg := testConfig(synthPeers, 28, time.Date(2026, 12, 9, 0, 0, 0, 0, time.UTC))
-		if _, err := Full(ctx, cfg, src, st, day(0), day(1)); !errors.Is(err, ErrManifestExists) {
-			rt.Fatalf("full on an initialised store: %v", err)
+		before := p.m
+		res, err := Full(ctx, cfg, src, st, day(0), day(1))
+		if err != nil || res.LostRace {
+			rt.Fatalf("backfill: %+v, %v", res, err)
+		}
+		p = current(rt, st)
+		if res.Gen != before.Current.Gen+1 || p.m.Current.Gen != res.Gen || p.m.Previous[0] != before.Current {
+			rt.Fatalf("backfill gen %d, manifest %+v, before %+v", res.Gen, p.m, before)
+		}
+		if !res.UpTo.Equal(day(1)) {
+			rt.Fatalf("backfill window ends %v", res.UpTo)
+		}
+		inc, err := Incremental(ctx, cfg, src, st, day(2))
+		if err != nil || inc.Gen != res.Gen+1 {
+			rt.Fatalf("incremental after the backfill: %+v, %v", inc, err)
+		}
+		// Retried with the same -upto: nothing new, nothing published.
+		if again, err := Incremental(ctx, cfg, src, st, day(2)); !errors.Is(err, ErrUpToDate) {
+			rt.Fatalf("rerun: %+v, %v", again, err)
+		}
+		if g := current(rt, st).m.Current.Gen; g != inc.Gen {
+			rt.Fatalf("rerun published gen %d", g)
 		}
 	})
 }
@@ -431,6 +455,69 @@ func checkGaps(rt *rapid.T, ix *index.Index, src *memSource, dropped, damaged []
 	for _, f := range src.files {
 		if f.Kind == KindUpdates && !slices.ContainsFunc(damaged, f.Start.Equal) {
 			probe(f.Start, false)
+		}
+	}
+}
+
+// TestCatchUpAndGarbage: with MaxSpan a run far behind advances the window by
+// at most MaxSpan; after each commit the objects of generations older than
+// N-2 and orphans at or below N are deleted, while later generations' objects
+// and names that are not generations stay.
+func TestCatchUpAndGarbage(t *testing.T) {
+	ctx := t.Context()
+	rapid.Check(t, func(rt *rapid.T) {
+		src := synthSource(rt, 3)
+		st := newStore(t)
+		cfg := testConfig(synthPeers, 28, time.Date(2026, 12, 8, 0, 0, 0, 0, time.UTC))
+		first, err := Full(ctx, cfg, src, st, day(0), day(1))
+		if err != nil {
+			rt.Fatal(err)
+		}
+		orphan := manifest.SegmentName(testEnv, 2, [32]byte{0xde, 0xad})
+		later := manifest.SegmentName(testEnv, 9, [32]byte{0xbe, 0xef})
+		sample := "segments/" + testEnv + "/sample.rrwd"
+		for _, name := range []string{orphan, later, sample} {
+			if _, err := st.Create(ctx, name, strings.NewReader("x")); err != nil {
+				rt.Fatal(err)
+			}
+		}
+
+		cfg.MaxSpan = 12 * time.Hour
+		var deleted []string
+		for i, want := range []time.Time{day(1).Add(12 * time.Hour), day(2), day(2).Add(12 * time.Hour)} {
+			res, err := Incremental(ctx, cfg, src, st, day(3))
+			if err != nil || res.LostRace {
+				rt.Fatalf("run %d: %+v, %v", i, res, err)
+			}
+			if !res.UpTo.Equal(want) || res.Gen != uint64(i+2) { //nolint:gosec // small
+				rt.Fatalf("run %d: gen %d up to %v, want %v", i, res.Gen, res.UpTo, want)
+			}
+			deleted = append(deleted, res.Deleted...)
+		}
+		slices.Sort(deleted)
+		want := []string{first.Segment, orphan, first.State}
+		slices.Sort(want)
+		if !slices.Equal(deleted, want) {
+			rt.Fatalf("deleted %v, want %v", deleted, want)
+		}
+		for _, name := range []string{later, sample} {
+			if _, err := st.Attrs(ctx, name); err != nil {
+				rt.Fatalf("%s: %v", name, err)
+			}
+		}
+	})
+}
+
+func TestObjectGen(t *testing.T) {
+	for name, want := range map[string]uint64{
+		manifest.SegmentName("prod", 12, [32]byte{1}): 12,
+		manifest.StateName("prod", 3, [32]byte{1}):    3,
+		"segments/prod/sample.rrwd":                   0,
+		"segments/prod/gen-1-abc.rrwd":                0,
+		"segments/prod/gen-00000000-abc.rrwd":         0,
+	} {
+		if g, ok := objectGen(name); g != want || ok != (want != 0) {
+			t.Errorf("objectGen(%q) = %d, %v", name, g, ok)
 		}
 	}
 }

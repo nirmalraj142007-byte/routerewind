@@ -258,8 +258,8 @@ func TestAdminSwap(t *testing.T) {
 	if rec := swap(ok); rec.Code != 200 || rec.Body.String() != `{"generation":7,"stale":false}` {
 		t.Errorf("swap: %d %s", rec.Code, rec.Body.String())
 	}
-	if rec := swap(swapFunc(func(context.Context) error { return serve.ErrSwapRunning })); rec.Code != 409 {
-		t.Errorf("ErrSwapRunning: %d", rec.Code)
+	if rec := swap(swapFunc(func(context.Context) error { return serve.ErrBusy })); rec.Code != 409 {
+		t.Errorf("ErrBusy: %d", rec.Code)
 	}
 	if rec := swap(swapFunc(func(context.Context) error { return errors.New("boom") })); rec.Code != 500 || strings.Contains(rec.Body.String(), "boom") {
 		t.Errorf("failed swap: %d %s", rec.Code, rec.Body.String())

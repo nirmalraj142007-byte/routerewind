@@ -39,7 +39,6 @@ func TestLoadOverrides(t *testing.T) {
 		"RR_STORE":           "gcs",
 		"RR_BUCKET":          "b",
 		"RR_PREFIX":          "p",
-		"RR_SEGMENT":         "segments/local/sample.rrwd",
 		"RR_COLLECTOR":       "route-views.eqix",
 		"RR_PEERS_TOTAL":     "10",
 		"RR_POLL_INTERVAL":   "30s",
@@ -50,7 +49,7 @@ func TestLoadOverrides(t *testing.T) {
 		t.Fatalf("Load: %v", err)
 	}
 	if cfg.Addr != ":9090" || cfg.Env != "prod" || cfg.Store != "gcs" || cfg.Bucket != "b" ||
-		cfg.Prefix != "p" || cfg.Segment != "segments/local/sample.rrwd" ||
+		cfg.Prefix != "p" ||
 		cfg.Collector != "route-views.eqix" || cfg.PeersTotal != 10 ||
 		cfg.PollInterval != 30*time.Second ||
 		cfg.RequestTimeout != 500*time.Millisecond || cfg.AdminToken != "t" {

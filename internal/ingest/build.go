@@ -10,7 +10,10 @@ import (
 	"hash/crc32"
 	"io"
 	"log/slog"
+	"path"
 	"slices"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/fetch"
@@ -45,6 +48,11 @@ type Config struct {
 	// Sequential decodes one file at a time (RunSequential): the reference
 	// the pipeline is tested against.
 	Sequential bool
+	// MaxSpan, when > 0, bounds how far one Incremental run advances the
+	// window: upTo is cut to the current window's end + MaxSpan, so a job
+	// that has fallen days behind catches up over several runs, each inside
+	// the job's timeout, instead of timing out on all of it.
+	MaxSpan time.Duration
 }
 
 func (c *Config) now() time.Time {
@@ -81,31 +89,38 @@ type Result struct {
 	Files            int           `json:"files"`     // input files applied
 	Segment          string        `json:"segment,omitempty"`
 	State            string        `json:"state,omitempty"`
+	UpTo             time.Time     `json:"up_to"`             // the published window's end
+	Deleted          []string      `json:"deleted,omitempty"` // objects of old or orphaned generations removed
 }
 
-// ErrManifestExists is returned (wrapped) by Full on a store that already has
-// a manifest: the next generation is Incremental's.
-var ErrManifestExists = errors.New("manifest exists; run incremental")
+// ErrUpToDate is returned (wrapped) by Incremental when upTo is not after the
+// current window's end: there is nothing to add. A retried or duplicate job
+// run that finds its work already published gets it.
+var ErrUpToDate = errors.New("nothing new: the window already ends at or after -upto")
 
 // castagnoli is the CRC-32C table of the manifest's object checksums.
 var castagnoli = crc32.MakeTable(crc32.Castagnoli)
 
-// Full builds generation 1 from nothing over [from, to) (blueprint §6 step 1):
+// Full builds a generation from nothing over [from, to) (blueprint §6 step 1):
 // the reducer starts from the first table dump at or after from (R11), applies
 // the update files from that dump on and resyncs at every later dump, then the
 // index is built, cut to the retention window, written with its reducer state
-// and committed with the manifest at object generation 0.
+// and committed with the manifest.
+//
+// On an empty store that is generation 1, committed at object generation 0.
+// On one with a manifest it is the next generation after the current one,
+// committed at the manifest's object generation: a backfill replaces the
+// lineage, and the next Incremental continues from it. The previous
+// generations stay named as such until they age out. Two runs racing are
+// settled by the commit (LostRace).
 func Full(ctx context.Context, cfg Config, src Source, st store.Store, from, to time.Time) (Result, error) {
 	began := time.Now()
 	if err := checkConfig(cfg); err != nil {
 		return Result{}, err
 	}
-	// Refuse a store that is already initialised before doing any work; two
-	// Full runs racing on an empty one are settled by the commit (LostRace).
-	if _, objGen, err := manifest.Read(ctx, st, manifest.Name(cfg.Env)); err != nil {
+	prev, objGen, err := manifest.Read(ctx, st, manifest.Name(cfg.Env))
+	if err != nil {
 		return Result{}, fmt.Errorf("ingest: full: %w", err)
-	} else if objGen != 0 {
-		return Result{}, fmt.Errorf("ingest: full: %w", ErrManifestExists)
 	}
 	listed, err := src.Files(ctx, from.Add(-time.Nanosecond), to)
 	if err != nil {
@@ -159,10 +174,14 @@ func Full(ctx context.Context, cfg Config, src Source, st store.Store, from, to 
 			return Result{}, fmt.Errorf("ingest: full: %w", err)
 		}
 	}
-	ix.Gen = 1
-	res, err := publish(ctx, &cfg, st, ix, state, r, manifest.Manifest{}, 0)
+	ix.Gen = prev.Current.Gen + 1
+	res, err := publish(ctx, &cfg, st, ix, state, r, prev, objGen)
 	res.Duration, res.Files = time.Since(began), len(files)
-	return res, err
+	if err != nil || res.LostRace {
+		return res, err
+	}
+	res.Deleted = collectGarbage(ctx, &cfg, st, res.Gen)
+	return res, nil
 }
 
 // Incremental adds the input files after the manifest's cursor, up to upTo,
@@ -199,6 +218,18 @@ func Incremental(ctx context.Context, cfg Config, src Source, st store.Store, up
 		return Result{}, fmt.Errorf("ingest: incremental: state cursor %q, manifest cursor %q", saved.CursorFile, m.InputCursor.File)
 	}
 
+	if cfg.MaxSpan > 0 {
+		if limit := time.Unix(old.End, 0).Add(cfg.MaxSpan).UTC(); upTo.After(limit) {
+			cfg.log().Info("catching up: window advance capped", "upto", upTo.UTC().Format(time.RFC3339),
+				"capped_to", limit.Format(time.RFC3339), "max_span", cfg.MaxSpan.String())
+			upTo = limit
+		}
+	}
+	if upTo.Unix() <= old.End {
+		return Result{Gen: cur.Gen}, fmt.Errorf("ingest: incremental: -upto %s, window ends %s: %w",
+			upTo.UTC().Format(time.RFC3339), time.Unix(old.End, 0).UTC().Format(time.RFC3339), ErrUpToDate)
+	}
+
 	r := &run{cfg: &cfg}
 	red, _, err := reduce.Restore(saved, r.collect)
 	if err != nil {
@@ -219,10 +250,6 @@ func Incremental(ctx context.Context, cfg Config, src Source, st store.Store, up
 
 	cutoff := max(old.Base, upTo.Add(-cfg.window()).Unix())
 	end := upTo.Unix()
-	if end <= old.End {
-		return Result{}, fmt.Errorf("ingest: incremental: -upto %s is not after the current window's end %s",
-			upTo.UTC().Format(time.RFC3339), time.Unix(old.End, 0).UTC().Format(time.RFC3339))
-	}
 	// The previous run's pending Changes come first: they were emitted before
 	// anything this run applied.
 	var now []reduce.Change
@@ -248,17 +275,69 @@ func Incremental(ctx context.Context, cfg Config, src Source, st store.Store, up
 		return res, err
 	}
 
-	// Generations older than N-2 are no longer named: delete them. Orphans
-	// of crashed runs are the lifecycle rule's (and Phase 15's) business.
-	if len(m.Previous) == manifest.MaxPrevious {
-		gone := m.Previous[manifest.MaxPrevious-1]
-		for _, obj := range []string{gone.Segment, gone.State} {
-			if err := st.Delete(ctx, obj); err != nil && !errors.Is(err, store.ErrNotFound) {
-				cfg.log().Warn("delete old generation", "gen", gone.Gen, "object", obj, "err", err)
+	res.Deleted = collectGarbage(ctx, &cfg, st, res.Gen)
+	return res, nil
+}
+
+// collectGarbage runs after generation gen was committed. It deletes every
+// segment and state object of this environment whose generation is at most
+// gen and that the manifest does not name: generations older than N-2, and
+// orphans of runs that crashed or lost the race before their commit (F1).
+// Objects of later generations are left alone: a run that read this manifest
+// may be writing them. Failures are logged, not returned: the generation is
+// published, and the next run tries again.
+func collectGarbage(ctx context.Context, cfg *Config, st store.Store, gen uint64) []string {
+	m, _, err := manifest.Read(ctx, st, manifest.Name(cfg.Env))
+	if err != nil || m.Current.Gen < gen {
+		cfg.log().Warn("garbage collection skipped", "gen", gen, "err", err)
+		return nil
+	}
+	named := map[string]bool{m.Current.Segment: true, m.Current.State: true}
+	for _, p := range m.Previous {
+		named[p.Segment], named[p.State] = true, true
+	}
+	var deleted []string
+	for _, prefix := range []string{"segments/" + cfg.Env + "/", "state/" + cfg.Env + "/"} {
+		names, err := st.List(ctx, prefix)
+		if err != nil {
+			cfg.log().Warn("garbage collection: list", "prefix", prefix, "err", err)
+			continue
+		}
+		for _, name := range names {
+			g, ok := objectGen(name)
+			if !ok || named[name] || g > gen {
+				continue
 			}
+			if err := st.Delete(ctx, name); err != nil && !errors.Is(err, store.ErrNotFound) {
+				cfg.log().Warn("garbage collection: delete", "object", name, "err", err)
+				continue
+			}
+			deleted = append(deleted, name)
 		}
 	}
-	return res, nil
+	if len(deleted) > 0 {
+		cfg.log().Info("garbage collected", "gen", gen, "objects", deleted)
+	}
+	return deleted
+}
+
+// objectGen parses the generation out of a name made by manifest.SegmentName
+// or manifest.StateName; other names (such as a hand-uploaded sample) are not
+// generations, and ok is false.
+func objectGen(name string) (gen uint64, ok bool) {
+	base := path.Base(name)
+	rest, found := strings.CutPrefix(base, "gen-")
+	if !found {
+		if rest, found = strings.CutPrefix(base, "state-gen-"); !found {
+			return 0, false
+		}
+	}
+	digits, _, found := strings.Cut(rest, "-")
+	if !found || len(digits) != 8 {
+		return 0, false
+	}
+	g, err := strconv.ParseUint(digits, 10, 64)
+	return g, err == nil && g > 0
 }
 
 func checkConfig(cfg Config) error {
@@ -451,7 +530,7 @@ func (r *run) finish(files []FileRef) *reduce.State {
 // that they hold the same bytes and goes on: rebuilds are deterministic, so
 // they do.
 func publish(ctx context.Context, cfg *Config, st store.Store, ix *index.Index, state *reduce.State, r *run, prev manifest.Manifest, objGen int64) (Result, error) {
-	res := Result{Gen: ix.Gen, ChangesIndexed: int64(len(ix.Ev)), UpdatesProcessed: r.updates}
+	res := Result{Gen: ix.Gen, ChangesIndexed: int64(len(ix.Ev)), UpdatesProcessed: r.updates, UpTo: time.Unix(ix.End, 0).UTC()}
 	if err := checkEnd(ix, state.Pending); err != nil {
 		return res, err
 	}

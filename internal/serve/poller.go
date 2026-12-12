@@ -1,0 +1,240 @@
+package serve
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"github.com/nirmalraj142007-byte/routerewind/internal/index"
+	"github.com/nirmalraj142007-byte/routerewind/internal/manifest"
+	"github.com/nirmalraj142007-byte/routerewind/internal/segment"
+	"github.com/nirmalraj142007-byte/routerewind/internal/store"
+)
+
+// Errors of the Poller.
+var (
+	// ErrBusy is returned (wrapped or not) by Trigger and Swap while a poll
+	// is running or already requested. The API answers it with 409.
+	ErrBusy = errors.New("serve: a swap is already running")
+	// ErrNoGeneration is returned (wrapped) by a poll that finds no manifest:
+	// nothing has been published yet.
+	ErrNoGeneration = errors.New("serve: no generation published")
+)
+
+// emptyRetry is how soon a poll is retried while no generation is held, so
+// a failed cold load does not wait a whole Interval (Cloud Run's startup
+// probe gives an instance 60 s).
+const emptyRetry = 5 * time.Second
+
+// Poller keeps Holder on the newest valid generation the manifest names
+// (blueprint §5 "Publish and swap", §6 Concurrency, DDR-3). It is the only
+// writer of Holder: on every tick, and when asked by Trigger or Swap, it reads
+// the manifest and, if it names a newer generation than the one held, loads
+// that segment (segment.Load streams each section into its array, checks its
+// CRC and runs index.Validate) and only then publishes it with one atomic
+// Store. A load that fails leaves the held generation serving, marks the
+// server degraded and is retried on the next tick.
+//
+// Readers Load the pointer once per request and keep it, so a request
+// answers wholly from the generation it started on.
+type Poller struct {
+	St       store.Store
+	Manifest string // object name, manifest.Name(env)
+	Holder   *Holder
+	Interval time.Duration // between polls, > 0
+	Log      *slog.Logger  // nil: slog.Default()
+	// Started is when the process started; the coldload log reports the
+	// time since. Zero: when Run was called.
+	Started time.Time
+
+	once sync.Once
+	reqs chan chan<- error // requested polls; a nil reply channel is Trigger's
+	busy atomic.Bool       // a poll is running
+}
+
+func (p *Poller) init() {
+	p.once.Do(func() { p.reqs = make(chan chan<- error, 1) })
+}
+
+func (p *Poller) log() *slog.Logger {
+	if p.Log != nil {
+		return p.Log
+	}
+	return slog.Default()
+}
+
+// Run polls at once, then every Interval and whenever Trigger or Swap asks,
+// until ctx is cancelled; then it returns nil. Polls run one at a time, on
+// Run's goroutine, under ctx: cancelling it abandons a load in progress, and
+// the held generation stays. It returns an error only for a Poller that
+// cannot run.
+func (p *Poller) Run(ctx context.Context) error {
+	switch {
+	case p.St == nil || p.Holder == nil:
+		return errors.New("serve: poller needs a store and a holder")
+	case p.Manifest == "":
+		return errors.New("serve: poller needs a manifest name")
+	case p.Interval <= 0:
+		return fmt.Errorf("serve: poll interval %v", p.Interval)
+	}
+	p.init()
+	started := p.Started
+	if started.IsZero() {
+		started = time.Now()
+	}
+
+	timer := time.NewTimer(0) // the cold load, now
+	defer timer.Stop()
+	for {
+		var reply chan<- error
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-timer.C:
+		case reply = <-p.reqs:
+		}
+		err := p.poll(ctx, started)
+		if reply != nil {
+			reply <- err // buffered: never blocks
+		}
+		if ctx.Err() != nil {
+			return nil
+		}
+		next := p.Interval
+		if p.Holder.Snapshot() == nil {
+			next = min(next, emptyRetry)
+		}
+		timer.Reset(next)
+	}
+}
+
+// Trigger asks Run for a poll now and returns at once. It returns ErrBusy
+// while a poll is running or one is already requested.
+func (p *Poller) Trigger() error { return p.request(nil) }
+
+// Swap implements Swapper: it asks Run for a poll, like Trigger, and waits
+// for its outcome: nil when the newest generation is now served (whether or
+// not it had to be loaded). If ctx ends first, Swap returns its error and the
+// poll goes on.
+func (p *Poller) Swap(ctx context.Context) error {
+	reply := make(chan error, 1)
+	if err := p.request(reply); err != nil {
+		return err
+	}
+	select {
+	case err := <-reply:
+		return err
+	case <-ctx.Done():
+		return fmt.Errorf("serve: swap: %w", ctx.Err())
+	}
+}
+
+func (p *Poller) request(reply chan<- error) error {
+	p.init()
+	if p.busy.Load() {
+		return ErrBusy
+	}
+	select {
+	case p.reqs <- reply:
+		return nil
+	default:
+		return ErrBusy
+	}
+}
+
+// Busy reports whether a poll is running.
+func (p *Poller) Busy() bool { return p.busy.Load() }
+
+// poll reads the manifest and, if it names a newer generation, loads and
+// publishes it.
+func (p *Poller) poll(ctx context.Context, started time.Time) error {
+	p.busy.Store(true)
+	defer p.busy.Store(false)
+
+	m, _, err := manifest.Read(ctx, p.St, p.Manifest)
+	if err != nil {
+		p.log().Warn("poll", "event", "poll_failed", "manifest", p.Manifest, "err", err)
+		return fmt.Errorf("serve: poll: %w", err)
+	}
+	if m.Current.Gen == 0 {
+		p.log().Warn("poll", "event", "poll_failed", "manifest", p.Manifest, "err", ErrNoGeneration)
+		return fmt.Errorf("serve: poll %s: %w", p.Manifest, ErrNoGeneration)
+	}
+	held := p.Holder.Snapshot()
+	if held != nil && m.Current.Gen <= held.Index.Gen {
+		return nil
+	}
+
+	// /v1/meta reports swapping exactly while a newer generation loads.
+	p.Holder.SetSwapping(true)
+	defer p.Holder.SetSwapping(false)
+	ref := m.Current
+	began := time.Now()
+	ix, stats, err := p.load(ctx, ref)
+	if err != nil {
+		if ctx.Err() != nil { // shutting down: the generation is not at fault
+			return fmt.Errorf("serve: load generation %d: %w", ref.Gen, err)
+		}
+		p.Holder.SetDegraded(true)
+		heldGen := uint64(0)
+		if held != nil {
+			heldGen = held.Index.Gen
+		}
+		p.log().Error("generation rejected", "event", "swap_failed", "gen", ref.Gen,
+			"serving_gen", heldGen, "segment", ref.Segment, "degraded", true, "err", err)
+		return fmt.Errorf("serve: load generation %d: %w", ref.Gen, err)
+	}
+	loadDur := time.Since(began)
+
+	updates := ref.UpdatesProcessed
+	// The one write readers can observe. Everything the loader wrote into ix
+	// happens before this Store, so a reader whose Load returns it sees all
+	// of it (Go memory model, sync/atomic).
+	p.Holder.Publish(Snapshot{Index: ix, Meta: Meta{ChangesIndexed: ref.ChangesIndexed, UpdatesProcessed: &updates}})
+	p.Holder.SetDegraded(false)
+
+	ms := func(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }
+	attrs := []any{
+		"gen", ix.Gen,
+		"segment", ref.Segment,
+		"read_ms", ms(stats.Read),
+		"crc_ms", ms(stats.CRC),
+		"lpm_ms", ms(stats.LPM),
+		"forest_ms", ms(stats.Forest),
+		"validate_ms", ms(stats.Validate),
+		"load_ms", ms(loadDur),
+		"bytes", stats.Bytes,
+		"prefixes", len(ix.Prefixes),
+		"events", len(ix.Ev),
+	}
+	if held == nil {
+		p.log().Info("generation loaded", append([]any{"event", "coldload"},
+			append(attrs, "since_start_ms", ms(time.Since(started)))...)...)
+	} else {
+		p.log().Info("generation swapped", append([]any{"event", "swap"},
+			append(attrs, "from_gen", held.Index.Gen, "swaps", p.Holder.Swaps())...)...)
+	}
+	return nil
+}
+
+// load opens ref's segment and loads it. It never returns an index that
+// failed its checks, nor one of another generation than ref's.
+func (p *Poller) load(ctx context.Context, ref manifest.GenRef) (*index.Index, segment.LoadStats, error) {
+	rc, attrs, err := p.St.ReaderAt(ctx, ref.Segment)
+	if err != nil {
+		return nil, segment.LoadStats{}, fmt.Errorf("open %s: %w", ref.Segment, err)
+	}
+	defer func() { _ = rc.Close() }()
+	ix, stats, err := segment.Load(ctx, rc, attrs.Size)
+	if err != nil {
+		return nil, stats, fmt.Errorf("%s: %w", ref.Segment, err)
+	}
+	if ix.Gen != ref.Gen {
+		return nil, stats, fmt.Errorf("%s holds generation %d, the manifest names %d", ref.Segment, ix.Gen, ref.Gen)
+	}
+	return ix, stats, nil
+}

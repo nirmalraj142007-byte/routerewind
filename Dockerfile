@@ -8,18 +8,24 @@ RUN npm ci
 COPY web/ ./
 RUN npm run build
 
-# ---- Stage 2: build the Go binary ----
+# ---- Stage 2: build the Go binaries ----
 FROM golang:1.27.4 AS build
 WORKDIR /src
 COPY go.mod go.sum* ./
 RUN go mod download
 COPY . .
 COPY --from=web /src/web/dist ./web/dist
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/server ./cmd/server
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/server ./cmd/server && \
+    CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/ingest ./cmd/ingest
 
 # ---- Stage 3: minimal runtime ----
+# One image, two programs: the service runs /server (the entrypoint); the
+# Cloud Run job rr-ingest runs /ingest (--command /ingest), which reads the
+# listed peers from /etc/routerewind/peers.json.
 FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
 COPY --from=build /out/server /server
+COPY --from=build /out/ingest /ingest
+COPY data/peers.json /etc/routerewind/peers.json
 EXPOSE 8080
 USER nonroot:nonroot
 ENTRYPOINT ["/server"]

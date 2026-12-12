@@ -8,6 +8,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"path"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -258,4 +259,37 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 	case <-t.C:
 		return nil
 	}
+}
+
+// Latest returns the end of the newest update file the archive lists that is
+// complete by now: its start plus updateEvery, at or before now. It looks in
+// now's month and, if that has none yet, the month before. A file is listed
+// once it is fully written, so every file up to the returned time can be
+// opened (one that is missing anyway is a gap, as ever).
+func (s *HTTPSource) Latest(ctx context.Context, now time.Time, updateEvery time.Duration) (time.Time, error) {
+	s.init()
+	now = now.UTC()
+	month := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
+	for _, m := range []time.Time{month, month.AddDate(0, -1, 0)} {
+		dir := m.Format("2006.01") + "/UPDATES/"
+		s.requests.Add(1)
+		hrefs, err := fetch.ListDir(ctx, s.client, fetch.ArchiveURL(s.Base, s.Collector, dir))
+		if err != nil {
+			return time.Time{}, fmt.Errorf("ingest: latest: %w", err)
+		}
+		var latest time.Time
+		for _, h := range hrefs {
+			f, ok := parseName(dir + path.Base(h))
+			if !ok || f.Kind != KindUpdates {
+				continue
+			}
+			if end := f.Start.Add(updateEvery); !end.After(now) && end.After(latest) {
+				latest = end
+			}
+		}
+		if !latest.IsZero() {
+			return latest, nil
+		}
+	}
+	return time.Time{}, fmt.Errorf("ingest: latest: no complete update file listed for %s or the month before", month.Format("2006.01"))
 }

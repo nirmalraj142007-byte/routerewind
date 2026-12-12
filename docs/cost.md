@@ -42,8 +42,9 @@ one lifecycle rule:
   GB-month free tier.
 - **What it no longer does:** it does not remove a live object that nothing
   references, such as an orphan segment uploaded by a job killed before its
-  manifest commit (F1). Orphans must be deleted by the ingest job's
-  generation cleanup (keep `N-2` and newer), or explicitly.
+  manifest commit (F1). Orphans are deleted by the ingest job's
+  generation cleanup after each commit (Phase 15): every segment and state
+  object of generation `<= N` that the manifest does not name.
 
 ## Cost Arithmetic
 

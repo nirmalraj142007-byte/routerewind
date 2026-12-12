@@ -175,7 +175,7 @@ func (s *server) swap(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := s.swapper.Swap(r.Context()); err != nil {
-		if errors.Is(err, serve.ErrSwapRunning) {
+		if errors.Is(err, serve.ErrBusy) {
 			running()
 			return
 		}

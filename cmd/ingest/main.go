@@ -2,11 +2,24 @@
 //
 //	ingest full -from 2026-11-07T00:00:00Z -to 2026-12-05T00:00:00Z
 //	ingest incremental -upto 2026-12-05T06:00:00Z
+//	RR_JOB=1 ingest incremental            (the Cloud Run job rr-ingest)
 //
 // The store comes from the environment as for the server: RR_STORE (dir or
 // gcs), RR_DIR or RR_BUCKET, and RR_PREFIX, the environment the objects are
-// named under. The Result is printed as JSON. A run that loses the manifest
-// race publishes nothing and exits 0.
+// named under. The Result is printed as JSON.
+//
+// full builds the next generation from scratch over [-from, -to): generation 1
+// on an empty store, or the one after the current manifest's, committed at
+// that manifest's object generation, so a backfill replaces the lineage.
+//
+// With RR_JOB=1 only incremental runs: it streams the RouteViews archive
+// (-source http), up to the end of the newest complete 15-minute update file
+// the archive lists (or -upto), advancing at most -max-span (default 24h) past
+// the current window, and reads the peers from /etc/routerewind/peers.json.
+//
+// Exit status 0: published; or lost the manifest race (another run
+// published); or nothing new (the window already ends there: a retried or
+// duplicate trigger). 1: failed, and nothing was published.
 package main
 
 import (
@@ -33,7 +46,7 @@ import (
 func main() {
 	log := slog.New(slog.NewJSONHandler(os.Stderr, nil))
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	err := run(ctx, os.Args[1:], os.Getenv, os.Stdout, log)
+	err := run(ctx, os.Args[1:], sys{getenv: os.Getenv, stdout: os.Stdout, log: log, now: time.Now})
 	stop()
 	if err != nil {
 		if !errors.Is(err, flag.ErrHelp) {
@@ -43,28 +56,53 @@ func main() {
 	}
 }
 
-const usage = "usage: ingest full -from RFC3339 -to RFC3339 | ingest incremental -upto RFC3339 [-source dir|http] [-root data/raw] [-peers data/peers.json] [-window-days 28] [-downloaders 4] [-decoders GOMAXPROCS]"
+const usage = "usage: ingest full -from RFC3339 -to RFC3339 | ingest incremental -upto RFC3339 [-source dir|http] [-root data/raw] [-peers data/peers.json] [-window-days 28] [-max-span 0] [-downloaders 4] [-decoders GOMAXPROCS]; with RR_JOB=1: ingest incremental [-upto RFC3339]"
+
+// Job-mode defaults (RR_JOB=1): the image's peers file and the catch-up step.
+const (
+	jobPeers   = "/etc/routerewind/peers.json"
+	jobMaxSpan = 24 * time.Hour
+)
+
+// sys is what run takes from the process.
+type sys struct {
+	getenv  func(string) string
+	stdout  io.Writer
+	log     *slog.Logger
+	now     func() time.Time
+	archive string // RouteViews archive root; "" is the real one
+}
 
 type opts struct {
 	mode            string
+	job             bool
 	from, to, upTo  time.Time
 	root, peersPath string
 	windowDays      int
+	maxSpan         time.Duration
 	source          string
 	pipe            ingest.PipelineConfig
 }
 
-func parse(args []string) (opts, error) {
-	var o opts
+func parse(args []string, job bool) (opts, error) {
+	o := opts{job: job}
 	if len(args) == 0 {
 		return o, errors.New(usage)
 	}
 	o.mode = args[0]
+	if job && o.mode != "incremental" {
+		return o, fmt.Errorf("RR_JOB=1 runs only incremental, not %q", o.mode)
+	}
+	peersDefault, sourceDefault, spanDefault := "data/peers.json", "dir", time.Duration(0)
+	if job {
+		peersDefault, sourceDefault, spanDefault = jobPeers, "http", jobMaxSpan
+	}
 	fs := flag.NewFlagSet("ingest "+o.mode, flag.ContinueOnError)
 	fs.StringVar(&o.root, "root", "data/raw", "raw data root")
-	fs.StringVar(&o.peersPath, "peers", "data/peers.json", "peers JSON file")
+	fs.StringVar(&o.peersPath, "peers", peersDefault, "peers JSON file")
 	fs.IntVar(&o.windowDays, "window-days", 28, "retention window in days")
-	fs.StringVar(&o.source, "source", "dir", "input: dir (files under -root) or http (stream the RouteViews archive)")
+	fs.DurationVar(&o.maxSpan, "max-span", spanDefault, "incremental: advance the window at most this far per run (0: no bound)")
+	fs.StringVar(&o.source, "source", sourceDefault, "input: dir (files under -root) or http (stream the RouteViews archive)")
 	fs.IntVar(&o.pipe.Downloaders, "downloaders", ingest.DefaultDownloaders, "files opened (downloaded) at once")
 	fs.IntVar(&o.pipe.Decoders, "decoders", 0, "files decoded at once (0: GOMAXPROCS)")
 	times := map[string]*time.Time{}
@@ -78,7 +116,7 @@ func parse(args []string) (opts, error) {
 	}
 	raw := map[string]*string{}
 	for name := range times {
-		raw[name] = fs.String(name, "", "RFC 3339 time (required)")
+		raw[name] = fs.String(name, "", "RFC 3339 time (required; in job mode -upto defaults to the newest complete file)")
 	}
 	if err := fs.Parse(args[1:]); err != nil {
 		return o, err
@@ -87,11 +125,20 @@ func parse(args []string) (opts, error) {
 		return o, fmt.Errorf("unexpected arguments %v; %s", fs.Args(), usage)
 	}
 	for name, dst := range times {
+		if job && *raw[name] == "" {
+			continue // found from the archive listing
+		}
 		t, err := time.Parse(time.RFC3339, *raw[name])
 		if err != nil {
 			return o, fmt.Errorf("-%s: %w", name, err)
 		}
 		*dst = t.UTC()
+	}
+	if o.maxSpan < 0 {
+		return o, fmt.Errorf("-max-span %v", o.maxSpan)
+	}
+	if job && o.source != "http" {
+		return o, fmt.Errorf("RR_JOB=1 streams the archive: -source %q", o.source)
 	}
 	if o.mode == "full" && !o.from.Before(o.to) {
 		return o, fmt.Errorf("empty window: -from %s, -to %s", o.from.Format(time.RFC3339), o.to.Format(time.RFC3339))
@@ -105,12 +152,13 @@ func parse(args []string) (opts, error) {
 	return o, nil
 }
 
-func run(ctx context.Context, args []string, getenv func(string) string, stdout io.Writer, log *slog.Logger) error {
-	o, err := parse(args)
+func run(ctx context.Context, args []string, sy sys) error {
+	log := sy.log
+	o, err := parse(args, sy.getenv("RR_JOB") == "1")
 	if err != nil {
 		return err
 	}
-	cfg, err := config.Load(getenv)
+	cfg, err := config.Load(sy.getenv)
 	if err != nil {
 		return err
 	}
@@ -126,30 +174,46 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdout 
 
 	icfg := ingest.Config{
 		Env: cfg.Prefix, Collector: cfg.Collector, Peers: peers, WindowDays: o.windowDays,
-		CodeVersion: codeVersion(log), Log: log, Pipeline: o.pipe,
+		CodeVersion: codeVersion(log), Log: log, Pipeline: o.pipe, MaxSpan: o.maxSpan,
 	}
 	var src ingest.Source = ingest.DirSource{Root: o.root, Collector: cfg.Collector}
 	if o.source == "http" {
-		src = &ingest.HTTPSource{Collector: cfg.Collector, Log: log}
+		hs := &ingest.HTTPSource{Collector: cfg.Collector, Base: sy.archive, Log: log}
+		src = hs
+		if o.mode == "incremental" && o.upTo.IsZero() {
+			if o.upTo, err = hs.Latest(ctx, sy.now(), ingest.DefaultUpdateEvery); err != nil {
+				return err
+			}
+		}
 	}
-	log.Info("ingest", "mode", o.mode, "source", o.source, "env", cfg.Prefix, "store", cfg.Store, "peers", len(peers), "window_days", o.windowDays)
+	log.Info("ingest", "mode", o.mode, "job", o.job, "source", o.source, "env", cfg.Prefix, "store", cfg.Store,
+		"peers", len(peers), "window_days", o.windowDays, "upto", o.upTo, "max_span", o.maxSpan.String(),
+		"decoders", o.pipe.Decoders)
 	var res ingest.Result
 	if o.mode == "full" {
 		res, err = ingest.Full(ctx, icfg, src, st, o.from, o.to)
 	} else {
 		res, err = ingest.Incremental(ctx, icfg, src, st, o.upTo)
 	}
-	if err != nil {
+	switch {
+	case errors.Is(err, ingest.ErrUpToDate):
+		// A retried or duplicate trigger whose work is already published.
+		log.Info("nothing new, exiting cleanly", "gen", res.Gen, "err", err)
+		return nil
+	case err != nil:
 		return err
-	}
-	if res.LostRace {
+	case res.LostRace:
 		log.Info("lost manifest race, exiting cleanly", "gen", res.Gen)
+	default:
+		log.Info("published", "gen", res.Gen, "up_to", res.UpTo, "files", res.Files,
+			"changes_indexed", res.ChangesIndexed, "bytes_written", res.BytesWritten,
+			"duration_s", res.Duration.Seconds(), "deleted", len(res.Deleted))
 	}
 	b, err := json.MarshalIndent(res, "", "  ")
 	if err != nil {
 		return fmt.Errorf("ingest: %w", err)
 	}
-	_, err = fmt.Fprintf(stdout, "%s\n", b)
+	_, err = fmt.Fprintf(sy.stdout, "%s\n", b)
 	return err
 }
 

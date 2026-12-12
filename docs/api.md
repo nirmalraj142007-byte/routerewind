@@ -75,9 +75,10 @@ curl -s -H 'Content-Type: application/json' "$BASE/v1/enrich" \
 | Idempotent | yes |
 | Limit | capacity |
 
-`freshness_lag_s` is now minus `window_end`. `updates_processed` is `null`
-while the server loads a bare segment (`RR_SEGMENT`): only the manifest records
-it.
+`freshness_lag_s` is now minus `window_end`. `updates_processed` comes from
+the manifest that named the generation. `swapping` is true exactly while the
+manifest poller loads a newer generation; `degraded` is true after a newer
+generation failed its checks and the previous one kept serving.
 
 ```bash
 curl -s "$BASE/v1/meta"
@@ -169,7 +170,10 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -d '{"confirm":"F7"}' "$BASE/a
 
 ### POST /admin/swap
 
-Forces an immediate manifest poll and swap.
+Forces an immediate manifest poll and waits for it: if the manifest names a
+newer generation, it is loaded, checked (CRC, `Validate`) and swapped in before
+the answer. 409 while a poll is already running; 500 if the newer generation
+failed its checks (the previous one keeps serving, `degraded: true`).
 
 | | |
 | --- | --- |
@@ -179,7 +183,8 @@ Forces an immediate manifest poll and swap.
 | Errors | 401; 404; 409 `swap_running`; 500 `swap_failed`; 503 `no_poller` |
 | Idempotent | yes (nothing to do if current) |
 
-The server has no poller yet, so it answers 503 `no_poller`.
+The server always runs the poller (every `RR_POLL_INTERVAL`, default 5 min), so
+503 `no_poller` is only seen from a handler built without one (tests).
 
 ```bash
 curl -s -X POST -H "Authorization: Bearer $TOKEN" "$BASE/admin/swap"

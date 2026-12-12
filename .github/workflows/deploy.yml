@@ -63,7 +63,9 @@ jobs:
           docker build --platform linux/amd64 -t "$IMAGE" .
           docker push "$IMAGE"
 
-      - name: Deploy to Cloud Run
+      # scripts/deploy.sh deploys service rewind (/server) and job rr-ingest
+      # (/ingest) from the one image.
+      - name: Deploy service and ingest job to Cloud Run
         id: deploy
         env:
           PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}

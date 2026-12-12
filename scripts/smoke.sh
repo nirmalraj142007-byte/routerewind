@@ -46,6 +46,19 @@ if [[ "$ready_code" != "200" ]]; then
 fi
 echo "PASS: /readyz -> 200"
 
+# The served window moves with every generation: a SMOKE_T outside it (the CI
+# variable predates the prod window) is replaced by the window's midpoint.
+meta="$(curl -fsS "${url}/v1/meta")"
+win_start="$(jq -r '.window_start' <<<"$meta")"
+win_end="$(jq -r '.window_end' <<<"$meta")"
+to_epoch() { date -u -d "$1" +%s; }
+if [[ "$(to_epoch "$smoke_t")" -lt "$(to_epoch "$win_start")" || "$(to_epoch "$smoke_t")" -ge "$(to_epoch "$win_end")" ]]; then
+  mid=$(( ($(to_epoch "$win_start") + $(to_epoch "$win_end")) / 2 ))
+  echo "NOTE: SMOKE_T=${smoke_t} is outside the served window [${win_start}, ${win_end}); using its midpoint"
+  smoke_t="$(date -u -d "@${mid}" +%Y-%m-%dT%H:%M:%SZ)"
+fi
+echo "PASS: /v1/meta -> generation $(jq -r '.generation' <<<"$meta"), window [${win_start}, ${win_end})"
+
 lookup_resp="$(curl -fsS "${url}/v1/lookup?ip=8.8.8.8&t=${smoke_t}")"
 if ! jq -e '.prefix != null and (.prefix | type == "string") and (.prefix | length > 0)' <<<"$lookup_resp" >/dev/null; then
   echo "FAIL: /v1/lookup did not return a prefix: $lookup_resp" >&2

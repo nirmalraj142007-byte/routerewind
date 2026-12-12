@@ -4,17 +4,14 @@ package serve
 
 import (
 	"context"
-	"errors"
 	"sync/atomic"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/index"
 )
 
-// ErrSwapRunning is returned (wrapped) by a Swapper that is already swapping.
-var ErrSwapRunning = errors.New("serve: a swap is already running")
-
 // Swapper forces an immediate poll for a newer generation and swaps to it. It
-// does nothing if the current one is the newest.
+// does nothing if the current one is the newest. One that is already swapping
+// returns ErrBusy. Poller is the Swapper of the server.
 type Swapper interface {
 	Swap(ctx context.Context) error
 }

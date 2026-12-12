@@ -133,3 +133,50 @@ func TestHTTPSource(t *testing.T) {
 		t.Fatalf("batches %+v", got)
 	}
 }
+
+// TestHTTPSourceLatest: the newest listed update file complete by now, from
+// now's month or, early in a month, the month before.
+func TestHTTPSourceLatest(t *testing.T) {
+	pages := map[string]string{
+		"/bgpdata/2026.12/UPDATES/": `<a href="?C=N;O=D">Name</a><a href="/bgpdata/2026.12/">Parent</a>` +
+			`<a href="updates.20261212.0915.bz2">x</a><a href="updates.20261212.0930.bz2">x</a>` +
+			`<a href="updates.20261212.0945.bz2">x</a>`,
+		"/bgpdata/2026.11/UPDATES/": `<a href="updates.20261130.2345.bz2">x</a>`,
+	}
+	var mu sync.Mutex
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		page, ok := pages[r.URL.Path]
+		mu.Unlock()
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		_, _ = io.WriteString(w, page)
+	}))
+	defer srv.Close()
+	s := &HTTPSource{Collector: fetch.DefaultCollector, Base: srv.URL}
+	at := func(v string) time.Time {
+		tm, err := time.Parse(time.RFC3339, v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return tm
+	}
+	for now, want := range map[string]string{
+		"2026-12-12T10:05:00Z": "2026-12-12T10:00:00Z", // 09:45 is complete
+		"2026-12-12T09:59:59Z": "2026-12-12T09:45:00Z", // 09:45 is still being written
+		"2026-12-01T00:20:00Z": "2026-12-01T00:00:00Z", // none complete in December: November's
+	} {
+		got, err := s.Latest(t.Context(), at(now), DefaultUpdateEvery)
+		if err != nil || !got.Equal(at(want)) {
+			t.Errorf("Latest at %s = %v, %v; want %s", now, got, err, want)
+		}
+	}
+	mu.Lock()
+	pages["/bgpdata/2026.11/UPDATES/"] = ""
+	mu.Unlock()
+	if _, err := s.Latest(t.Context(), at("2026-12-01T00:20:00Z"), DefaultUpdateEvery); err == nil {
+		t.Error("Latest with nothing listed: no error")
+	}
+}

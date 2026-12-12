@@ -37,27 +37,43 @@ else
 fi
 
 # 2. No running Cloud Run job executions.
-running_execs="$(gcloud run jobs executions list --project="$PROJECT_ID" --region="$REGION" \
-  --filter='status.completionTime=null' --format='value(metadata.name)')"
+# (A gcloud --filter on completionTime=null fails once executions exist.)
+running_execs="$(gcloud run jobs executions list --project="$PROJECT_ID" --region="$REGION" --format=json |
+  jq -r '.[] | select(.status.completionTime == null) | .metadata.name')"
 if [[ -z "$running_execs" ]]; then
   pass "no running Cloud Run job executions"
 else
   fail "running Cloud Run job executions found: $running_execs"
 fi
 
-# 3. Cloud Scheduler jobs state.
+# 3. Cloud Scheduler: rr-ingest-6h exists in the expected state (ENABLED from
+# Phase 15 on; EXPECT_SCHEDULER=PAUSED after scripts/killswitch.sh), and no
+# other Scheduler job exists.
+expect_sched="${EXPECT_SCHEDULER:-ENABLED}"
 scheduler_json="$(gcloud scheduler jobs list --project="$PROJECT_ID" --location="$REGION" --format=json)"
-scheduler_count="$(jq 'length' <<<"$scheduler_json")"
-if [[ "$scheduler_count" -eq 0 ]]; then
-  pass "scheduler jobs: none"
+sched_state="$(jq -r '[.[] | select(.name | endswith("/rr-ingest-6h")) | .state][0] // "MISSING"' <<<"$scheduler_json")"
+sched_sched="$(jq -r '[.[] | select(.name | endswith("/rr-ingest-6h")) | "\(.schedule) \(.timeZone)"][0] // ""' <<<"$scheduler_json")"
+others="$(jq -r '[.[] | select(.name | endswith("/rr-ingest-6h") | not) | .name | split("/")[-1]] | join(", ")' <<<"$scheduler_json")"
+if [[ "$sched_state" == "$expect_sched" && "$sched_sched" == "0 */6 * * * UTC" ]]; then
+  pass "scheduler rr-ingest-6h=${sched_state} (expected ${expect_sched}), '${sched_sched}'"
 else
-  bad_sched="$(jq -r '.[] | select(.state != "PAUSED" and .state != "ENABLED") | "\(.name):\(.state)"' <<<"$scheduler_json")"
-  sched_summary="$(jq -r '[.[] | "\(.name | split("/")[-1])=\(.state)"] | join(", ")' <<<"$scheduler_json")"
-  if [[ -z "$bad_sched" ]]; then
-    pass "scheduler jobs (${sched_summary})"
+  fail "scheduler rr-ingest-6h=${sched_state} '${sched_sched}' (expected ${expect_sched}, '0 */6 * * * UTC')"
+fi
+if [[ -n "$others" ]]; then
+  fail "unexpected scheduler jobs: ${others}"
+fi
+
+# 3b. The ingest job keeps its caps: 1 task, 1 retry, 30 min, 2 vCPU, 2 GiB.
+if job_json="$(gcloud run jobs describe rr-ingest --project="$PROJECT_ID" --region="$REGION" --format=json 2>/dev/null)"; then
+  caps="$(jq -r '.spec.template.spec as $e | .spec.template.spec.template.spec as $t |
+    "tasks=\($e.taskCount // 1) retries=\($t.maxRetries) timeout=\($t.timeoutSeconds) cpu=\($t.containers[0].resources.limits.cpu) memory=\($t.containers[0].resources.limits.memory)"' <<<"$job_json")"
+  if [[ "$caps" == "tasks=1 retries=1 timeout=1800 cpu=2 memory=2Gi" ]]; then
+    pass "job rr-ingest ${caps}"
   else
-    fail "scheduler jobs in unexpected state: ${bad_sched}"
+    fail "job rr-ingest ${caps} (expected tasks=1 retries=1 timeout=1800 cpu=2 memory=2Gi)"
   fi
+else
+  fail "job rr-ingest not found"
 fi
 
 # 4. No Compute Engine instances.

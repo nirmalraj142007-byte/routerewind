@@ -1,6 +1,7 @@
 .git
 .env*
 data/
+!data/peers.json
 web/node_modules/
 web/dist/
 !web/dist/.gitkeep

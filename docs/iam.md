@@ -8,7 +8,7 @@ Each runtime component and automation workflow uses a dedicated service account 
 
 - **`rr-server`**: Needs `roles/storage.objectViewer` on the bucket to stream immutable segment objects at startup and during polls, and `roles/secretmanager.secretAccessor` on `rr-admin-token` to mount the admin Bearer token into Cloud Run without storing it in code or repo config.
 - **`rr-ingest`**: Needs `roles/storage.objectUser` on the bucket so the ingest job can upload new segments/state, perform compare-and-swap updates on `manifest.json`, and delete generations older than `N-2`.
-- **`rr-scheduler`**: Currently holds no roles; `roles/run.invoker` scoped solely to the `rr-ingest` Cloud Run job will be bound when that job is created in Phase 15.
+- **`rr-scheduler`**: Holds only `roles/run.invoker` on the `rr-ingest` Cloud Run job (bound by `scripts/scheduler.sh`), so Cloud Scheduler job `rr-ingest-6h` can call the Cloud Run Admin API's `jobs.run` with an OAuth token of this account; it can run no other job or service.
 - **`rr-k6-load`**: Needs `roles/storage.objectCreator` conditioned on `resource.name.startsWith("projects/_/buckets/<BUCKET>/objects/results/")` so the load-test job can write k6 summaries only under `results/` without reading or overwriting serving segments or manifests.
 - **`rr-ci-cd`**: Needs project-level `roles/run.developer` and `roles/artifactregistry.writer` plus `roles/iam.serviceAccountUser` on `rr-server`, `rr-ingest`, and `rr-k6-load` (and `roles/iam.workloadIdentityUser` from the GitHub OIDC `principalSet`) so GitHub Actions can push images and deploy revisions/jobs without broad project editor/owner privileges.
 

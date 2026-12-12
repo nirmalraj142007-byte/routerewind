@@ -66,8 +66,9 @@ if [[ "$undo" -eq 0 ]]; then
   done < <(jq -r '.[] | select(.state == "ENABLED") | .name | split("/")[-1]' <<<"$scheduler_jobs")
 
   # 4. Cancel running executions of every Cloud Run job in the region.
-  running_execs="$(gcloud run jobs executions list --project="$PROJECT_ID" --region="$REGION" \
-    --filter='status.completionTime=null' --format='value(metadata.name)')"
+  # (A gcloud --filter on completionTime=null fails once executions exist.)
+  running_execs="$(gcloud run jobs executions list --project="$PROJECT_ID" --region="$REGION" --format=json |
+    jq -r '.[] | select(.status.completionTime == null) | .metadata.name')"
   while IFS= read -r exec_name; do
     [[ -z "$exec_name" ]] && continue
     gcloud run jobs executions cancel "$exec_name" --project="$PROJECT_ID" --region="$REGION" --quiet

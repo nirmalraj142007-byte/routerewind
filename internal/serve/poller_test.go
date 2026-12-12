@@ -1,0 +1,546 @@
+package serve_test
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"slices"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"testing/fstest"
+	"testing/synctest"
+	"time"
+
+	"github.com/nirmalraj142007-byte/routerewind/internal/api"
+	"github.com/nirmalraj142007-byte/routerewind/internal/config"
+	"github.com/nirmalraj142007-byte/routerewind/internal/index"
+	"github.com/nirmalraj142007-byte/routerewind/internal/index/indextest"
+	"github.com/nirmalraj142007-byte/routerewind/internal/manifest"
+	"github.com/nirmalraj142007-byte/routerewind/internal/oracle"
+	"github.com/nirmalraj142007-byte/routerewind/internal/querygen"
+	"github.com/nirmalraj142007-byte/routerewind/internal/segment"
+	"github.com/nirmalraj142007-byte/routerewind/internal/serve"
+	"github.com/nirmalraj142007-byte/routerewind/internal/store"
+)
+
+const env = "test"
+
+// gen is one prebuilt generation's index and its oracle: the real fixture
+// (internal/mrt/testdata) built over [base, end).
+type gen struct {
+	ix      *index.Index
+	sets    [][]uint32
+	qs      []oracle.Query
+	answers []oracle.Answer
+}
+
+const fixtureBase = indextest.FixtureUpdatesAt - 60
+
+// buildGens builds the fixture twice, with windows ending a minute and two
+// minutes after the updates, so that the two generations answer the same
+// queries differently (Until is the window's end for an open interval).
+func buildGens(t *testing.T) (a, b gen) {
+	t.Helper()
+	changes, sets := indextest.Fixture(t, fixtureBase)
+	qs, err := querygen.Differential(1, fixtureBase, indextest.FixtureUpdatesAt+60, changes, 2_000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	indextest.MixFixtureQueries(qs, fixtureBase)
+	mk := func(end int64) gen {
+		ix, err := index.Build(fixtureBase, end, changes, sets, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		answers, err := oracle.LookupBatch(context.Background(), oracle.FromChanges(end, changes), qs, 4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return gen{ix: ix, sets: sets, qs: qs, answers: answers}
+	}
+	return mk(indextest.FixtureUpdatesAt + 60), mk(indextest.FixtureUpdatesAt + 120)
+}
+
+func same(r index.Result, a oracle.Answer, sets [][]uint32) bool {
+	return r.Found == a.Found && r.Prefix == a.Prefix && r.Since == a.Since && r.Until == a.End &&
+		r.PeersSeen == a.PeersSeen && slices.Equal(r.Origins, sets[a.Set])
+}
+
+// mismatches counts the queries ix answers differently from g's oracle.
+func (g gen) mismatches(t *testing.T, ix *index.Index) int {
+	t.Helper()
+	n := 0
+	for i, q := range g.qs {
+		r, err := ix.Lookup(q.IP, q.T)
+		if err != nil || !same(r, g.answers[i], g.sets) {
+			n++
+		}
+	}
+	return n
+}
+
+// segmentBytes is g's index written as generation n.
+func segmentBytes(t testing.TB, ix *index.Index, n uint64) []byte {
+	t.Helper()
+	var buf bytes.Buffer
+	if _, _, err := segment.Write(&buf, ix, segment.Meta{Gen: n}); err != nil {
+		t.Fatal(err)
+	}
+	return buf.Bytes()
+}
+
+// publish stores b as generation n's segment and commits the manifest naming
+// it, as the ingest job does.
+func publish(t testing.TB, st store.Store, n uint64, b []byte) {
+	t.Helper()
+	ctx := context.Background()
+	seg := manifest.SegmentName(env, n, [32]byte{byte(n), byte(n >> 8)}) //nolint:gosec // truncation intended: a name tag
+	if _, err := st.Create(ctx, seg, bytes.NewReader(b)); err != nil {
+		t.Fatal(err)
+	}
+	prev, objGen, err := manifest.Read(ctx, st, manifest.Name(env))
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := manifest.Manifest{Schema: manifest.Schema, WindowDays: 28,
+		Current: manifest.GenRef{Gen: n, Segment: seg, State: "state/test/unused.bin", ChangesIndexed: 7, UpdatesProcessed: int64(n)}} //nolint:gosec // n is small
+	if prev.Current.Gen != 0 && prev.Current.Gen == n-1 {
+		m.Previous = append([]manifest.GenRef{prev.Current}, prev.Previous...)
+		m.Previous = m.Previous[:min(len(m.Previous), manifest.MaxPrevious)]
+	}
+	if err := manifest.Commit(ctx, st, manifest.Name(env), m, objGen); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// gatedStore is a real Dir store whose ReaderAt waits while a gate is set,
+// so a test can hold the poller in the middle of a load.
+type gatedStore struct {
+	store.Store
+	mu   sync.Mutex
+	gate chan struct{}
+}
+
+func (g *gatedStore) setGate(c chan struct{}) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.gate = c
+}
+
+func (g *gatedStore) ReaderAt(ctx context.Context, name string) (store.ReaderAtCloser, store.Attrs, error) {
+	g.mu.Lock()
+	gate := g.gate
+	g.mu.Unlock()
+	if gate != nil {
+		select {
+		case <-gate:
+		case <-ctx.Done():
+			return nil, store.Attrs{}, ctx.Err()
+		}
+	}
+	return g.Store.ReaderAt(ctx, name)
+}
+
+func newDir(t *testing.T) *store.Dir {
+	t.Helper()
+	d, err := store.NewDir(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return d
+}
+
+// logLines decodes the JSON log lines that carry an event attribute.
+func logLines(t *testing.T, buf *syncBuffer) []map[string]any {
+	t.Helper()
+	var out []map[string]any
+	sc := bufio.NewScanner(strings.NewReader(buf.String()))
+	for sc.Scan() {
+		var m map[string]any
+		if err := json.Unmarshal(sc.Bytes(), &m); err != nil {
+			t.Fatalf("log line %q: %v", sc.Text(), err)
+		}
+		if _, ok := m["event"]; ok {
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
+type syncBuffer struct {
+	mu sync.Mutex
+	b  bytes.Buffer
+}
+
+func (s *syncBuffer) Write(p []byte) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.b.Write(p)
+}
+
+func (s *syncBuffer) String() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.b.String()
+}
+
+// metaSwapping is what GET /v1/meta says of swapping.
+func metaSwapping(t *testing.T, h http.Handler) bool {
+	t.Helper()
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v1/meta", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("/v1/meta: %d %s", rec.Code, rec.Body.String())
+	}
+	var body struct {
+		Generation uint64 `json:"generation"`
+		Swapping   *bool  `json:"swapping"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || body.Swapping == nil {
+		t.Fatalf("/v1/meta body %s: %v", rec.Body.String(), err)
+	}
+	return *body.Swapping
+}
+
+// The poller on a fake clock (synctest bubble), Interval 5 min: gen 1 is
+// cold-loaded at once; gen 2, published later, is served after the next tick
+// and not before; a reader that took gen 1 keeps answering from gen 1; while
+// a swap runs, Trigger and Swap say ErrBusy and /v1/meta says swapping, and
+// only then.
+func TestPoller_SwapOnTick(t *testing.T) {
+	a, b := buildGens(t)
+	synctest.Test(t, func(t *testing.T) {
+		st := &gatedStore{Store: newDir(t)}
+		publish(t, st, 1, segmentBytes(t, a.ix, 1))
+
+		var logs syncBuffer
+		h := &serve.Holder{}
+		p := &serve.Poller{St: st, Manifest: manifest.Name(env), Holder: h, Interval: 5 * time.Minute,
+			Log: slog.New(slog.NewJSONHandler(&logs, nil)), Started: time.Now()}
+		cfg, err := config.Load(func(string) string { return "" })
+		if err != nil {
+			t.Fatal(err)
+		}
+		handler := api.NewHandler(cfg, slog.New(slog.DiscardHandler), h, fstest.MapFS{}, api.WithSwapper(p))
+
+		ctx, cancel := context.WithCancel(context.Background())
+		done := make(chan error, 1)
+		go func() { done <- p.Run(ctx) }()
+		synctest.Wait()
+
+		reader := h.Snapshot() // a request that started on gen 1
+		if reader == nil || reader.Index.Gen != 1 || h.Swaps() != 0 {
+			t.Fatalf("after the cold load: %+v, swaps %d", reader, h.Swaps())
+		}
+		if metaSwapping(t, handler) {
+			t.Error("/v1/meta swapping before any swap")
+		}
+
+		publish(t, st, 2, segmentBytes(t, b.ix, 2))
+		time.Sleep(5*time.Minute - time.Second)
+		synctest.Wait()
+		if g := h.Load().Gen; g != 1 {
+			t.Fatalf("gen %d served before the tick", g)
+		}
+		time.Sleep(time.Second)
+		synctest.Wait()
+		now := h.Snapshot()
+		if now.Index.Gen != 2 || h.Swaps() != 1 {
+			t.Fatalf("after the tick: gen %d, swaps %d", now.Index.Gen, h.Swaps())
+		}
+		if now.Meta.UpdatesProcessed == nil || *now.Meta.UpdatesProcessed != 2 || now.Meta.ChangesIndexed != 7 {
+			t.Errorf("meta of gen 2 = %+v, want the manifest's", now.Meta)
+		}
+		// The reader still holds gen 1, intact, and answers as gen 1's oracle.
+		if reader.Index.Gen != 1 || reader == now {
+			t.Fatalf("held snapshot changed: gen %d", reader.Index.Gen)
+		}
+		if n := a.mismatches(t, reader.Index); n != 0 {
+			t.Errorf("held gen 1: %d oracle mismatches", n)
+		}
+		if n := b.mismatches(t, now.Index); n != 0 {
+			t.Errorf("gen 2: %d oracle mismatches", n)
+		}
+		if a.mismatches(t, now.Index) == 0 {
+			t.Fatal("the two generations answer alike; the test proves nothing")
+		}
+
+		// A swap in progress, held inside the segment read.
+		gate := make(chan struct{})
+		st.setGate(gate)
+		publish(t, st, 3, segmentBytes(t, a.ix, 3))
+		if err := p.Trigger(); err != nil {
+			t.Fatalf("Trigger: %v", err)
+		}
+		synctest.Wait()
+		if !p.Busy() || !h.Swapping() || !metaSwapping(t, handler) {
+			t.Fatalf("mid-swap: busy %v, swapping %v", p.Busy(), h.Swapping())
+		}
+		if err := p.Trigger(); !errors.Is(err, serve.ErrBusy) {
+			t.Errorf("Trigger while busy: %v, want ErrBusy", err)
+		}
+		if err := p.Swap(ctx); !errors.Is(err, serve.ErrBusy) {
+			t.Errorf("Swap while busy: %v, want ErrBusy", err)
+		}
+		if g := h.Load().Gen; g != 2 {
+			t.Fatalf("mid-swap serves gen %d, want 2", g)
+		}
+		close(gate)
+		st.setGate(nil)
+		synctest.Wait()
+		if g := h.Load().Gen; g != 3 || h.Swapping() || p.Busy() || metaSwapping(t, handler) {
+			t.Fatalf("after the swap: gen %d, swapping %v, busy %v", g, h.Swapping(), p.Busy())
+		}
+
+		// Swap waits for its poll: nothing newer, so nil at once.
+		if err := p.Swap(ctx); err != nil {
+			t.Errorf("Swap with nothing new: %v", err)
+		}
+
+		cancel()
+		if err := <-done; err != nil {
+			t.Fatalf("Run: %v", err)
+		}
+
+		var events []string
+		for _, l := range logLines(t, &logs) {
+			events = append(events, l["event"].(string))
+			for _, k := range []string{"gen", "read_ms", "crc_ms", "lpm_ms", "validate_ms", "bytes"} {
+				if _, ok := l[k]; !ok {
+					t.Errorf("%s log lacks %s: %v", l["event"], k, l)
+				}
+			}
+			if _, ok := l["since_start_ms"]; ok != (l["event"] == "coldload") {
+				t.Errorf("since_start_ms on %s: %v", l["event"], ok)
+			}
+		}
+		if want := []string{"coldload", "swap", "swap"}; !slices.Equal(events, want) {
+			t.Errorf("events %v, want %v", events, want)
+		}
+	})
+}
+
+// corrupt flips one byte in the ev section of a segment.
+func corrupt(t *testing.T, b []byte) []byte {
+	t.Helper()
+	secs, err := segment.Sections(bytes.NewReader(b), int64(len(b)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := slices.Clone(b)
+	for _, s := range secs {
+		if s.Kind == segment.KindEv {
+			if s.Length == 0 {
+				t.Fatal("empty ev section")
+			}
+			out[s.Offset+s.Length/2] ^= 0x40
+			return out
+		}
+	}
+	t.Fatal("no ev section")
+	return nil
+}
+
+// A corrupt generation is never served: the poller keeps gen 2, reports
+// degraded, does not count a swap, and tries again at every tick; the next
+// good generation clears degraded.
+func TestPoller_CorruptGenerationKeepsOld(t *testing.T) {
+	a, b := buildGens(t)
+	synctest.Test(t, func(t *testing.T) {
+		st := newDir(t)
+		publish(t, st, 1, segmentBytes(t, a.ix, 1))
+		publish(t, st, 2, segmentBytes(t, b.ix, 2))
+		var logs syncBuffer
+		h := &serve.Holder{}
+		p := &serve.Poller{St: st, Manifest: manifest.Name(env), Holder: h, Interval: 5 * time.Minute,
+			Log: slog.New(slog.NewJSONHandler(&logs, nil))}
+		ctx, cancel := context.WithCancel(context.Background())
+		done := make(chan error, 1)
+		go func() { done <- p.Run(ctx) }()
+		synctest.Wait()
+		held := h.Snapshot()
+		if held.Index.Gen != 2 {
+			t.Fatalf("cold load: gen %d", held.Index.Gen)
+		}
+		swaps := h.Swaps()
+
+		publish(t, st, 3, corrupt(t, segmentBytes(t, a.ix, 3)))
+		for tick := range 2 {
+			time.Sleep(5 * time.Minute)
+			synctest.Wait()
+			ready, degraded, g := h.Ready()
+			if !ready || !degraded || g != 2 || h.Snapshot() != held || h.Swaps() != swaps || h.Swapping() {
+				t.Fatalf("tick %d: ready %v degraded %v gen %d swaps %d", tick, ready, degraded, g, h.Swaps())
+			}
+		}
+		if err := p.Swap(ctx); err == nil || !errors.Is(err, segment.ErrChecksum) {
+			t.Errorf("Swap to the corrupt gen: %v, want a checksum error", err)
+		}
+		if n := b.mismatches(t, h.Load()); n != 0 {
+			t.Errorf("kept gen 2: %d oracle mismatches", n)
+		}
+
+		publish(t, st, 4, segmentBytes(t, a.ix, 4))
+		if err := p.Swap(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if ready, degraded, g := h.Ready(); !ready || degraded || g != 4 || h.Swaps() != swaps+1 {
+			t.Fatalf("after gen 4: ready %v degraded %v gen %d swaps %d", ready, degraded, g, h.Swaps())
+		}
+		cancel()
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
+		failed := 0
+		for _, l := range logLines(t, &logs) {
+			if l["event"] == "swap_failed" {
+				failed++
+				if l["gen"] != float64(3) || l["serving_gen"] != float64(2) {
+					t.Errorf("swap_failed log %v", l)
+				}
+			}
+		}
+		if failed != 3 {
+			t.Errorf("%d swap_failed logs, want 3 (two ticks, one Swap)", failed)
+		}
+	})
+}
+
+// Run stops when its context is cancelled in the middle of a load, and the
+// held generation stays; nothing is left running (synctest fails a test that
+// leaves a goroutine of its bubble blocked).
+func TestPoller_CancelMidLoad(t *testing.T) {
+	a, _ := buildGens(t)
+	synctest.Test(t, func(t *testing.T) {
+		st := &gatedStore{Store: newDir(t)}
+		publish(t, st, 1, segmentBytes(t, a.ix, 1))
+		h := &serve.Holder{}
+		p := &serve.Poller{St: st, Manifest: manifest.Name(env), Holder: h, Interval: 5 * time.Minute,
+			Log: slog.New(slog.DiscardHandler)}
+		ctx, cancel := context.WithCancel(context.Background())
+		done := make(chan error, 1)
+		go func() { done <- p.Run(ctx) }()
+		synctest.Wait()
+
+		st.setGate(make(chan struct{})) // never opened
+		publish(t, st, 2, segmentBytes(t, a.ix, 2))
+		time.Sleep(5 * time.Minute)
+		synctest.Wait()
+		if !h.Swapping() {
+			t.Fatal("not swapping")
+		}
+		cancel()
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
+		if ready, degraded, g := h.Ready(); !ready || degraded || g != 1 || h.Swapping() {
+			t.Fatalf("after cancel: ready %v degraded %v gen %d swapping %v", ready, degraded, g, h.Swapping())
+		}
+	})
+}
+
+// R26: 64 readers look up against the oracle while the poller swaps between
+// two prebuilt generations every 10 ms, for 2 s of real time (-race in CI).
+// Each reader loads the snapshot once per "request" and answers every query
+// of it from that snapshot: zero mismatches means no reader ever saw a mix of
+// two generations or a half-loaded one.
+func TestPoller_SwapStress(t *testing.T) {
+	if testing.Short() {
+		t.Skip("2 s stress")
+	}
+	a, b := buildGens(t)
+	byEnd := map[int64]gen{a.ix.End: a, b.ix.End: b}
+	// Segments for every generation the loop can publish, built beforehand
+	// (the header carries the generation, so each is written for its own).
+	segs := make(map[uint64][]byte)
+	for n := uint64(1); n <= 400; n++ {
+		ix := a.ix
+		if n%2 == 0 {
+			ix = b.ix
+		}
+		segs[n] = segmentBytes(t, ix, n)
+	}
+	st := newDir(t)
+	publish(t, st, 1, segs[1])
+	h := &serve.Holder{}
+	p := &serve.Poller{St: st, Manifest: manifest.Name(env), Holder: h, Interval: time.Hour,
+		Log: slog.New(slog.DiscardHandler)}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- p.Run(ctx) }()
+	for h.Snapshot() == nil {
+		time.Sleep(time.Millisecond)
+	}
+
+	var lookups, mismatches atomic.Int64
+	stop := make(chan struct{})
+	var wg sync.WaitGroup
+	for r := range 64 {
+		wg.Go(func() {
+			for i := r; ; i++ {
+				select {
+				case <-stop:
+					return
+				default:
+				}
+				snap := h.Snapshot() // one Load per request
+				g := byEnd[snap.Index.End]
+				// A request of 16 queries, all answered from snap.
+				for k := range 16 {
+					j := (i*16 + k) % len(g.qs)
+					q := g.qs[j]
+					res, err := snap.Index.Lookup(q.IP, q.T)
+					lookups.Add(1)
+					if err != nil || !same(res, g.answers[j], g.sets) {
+						if mismatches.Add(1) <= 5 {
+							t.Errorf("gen %d: %v: %+v, oracle %+v (%v)", snap.Index.Gen, q, res, g.answers[j], err)
+						}
+					}
+				}
+			}
+		})
+	}
+
+	tick := time.NewTicker(10 * time.Millisecond)
+	defer tick.Stop()
+	deadline := time.Now().Add(2 * time.Second)
+	for n := uint64(2); n <= 400 && time.Now().Before(deadline); n++ {
+		<-tick.C
+		publish(t, st, n, segs[n])
+		for {
+			err := p.Swap(ctx)
+			if err == nil {
+				break
+			}
+			if !errors.Is(err, serve.ErrBusy) {
+				t.Fatal(err)
+			}
+			time.Sleep(time.Millisecond)
+		}
+		if g := h.Load().Gen; g != n {
+			t.Fatalf("after Swap: gen %d, want %d", g, n)
+		}
+	}
+	close(stop)
+	wg.Wait()
+	cancel()
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("%d swaps, %d lookups by 64 readers, %d mismatches", h.Swaps(), lookups.Load(), mismatches.Load())
+	if h.Swaps() < 20 { // each load takes tens of ms while 64 readers hold the CPUs
+		t.Errorf("only %d swaps in 2 s", h.Swaps())
+	}
+	if mismatches.Load() != 0 {
+		t.Errorf("%d oracle mismatches", mismatches.Load())
+	}
+}

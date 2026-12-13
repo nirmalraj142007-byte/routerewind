@@ -25,6 +25,10 @@ type oracleOpts struct {
 	reduce     reduceOpts
 	n, workers int
 	seed       uint64
+	// segmentDir, when set, checks the segment of that store's current
+	// generation (under prefix) against the day's answers instead of the
+	// day's own index and the baselines (segcheck.go).
+	segmentDir, prefix string
 }
 
 func parseOracleFlags(args []string) (oracleOpts, error) {
@@ -38,6 +42,8 @@ func parseOracleFlags(args []string) (oracleOpts, error) {
 	fs.IntVar(&o.n, "n", 100_000, "number of queries")
 	fs.Uint64Var(&o.seed, "seed", 1, "seed of the queries")
 	fs.IntVar(&o.workers, "workers", 8, "oracle workers")
+	fs.StringVar(&o.segmentDir, "segment-dir", "", "check this store's current segment against the day instead (see segcheck.go)")
+	fs.StringVar(&o.prefix, "prefix", "prod", "environment prefix of -segment-dir")
 	if err := fs.Parse(args); err != nil {
 		return o, err
 	}
@@ -96,6 +102,10 @@ func runOracle(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 		return err
 	}
 	oracleWall := time.Since(began)
+	if o.segmentDir != "" {
+		ix = nil // the day's own index is not needed
+		return checkSegmentDay(ctx, o, qs, want, sets, base, end, res.CPU, stdout, log)
+	}
 
 	got := make([]index.Result, len(qs))
 	errs := make([]error, len(qs))

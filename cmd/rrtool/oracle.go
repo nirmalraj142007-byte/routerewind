@@ -29,6 +29,7 @@ type oracleOpts struct {
 	// generation (under prefix) against the day's answers instead of the
 	// day's own index and the baselines (segcheck.go).
 	segmentDir, prefix string
+	align              string // ingest or stream, see reduceOpts.betweenFiles
 }
 
 func parseOracleFlags(args []string) (oracleOpts, error) {
@@ -44,10 +45,20 @@ func parseOracleFlags(args []string) (oracleOpts, error) {
 	fs.IntVar(&o.workers, "workers", 8, "oracle workers")
 	fs.StringVar(&o.segmentDir, "segment-dir", "", "check this store's current segment against the day instead (see segcheck.go)")
 	fs.StringVar(&o.prefix, "prefix", "prod", "environment prefix of -segment-dir")
+	fs.StringVar(&o.align, "align", "", "dump alignment of the day's reduction: ingest (between files, sealed; the default with -segment-dir) or stream (inside the record stream; the default otherwise)")
 	if err := fs.Parse(args); err != nil {
 		return o, err
 	}
+	if o.align == "" {
+		o.align = "stream"
+		if o.segmentDir != "" {
+			o.align = "ingest"
+		}
+	}
+	o.reduce.betweenFiles = o.align == "ingest"
 	switch {
+	case o.align != "ingest" && o.align != "stream":
+		return o, fmt.Errorf("oracle: -align %q: want ingest or stream", o.align)
 	case fs.NArg() > 0:
 		return o, fmt.Errorf("oracle: unexpected arguments: %v", fs.Args())
 	case o.reduce.day == "":

@@ -97,6 +97,20 @@ A run stops after a file, never inside one, so there the file is the unit:
   `to` - window days); each prefix keeps its last earlier state as an event at
   the cutoff (`index.Merge`).
 
+The one-day tools (`rrtool reduce`, `day2`, `oracle`) follow rules 1-4 alone:
+a dump is applied inside the record stream, before the first record stamped
+at or after its time, and nothing is sealed. Checked against an ingest-built
+segment, that differs in the seconds after each dump and file boundary (72 of
+200,000 answers over 2026-11-07 and 2026-12-04, `results/raw/oracle/`).
+By the times involved (`-align stream`, `*-segment-stream-diffs-local.txt`):
+56 lie within 30 s after a dump, 10 within 2 s after a 15-minute file
+boundary, and 6 are single-peer prefixes that flap where a dump's position
+among spilled records changed an earlier event. `rrtool oracle -segment-dir`
+therefore reduces with `-align ingest` (between files, sealed, as above) by
+default, which gives 0 differences on both days; `-align stream` keeps the
+earlier behaviour, which the day-2 evidence used. The ingest path is
+unchanged.
+
 ## Same-second rule
 
 Timestamps are whole seconds, so several changes of one prefix may share one.

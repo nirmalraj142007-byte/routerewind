@@ -70,3 +70,54 @@ func TestCompareRIB(t *testing.T) {
 		t.Fatalf("at 2500 (c withdrawn): %+v", tl)
 	}
 }
+
+func TestOracleAlignFlag(t *testing.T) {
+	tests := []struct {
+		args         []string
+		align        string
+		betweenFiles bool
+		wantErr      bool
+	}{
+		{[]string{"-day", "2026-11-07"}, "stream", false, false},
+		{[]string{"-day", "2026-11-07", "-segment-dir", "data/store"}, "ingest", true, false},
+		{[]string{"-day", "2026-11-07", "-segment-dir", "data/store", "-align", "stream"}, "stream", false, false},
+		{[]string{"-day", "2026-11-07", "-align", "ingest"}, "ingest", true, false},
+		{[]string{"-day", "2026-11-07", "-align", "sideways"}, "", false, true},
+	}
+	for _, tt := range tests {
+		o, err := parseOracleFlags(tt.args)
+		if tt.wantErr {
+			if err == nil {
+				t.Errorf("%v: want error", tt.args)
+			}
+			continue
+		}
+		if err != nil || o.align != tt.align || o.reduce.betweenFiles != tt.betweenFiles {
+			t.Errorf("%v: align %q betweenFiles %v err %v, want %q %v", tt.args, o.align, o.reduce.betweenFiles, err, tt.align, tt.betweenFiles)
+		}
+	}
+}
+
+func TestDiffCause(t *testing.T) {
+	const day = 1_800_000_000 - 1_800_000_000%86400 // a midnight UTC
+	q := int64(day + 5*3600 + 1234)                 // a query time far from any boundary
+	at := func(since, until int64) index.Result { return index.Result{Found: true, Since: since, Until: until} }
+	tests := []struct {
+		name string
+		q    int64
+		r    index.Result
+		a    oracle.Answer
+		want string
+	}{
+		{"after the init dump", q, at(day+17, day+9000), oracle.Answer{Since: day, End: day + 9000}, causeInitDump},
+		{"query in the first seconds", day + 3, at(day, day+9000), oracle.Answer{Since: day, End: day + 9000}, causeInitDump},
+		{"after a later dump", q, at(day+3600, day+7200+12), oracle.Answer{Since: day + 3600, End: day + 7200}, causeDump},
+		{"after a file boundary", q, at(day+3600, day+4500+1), oracle.Answer{Since: day + 3600, End: day + 4500}, causeFileSeal},
+		{"elsewhere", q, at(day+3700, day+4000), oracle.Answer{Since: day + 3700, End: day + 4100}, causeOther},
+	}
+	for _, tt := range tests {
+		if got := diffCause(tt.q, tt.r, tt.a, day); got != tt.want {
+			t.Errorf("%s: %s, want %s", tt.name, got, tt.want)
+		}
+	}
+}

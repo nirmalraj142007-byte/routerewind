@@ -27,6 +27,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/nirmalraj142007-byte/routerewind/bench"
@@ -127,6 +128,8 @@ func checkSegmentDay(ctx context.Context, o oracleOpts, qs []oracle.Query, want 
 		return fmt.Errorf("oracle: day %s is not inside the segment's window", o.reduce.day)
 	}
 	bad, notFound, origin, timing := 0, 0, 0, 0
+	causes := make(map[string]int)
+	var details bytes.Buffer
 	for i, q := range qs {
 		r, err := ix.Lookup(q.IP, q.T)
 		a := want[i]
@@ -142,6 +145,11 @@ func checkSegmentDay(ctx context.Context, o oracleOpts, qs []oracle.Query, want 
 		default:
 			timing++
 		}
+		cause := diffCause(q.T, r, a, dayStart)
+		causes[cause]++
+		fmt.Fprintf(&details, "%s\t%s\t%s\tsegment %s %v [%s, %s) peers %d\toracle %s %v [%s, %s) peers %d\n",
+			cause, q.IP, hhmmss(q.T), r.Prefix, r.Origins, hhmmss(r.Since), hhmmss(r.Until), r.PeersSeen,
+			a.Prefix, sets[a.Set], hhmmss(a.Since), hhmmss(a.End), a.PeersSeen)
 		if bad <= 10 {
 			if _, err := fmt.Fprintf(stdout, "differs: %s at %s: segment %+v, one-day oracle %+v origins %v\n",
 				q.IP, time.Unix(q.T, 0).UTC().Format(time.RFC3339), r, a, sets[a.Set]); err != nil {
@@ -149,10 +157,16 @@ func checkSegmentDay(ctx context.Context, o oracleOpts, qs []oracle.Query, want 
 			}
 		}
 	}
-	line := bench.Header() + "\n" + fmt.Sprintf("local · %s · day=%s · segment gen=%d E=%d P=%d window=%s..%s · n=%d · seed=%d · differ=%d (found %d, prefix/origins %d, since/until/peers %d) · agreement=%.6f\n",
-		cpu, o.reduce.day, ix.Gen, len(ix.Ev), len(ix.Prefixes),
+	var causeList []string
+	for _, c := range []string{causeInitDump, causeDump, causeFileSeal, causeOther} {
+		if causes[c] > 0 {
+			causeList = append(causeList, fmt.Sprintf("%s %d", c, causes[c]))
+		}
+	}
+	line := bench.Header() + "\n" + fmt.Sprintf("local · %s · day=%s · align=%s · segment gen=%d E=%d P=%d window=%s..%s · n=%d · seed=%d · differ=%d (found %d, prefix/origins %d, since/until/peers %d; causes: %s) · agreement=%.6f\n",
+		cpu, o.reduce.day, o.align, ix.Gen, len(ix.Ev), len(ix.Prefixes),
 		time.Unix(ix.Base, 0).UTC().Format(time.RFC3339), time.Unix(ix.End, 0).UTC().Format(time.RFC3339),
-		len(qs), o.seed, bad, notFound, origin, timing, 1-float64(bad)/float64(len(qs)))
+		len(qs), o.seed, bad, notFound, origin, timing, strings.Join(causeList, ", "), 1-float64(bad)/float64(len(qs)))
 	if _, err := io.WriteString(stdout, line); err != nil {
 		return fmt.Errorf("oracle: %w", err)
 	}
@@ -160,13 +174,56 @@ func checkSegmentDay(ctx context.Context, o oracleOpts, qs []oracle.Query, want 
 	if err := os.MkdirAll(dir, 0o750); err != nil {
 		return fmt.Errorf("oracle: %w", err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, o.reduce.day+"-segment-local.txt"), []byte(line), 0o644); err != nil { //nolint:gosec // committed evidence
+	base := o.reduce.day + "-segment-" + o.align
+	if err := os.WriteFile(filepath.Join(dir, base+"-local.txt"), []byte(line), 0o644); err != nil { //nolint:gosec // committed evidence
+		return fmt.Errorf("oracle: %w", err)
+	}
+	hdr := "# cause\tquery ip\tquery time (UTC)\tsegment answer\tone-day oracle answer\n"
+	if err := os.WriteFile(filepath.Join(dir, base+"-diffs-local.txt"), append([]byte(hdr), details.Bytes()...), 0o644); err != nil { //nolint:gosec // committed evidence
 		return fmt.Errorf("oracle: %w", err)
 	}
 	if bad > 0 {
 		return fmt.Errorf("oracle: %d of %d answers differ from the one-day reduction", bad, len(qs))
 	}
 	return nil
+}
+
+// Causes of a difference between the segment and the one-day reduction.
+const (
+	causeInitDump = "init-dump"  // within 30 s after the day's first dump: the previous day's last file spills past it
+	causeDump     = "dump-align" // within 30 s after a later dump: where the dump goes among the spilled records
+	causeFileSeal = "file-seal"  // a time 0-2 s after a 15-minute file boundary: the second sealed there
+	causeOther    = "other"
+)
+
+// diffCause classifies a difference by the times involved: the query's and
+// the four interval ends.
+func diffCause(q int64, r index.Result, a oracle.Answer, dayStart int64) string {
+	times := []int64{q, r.Since, r.Until, a.Since, a.End}
+	after := func(x, every int64) int64 { return (x - dayStart) % every } // seconds after the last boundary
+	for _, x := range times {
+		if x >= dayStart && x-dayStart <= 30 && (x != dayStart || x == q) {
+			return causeInitDump
+		}
+	}
+	for _, x := range times {
+		if x > dayStart+30 && after(x, 7200) <= 30 {
+			return causeDump
+		}
+	}
+	for _, x := range times {
+		if x > dayStart+30 && after(x, 900) <= 2 {
+			return causeFileSeal
+		}
+	}
+	return causeOther
+}
+
+func hhmmss(t int64) string {
+	if t == 0 {
+		return "-"
+	}
+	return time.Unix(t, 0).UTC().Format("15:04:05")
 }
 
 // ribTally is the comparison of a table dump with the segment.

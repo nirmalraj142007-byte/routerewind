@@ -27,6 +27,13 @@ type reduceOpts struct {
 	root, collector, day, peersPath, out string
 	initRIB, resync                      bool
 	memprofile                           string
+	// betweenFiles aligns dumps as ingest does (docs/design.md, "In ingest
+	// runs (Phase 11)"): a dump is applied between files, after every update
+	// file that starts before it (spilled records included), and the second
+	// is sealed after every file and dump. Unset, a dump is applied inside
+	// the record stream, before the first record stamped at or after its
+	// time, and nothing is sealed (rules 1-4 alone; the day-2 evidence).
+	betweenFiles bool
 	// dumpTap, unless nil, wraps every dump the reducer reads, so a caller
 	// sees the same entries (benchprep's B3 snapshots).
 	dumpTap func(f fileRef, d reduce.Dump) reduce.Dump
@@ -382,7 +389,7 @@ func reduceWindow(ctx context.Context, o reduceOpts, from, end time.Time, peers 
 			}
 			return false, nil
 		}
-		for next < len(dumps) && dumps[next].T.Unix() <= int64(t) {
+		for !o.betweenFiles && next < len(dumps) && dumps[next].T.Unix() <= int64(t) {
 			if dumpErr = nextDump(); dumpErr != nil {
 				return false, dumpErr
 			}
@@ -418,6 +425,12 @@ func reduceWindow(ctx context.Context, o reduceOpts, from, end time.Time, peers 
 	// file is ever held decoded.
 	var updStarts, bad []time.Time
 	for _, f := range updFiles {
+		for o.betweenFiles && next < len(dumps) && !dumps[next].T.After(f.T) {
+			if err := nextDump(); err != nil {
+				return nil, nil, fmt.Errorf("reduce: %w", err)
+			}
+			red.Seal()
+		}
 		updStarts = append(updStarts, f.T)
 		st, err := streamUpdates(ctx, f.path, peerSet, onUpdate, onState)
 		if err != nil {
@@ -440,6 +453,9 @@ func reduceWindow(ctx context.Context, o reduceOpts, from, end time.Time, peers 
 			bad = append(bad, f.T)
 		}
 		res.UpdatesDecoded += st.Updates + st.Withdrawals
+		if o.betweenFiles {
+			red.Seal()
+		}
 	}
 	for next < len(dumps) {
 		if err := nextDump(); err != nil {

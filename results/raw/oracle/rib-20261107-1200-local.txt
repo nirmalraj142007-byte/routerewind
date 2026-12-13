@@ -1,0 +1,2 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16
+local · rib=rib.20261107.1200.bz2 at 2026-11-07T12:00:17Z · listed peers=17 · decode errors=0 · dump IPv4 prefixes=1163630 · segment gen=1 announced at t=1163631 · agree=1163630 · missing=0 · extra=1 · origins differ=0 · agreement=0.999999 · listed-peer IPv6 entries skipped=0

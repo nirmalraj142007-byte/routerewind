@@ -1,0 +1,2 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · day=2026-11-07 · align=ingest · segment gen=1 E=4085434 P=1207450 window=2026-11-07T00:00:00Z..2026-12-05T00:00:00Z · n=100000 · seed=1 · differ=0 (found 0, prefix/origins 0, since/until/peers 0; causes: ) · agreement=1.000000

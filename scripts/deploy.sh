@@ -90,9 +90,13 @@ fi
 
 gcloud run deploy rewind "${deploy_args[@]}"
 
-# The ingest job (blueprint §11): 2 vCPU, 2 GiB, 30 min, 1 retry. Phase 14
-# measured a 1.56 GiB peak with 4 decoders; GOMEMLIMIT keeps the GC ahead of
-# the 2 GiB limit. Invoked by Cloud Scheduler (scripts/scheduler.sh).
+# The ingest job (blueprint §11): 2 vCPU, 4 GiB, 30 min, 1 retry. Phase 14
+# measured a 1.56 GiB peak with 4 decoders on a 10-day window under 2 GiB;
+# Phase 16 published the 28-day backfill (segment 68 MB against 56 MB, same
+# 109 MB state), which puts a 30-hour catch-up window at about 1.6-1.75 GiB,
+# too close to 2 GiB for unattended runs, so the job has 4 GiB and
+# GOMEMLIMIT=3400MiB (cost in docs/cost.md: inside the jobs free tier).
+# Invoked by Cloud Scheduler (scripts/scheduler.sh).
 ingest_sa="rr-ingest@${PROJECT_ID}.iam.gserviceaccount.com"
 gcloud run jobs deploy rr-ingest \
   --project="$PROJECT_ID" \
@@ -104,9 +108,9 @@ gcloud run jobs deploy rr-ingest \
   --max-retries=1 \
   --task-timeout=30m \
   --cpu=2 \
-  --memory=2Gi \
+  --memory=4Gi \
   --service-account="$ingest_sa" \
-  --set-env-vars="RR_JOB=1,RR_STORE=gcs,RR_BUCKET=${BUCKET},RR_PREFIX=prod,GOMEMLIMIT=1700MiB" \
+  --set-env-vars="RR_JOB=1,RR_STORE=gcs,RR_BUCKET=${BUCKET},RR_PREFIX=prod,GOMEMLIMIT=3400MiB" \
   --quiet >&2
 
 url="$(gcloud run services describe rewind --project="$PROJECT_ID" --region="$REGION" --format='value(status.url)')"

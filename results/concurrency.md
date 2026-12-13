@@ -136,10 +136,54 @@ bounded by the 30-minute task timeout, and the 30-hour windows (up to 20.9
 min) leave about 9 minutes of margin.
 
 **Memory: 1.56 GiB peak in the cloud against the 2 GiB limit**, set by a
-6-hour-window run; the local 2-day seed (`cmd/ingest full`, 2026-12-03 to
-12-05, dir source, `/usr/bin/time` maximum RSS) peaked at **1.72 GiB**
-(1,799,308 KB), and the Phase 14 local full day at 1.56 GiB with 4 decoders.
-No execution was killed for memory. Caveats: Monitoring samples container
-memory about once a minute (150 points over the 7 executions; 23 of them
-average two samples), so a spike shorter than that would not show; and
-container memory is not the same measure as RSS.
+6-hour-window catch-up run (rr-ingest-4plx8); the local 2-day seed
+(`cmd/ingest full`, 2026-12-03 to 12-05, dir source, `/usr/bin/time` maximum
+RSS) peaked at **1.72 GiB** (1,799,308 KB), and the Phase 14 local full day
+at 1.56 GiB with 4 decoders. Steady-state scheduled runs (section 5) peaked
+at 1.27–1.34 GiB. No execution was killed for memory.
+
+Caveats on the cloud figures:
+
+- Monitoring samples container memory about once a minute (206 points over
+  12 executions to 2026-12-13 15:14Z), so a spike shorter than that would
+  not show; container memory is not the same measure as RSS.
+- The metric has one series per job, not per execution (labels: `job_name`,
+  `container_name` only). A point taken while two executions overlap is
+  their average (31 points average two samples). The two overlapping
+  3-file runs at 18:00Z on 2026-12-12 (rr-ingest-knt44, rr-ingest-dg9rf:
+  under 4 minutes each, 2 and 4 samples, 113 and 151 MiB) are therefore not
+  resolved; they are left out of the peak.
+
+## 5. Scheduled runs (Phase 15, R20)
+
+**Where measured: cloud.** Cloud Scheduler `rr-ingest-6h` (`0 */6 * * *`,
+UTC) calls the Cloud Run Admin API `jobs.run` with an OAuth token of
+`rr-scheduler`; every execution below was created by
+`rr-scheduler@routerewind.iam.gserviceaccount.com` (the execution's
+`run.googleapis.com/creator`). Default job arguments: 6-hour windows, budget
+22 min. From the job's `published` log and Cloud Monitoring:
+
+| execution | started (UTC) | gen | window up to | files | seconds | old objects deleted | code_version | peak memory |
+| --- | --- | ---: | --- | ---: | ---: | ---: | --- | ---: |
+| rr-ingest-knt44 | 2026-12-12 18:00 | 11 | 12-12 18:00 | 3 | 173 | 2 | fd0c514 | not resolved (above) |
+| rr-ingest-ns8lc | 2026-12-13 00:00 | 12 | 12-13 00:00 | 27 | 395 | 2 | 2528725 | 1.31 GiB (1,337 MiB) |
+| rr-ingest-64bz4 | 2026-12-13 06:00 | 13 | 12-13 06:00 | 27 | 379 | 2 | 2528725 | 1.34 GiB (1,367 MiB) |
+| rr-ingest-mqbw2 | 2026-12-13 12:00 | 14 | 12-13 12:00 | 27 | 402 | 2 | 2528725 | 1.27 GiB (1,296 MiB) |
+
+Four consecutive scheduled runs, each publishing the next generation (R20's
+acceptance asks for three). Each 6-hour window (24 update files + 3 table
+dumps) took 6.3–6.7 minutes, 22% of the 30-minute task timeout, and each run
+deleted the 2 objects (segment, state) of the generation that fell out of
+N-2: the bucket holds gens 12–14 (plus the hand-uploaded sample) after the
+12:00Z run.
+
+The 18:00Z run overlapped a manual execution started 80 s later
+(rr-ingest-dg9rf) over the same window: the scheduled run committed gen 11
+and the manual one logged `lost manifest race, exiting cleanly` and exited 0
+having published nothing (R21, F2 path, live).
+
+Freshness: at 2026-12-13 15:14Z `/v1/meta` reported generation 14,
+`freshness_lag_s` 11,693 (3 h 15 m: the window ends at the 12:00Z run's
+cutoff, and the next run is at 18:00Z), `stale: false`, `code_version` and
+`server_version` 2528725. Between runs the lag is at most about 6 h plus a
+run (≈ 6 h 7 m) plus the archive's publication delay, inside R36's 7 h 05 m.

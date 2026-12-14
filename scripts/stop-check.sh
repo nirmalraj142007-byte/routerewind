@@ -67,10 +67,10 @@ fi
 if job_json="$(gcloud run jobs describe rr-ingest --project="$PROJECT_ID" --region="$REGION" --format=json 2>/dev/null)"; then
   caps="$(jq -r '.spec.template.spec as $e | .spec.template.spec.template.spec as $t |
     "tasks=\($e.taskCount // 1) retries=\($t.maxRetries) timeout=\($t.timeoutSeconds) cpu=\($t.containers[0].resources.limits.cpu) memory=\($t.containers[0].resources.limits.memory)"' <<<"$job_json")"
-  if [[ "$caps" == "tasks=1 retries=1 timeout=1800 cpu=2 memory=2Gi" ]]; then
+  if [[ "$caps" == "tasks=1 retries=1 timeout=1800 cpu=2 memory=4Gi" ]]; then
     pass "job rr-ingest ${caps}"
   else
-    fail "job rr-ingest ${caps} (expected tasks=1 retries=1 timeout=1800 cpu=2 memory=2Gi)"
+    fail "job rr-ingest ${caps} (expected tasks=1 retries=1 timeout=1800 cpu=2 memory=4Gi)"
   fi
 else
   fail "job rr-ingest not found"

@@ -13,6 +13,7 @@
 //	rrtool ribcheck -rib data/raw/route-views2/2026.12/RIBS/rib.20261204.2200.bz2 -segment-dir data/store -prefix prod
 //	rrtool verify -from-dir data/store -prefix prod -n 100000 -seed 1 -workers 8
 //	rrtool publish -from-dir data/store -prefix prod [-bucket NAME | -to-dir DIR] [-dry-run]
+//	rrtool detect -dataset incident -root data/raw -from 2018-04-24T08:00:00Z -to 2018-04-24T16:00:00Z -peers data/peers-2018.json -out results
 //
 // RouteViews data is licensed CC BY 4.0 (University of Oregon RouteViews).
 package main
@@ -39,7 +40,7 @@ func main() {
 	}
 }
 
-var errUsage = errors.New("usage: rrtool <day2|cut|reduce|oracle|build|benchprep|bench-ingest|latency|machine|verify|ribcheck|publish> [flags]")
+var errUsage = errors.New("usage: rrtool <day2|cut|reduce|oracle|build|benchprep|bench-ingest|latency|machine|verify|ribcheck|publish|detect> [flags]")
 
 func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger) error {
 	if len(args) == 0 {
@@ -70,6 +71,8 @@ func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger)
 		return runVerify(ctx, args[1:], stdout, log)
 	case "publish":
 		return runPublish(ctx, args[1:], stdout, log)
+	case "detect":
+		return runDetect(ctx, args[1:], stdout, log)
 	default:
 		return fmt.Errorf("unknown subcommand %q: %w", args[0], errUsage)
 	}

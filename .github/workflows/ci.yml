@@ -30,6 +30,11 @@ jobs:
           out="$(gofmt -l .)"
           if [ -n "$out" ]; then echo "gofmt needed:"; echo "$out"; exit 1; fi
 
+      # DDR-13 is frozen at its pre-registration commit (R5); needs the full
+      # history this job already checks out.
+      - name: ranking unchanged since pre-registration
+        run: scripts/check-ranking.sh
+
       - name: go vet
         run: go vet ./...
 

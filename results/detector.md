@@ -107,3 +107,5 @@ From `results/raw/detector/incident-notes.md`, appended as is. Nothing in them c
 **What outranks it.** Ranks 1-19 are /16s inside AS721's (US DoD Network Information Center) /10-/13 covers, announced by AS246, AS387, AS391 and AS491 with all 32 peers. They flap in bursts at 12:58-13:05 UTC. This report does not check who those ASNs belong to, or whether this is an internal re-origination rather than an attack. Rank 20 is again inside an AS721 cover. 2,185 ranked conflicts were seen by at least 2 peers when they began.
 
 **Prediction P9** (`results/PREDICTIONS.md`, rank <= 10 and N between 100 and 100,000): N = 98,893 falls in the predicted range; the rank prediction failed.
+
+**Decision (2026-12-14, project owner).** The headline keeps "found" and states the real rank: the detector found the 2018 Route 53 hijack at DDR-13 rank 2,585 of 2,866 (N = 98,893), which does not meet the pre-registered bar R <= 10.

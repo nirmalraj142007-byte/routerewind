@@ -357,6 +357,24 @@ func reselectPeers(ctx context.Context, o day2Opts, rep *day2Report, updFiles, r
 		return err
 	}
 	var sb strings.Builder
+	fmt.Fprintf(&sb, "first RIB %s: %d peers; max IPv4 prefixes %d, full-feed threshold %d (%d%%)\n",
+		ribFiles[0].Name, len(rep.Peers), rep.MaxIPv4, rep.MaxIPv4*fullFeedPct/100, fullFeedPct)
+	var full, noisy int
+	for _, p := range rep.Peers {
+		if p.FullFeed {
+			full++
+		}
+		if p.FullFeed && p.Noisy {
+			noisy++
+		}
+	}
+	fmt.Fprintf(&sb, "%d update files; full-feed peers %d; median full-feed updates %.0f, noisy limit %.0f (%dx); noisy full-feed peers %d\n",
+		len(updFiles), full, rep.MedianUpdates, rep.NoisyLimit, noisyFactor, noisy)
+	for _, p := range rep.Peers {
+		if p.FullFeed && p.Noisy {
+			fmt.Fprintf(&sb, "  noisy: %s AS%d, %d updates\n", p.Addr, p.ASN, p.updates())
+		}
+	}
 	fmt.Fprintf(&sb, "all full-feed peers, excluding noisy, at most %d: selected %d\n", fallbackCap, len(rep.PeersFile))
 	for _, p := range rep.PeersFile {
 		fmt.Fprintf(&sb, "  %s AS%d\n", p.Addr, p.ASN)

@@ -1,0 +1,24 @@
+# Ground truth for the Phase 17 blind detector run (blueprint R5, V4, G4).
+# Committed on its own, before any detector code reads 2018 data.
+#
+# Incident: the 2018-04-24 Amazon Route 53 BGP hijack.
+# Definition (docs/blueprint.md: V4 "rank of AS10297's /24s", R64 "the
+# hijacked /24s", §9 "an address in 205.251.192.0/24", the Day-2 check
+# "205.251.192.0/24 from AS10297"; cmd/rrtool/day2.go hijackNet):
+#   hijacker origin : AS10297
+#   victim range    : 205.251.192.0/21 (Amazon Route 53, normally AS16509)
+#   a ranked conflict is a hijack row when its child prefix lies inside
+#   205.251.192.0/21 and its child origin set contains 10297.
+#
+# The hijacked /24s, as recorded from the raw 2018 update files by the
+# Day-2 visibility scan (results/day2-data.md §7, commit af35613,
+# 2026-11-29; no detector involved): AS10297 announced these five.
+# The other three /24s of the /21 (194, 196, 198) were never announced
+# by AS10297 in the window.
+#
+# prefix            hijack origin
+205.251.192.0/24    10297
+205.251.193.0/24    10297
+205.251.195.0/24    10297
+205.251.197.0/24    10297
+205.251.199.0/24    10297

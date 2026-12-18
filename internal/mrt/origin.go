@@ -1,6 +1,7 @@
 package mrt
 
 import (
+	"encoding/binary"
 	"net/netip"
 
 	"github.com/osrg/gobgp/v3/pkg/packet/bgp"
@@ -127,4 +128,80 @@ func prefixFrom(p bgp.AddrPrefixInterface) (netip.Prefix, bool) {
 		return netip.Prefix{}, false
 	}
 	return pfx.Masked(), true
+}
+
+// appendPathASNs appends every ASN of the AS_PATH and AS4_PATH segments of
+// attrs to dst.
+func appendPathASNs(dst []uint32, attrs []bgp.PathAttributeInterface) []uint32 {
+	for _, a := range attrs {
+		switch v := a.(type) {
+		case *bgp.PathAttributeAsPath:
+			for _, seg := range v.Value {
+				dst = append(dst, seg.GetAS()...)
+			}
+		case *bgp.PathAttributeAs4Path:
+			for _, seg := range v.Value {
+				dst = append(dst, seg.AS...)
+			}
+		}
+	}
+	return dst
+}
+
+// as2Path makes the AS_PATH of attrs 2-byte, for a record whose session
+// carried 2-byte ASNs (BGP4MP MESSAGE and MESSAGE_ADDPATH, TABLE_DUMP).
+// GoBGP picks the ASN size of an AS_PATH from its bytes, trying 4 bytes
+// first, so a 2-byte path that also parses as 4-byte segments is misread:
+// SEQ{7160 43894} SEQ{x} decodes as SEQ{469281654 (7160<<16|43894) ...}.
+// A misread path's bytes are exactly its segments' 4-byte serialization,
+// so they are rebuilt and decoded again as 2-byte segments. It reports
+// false if they are not a valid 2-byte path (the record is then bad).
+// AS4_PATH is always 4-byte and is left alone.
+func as2Path(attrs []bgp.PathAttributeInterface) bool {
+	for _, a := range attrs {
+		p, ok := a.(*bgp.PathAttributeAsPath)
+		if !ok || len(p.Value) == 0 || is2Byte(p) {
+			continue
+		}
+		var raw []byte
+		for _, seg := range p.Value {
+			s, ok := seg.(*bgp.As4PathParam)
+			if !ok {
+				return false
+			}
+			b, err := s.Serialize()
+			if err != nil {
+				return false
+			}
+			raw = append(raw, b...)
+		}
+		segs, ok := decodePath2(raw)
+		if !ok {
+			return false
+		}
+		p.Value = segs
+	}
+	return true
+}
+
+// decodePath2 decodes raw as 2-byte AS_PATH segments, all of raw.
+func decodePath2(raw []byte) ([]bgp.AsPathParamInterface, bool) {
+	var segs []bgp.AsPathParamInterface
+	for len(raw) > 0 {
+		if len(raw) < 2 || raw[0] == 0 || raw[0] > bgp.BGP_ASPATH_ATTR_TYPE_CONFED_SET || raw[1] == 0 {
+			return nil, false
+		}
+		typ, n := raw[0], int(raw[1])
+		raw = raw[2:]
+		if len(raw) < 2*n {
+			return nil, false
+		}
+		as := make([]uint16, n)
+		for i := range as {
+			as[i] = binary.BigEndian.Uint16(raw[2*i:])
+		}
+		raw = raw[2*n:]
+		segs = append(segs, bgp.NewAsPathParam(typ, as))
+	}
+	return segs, true
 }

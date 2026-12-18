@@ -9,6 +9,7 @@ import (
 	"net/netip"
 	"os"
 	"runtime"
+	"slices"
 	"testing"
 
 	"github.com/osrg/gobgp/v3/pkg/packet/bgp"
@@ -451,4 +452,175 @@ func TestCallbackPanicPropagates(t *testing.T) {
 	}()
 	fix := readFixture(t, updatesFixture)
 	_, _ = ReadUpdates(context.Background(), bytes.NewReader(fix), func(Update) error { panic("boom") }, nil)
+}
+
+// tableDumpV1 is one TABLE_DUMP (v1) IPv4 record (RFC 6396 §4.2).
+func tableDumpV1(t testing.TB, ts uint32, prefix netip.Prefix, peer netip.Addr, peerAS uint16, attrs ...bgp.PathAttributeInterface) []byte {
+	t.Helper()
+	var ab []byte
+	for _, a := range attrs {
+		b, err := a.Serialize()
+		if err != nil {
+			t.Fatal(err)
+		}
+		ab = append(ab, b...)
+	}
+	body := []byte{0, 0, 0, 1} // view 0, sequence 1
+	body = append(body, prefix.Addr().AsSlice()...)
+	body = append(body, byte(prefix.Bits()), 1, 0, 0, 0, 0) //nolint:gosec // prefix length <= 128; then status, originated time
+	body = append(body, peer.AsSlice()...)
+	body = binary.BigEndian.AppendUint16(body, peerAS)
+	body = binary.BigEndian.AppendUint16(body, uint16(len(ab))) //nolint:gosec // test attributes are small
+	body = append(body, ab...)
+	hdr := make([]byte, 12)
+	binary.BigEndian.PutUint32(hdr[0:4], ts)
+	binary.BigEndian.PutUint16(hdr[4:6], uint16(gmrt.TABLE_DUMP))
+	binary.BigEndian.PutUint16(hdr[6:8], 1)                  // AFI IPv4
+	binary.BigEndian.PutUint32(hdr[8:12], uint32(len(body))) //nolint:gosec // small
+	return append(hdr, body...)
+}
+
+func TestReadRIBTableDumpV1(t *testing.T) {
+	asPath := func(as ...uint16) bgp.PathAttributeInterface {
+		return bgp.NewPathAttributeAsPath([]bgp.AsPathParamInterface{bgp.NewAsPathParam(bgp.BGP_ASPATH_ATTR_TYPE_SEQ, as)})
+	}
+	peer := netip.MustParseAddr("192.0.2.7")
+	recs := cat(
+		tableDumpV1(t, 1203870000, netip.MustParsePrefix("208.65.152.0/22"), peer, 3491,
+			bgp.NewPathAttributeOrigin(0), asPath(3491, 36561), bgp.NewPathAttributeNextHop("192.0.2.7")),
+		tableDumpV1(t, 1203870000, netip.MustParsePrefix("198.51.100.0/24"), peer, 3491,
+			bgp.NewPathAttributeOrigin(0), asPath(3491, bgp.AS_TRANS), bgp.NewPathAttributeNextHop("192.0.2.7"),
+			bgp.NewPathAttributeAs4Path([]*bgp.As4PathParam{bgp.NewAs4PathParam(bgp.BGP_ASPATH_ATTR_TYPE_SEQ, []uint32{4200000001})})),
+	)
+	// A truncated record (attribute length past the end) is an error, and
+	// decoding goes on.
+	bad := tableDumpV1(t, 1203870000, netip.MustParsePrefix("203.0.113.0/24"), peer, 3491, asPath(3491, 64500))
+	binary.BigEndian.PutUint16(bad[12+20:], 200) // attribute length, after the 20 fixed IPv4 bytes
+	recs = cat(recs, bad)
+	var got []RIBEntry
+	st, err := ReadRIB(context.Background(), bytes.NewReader(recs), func(e RIBEntry) error {
+		got = append(got, e)
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []RIBEntry{
+		{T: 1203870000, Peer: PeerKey{Addr: peer, ASN: 3491}, Prefix: netip.MustParsePrefix("208.65.152.0/22"), Origin: 36561},
+		{T: 1203870000, Peer: PeerKey{Addr: peer, ASN: 3491}, Prefix: netip.MustParsePrefix("198.51.100.0/24"), Origin: 4200000001},
+	}
+	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
+		t.Fatalf("entries = %+v, want %+v", got, want)
+	}
+	if st.Errors != 1 {
+		t.Fatalf("errors = %d, want 1 (the record whose attribute length is past its end)", st.Errors)
+	}
+}
+
+func TestPathCallbacks(t *testing.T) {
+	m := bgp.NewBGPUpdateMessage([]*bgp.IPAddrPrefix{bgp.NewIPAddrPrefix(24, "203.0.113.0")}, []bgp.PathAttributeInterface{
+		bgp.NewPathAttributeOrigin(0), as4Path(bgp.NewAs4PathParam(bgp.BGP_ASPATH_ATTR_TYPE_SEQ, []uint32{64500, 6939, 10297})),
+		bgp.NewPathAttributeNextHop("192.0.2.1"),
+	}, []*bgp.IPAddrPrefix{bgp.NewIPAddrPrefix(24, "205.251.192.0")})
+	var got [][]uint32
+	_, err := ReadUpdatesPaths(context.Background(), bytes.NewReader(updateRecord(t, 1, gmrt.MESSAGE_AS4, 64500, m)),
+		func(u Update, path []uint32) error {
+			got = append(got, slices.Clone(path))
+			return nil
+		}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 2 || got[0] != nil || !slices.Equal(got[1], []uint32{64500, 6939, 10297}) {
+		t.Fatalf("paths = %v, want [nil (withdrawal) [64500 6939 10297]]", got)
+	}
+
+	rec := tableDumpV1(t, 1, netip.MustParsePrefix("208.65.153.0/24"), netip.MustParseAddr("192.0.2.7"), 3491,
+		bgp.NewPathAttributeAsPath([]bgp.AsPathParamInterface{bgp.NewAsPathParam(bgp.BGP_ASPATH_ATTR_TYPE_SEQ, []uint16{3491, 17557})}))
+	var rp [][]uint32
+	if _, err := ReadRIBPaths(context.Background(), bytes.NewReader(rec), func(_ RIBEntry, path []uint32) error {
+		rp = append(rp, slices.Clone(path))
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if len(rp) != 1 || !slices.Equal(rp[0], []uint32{3491, 17557}) {
+		t.Fatalf("RIB paths = %v, want [[3491 17557]]", rp)
+	}
+}
+
+// TestTwoBytePathMisparse: a 2-byte session's AS_PATH whose bytes also parse
+// as 4-byte segments. SEQ{7160 43894} SEQ{36561} is 02 02 1bf8 ab76 02 01
+// 8ed1, which also reads as one 4-byte SEQ{469281654 33656529}; GoBGP tries
+// 4 bytes first. Seen in route-views2 2008 data (origins such as 469281654).
+func TestTwoBytePathMisparse(t *testing.T) {
+	seq := func(as ...uint16) bgp.AsPathParamInterface {
+		return bgp.NewAsPathParam(bgp.BGP_ASPATH_ATTR_TYPE_SEQ, as)
+	}
+	set := func(as ...uint16) bgp.AsPathParamInterface {
+		return bgp.NewAsPathParam(bgp.BGP_ASPATH_ATTR_TYPE_SET, as)
+	}
+	pfx := netip.MustParsePrefix("208.65.153.0/24")
+	for _, tc := range []struct {
+		name   string
+		segs   []bgp.AsPathParamInterface
+		origin uint32
+		path   []uint32
+	}{
+		{"seq seq", []bgp.AsPathParamInterface{seq(7160, 43894), seq(36561)}, 36561, []uint32{7160, 43894, 36561}},
+		{"seq set", []bgp.AsPathParamInterface{seq(7018, 3356), set(17557)}, ASSetOrigin, []uint32{7018, 3356, 17557}},
+		{"plain", []bgp.AsPathParamInterface{seq(3491, 17557)}, 17557, []uint32{3491, 17557}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			attrs := func() []bgp.PathAttributeInterface {
+				return []bgp.PathAttributeInterface{bgp.NewPathAttributeOrigin(0), bgp.NewPathAttributeAsPath(tc.segs),
+					bgp.NewPathAttributeNextHop("192.0.2.1")}
+			}
+			m := bgp.NewBGPUpdateMessage(nil, attrs(), []*bgp.IPAddrPrefix{bgp.NewIPAddrPrefix(24, "208.65.153.0")})
+			var got []Update
+			var paths [][]uint32
+			st, err := ReadUpdatesPaths(context.Background(), bytes.NewReader(updateRecord(t, 1, gmrt.MESSAGE, 3491, m)),
+				func(u Update, path []uint32) error {
+					got, paths = append(got, u), append(paths, slices.Clone(path))
+					return nil
+				}, nil)
+			if err != nil || st.Errors != 0 || len(got) != 1 || got[0].Origin != tc.origin || !slices.Equal(paths[0], tc.path) {
+				t.Fatalf("update: err %v, stats %+v, updates %+v, paths %v; want origin %d path %v", err, st, got, paths, tc.origin, tc.path)
+			}
+
+			rec := tableDumpV1(t, 1, pfx, netip.MustParseAddr("192.0.2.7"), 3491, attrs()...)
+			var rib []RIBEntry
+			var rp [][]uint32
+			st, err = ReadRIBPaths(context.Background(), bytes.NewReader(rec), func(e RIBEntry, path []uint32) error {
+				rib, rp = append(rib, e), append(rp, slices.Clone(path))
+				return nil
+			})
+			if err != nil || st.Errors != 0 || len(rib) != 1 || rib[0].Origin != tc.origin || !slices.Equal(rp[0], tc.path) {
+				t.Fatalf("TABLE_DUMP: err %v, stats %+v, entries %+v, paths %v; want origin %d path %v", err, st, rib, rp, tc.origin, tc.path)
+			}
+		})
+	}
+
+	// The same bytes in a 4-byte session (MESSAGE_AS4) are 4-byte: unchanged.
+	raw := []bgp.AsPathParamInterface{bgp.NewAs4PathParam(bgp.BGP_ASPATH_ATTR_TYPE_SEQ, []uint32{469281654, 33656529})}
+	m := bgp.NewBGPUpdateMessage(nil, []bgp.PathAttributeInterface{bgp.NewPathAttributeOrigin(0),
+		bgp.NewPathAttributeAsPath(raw), bgp.NewPathAttributeNextHop("192.0.2.1")},
+		[]*bgp.IPAddrPrefix{bgp.NewIPAddrPrefix(24, "208.65.153.0")})
+	ups, _, st := collectUpdates(t, updateRecord(t, 1, gmrt.MESSAGE_AS4, 3491, m))
+	if st.Errors != 0 || len(ups) != 1 || ups[0].Origin != 33656529 {
+		t.Fatalf("AS4 session: stats %+v, updates %+v, want origin 33656529", st, ups)
+	}
+
+	// A 2-byte session whose path is valid only as 4-byte segments is
+	// malformed: counted as an error, and decoding goes on.
+	bad := bgp.NewBGPUpdateMessage(nil, []bgp.PathAttributeInterface{bgp.NewPathAttributeOrigin(0),
+		bgp.NewPathAttributeAsPath([]bgp.AsPathParamInterface{bgp.NewAs4PathParam(bgp.BGP_ASPATH_ATTR_TYPE_SEQ, []uint32{100})}),
+		bgp.NewPathAttributeNextHop("192.0.2.1")}, []*bgp.IPAddrPrefix{bgp.NewIPAddrPrefix(24, "208.65.153.0")})
+	good := bgp.NewBGPUpdateMessage(nil, []bgp.PathAttributeInterface{bgp.NewPathAttributeOrigin(0),
+		bgp.NewPathAttributeAsPath([]bgp.AsPathParamInterface{seq(3491, 36561)}), bgp.NewPathAttributeNextHop("192.0.2.1")},
+		[]*bgp.IPAddrPrefix{bgp.NewIPAddrPrefix(24, "208.65.152.0")})
+	ups, _, st = collectUpdates(t, cat(updateRecord(t, 1, gmrt.MESSAGE, 3491, bad), updateRecord(t, 2, gmrt.MESSAGE, 3491, good)))
+	if st.Errors != 1 || len(ups) != 1 || ups[0].Origin != 36561 {
+		t.Fatalf("malformed 2-byte path: stats %+v, updates %+v, want 1 error then origin 36561", st, ups)
+	}
 }

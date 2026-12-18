@@ -387,8 +387,41 @@ func reselectPeers(ctx context.Context, o day2Opts, rep *day2Report, updFiles, r
 
 // listFiles returns the files of one kind present in [from, to) at the
 // given step, and the names of the missing ones. A plain (uncompressed)
-// file is accepted when the .bz2 is absent.
+// file is accepted when the .bz2 is absent. When a slot [t, t+step) has no
+// file named for t, the earliest file stamped inside the slot is taken:
+// route-views2 named files by the time each dump ran until 2008
+// (updates.20080224.1607, rib.20080224.1620).
 func listFiles(root, collector, kind, dir string, from, to time.Time, step time.Duration) (present []fileRef, missing []string) {
+	stamped := map[string][]fileRef{} // month directory -> its files of this kind, by time
+	inDir := func(base string) []fileRef {
+		if fs, ok := stamped[base]; ok {
+			return fs
+		}
+		var fs []fileRef
+		entries, _ := os.ReadDir(base) // a missing directory has no files
+		for _, e := range entries {
+			stamp, ok := strings.CutPrefix(e.Name(), kind+".")
+			if !ok || !e.Type().IsRegular() {
+				continue
+			}
+			t, err := time.Parse("20060102.1504", strings.TrimSuffix(stamp, ".bz2"))
+			if err != nil {
+				continue
+			}
+			if fi, err := e.Info(); err == nil {
+				fs = append(fs, fileRef{Name: e.Name(), T: t, Bytes: fi.Size(), path: filepath.Join(base, e.Name())})
+			}
+		}
+		// By time; for one time, .bz2 before the plain file.
+		slices.SortFunc(fs, func(a, b fileRef) int {
+			if c := a.T.Compare(b.T); c != 0 {
+				return c
+			}
+			return strings.Compare(b.Name, a.Name)
+		})
+		stamped[base] = fs
+		return fs
+	}
 	for t := from; t.Before(to); t = t.Add(step) {
 		name := fmt.Sprintf("%s.%s", kind, t.Format("20060102.1504"))
 		base := filepath.Join(root, collector, t.Format("2006.01"), dir)
@@ -399,6 +432,15 @@ func listFiles(root, collector, kind, dir string, from, to time.Time, step time.
 				present = append(present, fileRef{Name: cand, T: t, Bytes: fi.Size(), path: p})
 				found = true
 				break
+			}
+		}
+		if !found {
+			for _, f := range inDir(base) {
+				if !f.T.Before(t) && f.T.Before(t.Add(step)) {
+					present = append(present, f)
+					found = true
+					break
+				}
 			}
 		}
 		if !found {

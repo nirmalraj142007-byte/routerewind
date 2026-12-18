@@ -1,7 +1,9 @@
 package fetch
 
 import (
+	"context"
 	"errors"
+	"path"
 	"slices"
 	"testing"
 	"time"
@@ -166,5 +168,37 @@ func TestPlanErrors(t *testing.T) {
 				t.Errorf("err = %v, want ErrBadPlan", err)
 			}
 		})
+	}
+}
+
+func TestPlanListed(t *testing.T) {
+	pages := map[string][]string{
+		"https://archive.routeviews.org/bgpdata/2008.02/UPDATES/": {
+			"updates.20080224.1552.bz2", "updates.20080224.1607.bz2", "updates.20080224.1622.bz2",
+			"updates.20080224.2352.bz2", "updates.20080225.0007.bz2", "updates.20080225.0022.bz2", "?C=N;O=D",
+		},
+		"https://archive.routeviews.org/bgpdata/2008.02/RIBS/": {
+			"rib.20080224.1418.bz2", "rib.20080224.1620.bz2", "rib.20080224.1822.bz2", "rib.20080225.0020.bz2", "rib.20080225.0222.bz2",
+		},
+	}
+	list := func(_ context.Context, url string) ([]string, error) { return pages[url], nil } // other months: empty
+	from := time.Date(2008, 2, 24, 16, 20, 0, 0, time.UTC)
+	got, err := PlanListed(context.Background(), DefaultCollector, from, from.Add(8*time.Hour), true, true, list)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, e := range got {
+		names = append(names, path.Base(e.Path))
+	}
+	want := []string{
+		"updates.20080224.1607.bz2", "updates.20080224.1622.bz2", "updates.20080224.2352.bz2", "updates.20080225.0007.bz2",
+		"rib.20080224.1620.bz2", "rib.20080224.1822.bz2", "rib.20080225.0020.bz2",
+	}
+	if !slices.Equal(names, want) {
+		t.Fatalf("PlanListed = %v, want %v", names, want)
+	}
+	if _, err := PlanListed(context.Background(), DefaultCollector, from, from, true, true, list); !errors.Is(err, ErrBadPlan) {
+		t.Fatalf("empty window: err %v, want ErrBadPlan", err)
 	}
 }

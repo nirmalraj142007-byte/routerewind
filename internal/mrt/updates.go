@@ -27,7 +27,23 @@ var addPathOpt = &bgp.MarshallingOption{AddPath: map[bgp.RouteFamily]bgp.BGPAddP
 // types are counted as Skipped. Add-path records are decoded with their path
 // identifiers, which are then dropped: add-path is not modelled further.
 func ReadUpdates(ctx context.Context, r io.Reader, onUpdate func(Update) error, onState func(StateChange) error) (Stats, error) {
-	d := &updateDecoder{}
+	var on func(Update, []uint32) error
+	if onUpdate != nil {
+		on = func(u Update, _ []uint32) error { return onUpdate(u) }
+	}
+	return readUpdates(ctx, r, false, on, onState)
+}
+
+// ReadUpdatesPaths is ReadUpdates that also hands onUpdate the AS path of an
+// announcement (nil for a withdrawal): every ASN of its AS_PATH and AS4_PATH
+// segments, in no promised order. The slice is reused: it is valid only
+// during the call.
+func ReadUpdatesPaths(ctx context.Context, r io.Reader, onUpdate func(Update, []uint32) error, onState func(StateChange) error) (Stats, error) {
+	return readUpdates(ctx, r, true, onUpdate, onState)
+}
+
+func readUpdates(ctx context.Context, r io.Reader, withPath bool, onUpdate func(Update, []uint32) error, onState func(StateChange) error) (Stats, error) {
+	d := &updateDecoder{withPath: withPath}
 	emit := func(st *Stats) error {
 		if d.state != nil {
 			st.StateChanges++
@@ -45,7 +61,11 @@ func ReadUpdates(ctx context.Context, r io.Reader, onUpdate func(Update) error, 
 				st.Updates++
 			}
 			if onUpdate != nil {
-				if err := onUpdate(u); err != nil {
+				var path []uint32
+				if !u.Withdraw {
+					path = d.path
+				}
+				if err := onUpdate(u, path); err != nil {
 					return err
 				}
 			}
@@ -59,6 +79,9 @@ type updateDecoder struct {
 	ups   []Update
 	state *StateChange
 	sc    StateChange
+
+	withPath bool
+	path     []uint32 // the announcements' AS path (withPath only)
 }
 
 func (d *updateDecoder) decode(h *gmrt.MRTHeader, body []byte) outcome {
@@ -116,7 +139,7 @@ func (d *updateDecoder) decode(h *gmrt.MRTHeader, body []byte) outcome {
 		if !ok {
 			return bad
 		}
-		return d.fromBGP(h.Timestamp, peer, m.BGPMessage)
+		return d.fromBGP(h.Timestamp, peer, m.BGPMessage, h.SubType == uint16(gmrt.MESSAGE))
 	case gmrt.MESSAGE_ADDPATH, gmrt.MESSAGE_AS4_ADDPATH:
 		// ParseMRTBody decodes add-path records without the add-path
 		// option, which misreads the NLRI, so split the BGP4MP header here
@@ -129,15 +152,17 @@ func (d *updateDecoder) decode(h *gmrt.MRTHeader, body []byte) outcome {
 		if err != nil {
 			return bad
 		}
-		return d.fromBGP(h.Timestamp, peer, bm)
+		return d.fromBGP(h.Timestamp, peer, bm, h.SubType == uint16(gmrt.MESSAGE_ADDPATH))
 	default:
 		// MESSAGE_LOCAL*: messages the collector sent, not routes it heard.
 		return skipped
 	}
 }
 
-// fromBGP collects one Update per prefix of a BGP UPDATE.
-func (d *updateDecoder) fromBGP(t uint32, peer PeerKey, m *bgp.BGPMessage) outcome {
+// fromBGP collects one Update per prefix of a BGP UPDATE. as2 is set for a
+// session with 2-byte ASNs (the non-AS4 BGP4MP subtypes): its AS_PATH is
+// then decoded as 2-byte (as2Path).
+func (d *updateDecoder) fromBGP(t uint32, peer PeerKey, m *bgp.BGPMessage, as2 bool) outcome {
 	if m == nil {
 		return bad
 	}
@@ -154,6 +179,9 @@ func (d *updateDecoder) fromBGP(t uint32, peer PeerKey, m *bgp.BGPMessage) outco
 			return bad
 		}
 	}
+	if as2 && !as2Path(u.PathAttributes) {
+		return bad
+	}
 	invalid := false
 	for _, w := range u.WithdrawnRoutes {
 		if pfx, ok := prefixFrom(w); ok {
@@ -163,6 +191,9 @@ func (d *updateDecoder) fromBGP(t uint32, peer PeerKey, m *bgp.BGPMessage) outco
 		}
 	}
 	origin, asSet := pathOrigin(u.PathAttributes)
+	if d.withPath {
+		d.path = appendPathASNs(d.path[:0], u.PathAttributes)
+	}
 	announce := func(p bgp.AddrPrefixInterface) {
 		if pfx, ok := prefixFrom(p); ok {
 			d.ups = append(d.ups, Update{T: t, Peer: peer, Prefix: pfx, Origin: origin, ASSet: asSet})

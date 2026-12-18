@@ -3,8 +3,11 @@ package mrt
 import (
 	"bytes"
 	"context"
+	"net/netip"
 	"runtime"
 	"testing"
+
+	"github.com/osrg/gobgp/v3/pkg/packet/bgp"
 )
 
 // maxFuzzInput bounds fuzz inputs. With it, an input can make the reader
@@ -50,6 +53,9 @@ func FuzzReadRIB(f *testing.F) {
 	for _, in := range malformedRIBs() {
 		f.Add(cat(tinyPeerIndex, in.rec))
 	}
+	// A TABLE_DUMP (v1) record: no peer index table.
+	f.Add(tableDumpV1(f, 1, netip.MustParsePrefix("198.51.100.0/24"), netip.MustParseAddr("192.0.2.7"), 64500,
+		bgp.NewPathAttributeAsPath([]bgp.AsPathParamInterface{bgp.NewAsPathParam(bgp.BGP_ASPATH_ATTR_TYPE_SEQ, []uint16{64500, 64501})})))
 	f.Fuzz(func(t *testing.T, data []byte) {
 		if len(data) > maxFuzzInput {
 			t.Skip()

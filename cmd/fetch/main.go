@@ -48,6 +48,7 @@ type options struct {
 	root      string
 	parallel  int
 	mode      string
+	listing   bool
 }
 
 func parseFlags(args []string) (options, error) {
@@ -64,6 +65,7 @@ func parseFlags(args []string) (options, error) {
 	fs.StringVar(&o.root, "root", "data/raw", "download root (CAIDA files go to <root>/caida/)")
 	fs.IntVar(&o.parallel, "parallel", fetch.DefaultParallel, "concurrent downloads")
 	fs.StringVar(&o.mode, "mode", "record", "record | verify (verify checks every entry in the lock)")
+	fs.BoolVar(&o.listing, "listing", false, "plan from the archive's directory listings (for months whose file names are stamped off the 15-minute and 2-hour marks, e.g. route-views2 before 2009)")
 	if err := fs.Parse(args); err != nil {
 		return o, err
 	}
@@ -152,7 +154,13 @@ func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger,
 	if lock.Collector != "" && lock.Collector != o.collector {
 		return fmt.Errorf("lock %s is for collector %s, not %s", o.lock, lock.Collector, o.collector)
 	}
-	entries, err := fetch.Plan(o.collector, win.From, win.To, o.updates, o.ribs)
+	var entries []fetch.Entry
+	if o.listing {
+		list := func(ctx context.Context, url string) ([]string, error) { return fetch.ListDir(ctx, client, url) }
+		entries, err = fetch.PlanListed(ctx, o.collector, win.From, win.To, o.updates, o.ribs, list)
+	} else {
+		entries, err = fetch.Plan(o.collector, win.From, win.To, o.updates, o.ribs)
+	}
 	if err != nil {
 		return err
 	}

@@ -4,9 +4,12 @@
 package fetch
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"path"
+	"slices"
+	"strings"
 	"time"
 )
 
@@ -126,4 +129,77 @@ func validCollector(s string) bool {
 		}
 	}
 	return true
+}
+
+// ListFunc returns the hrefs of one archive directory index (ListDir).
+type ListFunc func(ctx context.Context, url string) ([]string, error)
+
+// PlanListed is Plan for archive months whose file names do not fall on the
+// fixed 15-minute and 2-hour marks (route-views2 before 2009 names files by
+// the time each dump actually ran: updates.20080224.1607, rib.20080224.1620).
+// It reads the month directories' listings with list and keeps: update files
+// stamped in (from, to), plus the last one stamped at or before from (it
+// holds the records just after from); RIB dumps stamped in (from, to], plus
+// the last one at or before from (ingest initialises state from it).
+func PlanListed(ctx context.Context, collector string, from, to time.Time, updates, ribs bool, list ListFunc) ([]Entry, error) {
+	if !validCollector(collector) {
+		return nil, fmt.Errorf("%w: collector %q", ErrBadPlan, collector)
+	}
+	from, to = from.UTC(), to.UTC()
+	if !from.Before(to) {
+		return nil, fmt.Errorf("%w: from %s is not before to %s", ErrBadPlan,
+			from.Format(time.RFC3339), to.Format(time.RFC3339))
+	}
+	if !updates && !ribs {
+		return nil, fmt.Errorf("%w: neither updates nor ribs selected", ErrBadPlan)
+	}
+	var out []Entry
+	for _, k := range []struct {
+		on           bool
+		kind, prefix string
+		closedEnd    bool
+	}{{updates, "UPDATES", "updates", false}, {ribs, "RIBS", "rib", true}} {
+		if !k.on {
+			continue
+		}
+		// The month before from too: the file at or before from may be there.
+		var stamps []time.Time
+		first := time.Date(from.Year(), from.Month(), 1, 0, 0, 0, 0, time.UTC).AddDate(0, -1, 0)
+		for m := first; !m.After(to); m = m.AddDate(0, 1, 0) {
+			hrefs, err := list(ctx, urlFor(collector, m.Format("2006.01"), k.kind, ""))
+			if err != nil {
+				return nil, fmt.Errorf("fetch: plan %s %s: %w", k.kind, m.Format("2006.01"), err)
+			}
+			for _, h := range hrefs {
+				stamp, ok := strings.CutPrefix(h, k.prefix+".")
+				if !ok {
+					continue
+				}
+				stamp, ok = strings.CutSuffix(stamp, ".bz2")
+				if !ok {
+					continue
+				}
+				t, err := time.Parse("20060102.1504", stamp)
+				if err != nil || t.Format("2006.01") != m.Format("2006.01") {
+					continue
+				}
+				stamps = append(stamps, t)
+			}
+		}
+		slices.SortFunc(stamps, func(a, b time.Time) int { return a.Compare(b) })
+		stamps = slices.Compact(stamps)
+		lead := -1 // last stamp at or before from
+		for i, t := range stamps {
+			if !t.After(from) {
+				lead = i
+			}
+		}
+		for i, t := range stamps {
+			in := t.After(from) && (t.Before(to) || k.closedEnd && t.Equal(to))
+			if i == lead || in {
+				out = append(out, entryFor(collector, k.kind, k.prefix, t))
+			}
+		}
+	}
+	return out, nil
 }

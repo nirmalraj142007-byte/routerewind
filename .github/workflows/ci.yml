@@ -32,7 +32,7 @@ jobs:
 
       # DDR-13 is frozen at its pre-registration commit (R5); needs the full
       # history this job already checks out.
-      - name: ranking unchanged since pre-registration
+      - name: rankings unchanged since registration (DDR-13, DDR-14 v2.3)
         run: scripts/check-ranking.sh
 
       - name: go vet

@@ -238,3 +238,123 @@ and B3 daily (`b3daily`).
   through a separate array). Forest depth on real data (prefixes walked at
   most): 9 at 1, 3 and 7 days (`results/raw/forest/2026-12-08-depth-local.txt`).
   The decision stands: keep bart.
+
+## DDR-14: ranking v2.3, its scoring and its bars (Phase 17B, 2026-12-18)
+
+Fixed before any v2.3 run and before any held-out data is fetched or
+opened. The design history (v2.0 to v2.3, failures included) is in
+`results/raw/detector/design-log.md`. DDR-13 (`internal/detect/ranking.go`,
+pre-registered) is unchanged and is reported alongside as v1.
+
+**Ranking v2.3** (`internal/detect/ranking_v2.go`), over the conflicts that
+began inside the window. Three signals, no fitted constants, then ties by
+start, child and ancestor:
+
+1. *Unrelated first.* A new origin (a child origin the ancestor lacks) and
+   an ancestor origin are related if (a) some route of a selected peer
+   originated by one passed through the other by the end of the spread
+   window, or (b) CAIDA AS Relationships (serial-1) list one as the other's
+   provider ("-1" lines; peer links do not count), or (c) CAIDA AS
+   Organizations put both in one organisation.
+2. *Novel first.* Some new origin was never seen under the ancestor
+   (the ancestor or a prefix inside it) before the conflict began: not in
+   the window before the start, and not in the lookback below.
+3. *Spread, descending.* Selected peers carrying a new origin by the end of
+   the start second plus W. W = 60 s is primary; 30 s and 120 s are reported.
+
+**Novel lookback: N = 3 days for every window.** History = the last table
+dump at or before (window start - 3 days), plus every update record from
+that dump to the window start, selected peers, IPv4. N = 3 is the most the
+pinned window gives all three ordinary days (2026-11-10 starts 3 days after
+the pinned window's first day) without fetching outside it; it is the same
+for every incident. N = 3 was fixed from that availability alone, before
+any lookback code existed and before any run with a lookback: the 3-day
+history fetches started 2026-12-18 13:00 UTC, the lookback code was written
+from 13:11, and the first run with it was at 13:20. No other N was tried
+to choose it. The only other value ever run is N = 0 (no lookback, which
+is v2.2 as first defined), run after the v2.3 results to split the effect
+of the lookback from CAIDA's; its training ranks at 60 s are 25 / 4 / 13
+(v2.2) and 23 / 4 / 7 (v2.3 keys), against 7 / 1 / 2 with N = 3.
+
+**CAIDA snapshot rule.** For each window, the latest snapshot whose archive
+file timestamp precedes the window start; a snapshot CAIDA has withdrawn
+does not count. If none exists, that source is absent for that window (it
+relates nothing), the same rule for all.
+
+| window | as-rel (serial-1) | as2org |
+| --- | --- | --- |
+| 2008-youtube | absent (the earliest files were produced in 2013) | absent (starts 2009-10) |
+| 2018-route53 | 20180401 (2018-04-21) | 20180101 (2018-02-13) |
+| 2020-rostelecom | 20200101 (2020-01-19); 20200201 and 20200301 are withdrawn by CAIDA | 20200101 (2020-01-31) |
+| ordinary days | 20261101 (2026-11-05) | 20261101 (2026-11-07) |
+| 2017-dvlink (held out) | 20171201 (2017-12-08) | 20170401 (2017-04-10) |
+| 2021-vodafone (held out) | 20210401 (2021-04-07) | 20210101 (2021-04-02) |
+
+Dates are archive timestamps (UTC). File names, URLs and SHA-256 are in
+`data/lock.json`. The held-out as-rel files are not fetched yet; the
+held-out as2org files were fetched only to fix the victim space below.
+
+**Scoring (applies to every incident and to v1).** An incident's rank is
+the best rank among the conflicts whose new origins contain the
+ground-truth hijacker AS and whose child prefix equals or lies inside the
+published victim space. Also reported: the median rank of those conflicts
+and how many are in the top 50. The committed row rule of Phase 17
+(`v2-incidents.json`) is still reported for comparison.
+
+**Victim space** (`results/raw/detector/v2-victims.json`, fixed from the
+cited sources before any v2.3 run, no hand edits): the prefixes the
+sources list, plus the prefixes that victim ASNs originated in the
+window's first table dump (selected peers). Victim ASNs = the ASNs the
+sources state, plus every AS of every as2org organisation whose name
+begins with an organisation the sources name (lower-cased alphanumeric
+words), in the as2org snapshot chosen by the rule above, minus the
+hijacker's own organisation. Known false matches are kept; a named
+organisation with no match (Twitch, 2017) adds nothing.
+
+**Bars, fixed before any held-out run.**
+
+- Primary: v2.3 at 60 s puts each held-out incident (2017-dvlink,
+  2021-vodafone) at best rank <= 10. Pass or fail per incident.
+- Secondary (*added after training results*): each held-out incident's
+  best rank is within the top 30 alerts, the number an operator could read
+  in a day.
+- Expectation: training put 3 of 3 in the top 10; held-out will likely do
+  no better. (v2.3 was designed after seeing the training incidents, so
+  its training result is in-sample.)
+- The held-out result is a 2-incident test, not a detection rate.
+
+**Training results under this scoring** (8 h windows, 32 selected peers;
+best / median rank of the scoring conflicts / how many are in the top 50;
+30 / 60 / 120 s; v1 has no window). Files:
+`results/raw/detector/v2-<id>-v23-local.json` (v2.3 and v2.2 with the
+lookback) and `…-v23-nolookback-local.json` (v1 and v2.2 as first defined).
+
+| incident (scoring conflicts) | v1 (DDR-13) | v2.2 | v2.3 |
+| --- | --- | --- | --- |
+| 2018-route53 (5) | 2,580 / 2,582 / 0 | 25 / 27 / 5, same at every W | **7** / 9 / 5, same at every W |
+| 2008-youtube (2) | 2,946 / 4,213.5 / 0 | 4 / 701, 719, 719 / 1 | **1** / 697.5, 717.5, 717.5 / 1 |
+| 2020-rostelecom (5,713) | 3,755 / 9,918 / 0 | 72, 13, 13 / 3,121, 3,098, 3,077 / 0, 38, 38 | 59, **2**, 2 / 3,105, 3,082, 3,061 / 0, 49, 49 |
+
+The 3-day lookback does most of the work for 2018 and 2008 (v2.2 with only
+the lookback: 7 and 1 at 60 s); CAIDA does it for 2020 (v2.2 with only
+CAIDA: 7; with both: 2). 2020 fails at 30 s (59): 30 s after 19:27:06 the
+burst had reached 28 of 32 peers, and 58 unrelated, novel conflicts with
+more peers (or as many and an earlier start) rank above it.
+
+
+**Ordinary days** (2026-11-10, 11-19, 12-02; 24 h, 17 peers; v2.3 at 60 s;
+`results/raw/detector/v2-day-<date>-v23-local.json`). Before CAIDA and the
+lookback (v2.2) each day had 61-69 conflicts that were unrelated, novel and
+seen by at least 16 of 17 peers; with v2.3 it is still 64, 51 and 58. CAIDA
+relates most "unrelated" conflicts (unrelated at 60 s: 1,852 / 2,364 /
+2,246 under v2.2, 612 / 448 / 841 under v2.3), but the ones left are the
+fully visible, novel more-specifics that also rank first, so the top 20 is
+still ordered by start time. Many are long-lived, and some new origins
+recur across aggregates and days. They fit address leasing or
+reassignment, or low-profile hijacks; without ground truth on these days
+they cannot be told apart.
+
+**Left out for time: RPKI and IRR.** ROAs and IRR route objects valid at the
+hijack time are the next signal to add (Cloudflare's route-leak and hijack
+detection uses both); they are new data sources and were not added in
+Stage A.

@@ -1,0 +1,66 @@
+{
+ "comment": "Ground truth, train/held-out split and ordinary days for ranking v2 (Phase 17B). Committed alone, before any of this data is fetched. Rationale and sources: results/raw/detector/v2-incidents.md.",
+ "collector": "route-views2",
+ "window_rule": "from = documented start rounded down to the even hour (RIB dump), minus 2 h; to = from + 8 h",
+ "hijack_row_rule": "a ranked conflict is a hijack row when its child origin set contains origin, its ancestor origin set does not, and (if given) its child lies inside victim_net and its start lies inside [span_from, span_to]",
+ "pass_rule": "best v2 rank (W = 60 s) of any hijack row <= 10",
+ "exclusion_rule": "an incident is excluded only if no selected peer saw the hijacked prefix: no selected peer announced, inside the window, a prefix matching the hijack row rule's prefix and origin conditions",
+ "incidents": [
+  {
+   "id": "2018-route53",
+   "split": "training",
+   "origin": 10297,
+   "victim_net": "205.251.192.0/21",
+   "from": "2018-04-24T08:00:00Z",
+   "to": "2018-04-24T16:00:00Z",
+   "peers_file": "data/peers-2018.json",
+   "documented_start": "2018-04-24T11:05:41Z"
+  },
+  {
+   "id": "2008-youtube",
+   "split": "training",
+   "origin": 17557,
+   "victim_net": "208.65.152.0/22",
+   "from": "2008-02-24T16:00:00Z",
+   "to": "2008-02-25T00:00:00Z",
+   "documented_start": "2008-02-24T18:47:00Z",
+   "documented_end": "2008-02-24T21:01:22Z"
+  },
+  {
+   "id": "2020-rostelecom",
+   "split": "training",
+   "origin": 12389,
+   "span_from": "2020-04-01T19:12:28Z",
+   "span_to": "2020-04-01T20:43:00Z",
+   "from": "2020-04-01T16:00:00Z",
+   "to": "2020-04-02T00:00:00Z",
+   "documented_start": "2020-04-01T19:27:28Z",
+   "documented_end": "about 1 h after 19:28 UTC"
+  },
+  {
+   "id": "2017-dvlink",
+   "split": "held-out",
+   "origin": 39523,
+   "from": "2017-12-12T02:00:00Z",
+   "to": "2017-12-12T10:00:00Z",
+   "documented_start": "2017-12-12T04:43:00Z",
+   "documented_end": "two episodes of about 3 min each (04:43-04:46 and 07:07-07:10 UTC per BGPmon as reported)"
+  },
+  {
+   "id": "2021-vodafone",
+   "split": "held-out",
+   "origin": 55410,
+   "span_from": "2021-04-16T13:25:00Z",
+   "span_to": "2021-04-16T14:15:00Z",
+   "from": "2021-04-16T10:00:00Z",
+   "to": "2021-04-16T18:00:00Z",
+   "documented_start": "2021-04-16T13:40:00Z",
+   "documented_end": "2021-04-16T14:00:00Z"
+  }
+ ],
+ "ordinary_days": [
+  {"from": "2026-11-10T00:00:00Z", "to": "2026-11-11T00:00:00Z", "peers_file": "data/peers.json"},
+  {"from": "2026-11-19T00:00:00Z", "to": "2026-11-20T00:00:00Z", "peers_file": "data/peers.json"},
+  {"from": "2026-12-02T00:00:00Z", "to": "2026-12-03T00:00:00Z", "peers_file": "data/peers.json"}
+ ]
+}

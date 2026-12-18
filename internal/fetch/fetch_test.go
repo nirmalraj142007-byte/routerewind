@@ -386,6 +386,32 @@ func TestFetchCancelStopsPromptly(t *testing.T) {
 	}
 }
 
+func TestFetchPerFileTimeout(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-time.After(300 * time.Millisecond): // a slow archive
+		case <-r.Context().Done():
+			return
+		}
+		_, _ = w.Write([]byte("mrt bytes"))
+	}))
+	defer srv.Close()
+	entries := []Entry{{URL: srv.URL + "/slow.bz2", Path: "rv/slow.bz2"}}
+
+	root := t.TempDir()
+	_, _, err := FetchWithTimeout(t.Context(), srv.Client(), entries, root, 1, Record, 50*time.Millisecond, testLog(t))
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("50 ms limit: err = %v, want context.DeadlineExceeded", err)
+	}
+	if p := leftovers(t, root); len(p) != 0 {
+		t.Errorf("leftover .part files: %v", p)
+	}
+	got, st, err := FetchWithTimeout(t.Context(), srv.Client(), entries, root, 1, Record, 5*time.Second, testLog(t))
+	if err != nil || st.Downloaded != 1 || got[0].Bytes != int64(len("mrt bytes")) {
+		t.Fatalf("5 s limit: err %v, stats %+v, entry %+v", err, st, got[0])
+	}
+}
+
 func TestFetchRejectsBadEntries(t *testing.T) {
 	tests := []struct {
 		name    string

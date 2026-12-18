@@ -119,6 +119,16 @@ const (
 
 // FetchWithStats is Fetch that also reports counts for a run summary.
 func FetchWithStats(ctx context.Context, c *http.Client, entries []Entry, root string, parallel int, mode Mode, log *slog.Logger) ([]Entry, Stats, error) {
+	return FetchWithTimeout(ctx, c, entries, root, parallel, mode, 0, log)
+}
+
+// FetchWithTimeout is FetchWithStats with the time limit for one file
+// (every attempt included); perFile <= 0 means the default, 10 minutes. A
+// slow archive can need longer for a large RIB.
+func FetchWithTimeout(ctx context.Context, c *http.Client, entries []Entry, root string, parallel int, mode Mode, perFile time.Duration, log *slog.Logger) ([]Entry, Stats, error) {
+	if perFile <= 0 {
+		perFile = perFileTimeout
+	}
 	stats := Stats{Planned: len(entries)}
 	if err := validateEntries(entries); err != nil {
 		return nil, stats, err
@@ -146,7 +156,7 @@ func FetchWithStats(ctx context.Context, c *http.Client, entries []Entry, root s
 		client:  c,
 		root:    r,
 		mode:    mode,
-		perFile: perFileTimeout,
+		perFile: perFile,
 	}
 
 	out := slices.Clone(entries)

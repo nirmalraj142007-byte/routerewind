@@ -38,17 +38,18 @@ func main() {
 }
 
 type options struct {
-	collector string
-	window    string
-	from, to  string
-	updates   bool
-	ribs      bool
-	caidaDay  string
-	lock      string
-	root      string
-	parallel  int
-	mode      string
-	listing   bool
+	collector   string
+	window      string
+	from, to    string
+	updates     bool
+	ribs        bool
+	caidaDay    string
+	lock        string
+	root        string
+	parallel    int
+	fileTimeout time.Duration
+	mode        string
+	listing     bool
 }
 
 func parseFlags(args []string) (options, error) {
@@ -64,6 +65,7 @@ func parseFlags(args []string) (options, error) {
 	fs.StringVar(&o.lock, "lock", "data/lock.json", "lockfile path")
 	fs.StringVar(&o.root, "root", "data/raw", "download root (CAIDA files go to <root>/caida/)")
 	fs.IntVar(&o.parallel, "parallel", fetch.DefaultParallel, "concurrent downloads")
+	fs.DurationVar(&o.fileTimeout, "file-timeout", 10*time.Minute, "time limit for one file, every attempt included (raise it when the archive is slow)")
 	fs.StringVar(&o.mode, "mode", "record", "record | verify (verify checks every entry in the lock)")
 	fs.BoolVar(&o.listing, "listing", false, "plan from the archive's directory listings (for months whose file names are stamped off the 15-minute and 2-hour marks, e.g. route-views2 before 2009)")
 	if err := fs.Parse(args); err != nil {
@@ -185,7 +187,7 @@ func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger,
 
 	log.Info("fetching", "window", name, "from", win.From, "to", win.To, "files", len(entries),
 		"parallel", o.parallel, "root", o.root)
-	got, stats, fetchErr := fetch.FetchWithStats(ctx, client, entries, o.root, o.parallel, mode, log)
+	got, stats, fetchErr := fetch.FetchWithTimeout(ctx, client, entries, o.root, o.parallel, mode, o.fileTimeout, log)
 
 	// Record progress even after a partial failure; never drop old entries.
 	var done []fetch.Entry
@@ -216,7 +218,7 @@ func verify(ctx context.Context, client *http.Client, lock fetch.Lock, o options
 	if o.window != "" || o.from != "" || o.to != "" || o.caidaDay != "" {
 		log.Warn("verify mode checks every entry in the lock; window flags are ignored")
 	}
-	_, stats, err := fetch.FetchWithStats(ctx, client, lock.Entries, o.root, o.parallel, fetch.Verify, log)
+	_, stats, err := fetch.FetchWithTimeout(ctx, client, lock.Entries, o.root, o.parallel, fetch.Verify, o.fileTimeout, log)
 	ok := stats.Skipped + stats.Downloaded
 	out := summary("verify", stats) + fmt.Sprintf("verify %d/%d OK\n", ok, len(lock.Entries))
 	if _, werr := io.WriteString(stdout, out); werr != nil {

@@ -1,0 +1,3823 @@
+{
+ "where": "local",
+ "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+ "go_version": "go1.27.5",
+ "generated_at": "2026-12-18T13:50:51Z",
+ "ranking": "v2.3 DRAFT (internal/detect/ranking_v2.go, uncommitted); v2.2, v2.1, v2.0 and DDR-13 ranks alongside",
+ "head": "723b40ecdb123cc73be212c0e3cede6acf79f719",
+ "id": "2008-youtube",
+ "split": "training",
+ "from": "2008-02-24T16:20:00Z",
+ "to": "2008-02-25T00:20:00Z",
+ "peers_file": "data/peers-2008-youtube.json",
+ "peers": 32,
+ "input_files_verified": 36,
+ "gen": 1,
+ "prefixes": 259061,
+ "events": 268899,
+ "replay_notes": [
+  "seeded from the table dump at 2008-02-24T16:20:00Z; 3 later dumps not applied (ingest resyncs with them)"
+ ],
+ "novel_history": {
+  "days": 3,
+  "table_dump": "2008.02/RIBS/rib.20080221.1511.bz2",
+  "until": "2008-02-24T16:20:00Z",
+  "files": 285,
+  "prefix_origin_pairs": 266509,
+  "records_failed_to_decode": 121,
+  "comment": "Novel lookback: origins the selected peers announced, from the last table dump at or before (window start - days) to the window start"
+ },
+ "caida": {
+  "p2c_links": 0,
+  "as2org_ases": 0,
+  "comment": "latest snapshot whose archive timestamp precedes the window; absent when none (DDR-14)",
+  "attribution": "The CAIDA AS Relationships Dataset, https://www.caida.org/catalog/datasets/as-relationships/ ; The CAIDA AS Organizations Dataset, https://www.caida.org/catalog/datasets/as-organizations , doi:10.21986/CAIDA.DATA.AS-TO-ORG-MAPPING"
+ },
+ "n_conflicts": 181478,
+ "n_began_in_window": 6515,
+ "n_novel_in_window": 25,
+ "n_unrelated60_v21": 2355,
+ "n_unrelated60_v22": 1503,
+ "n_unrelated60_v23": 1503,
+ "n_caida_related": 0,
+ "n_unrelated60_v23_novel": 8,
+ "n_checked_peers_at_start": 3090,
+ "n_peers_at_start_zero": 0,
+ "n_peers_at_start_above_peers_seen": 1578,
+ "spread60_hist": [
+  0,
+  184,
+  457,
+  3,
+  73,
+  6,
+  1,
+  9,
+  3,
+  8,
+  7,
+  4,
+  5,
+  10,
+  11,
+  6,
+  28,
+  80,
+  38,
+  51,
+  95,
+  295,
+  348,
+  142,
+  115,
+  162,
+  151,
+  96,
+  62,
+  56,
+  30,
+  95,
+  3884
+ ],
+ "novel_spread60_hist": [
+  0,
+  7,
+  0,
+  0,
+  7,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  2,
+  0,
+  0,
+  0,
+  0,
+  0,
+  3,
+  0,
+  5
+ ],
+ "unrelated60_v23_novel_spread60_hist": [
+  0,
+  0,
+  0,
+  0,
+  7,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1
+ ],
+ "hijack_origin": 17557,
+ "peers_announcing_hijack_origin": [
+  "12.0.1.63 AS7018",
+  "129.250.0.11 AS2914",
+  "129.250.0.171 AS2914",
+  "134.222.85.45 AS286",
+  "134.222.87.3 AS286",
+  "134.55.200.31 AS293",
+  "137.164.16.12 AS2152",
+  "147.28.7.1 AS3130",
+  "147.28.7.2 AS3130",
+  "149.20.65.198 AS1280",
+  "154.11.11.113 AS852",
+  "154.11.98.225 AS852",
+  "167.142.3.6 AS5056",
+  "193.251.245.6 AS5511",
+  "194.85.4.55 AS3277",
+  "195.22.216.188 AS6762",
+  "202.232.0.3 AS2497",
+  "203.181.248.168 AS7660",
+  "203.62.252.186 AS1221",
+  "208.51.134.246 AS3549",
+  "209.123.12.51 AS8001",
+  "209.161.175.4 AS14608",
+  "213.140.32.148 AS12956",
+  "213.248.83.252 AS1299",
+  "216.18.31.102 AS6539",
+  "216.218.252.164 AS6939",
+  "62.18.14.252 AS12682",
+  "62.72.136.2 AS5413",
+  "66.185.128.1 AS1668",
+  "67.17.82.12 AS3549",
+  "81.209.156.1 AS13237",
+  "89.149.178.10 AS3257"
+ ],
+ "peers_announcing_origin_in_span_for_new_prefixes": [
+  "12.0.1.63 AS7018",
+  "129.250.0.11 AS2914",
+  "129.250.0.171 AS2914",
+  "134.222.85.45 AS286",
+  "134.222.87.3 AS286",
+  "134.55.200.31 AS293",
+  "137.164.16.12 AS2152",
+  "147.28.7.1 AS3130",
+  "147.28.7.2 AS3130",
+  "149.20.65.198 AS1280",
+  "154.11.11.113 AS852",
+  "154.11.98.225 AS852",
+  "167.142.3.6 AS5056",
+  "193.251.245.6 AS5511",
+  "194.85.4.55 AS3277",
+  "195.22.216.188 AS6762",
+  "202.232.0.3 AS2497",
+  "203.181.248.168 AS7660",
+  "203.62.252.186 AS1221",
+  "208.51.134.246 AS3549",
+  "209.123.12.51 AS8001",
+  "209.161.175.4 AS14608",
+  "213.140.32.148 AS12956",
+  "213.248.83.252 AS1299",
+  "216.18.31.102 AS6539",
+  "216.218.252.164 AS6939",
+  "62.18.14.252 AS12682",
+  "62.72.136.2 AS5413",
+  "66.185.128.1 AS1668",
+  "67.17.82.12 AS3549",
+  "81.209.156.1 AS13237",
+  "89.149.178.10 AS3257"
+ ],
+ "excluded": false,
+ "ddr14_victim_prefixes": 1,
+ "ddr14": {
+  "v1": {
+   "n_scoring_conflicts": 2,
+   "best_30_60_120": [
+    2946,
+    2946,
+    2946
+   ],
+   "median_30_60_120": [
+    4213.5,
+    4213.5,
+    4213.5
+   ],
+   "in_top50_30_60_120": [
+    0,
+    0,
+    0
+   ]
+  },
+  "v2.0": {
+   "n_scoring_conflicts": 2,
+   "best_30_60_120": [
+    5,
+    4,
+    4
+   ],
+   "median_30_60_120": [
+    1745.5,
+    1991.5,
+    1997.5
+   ],
+   "in_top50_30_60_120": [
+    1,
+    1,
+    1
+   ]
+  },
+  "v2.1": {
+   "n_scoring_conflicts": 2,
+   "best_30_60_120": [
+    1,
+    1,
+    1
+   ],
+   "median_30_60_120": [
+    718,
+    767,
+    768
+   ],
+   "in_top50_30_60_120": [
+    1,
+    1,
+    1
+   ]
+  },
+  "v2.2": {
+   "n_scoring_conflicts": 2,
+   "best_30_60_120": [
+    1,
+    1,
+    1
+   ],
+   "median_30_60_120": [
+    697.5,
+    717.5,
+    717.5
+   ],
+   "in_top50_30_60_120": [
+    1,
+    1,
+    1
+   ]
+  },
+  "v2.3": {
+   "n_scoring_conflicts": 2,
+   "best_30_60_120": [
+    1,
+    1,
+    1
+   ],
+   "median_30_60_120": [
+    697.5,
+    717.5,
+    717.5
+   ],
+   "in_top50_30_60_120": [
+    1,
+    1,
+    1
+   ]
+  }
+ },
+ "ddr14_pass_v23_60s_top10": true,
+ "best_rank_committed_row_rule": {
+  "v2.0": [
+   5,
+   4,
+   4
+  ],
+  "v2.1": [
+   1,
+   1,
+   1
+  ],
+  "v2.2": [
+   1,
+   1,
+   1
+  ],
+  "v2.3": [
+   1,
+   1,
+   1
+  ]
+ },
+ "ddr14_scoring_top": [
+  {
+   "rank_v23_30_60_120": [
+    1,
+    1,
+    1
+   ],
+   "rank_v22_30_60_120": [
+    1,
+    1,
+    1
+   ],
+   "rank_v21_30_60_120": [
+    1,
+    1,
+    1
+   ],
+   "rank_v20_30_60_120": [
+    5,
+    4,
+    4
+   ],
+   "rank_ddr13": 5481,
+   "child": "208.65.153.0/24",
+   "child_origins": [
+    17557
+   ],
+   "ancestor": "208.65.152.0/22",
+   "ancestor_origins": [
+    36561
+   ],
+   "new_origins": [
+    17557
+   ],
+   "start": "2008-02-24T18:47:57Z",
+   "duration_s": 4768,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 4,
+   "spread_30_60_120": [
+    29,
+    32,
+    32
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256,
+   "ddr14_scores": true,
+   "hijack_row_rule": true
+  },
+  {
+   "rank_v23_30_60_120": [
+    1394,
+    1434,
+    1434
+   ],
+   "rank_v22_30_60_120": [
+    1394,
+    1434,
+    1434
+   ],
+   "rank_v21_30_60_120": [
+    1435,
+    1533,
+    1535
+   ],
+   "rank_v20_30_60_120": [
+    3486,
+    3979,
+    3991
+   ],
+   "rank_ddr13": 2946,
+   "child": "208.65.153.0/24",
+   "child_origins": [
+    17557,
+    36561
+   ],
+   "ancestor": "208.65.152.0/22",
+   "ancestor_origins": [
+    36561
+   ],
+   "new_origins": [
+    17557
+   ],
+   "start": "2008-02-24T20:07:25Z",
+   "duration_s": 3249,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 31,
+   "spread_30_60_120": [
+    31,
+    31,
+    31
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256,
+   "ddr14_scores": true,
+   "hijack_row_rule": true
+  }
+ ],
+ "top_60s": [
+  {
+   "rank_v23_30_60_120": [
+    1,
+    1,
+    1
+   ],
+   "rank_v22_30_60_120": [
+    1,
+    1,
+    1
+   ],
+   "rank_v21_30_60_120": [
+    1,
+    1,
+    1
+   ],
+   "rank_v20_30_60_120": [
+    5,
+    4,
+    4
+   ],
+   "rank_ddr13": 5481,
+   "child": "208.65.153.0/24",
+   "child_origins": [
+    17557
+   ],
+   "ancestor": "208.65.152.0/22",
+   "ancestor_origins": [
+    36561
+   ],
+   "new_origins": [
+    17557
+   ],
+   "start": "2008-02-24T18:47:57Z",
+   "duration_s": 4768,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 4,
+   "spread_30_60_120": [
+    29,
+    32,
+    32
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256,
+   "ddr14_scores": true,
+   "hijack_row_rule": true
+  },
+  {
+   "rank_v23_30_60_120": [
+    2,
+    2,
+    2
+   ],
+   "rank_v22_30_60_120": [
+    2,
+    2,
+    2
+   ],
+   "rank_v21_30_60_120": [
+    4,
+    4,
+    4
+   ],
+   "rank_v20_30_60_120": [
+    12,
+    12,
+    12
+   ],
+   "rank_ddr13": 5240,
+   "child": "199.247.128.0/24",
+   "child_origins": [
+    841
+   ],
+   "ancestor": "199.247.128.0/17",
+   "ancestor_origins": [
+    22573
+   ],
+   "new_origins": [
+    841
+   ],
+   "start": "2008-02-24T17:45:34Z",
+   "duration_s": 23666,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 2,
+   "spread_30_60_120": [
+    2,
+    4,
+    4
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    3,
+    3,
+    3
+   ],
+   "rank_v22_30_60_120": [
+    3,
+    3,
+    3
+   ],
+   "rank_v21_30_60_120": [
+    5,
+    5,
+    5
+   ],
+   "rank_v20_30_60_120": [
+    13,
+    13,
+    13
+   ],
+   "rank_ddr13": 5241,
+   "child": "199.247.130.0/24",
+   "child_origins": [
+    841
+   ],
+   "ancestor": "199.247.128.0/17",
+   "ancestor_origins": [
+    22573
+   ],
+   "new_origins": [
+    841
+   ],
+   "start": "2008-02-24T17:45:34Z",
+   "duration_s": 23666,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 2,
+   "spread_30_60_120": [
+    2,
+    4,
+    4
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    4,
+    4,
+    4
+   ],
+   "rank_v22_30_60_120": [
+    4,
+    4,
+    4
+   ],
+   "rank_v21_30_60_120": [
+    6,
+    6,
+    6
+   ],
+   "rank_v20_30_60_120": [
+    14,
+    14,
+    14
+   ],
+   "rank_ddr13": 5242,
+   "child": "199.247.132.0/24",
+   "child_origins": [
+    841
+   ],
+   "ancestor": "199.247.128.0/17",
+   "ancestor_origins": [
+    22573
+   ],
+   "new_origins": [
+    841
+   ],
+   "start": "2008-02-24T17:45:34Z",
+   "duration_s": 23666,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 2,
+   "spread_30_60_120": [
+    2,
+    4,
+    4
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    5,
+    5,
+    5
+   ],
+   "rank_v22_30_60_120": [
+    5,
+    5,
+    5
+   ],
+   "rank_v21_30_60_120": [
+    7,
+    7,
+    7
+   ],
+   "rank_v20_30_60_120": [
+    15,
+    15,
+    15
+   ],
+   "rank_ddr13": 5243,
+   "child": "199.247.134.0/24",
+   "child_origins": [
+    841
+   ],
+   "ancestor": "199.247.128.0/17",
+   "ancestor_origins": [
+    22573
+   ],
+   "new_origins": [
+    841
+   ],
+   "start": "2008-02-24T17:45:34Z",
+   "duration_s": 23666,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 2,
+   "spread_30_60_120": [
+    2,
+    4,
+    4
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    6,
+    6,
+    6
+   ],
+   "rank_v22_30_60_120": [
+    6,
+    6,
+    6
+   ],
+   "rank_v21_30_60_120": [
+    8,
+    8,
+    8
+   ],
+   "rank_v20_30_60_120": [
+    16,
+    16,
+    16
+   ],
+   "rank_ddr13": 5244,
+   "child": "199.247.136.0/24",
+   "child_origins": [
+    841
+   ],
+   "ancestor": "199.247.128.0/17",
+   "ancestor_origins": [
+    22573
+   ],
+   "new_origins": [
+    841
+   ],
+   "start": "2008-02-24T17:45:34Z",
+   "duration_s": 23666,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 2,
+   "spread_30_60_120": [
+    2,
+    4,
+    4
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    7,
+    7,
+    7
+   ],
+   "rank_v22_30_60_120": [
+    7,
+    7,
+    7
+   ],
+   "rank_v21_30_60_120": [
+    9,
+    9,
+    9
+   ],
+   "rank_v20_30_60_120": [
+    17,
+    17,
+    17
+   ],
+   "rank_ddr13": 5245,
+   "child": "199.247.192.0/24",
+   "child_origins": [
+    841
+   ],
+   "ancestor": "199.247.128.0/17",
+   "ancestor_origins": [
+    22573
+   ],
+   "new_origins": [
+    841
+   ],
+   "start": "2008-02-24T17:45:34Z",
+   "duration_s": 23666,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 2,
+   "spread_30_60_120": [
+    2,
+    4,
+    4
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    8,
+    8,
+    8
+   ],
+   "rank_v22_30_60_120": [
+    8,
+    8,
+    8
+   ],
+   "rank_v21_30_60_120": [
+    10,
+    10,
+    10
+   ],
+   "rank_v20_30_60_120": [
+    18,
+    18,
+    18
+   ],
+   "rank_ddr13": 5246,
+   "child": "199.247.245.0/24",
+   "child_origins": [
+    841
+   ],
+   "ancestor": "199.247.128.0/17",
+   "ancestor_origins": [
+    22573
+   ],
+   "new_origins": [
+    841
+   ],
+   "start": "2008-02-24T17:45:34Z",
+   "duration_s": 23666,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 2,
+   "spread_30_60_120": [
+    2,
+    4,
+    4
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    9,
+    9,
+    9
+   ],
+   "rank_v22_30_60_120": [
+    9,
+    9,
+    9
+   ],
+   "rank_v21_30_60_120": [
+    18,
+    18,
+    18
+   ],
+   "rank_v20_30_60_120": [
+    2129,
+    2284,
+    2303
+   ],
+   "rank_ddr13": 2095,
+   "child": "206.82.228.0/24",
+   "child_origins": [
+    16409
+   ],
+   "ancestor": "206.82.224.0/19",
+   "ancestor_origins": [
+    5655
+   ],
+   "new_origins": [
+    16409
+   ],
+   "start": "2008-02-24T16:27:21Z",
+   "duration_s": 2776,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    1380,
+    10,
+    10
+   ],
+   "rank_v22_30_60_120": [
+    1380,
+    10,
+    10
+   ],
+   "rank_v21_30_60_120": [
+    1421,
+    21,
+    21
+   ],
+   "rank_v20_30_60_120": [
+    3470,
+    2339,
+    2358
+   ],
+   "rank_ddr13": 5062,
+   "child": "208.255.83.0/24",
+   "child_origins": [
+    32334
+   ],
+   "ancestor": "208.192.0.0/10",
+   "ancestor_origins": [
+    701
+   ],
+   "new_origins": [
+    32334
+   ],
+   "start": "2008-02-24T16:54:27Z",
+   "duration_s": 26733,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 8,
+   "spread_30_60_120": [
+    31,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    1422,
+    11,
+    11
+   ],
+   "rank_v22_30_60_120": [
+    1422,
+    11,
+    11
+   ],
+   "rank_v21_30_60_120": [
+    1508,
+    22,
+    22
+   ],
+   "rank_v20_30_60_120": [
+    3784,
+    2342,
+    2363
+   ],
+   "rank_ddr13": 5073,
+   "child": "200.41.6.0/24",
+   "child_origins": [
+    27685
+   ],
+   "ancestor": "200.41.4.0/22",
+   "ancestor_origins": [
+    6140
+   ],
+   "new_origins": [
+    27685
+   ],
+   "start": "2008-02-24T16:56:59Z",
+   "duration_s": 26581,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 2,
+   "spread_30_60_120": [
+    28,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    1406,
+    12,
+    12
+   ],
+   "rank_v22_30_60_120": [
+    1406,
+    12,
+    12
+   ],
+   "rank_v21_30_60_120": [
+    1452,
+    25,
+    25
+   ],
+   "rank_v20_30_60_120": [
+    3551,
+    2378,
+    2399
+   ],
+   "rank_ddr13": 5095,
+   "child": "41.202.189.0/24",
+   "child_origins": [
+    22351
+   ],
+   "ancestor": "41.202.160.0/19",
+   "ancestor_origins": [
+    33788
+   ],
+   "new_origins": [
+    22351
+   ],
+   "start": "2008-02-24T17:05:57Z",
+   "duration_s": 26043,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 7,
+   "spread_30_60_120": [
+    30,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    1416,
+    13,
+    13
+   ],
+   "rank_v22_30_60_120": [
+    1416,
+    13,
+    13
+   ],
+   "rank_v21_30_60_120": [
+    1491,
+    33,
+    33
+   ],
+   "rank_v20_30_60_120": [
+    3687,
+    2009,
+    2023
+   ],
+   "rank_ddr13": 4525,
+   "child": "205.98.38.0/23",
+   "child_origins": [
+    5839
+   ],
+   "ancestor": "205.96.0.0/13",
+   "ancestor_origins": [
+    721
+   ],
+   "new_origins": [
+    5839
+   ],
+   "start": "2008-02-24T17:43:08Z",
+   "duration_s": 8009,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 2,
+   "spread_30_60_120": [
+    29,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 512
+  },
+  {
+   "rank_v23_30_60_120": [
+    1381,
+    14,
+    14
+   ],
+   "rank_v22_30_60_120": [
+    1381,
+    14,
+    14
+   ],
+   "rank_v21_30_60_120": [
+    1422,
+    43,
+    43
+   ],
+   "rank_v20_30_60_120": [
+    3450,
+    2018,
+    2032
+   ],
+   "rank_ddr13": 4565,
+   "child": "85.198.136.0/23",
+   "child_origins": [
+    44562
+   ],
+   "ancestor": "85.198.128.0/18",
+   "ancestor_origins": [
+    6702
+   ],
+   "new_origins": [
+    44562
+   ],
+   "start": "2008-02-24T18:16:22Z",
+   "duration_s": 21818,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 1,
+   "spread_30_60_120": [
+    31,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 512
+  },
+  {
+   "rank_v23_30_60_120": [
+    1424,
+    15,
+    15
+   ],
+   "rank_v22_30_60_120": [
+    1424,
+    15,
+    15
+   ],
+   "rank_v21_30_60_120": [
+    1510,
+    44,
+    44
+   ],
+   "rank_v20_30_60_120": [
+    3819,
+    2617,
+    2642
+   ],
+   "rank_ddr13": 5369,
+   "child": "65.221.67.0/24",
+   "child_origins": [
+    31759
+   ],
+   "ancestor": "65.192.0.0/11",
+   "ancestor_origins": [
+    701
+   ],
+   "new_origins": [
+    31759
+   ],
+   "start": "2008-02-24T18:19:34Z",
+   "duration_s": 21626,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 9,
+   "spread_30_60_120": [
+    28,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    1425,
+    16,
+    16
+   ],
+   "rank_v22_30_60_120": [
+    1425,
+    16,
+    16
+   ],
+   "rank_v21_30_60_120": [
+    1511,
+    45,
+    45
+   ],
+   "rank_v20_30_60_120": [
+    3820,
+    2618,
+    2643
+   ],
+   "rank_ddr13": 5370,
+   "child": "65.221.76.0/24",
+   "child_origins": [
+    31759
+   ],
+   "ancestor": "65.192.0.0/11",
+   "ancestor_origins": [
+    701
+   ],
+   "new_origins": [
+    31759
+   ],
+   "start": "2008-02-24T18:19:34Z",
+   "duration_s": 21626,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 9,
+   "spread_30_60_120": [
+    28,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    10,
+    17,
+    17
+   ],
+   "rank_v22_30_60_120": [
+    10,
+    17,
+    17
+   ],
+   "rank_v21_30_60_120": [
+    28,
+    46,
+    46
+   ],
+   "rank_v20_30_60_120": [
+    2353,
+    2645,
+    2670
+   ],
+   "rank_ddr13": 2315,
+   "child": "206.82.228.0/24",
+   "child_origins": [
+    16409
+   ],
+   "ancestor": "206.82.224.0/19",
+   "ancestor_origins": [
+    5655
+   ],
+   "new_origins": [
+    16409
+   ],
+   "start": "2008-02-24T18:29:00Z",
+   "duration_s": 21060,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    1407,
+    18,
+    18
+   ],
+   "rank_v22_30_60_120": [
+    1407,
+    18,
+    18
+   ],
+   "rank_v21_30_60_120": [
+    1454,
+    47,
+    47
+   ],
+   "rank_v20_30_60_120": [
+    3582,
+    2666,
+    2691
+   ],
+   "rank_ddr13": 5435,
+   "child": "24.32.73.0/24",
+   "child_origins": [
+    6395
+   ],
+   "ancestor": "24.32.0.0/16",
+   "ancestor_origins": [
+    19108
+   ],
+   "new_origins": [
+    6395
+   ],
+   "start": "2008-02-24T18:34:24Z",
+   "duration_s": 213,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 13,
+   "spread_30_60_120": [
+    30,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    1408,
+    19,
+    19
+   ],
+   "rank_v22_30_60_120": [
+    1408,
+    19,
+    19
+   ],
+   "rank_v21_30_60_120": [
+    1455,
+    48,
+    48
+   ],
+   "rank_v20_30_60_120": [
+    3537,
+    2025,
+    2039
+   ],
+   "rank_ddr13": 4588,
+   "child": "24.32.80.0/23",
+   "child_origins": [
+    6395
+   ],
+   "ancestor": "24.32.0.0/16",
+   "ancestor_origins": [
+    19108
+   ],
+   "new_origins": [
+    6395
+   ],
+   "start": "2008-02-24T18:34:24Z",
+   "duration_s": 213,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 13,
+   "spread_30_60_120": [
+    30,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 512
+  },
+  {
+   "rank_v23_30_60_120": [
+    11,
+    20,
+    1952
+   ],
+   "rank_v22_30_60_120": [
+    11,
+    20,
+    1952
+   ],
+   "rank_v21_30_60_120": [
+    29,
+    49,
+    49
+   ],
+   "rank_v20_30_60_120": [
+    2370,
+    2667,
+    2692
+   ],
+   "rank_ddr13": 2332,
+   "child": "64.72.33.0/24",
+   "child_origins": [
+    6395,
+    19108
+   ],
+   "ancestor": "64.72.32.0/19",
+   "ancestor_origins": [
+    209
+   ],
+   "new_origins": [
+    6395,
+    19108
+   ],
+   "start": "2008-02-24T18:34:24Z",
+   "duration_s": 86,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    true
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    1409,
+    21,
+    20
+   ],
+   "rank_v22_30_60_120": [
+    1409,
+    21,
+    20
+   ],
+   "rank_v21_30_60_120": [
+    1456,
+    50,
+    50
+   ],
+   "rank_v20_30_60_120": [
+    3583,
+    2668,
+    2693
+   ],
+   "rank_ddr13": 5436,
+   "child": "72.47.51.0/24",
+   "child_origins": [
+    6395
+   ],
+   "ancestor": "72.47.0.0/17",
+   "ancestor_origins": [
+    19108
+   ],
+   "new_origins": [
+    6395
+   ],
+   "start": "2008-02-24T18:34:24Z",
+   "duration_s": 213,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 13,
+   "spread_30_60_120": [
+    30,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    1410,
+    22,
+    21
+   ],
+   "rank_v22_30_60_120": [
+    1410,
+    22,
+    21
+   ],
+   "rank_v21_30_60_120": [
+    1457,
+    51,
+    51
+   ],
+   "rank_v20_30_60_120": [
+    3584,
+    2669,
+    2694
+   ],
+   "rank_ddr13": 5437,
+   "child": "209.33.47.0/24",
+   "child_origins": [
+    6395
+   ],
+   "ancestor": "209.33.0.0/17",
+   "ancestor_origins": [
+    19108
+   ],
+   "new_origins": [
+    6395
+   ],
+   "start": "2008-02-24T18:34:24Z",
+   "duration_s": 213,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 13,
+   "spread_30_60_120": [
+    30,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    1411,
+    23,
+    22
+   ],
+   "rank_v22_30_60_120": [
+    1411,
+    23,
+    22
+   ],
+   "rank_v21_30_60_120": [
+    1458,
+    52,
+    52
+   ],
+   "rank_v20_30_60_120": [
+    3538,
+    2026,
+    2040
+   ],
+   "rank_ddr13": 4589,
+   "child": "209.33.48.0/23",
+   "child_origins": [
+    6395
+   ],
+   "ancestor": "209.33.0.0/17",
+   "ancestor_origins": [
+    19108
+   ],
+   "new_origins": [
+    6395
+   ],
+   "start": "2008-02-24T18:34:24Z",
+   "duration_s": 213,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 13,
+   "spread_30_60_120": [
+    30,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 512
+  },
+  {
+   "rank_v23_30_60_120": [
+    12,
+    24,
+    23
+   ],
+   "rank_v22_30_60_120": [
+    12,
+    24,
+    23
+   ],
+   "rank_v21_30_60_120": [
+    30,
+    53,
+    53
+   ],
+   "rank_v20_30_60_120": [
+    2371,
+    2670,
+    2695
+   ],
+   "rank_ddr13": 2333,
+   "child": "64.72.33.0/24",
+   "child_origins": [
+    19108
+   ],
+   "ancestor": "64.72.32.0/19",
+   "ancestor_origins": [
+    209
+   ],
+   "new_origins": [
+    19108
+   ],
+   "start": "2008-02-24T18:35:50Z",
+   "duration_s": 2400,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    1417,
+    25,
+    24
+   ],
+   "rank_v22_30_60_120": [
+    1417,
+    25,
+    24
+   ],
+   "rank_v21_30_60_120": [
+    1493,
+    54,
+    54
+   ],
+   "rank_v20_30_60_120": [
+    3723,
+    2692,
+    2717
+   ],
+   "rank_ddr13": 5456,
+   "child": "64.238.40.0/24",
+   "child_origins": [
+    30101
+   ],
+   "ancestor": "64.238.32.0/20",
+   "ancestor_origins": [
+    17396
+   ],
+   "new_origins": [
+    30101
+   ],
+   "start": "2008-02-24T18:37:09Z",
+   "duration_s": 20571,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 5,
+   "spread_30_60_120": [
+    29,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    1436,
+    26,
+    25
+   ],
+   "rank_v22_30_60_120": [
+    1436,
+    26,
+    25
+   ],
+   "rank_v21_30_60_120": [
+    1551,
+    59,
+    59
+   ],
+   "rank_v20_30_60_120": [
+    4063,
+    2767,
+    2793
+   ],
+   "rank_ddr13": 5583,
+   "child": "24.32.73.0/24",
+   "child_origins": [
+    6395
+   ],
+   "ancestor": "24.32.0.0/16",
+   "ancestor_origins": [
+    19108
+   ],
+   "new_origins": [
+    6395
+   ],
+   "start": "2008-02-24T19:15:50Z",
+   "duration_s": 184,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 7,
+   "spread_30_60_120": [
+    25,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    1437,
+    27,
+    26
+   ],
+   "rank_v22_30_60_120": [
+    1437,
+    27,
+    26
+   ],
+   "rank_v21_30_60_120": [
+    1552,
+    60,
+    60
+   ],
+   "rank_v20_30_60_120": [
+    4019,
+    2029,
+    2043
+   ],
+   "rank_ddr13": 4630,
+   "child": "24.32.80.0/23",
+   "child_origins": [
+    6395
+   ],
+   "ancestor": "24.32.0.0/16",
+   "ancestor_origins": [
+    19108
+   ],
+   "new_origins": [
+    6395
+   ],
+   "start": "2008-02-24T19:15:50Z",
+   "duration_s": 214,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 7,
+   "spread_30_60_120": [
+    25,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 512
+  },
+  {
+   "rank_v23_30_60_120": [
+    1438,
+    28,
+    27
+   ],
+   "rank_v22_30_60_120": [
+    1438,
+    28,
+    27
+   ],
+   "rank_v21_30_60_120": [
+    1553,
+    62,
+    62
+   ],
+   "rank_v20_30_60_120": [
+    4064,
+    2769,
+    2795
+   ],
+   "rank_ddr13": 5585,
+   "child": "72.47.51.0/24",
+   "child_origins": [
+    6395
+   ],
+   "ancestor": "72.47.0.0/17",
+   "ancestor_origins": [
+    19108
+   ],
+   "new_origins": [
+    6395
+   ],
+   "start": "2008-02-24T19:15:50Z",
+   "duration_s": 184,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 7,
+   "spread_30_60_120": [
+    25,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    1439,
+    29,
+    28
+   ],
+   "rank_v22_30_60_120": [
+    1439,
+    29,
+    28
+   ],
+   "rank_v21_30_60_120": [
+    1554,
+    63,
+    63
+   ],
+   "rank_v20_30_60_120": [
+    4065,
+    2770,
+    2796
+   ],
+   "rank_ddr13": 5586,
+   "child": "209.33.47.0/24",
+   "child_origins": [
+    6395
+   ],
+   "ancestor": "209.33.0.0/17",
+   "ancestor_origins": [
+    19108
+   ],
+   "new_origins": [
+    6395
+   ],
+   "start": "2008-02-24T19:15:50Z",
+   "duration_s": 299,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 7,
+   "spread_30_60_120": [
+    25,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 256
+  },
+  {
+   "rank_v23_30_60_120": [
+    1440,
+    30,
+    29
+   ],
+   "rank_v22_30_60_120": [
+    1440,
+    30,
+    29
+   ],
+   "rank_v21_30_60_120": [
+    1555,
+    64,
+    64
+   ],
+   "rank_v20_30_60_120": [
+    4020,
+    2030,
+    2044
+   ],
+   "rank_ddr13": 4631,
+   "child": "209.33.48.0/23",
+   "child_origins": [
+    6395
+   ],
+   "ancestor": "209.33.0.0/17",
+   "ancestor_origins": [
+    19108
+   ],
+   "new_origins": [
+    6395
+   ],
+   "start": "2008-02-24T19:15:50Z",
+   "duration_s": 299,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 7,
+   "spread_30_60_120": [
+    25,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 512
+  },
+  {
+   "rank_v23_30_60_120": [
+    13,
+    31,
+    30
+   ],
+   "rank_v22_30_60_120": [
+    13,
+    31,
+    30
+   ],
+   "rank_v21_30_60_120": [
+    34,
+    65,
+    65
+   ],
+   "rank_v20_30_60_120": [
+    174,
+    177,
+    177
+   ],
+   "rank_ddr13": 149,
+   "child": "88.0.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    14,
+    32,
+    31
+   ],
+   "rank_v22_30_60_120": [
+    14,
+    32,
+    31
+   ],
+   "rank_v21_30_60_120": [
+    35,
+    66,
+    66
+   ],
+   "rank_v20_30_60_120": [
+    175,
+    178,
+    178
+   ],
+   "rank_ddr13": 150,
+   "child": "88.1.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    15,
+    33,
+    32
+   ],
+   "rank_v22_30_60_120": [
+    15,
+    33,
+    32
+   ],
+   "rank_v21_30_60_120": [
+    36,
+    67,
+    67
+   ],
+   "rank_v20_30_60_120": [
+    176,
+    179,
+    179
+   ],
+   "rank_ddr13": 151,
+   "child": "88.2.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    16,
+    34,
+    33
+   ],
+   "rank_v22_30_60_120": [
+    16,
+    34,
+    33
+   ],
+   "rank_v21_30_60_120": [
+    37,
+    68,
+    68
+   ],
+   "rank_v20_30_60_120": [
+    177,
+    180,
+    180
+   ],
+   "rank_ddr13": 152,
+   "child": "88.3.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    17,
+    35,
+    34
+   ],
+   "rank_v22_30_60_120": [
+    17,
+    35,
+    34
+   ],
+   "rank_v21_30_60_120": [
+    38,
+    69,
+    69
+   ],
+   "rank_v20_30_60_120": [
+    178,
+    181,
+    181
+   ],
+   "rank_ddr13": 153,
+   "child": "88.4.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    18,
+    36,
+    35
+   ],
+   "rank_v22_30_60_120": [
+    18,
+    36,
+    35
+   ],
+   "rank_v21_30_60_120": [
+    39,
+    70,
+    70
+   ],
+   "rank_v20_30_60_120": [
+    179,
+    182,
+    182
+   ],
+   "rank_ddr13": 154,
+   "child": "88.5.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    19,
+    37,
+    36
+   ],
+   "rank_v22_30_60_120": [
+    19,
+    37,
+    36
+   ],
+   "rank_v21_30_60_120": [
+    40,
+    71,
+    71
+   ],
+   "rank_v20_30_60_120": [
+    180,
+    183,
+    183
+   ],
+   "rank_ddr13": 155,
+   "child": "88.6.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    20,
+    38,
+    37
+   ],
+   "rank_v22_30_60_120": [
+    20,
+    38,
+    37
+   ],
+   "rank_v21_30_60_120": [
+    41,
+    72,
+    72
+   ],
+   "rank_v20_30_60_120": [
+    181,
+    184,
+    184
+   ],
+   "rank_ddr13": 156,
+   "child": "88.7.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    21,
+    39,
+    38
+   ],
+   "rank_v22_30_60_120": [
+    21,
+    39,
+    38
+   ],
+   "rank_v21_30_60_120": [
+    42,
+    73,
+    73
+   ],
+   "rank_v20_30_60_120": [
+    182,
+    185,
+    185
+   ],
+   "rank_ddr13": 157,
+   "child": "88.8.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    22,
+    40,
+    39
+   ],
+   "rank_v22_30_60_120": [
+    22,
+    40,
+    39
+   ],
+   "rank_v21_30_60_120": [
+    43,
+    74,
+    74
+   ],
+   "rank_v20_30_60_120": [
+    183,
+    186,
+    186
+   ],
+   "rank_ddr13": 158,
+   "child": "88.9.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    23,
+    41,
+    40
+   ],
+   "rank_v22_30_60_120": [
+    23,
+    41,
+    40
+   ],
+   "rank_v21_30_60_120": [
+    44,
+    75,
+    75
+   ],
+   "rank_v20_30_60_120": [
+    184,
+    187,
+    187
+   ],
+   "rank_ddr13": 159,
+   "child": "88.10.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    24,
+    42,
+    41
+   ],
+   "rank_v22_30_60_120": [
+    24,
+    42,
+    41
+   ],
+   "rank_v21_30_60_120": [
+    45,
+    76,
+    76
+   ],
+   "rank_v20_30_60_120": [
+    185,
+    188,
+    188
+   ],
+   "rank_ddr13": 160,
+   "child": "88.11.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    25,
+    43,
+    42
+   ],
+   "rank_v22_30_60_120": [
+    25,
+    43,
+    42
+   ],
+   "rank_v21_30_60_120": [
+    46,
+    77,
+    77
+   ],
+   "rank_v20_30_60_120": [
+    186,
+    189,
+    189
+   ],
+   "rank_ddr13": 161,
+   "child": "88.12.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    26,
+    44,
+    43
+   ],
+   "rank_v22_30_60_120": [
+    26,
+    44,
+    43
+   ],
+   "rank_v21_30_60_120": [
+    47,
+    78,
+    78
+   ],
+   "rank_v20_30_60_120": [
+    187,
+    190,
+    190
+   ],
+   "rank_ddr13": 162,
+   "child": "88.13.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    27,
+    45,
+    44
+   ],
+   "rank_v22_30_60_120": [
+    27,
+    45,
+    44
+   ],
+   "rank_v21_30_60_120": [
+    48,
+    79,
+    79
+   ],
+   "rank_v20_30_60_120": [
+    188,
+    191,
+    191
+   ],
+   "rank_ddr13": 163,
+   "child": "88.14.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    28,
+    46,
+    45
+   ],
+   "rank_v22_30_60_120": [
+    28,
+    46,
+    45
+   ],
+   "rank_v21_30_60_120": [
+    49,
+    80,
+    80
+   ],
+   "rank_v20_30_60_120": [
+    189,
+    192,
+    192
+   ],
+   "rank_ddr13": 164,
+   "child": "88.15.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    29,
+    47,
+    46
+   ],
+   "rank_v22_30_60_120": [
+    29,
+    47,
+    46
+   ],
+   "rank_v21_30_60_120": [
+    50,
+    81,
+    81
+   ],
+   "rank_v20_30_60_120": [
+    190,
+    193,
+    193
+   ],
+   "rank_ddr13": 165,
+   "child": "88.16.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    30,
+    48,
+    47
+   ],
+   "rank_v22_30_60_120": [
+    30,
+    48,
+    47
+   ],
+   "rank_v21_30_60_120": [
+    51,
+    82,
+    82
+   ],
+   "rank_v20_30_60_120": [
+    191,
+    194,
+    194
+   ],
+   "rank_ddr13": 166,
+   "child": "88.17.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    31,
+    49,
+    48
+   ],
+   "rank_v22_30_60_120": [
+    31,
+    49,
+    48
+   ],
+   "rank_v21_30_60_120": [
+    52,
+    83,
+    83
+   ],
+   "rank_v20_30_60_120": [
+    192,
+    195,
+    195
+   ],
+   "rank_ddr13": 167,
+   "child": "88.18.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    32,
+    50,
+    49
+   ],
+   "rank_v22_30_60_120": [
+    32,
+    50,
+    49
+   ],
+   "rank_v21_30_60_120": [
+    53,
+    84,
+    84
+   ],
+   "rank_v20_30_60_120": [
+    193,
+    196,
+    196
+   ],
+   "rank_ddr13": 168,
+   "child": "88.19.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    33,
+    51,
+    50
+   ],
+   "rank_v22_30_60_120": [
+    33,
+    51,
+    50
+   ],
+   "rank_v21_30_60_120": [
+    54,
+    85,
+    85
+   ],
+   "rank_v20_30_60_120": [
+    194,
+    197,
+    197
+   ],
+   "rank_ddr13": 169,
+   "child": "88.20.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    34,
+    52,
+    51
+   ],
+   "rank_v22_30_60_120": [
+    34,
+    52,
+    51
+   ],
+   "rank_v21_30_60_120": [
+    55,
+    86,
+    86
+   ],
+   "rank_v20_30_60_120": [
+    195,
+    198,
+    198
+   ],
+   "rank_ddr13": 170,
+   "child": "88.21.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    35,
+    53,
+    52
+   ],
+   "rank_v22_30_60_120": [
+    35,
+    53,
+    52
+   ],
+   "rank_v21_30_60_120": [
+    56,
+    87,
+    87
+   ],
+   "rank_v20_30_60_120": [
+    196,
+    199,
+    199
+   ],
+   "rank_ddr13": 171,
+   "child": "88.22.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    36,
+    54,
+    53
+   ],
+   "rank_v22_30_60_120": [
+    36,
+    54,
+    53
+   ],
+   "rank_v21_30_60_120": [
+    57,
+    88,
+    88
+   ],
+   "rank_v20_30_60_120": [
+    197,
+    200,
+    200
+   ],
+   "rank_ddr13": 172,
+   "child": "88.23.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    37,
+    55,
+    54
+   ],
+   "rank_v22_30_60_120": [
+    37,
+    55,
+    54
+   ],
+   "rank_v21_30_60_120": [
+    58,
+    89,
+    89
+   ],
+   "rank_v20_30_60_120": [
+    198,
+    201,
+    201
+   ],
+   "rank_ddr13": 173,
+   "child": "88.24.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    38,
+    56,
+    55
+   ],
+   "rank_v22_30_60_120": [
+    38,
+    56,
+    55
+   ],
+   "rank_v21_30_60_120": [
+    59,
+    90,
+    90
+   ],
+   "rank_v20_30_60_120": [
+    199,
+    202,
+    202
+   ],
+   "rank_ddr13": 174,
+   "child": "88.25.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    39,
+    57,
+    56
+   ],
+   "rank_v22_30_60_120": [
+    39,
+    57,
+    56
+   ],
+   "rank_v21_30_60_120": [
+    60,
+    91,
+    91
+   ],
+   "rank_v20_30_60_120": [
+    200,
+    203,
+    203
+   ],
+   "rank_ddr13": 175,
+   "child": "88.26.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    40,
+    58,
+    57
+   ],
+   "rank_v22_30_60_120": [
+    40,
+    58,
+    57
+   ],
+   "rank_v21_30_60_120": [
+    61,
+    92,
+    92
+   ],
+   "rank_v20_30_60_120": [
+    201,
+    204,
+    204
+   ],
+   "rank_ddr13": 176,
+   "child": "88.27.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    41,
+    59,
+    58
+   ],
+   "rank_v22_30_60_120": [
+    41,
+    59,
+    58
+   ],
+   "rank_v21_30_60_120": [
+    62,
+    93,
+    93
+   ],
+   "rank_v20_30_60_120": [
+    202,
+    205,
+    205
+   ],
+   "rank_ddr13": 177,
+   "child": "88.28.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  },
+  {
+   "rank_v23_30_60_120": [
+    42,
+    60,
+    59
+   ],
+   "rank_v22_30_60_120": [
+    42,
+    60,
+    59
+   ],
+   "rank_v21_30_60_120": [
+    63,
+    94,
+    94
+   ],
+   "rank_v20_30_60_120": [
+    203,
+    206,
+    206
+   ],
+   "rank_ddr13": 178,
+   "child": "88.29.0.0/16",
+   "child_origins": [
+    3352
+   ],
+   "ancestor": "88.0.0.0/8",
+   "ancestor_origins": [
+    13064
+   ],
+   "new_origins": [
+    3352
+   ],
+   "start": "2008-02-24T19:17:00Z",
+   "duration_s": 26,
+   "peers_seen_ddr13": 32,
+   "peers_at_start": 32,
+   "spread_30_60_120": [
+    32,
+    32,
+    32
+   ],
+   "novel": false,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "caida_related": false,
+   "addresses": 65536
+  }
+ ]
+}

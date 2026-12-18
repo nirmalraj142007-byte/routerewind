@@ -1,0 +1,1125 @@
+{
+ "where": "local",
+ "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+ "go_version": "go1.27.5",
+ "generated_at": "2026-12-18T11:43:24Z",
+ "ranking": "v2.2 DRAFT (internal/detect/ranking_v2.go, uncommitted); v2.1 and v2.0 ranks alongside",
+ "head": "723b40ecdb123cc73be212c0e3cede6acf79f719",
+ "id": "day-2026-11-10",
+ "split": "ordinary",
+ "from": "2026-11-10T00:00:00Z",
+ "to": "2026-11-11T00:00:00Z",
+ "peers_file": "data/peers.json",
+ "peers": 17,
+ "input_files_verified": 108,
+ "gen": 1,
+ "prefixes": 1173679,
+ "events": 1219655,
+ "replay_notes": [
+  "seeded from the table dump at 2026-11-10T00:00:00Z; 11 later dumps not applied (ingest resyncs with them)"
+ ],
+ "n_conflicts": 157068,
+ "n_began_in_window": 13171,
+ "n_novel_in_window": 919,
+ "n_unrelated60_v21_in_window": 2507,
+ "n_unrelated60_in_window": 1852,
+ "n_unrelated60_novel_in_window": 119,
+ "n_checked_peers_at_start": 12415,
+ "n_peers_at_start_zero": 17,
+ "n_peers_at_start_above_peers_seen": 8596,
+ "spread60_hist": [
+  17,
+  677,
+  217,
+  40,
+  34,
+  44,
+  44,
+  27,
+  44,
+  42,
+  25,
+  32,
+  55,
+  108,
+  1410,
+  5104,
+  5251,
+  0
+ ],
+ "novel_spread60_hist": [
+  0,
+  31,
+  4,
+  6,
+  8,
+  2,
+  6,
+  3,
+  5,
+  1,
+  1,
+  1,
+  8,
+  0,
+  20,
+  33,
+  790,
+  0
+ ],
+ "unrelated60_novel_spread60_hist": [
+  0,
+  8,
+  1,
+  2,
+  2,
+  2,
+  2,
+  1,
+  4,
+  1,
+  1,
+  0,
+  0,
+  0,
+  19,
+  7,
+  69,
+  0
+ ],
+ "excluded": false,
+ "n_hijack_rows_in_window": 0,
+ "best_hijack_rank_v22_30_60_120": [
+  0,
+  0,
+  0
+ ],
+ "best_hijack_rank_v21_30_60_120": [
+  0,
+  0,
+  0
+ ],
+ "best_hijack_rank_v20_30_60_120": [
+  0,
+  0,
+  0
+ ],
+ "best_hijack_rank_ddr13": 0,
+ "pass_60s_top10": false,
+ "hijack_rows_top": null,
+ "top_60s": [
+  {
+   "rank_v22_30_60_120": [
+    1,
+    1,
+    2
+   ],
+   "rank_v21_30_60_120": [
+    3,
+    4,
+    5
+   ],
+   "rank_v20_30_60_120": [
+    198,
+    291,
+    298
+   ],
+   "rank_ddr13": 2125,
+   "child": "163.245.188.0/24",
+   "child_origins": [
+    19905,
+    400337
+   ],
+   "ancestor": "163.245.188.0/22",
+   "ancestor_origins": [
+    400337
+   ],
+   "new_origins": [
+    19905
+   ],
+   "start": "2026-11-10T02:11:21Z",
+   "duration_s": 5,
+   "peers_seen_ddr13": 2,
+   "peers_at_start": 7,
+   "spread_30_60_120": [
+    16,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  },
+  {
+   "rank_v22_30_60_120": [
+    2,
+    2,
+    3
+   ],
+   "rank_v21_30_60_120": [
+    5,
+    6,
+    7
+   ],
+   "rank_v20_30_60_120": [
+    203,
+    296,
+    303
+   ],
+   "rank_ddr13": 6060,
+   "child": "150.196.47.0/24",
+   "child_origins": [
+    1540
+   ],
+   "ancestor": "150.196.32.0/20",
+   "ancestor_origins": [
+    749
+   ],
+   "new_origins": [
+    1540
+   ],
+   "start": "2026-11-10T04:29:52Z",
+   "duration_s": 50029,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 4,
+   "spread_30_60_120": [
+    16,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  },
+  {
+   "rank_v22_30_60_120": [
+    92,
+    3,
+    4
+   ],
+   "rank_v21_30_60_120": [
+    140,
+    7,
+    8
+   ],
+   "rank_v20_30_60_120": [
+    832,
+    297,
+    304
+   ],
+   "rank_ddr13": 6127,
+   "child": "177.185.1.0/24",
+   "child_origins": [
+    198949
+   ],
+   "ancestor": "177.185.0.0/20",
+   "ancestor_origins": [
+    52925
+   ],
+   "new_origins": [
+    198949
+   ],
+   "start": "2026-11-10T05:48:19Z",
+   "duration_s": 19153,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 2,
+   "spread_30_60_120": [
+    14,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  },
+  {
+   "rank_v22_30_60_120": [
+    3,
+    4,
+    5
+   ],
+   "rank_v21_30_60_120": [
+    7,
+    9,
+    10
+   ],
+   "rank_v20_30_60_120": [
+    211,
+    306,
+    313
+   ],
+   "rank_ddr13": 6160,
+   "child": "205.171.168.0/24",
+   "child_origins": [
+    399079
+   ],
+   "ancestor": "205.168.0.0/14",
+   "ancestor_origins": [
+    209
+   ],
+   "new_origins": [
+    399079
+   ],
+   "start": "2026-11-10T06:35:36Z",
+   "duration_s": 62664,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 9,
+   "spread_30_60_120": [
+    16,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  },
+  {
+   "rank_v22_30_60_120": [
+    4,
+    5,
+    6
+   ],
+   "rank_v21_30_60_120": [
+    15,
+    17,
+    18
+   ],
+   "rank_v20_30_60_120": [
+    213,
+    308,
+    315
+   ],
+   "rank_ddr13": 382,
+   "child": "63.225.1.0/24",
+   "child_origins": [
+    3912,
+    11570,
+    65208
+   ],
+   "ancestor": "63.224.0.0/12",
+   "ancestor_origins": [
+    209
+   ],
+   "new_origins": [
+    3912,
+    11570,
+    65208
+   ],
+   "start": "2026-11-10T07:02:44Z",
+   "duration_s": 128,
+   "peers_seen_ddr13": 16,
+   "peers_at_start": 16,
+   "spread_30_60_120": [
+    16,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  },
+  {
+   "rank_v22_30_60_120": [
+    5,
+    6,
+    7
+   ],
+   "rank_v21_30_60_120": [
+    16,
+    18,
+    19
+   ],
+   "rank_v20_30_60_120": [
+    131,
+    178,
+    183
+   ],
+   "rank_ddr13": 87,
+   "child": "216.161.32.0/23",
+   "child_origins": [
+    3912,
+    11570,
+    65208
+   ],
+   "ancestor": "216.160.0.0/15",
+   "ancestor_origins": [
+    209
+   ],
+   "new_origins": [
+    3912,
+    11570,
+    65208
+   ],
+   "start": "2026-11-10T07:03:13Z",
+   "duration_s": 280,
+   "peers_seen_ddr13": 16,
+   "peers_at_start": 16,
+   "spread_30_60_120": [
+    16,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 512
+  },
+  {
+   "rank_v22_30_60_120": [
+    6,
+    7,
+    8
+   ],
+   "rank_v21_30_60_120": [
+    17,
+    19,
+    20
+   ],
+   "rank_v20_30_60_120": [
+    214,
+    309,
+    316
+   ],
+   "rank_ddr13": 6194,
+   "child": "2.59.247.0/24",
+   "child_origins": [
+    214110
+   ],
+   "ancestor": "2.59.244.0/22",
+   "ancestor_origins": [
+    29119
+   ],
+   "new_origins": [
+    214110
+   ],
+   "start": "2026-11-10T07:30:48Z",
+   "duration_s": 59352,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 4,
+   "spread_30_60_120": [
+    16,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  },
+  {
+   "rank_v22_30_60_120": [
+    7,
+    8,
+    9
+   ],
+   "rank_v21_30_60_120": [
+    34,
+    37,
+    38
+   ],
+   "rank_v20_30_60_120": [
+    215,
+    310,
+    317
+   ],
+   "rank_ddr13": 6223,
+   "child": "167.148.220.0/24",
+   "child_origins": [
+    218780
+   ],
+   "ancestor": "167.148.220.0/23",
+   "ancestor_origins": [
+    7029
+   ],
+   "new_origins": [
+    218780
+   ],
+   "start": "2026-11-10T08:10:14Z",
+   "duration_s": 56986,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 11,
+   "spread_30_60_120": [
+    16,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  },
+  {
+   "rank_v22_30_60_120": [
+    8,
+    9,
+    10
+   ],
+   "rank_v21_30_60_120": [
+    35,
+    38,
+    39
+   ],
+   "rank_v20_30_60_120": [
+    216,
+    311,
+    318
+   ],
+   "rank_ddr13": 6224,
+   "child": "162.141.27.0/24",
+   "child_origins": [
+    218780
+   ],
+   "ancestor": "162.141.24.0/22",
+   "ancestor_origins": [
+    7029
+   ],
+   "new_origins": [
+    218780
+   ],
+   "start": "2026-11-10T08:10:19Z",
+   "duration_s": 56981,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 7,
+   "spread_30_60_120": [
+    16,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  },
+  {
+   "rank_v22_30_60_120": [
+    58,
+    10,
+    11
+   ],
+   "rank_v21_30_60_120": [
+    98,
+    40,
+    41
+   ],
+   "rank_v20_30_60_120": [
+    527,
+    313,
+    320
+   ],
+   "rank_ddr13": 6239,
+   "child": "93.119.29.0/24",
+   "child_origins": [
+    6282
+   ],
+   "ancestor": "93.119.28.0/22",
+   "ancestor_origins": [
+    29119
+   ],
+   "new_origins": [
+    6282
+   ],
+   "start": "2026-11-10T08:30:54Z",
+   "duration_s": 55746,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 1,
+   "spread_30_60_120": [
+    15,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  },
+  {
+   "rank_v22_30_60_120": [
+    59,
+    11,
+    12
+   ],
+   "rank_v21_30_60_120": [
+    99,
+    41,
+    42
+   ],
+   "rank_v20_30_60_120": [
+    528,
+    314,
+    321
+   ],
+   "rank_ddr13": 6240,
+   "child": "217.61.86.0/24",
+   "child_origins": [
+    6282
+   ],
+   "ancestor": "217.61.80.0/21",
+   "ancestor_origins": [
+    29119
+   ],
+   "new_origins": [
+    6282
+   ],
+   "start": "2026-11-10T08:30:54Z",
+   "duration_s": 55746,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 1,
+   "spread_30_60_120": [
+    15,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  },
+  {
+   "rank_v22_30_60_120": [
+    9,
+    12,
+    13
+   ],
+   "rank_v21_30_60_120": [
+    36,
+    42,
+    43
+   ],
+   "rank_v20_30_60_120": [
+    217,
+    331,
+    338
+   ],
+   "rank_ddr13": 6266,
+   "child": "208.110.155.0/24",
+   "child_origins": [
+    147281
+   ],
+   "ancestor": "208.110.128.0/19",
+   "ancestor_origins": [
+    12284
+   ],
+   "new_origins": [
+    147281
+   ],
+   "start": "2026-11-10T08:40:27Z",
+   "duration_s": 55173,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 8,
+   "spread_30_60_120": [
+    16,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  },
+  {
+   "rank_v22_30_60_120": [
+    10,
+    13,
+    14
+   ],
+   "rank_v21_30_60_120": [
+    37,
+    43,
+    44
+   ],
+   "rank_v20_30_60_120": [
+    218,
+    332,
+    339
+   ],
+   "rank_ddr13": 6268,
+   "child": "206.206.111.0/24",
+   "child_origins": [
+    152726
+   ],
+   "ancestor": "206.206.64.0/18",
+   "ancestor_origins": [
+    21769
+   ],
+   "new_origins": [
+    152726
+   ],
+   "start": "2026-11-10T08:45:53Z",
+   "duration_s": 54847,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 5,
+   "spread_30_60_120": [
+    16,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  },
+  {
+   "rank_v22_30_60_120": [
+    11,
+    14,
+    15
+   ],
+   "rank_v21_30_60_120": [
+    38,
+    44,
+    45
+   ],
+   "rank_v20_30_60_120": [
+    219,
+    333,
+    340
+   ],
+   "rank_ddr13": 6371,
+   "child": "5.230.162.0/24",
+   "child_origins": [
+    49981
+   ],
+   "ancestor": "5.230.0.0/15",
+   "ancestor_origins": [
+    12586
+   ],
+   "new_origins": [
+    49981
+   ],
+   "start": "2026-11-10T09:26:58Z",
+   "duration_s": 52382,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 7,
+   "spread_30_60_120": [
+    16,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  },
+  {
+   "rank_v22_30_60_120": [
+    12,
+    15,
+    16
+   ],
+   "rank_v21_30_60_120": [
+    40,
+    46,
+    47
+   ],
+   "rank_v20_30_60_120": [
+    222,
+    336,
+    343
+   ],
+   "rank_ddr13": 2143,
+   "child": "44.31.134.0/24",
+   "child_origins": [
+    202686,
+    205827
+   ],
+   "ancestor": "44.0.0.0/9",
+   "ancestor_origins": [
+    7377
+   ],
+   "new_origins": [
+    202686,
+    205827
+   ],
+   "start": "2026-11-10T09:37:13Z",
+   "duration_s": 9,
+   "peers_seen_ddr13": 2,
+   "peers_at_start": 8,
+   "spread_30_60_120": [
+    16,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  },
+  {
+   "rank_v22_30_60_120": [
+    13,
+    16,
+    17
+   ],
+   "rank_v21_30_60_120": [
+    41,
+    47,
+    48
+   ],
+   "rank_v20_30_60_120": [
+    223,
+    337,
+    344
+   ],
+   "rank_ddr13": 477,
+   "child": "209.236.208.0/24",
+   "child_origins": [
+    16276,
+    20473
+   ],
+   "ancestor": "209.236.192.0/19",
+   "ancestor_origins": [
+    21769
+   ],
+   "new_origins": [
+    16276,
+    20473
+   ],
+   "start": "2026-11-10T09:59:25Z",
+   "duration_s": 50435,
+   "peers_seen_ddr13": 16,
+   "peers_at_start": 16,
+   "spread_30_60_120": [
+    16,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  },
+  {
+   "rank_v22_30_60_120": [
+    14,
+    17,
+    18
+   ],
+   "rank_v21_30_60_120": [
+    44,
+    50,
+    51
+   ],
+   "rank_v20_30_60_120": [
+    356,
+    710,
+    724
+   ],
+   "rank_ddr13": 12223,
+   "child": "92.241.10.0/24",
+   "child_origins": [
+    48475
+   ],
+   "ancestor": "92.241.8.0/22",
+   "ancestor_origins": [
+    58002
+   ],
+   "new_origins": [
+    48475
+   ],
+   "start": "2026-11-10T11:56:28Z",
+   "duration_s": 43412,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 9,
+   "spread_30_60_120": [
+    16,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  },
+  {
+   "rank_v22_30_60_120": [
+    15,
+    18,
+    19
+   ],
+   "rank_v21_30_60_120": [
+    45,
+    51,
+    52
+   ],
+   "rank_v20_30_60_120": [
+    357,
+    711,
+    725
+   ],
+   "rank_ddr13": 12224,
+   "child": "92.241.11.0/24",
+   "child_origins": [
+    48475
+   ],
+   "ancestor": "92.241.8.0/22",
+   "ancestor_origins": [
+    58002
+   ],
+   "new_origins": [
+    48475
+   ],
+   "start": "2026-11-10T11:56:28Z",
+   "duration_s": 43412,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 9,
+   "spread_30_60_120": [
+    16,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  },
+  {
+   "rank_v22_30_60_120": [
+    16,
+    19,
+    20
+   ],
+   "rank_v21_30_60_120": [
+    46,
+    52,
+    53
+   ],
+   "rank_v20_30_60_120": [
+    358,
+    712,
+    726
+   ],
+   "rank_ddr13": 12263,
+   "child": "94.249.134.0/24",
+   "child_origins": [
+    219529
+   ],
+   "ancestor": "94.249.128.0/17",
+   "ancestor_origins": [
+    12586
+   ],
+   "new_origins": [
+    219529
+   ],
+   "start": "2026-11-10T12:48:00Z",
+   "duration_s": 40320,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 2,
+   "spread_30_60_120": [
+    16,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  },
+  {
+   "rank_v22_30_60_120": [
+    17,
+    20,
+    21
+   ],
+   "rank_v21_30_60_120": [
+    47,
+    53,
+    54
+   ],
+   "rank_v20_30_60_120": [
+    360,
+    714,
+    728
+   ],
+   "rank_ddr13": 12333,
+   "child": "87.107.84.0/24",
+   "child_origins": [
+    210405
+   ],
+   "ancestor": "87.107.80.0/21",
+   "ancestor_origins": [
+    42337
+   ],
+   "new_origins": [
+    210405
+   ],
+   "start": "2026-11-10T13:50:17Z",
+   "duration_s": 36583,
+   "peers_seen_ddr13": 1,
+   "peers_at_start": 12,
+   "spread_30_60_120": [
+    16,
+    16,
+    16
+   ],
+   "novel": true,
+   "related_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "linked_30_60_120": [
+    false,
+    false,
+    false
+   ],
+   "addresses": 256
+  }
+ ]
+}

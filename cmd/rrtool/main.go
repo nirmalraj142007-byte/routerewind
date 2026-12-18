@@ -40,7 +40,7 @@ func main() {
 	}
 }
 
-var errUsage = errors.New("usage: rrtool <day2|cut|reduce|oracle|build|benchprep|bench-ingest|latency|machine|verify|ribcheck|publish|detect> [flags]")
+var errUsage = errors.New("usage: rrtool <day2|cut|reduce|oracle|build|benchprep|bench-ingest|latency|machine|verify|ribcheck|publish|detect|rank2> [flags]")
 
 func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger) error {
 	if len(args) == 0 {
@@ -73,6 +73,8 @@ func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger)
 		return runPublish(ctx, args[1:], stdout, log)
 	case "detect":
 		return runDetect(ctx, args[1:], stdout, log)
+	case "rank2":
+		return runRank2(ctx, args[1:], stdout, log)
 	default:
 		return fmt.Errorf("unknown subcommand %q: %w", args[0], errUsage)
 	}

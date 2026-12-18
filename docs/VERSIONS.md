@@ -49,6 +49,14 @@ Re-checked GO-2026-4736 on 2026-12-10: v3.37.0 is still the latest v3, the Go
 database still lists no fixed v3 version, and `go list -deps -test ./...`
 contains no gobgp `pkg/server`.
 
+Re-checked again on 2026-12-18 (the re-check date above): v3.37.0 is still
+the latest v3 on the module proxy; GO-2026-4736 (modified 2026-11-24) still
+lists no fixed v3 version (only v4 4.4.0); the Go database was last
+modified 2026-12-16; `go list -deps -test ./...` still contains no gobgp
+`pkg/server`; `scripts/govulncheck.sh` reports no unaccepted called
+vulnerability. Next re-check: whenever a new gobgp v3 release or advisory
+appears.
+
 ### Accepted advisories
 
 `scripts/govulncheck.sh` (CI step `govulncheck`, `make vuln`) fails on every

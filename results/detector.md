@@ -109,3 +109,23 @@ From `results/raw/detector/incident-notes.md`, appended as is. Nothing in them c
 **Prediction P9** (`results/PREDICTIONS.md`, rank <= 10 and N between 100 and 100,000): N = 98,893 falls in the predicted range; the rank prediction failed.
 
 **Decision (2026-12-14, project owner).** The headline keeps "found" and states the real rank: the detector found the 2018 Route 53 hijack at DDR-13 rank 2,585 of 2,866 (N = 98,893), which does not meet the pre-registered bar R <= 10.
+
+## Erratum (2026-12-18)
+
+The numbers above are kept as first reported. A pre-existing parser bug
+affected them: gobgp decoded some 2-byte AS paths as 4-byte ASNs (records
+of 2-byte BGP sessions whose path bytes also parse as 4-byte), creating a
+few conflicts that do not exist. Commit `730a0f1` (2026-12-18) re-decodes
+such records as 2-byte. Re-running this blind run on the same files, peers
+and window with that fix (`rrtool detect`, ranking.go unchanged):
+
+- **N = 98,888 conflicts** (was 98,893); **2,861 began inside the window**
+  (was 2,866).
+- Best DDR-13 rank of a hijack row: **R = 2,580 of 2,861** (was 2,585 of
+  2,866), still FAIL against R <= 10. The five hijack rows are 2,580-2,584;
+  by duration 367-371 (was 369-373); by addresses 1,373-1,377 (was
+  1,375-1,379).
+- Raw: `results/raw/detector/incident-2018-04-24-asfix-local.json` (local,
+  2026-12-18).
+
+The conclusion and the 2026-12-14 decision stand with the corrected rank.

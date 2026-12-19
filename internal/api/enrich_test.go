@@ -294,10 +294,27 @@ func TestEnrichClientCancel(t *testing.T) {
 	cfg.RequestTimeout = time.Minute
 	h := NewHandler(cfg, jsonLogger(&logs), holder, fstest.MapFS{}, slowLookup(10*time.Microsecond, &calls, first))
 
-	returned := make(chan time.Time, 1)
+	// The lookups that had run when the server saw the cancel. A worker
+	// looks at the context every enrichStride pairs, so after that at most
+	// one stride per worker runs: a count that does not depend on how fast
+	// this machine is (a wall-clock bound flaked under -race).
+	var atCancel atomic.Int64
+	atCancel.Store(-1)
+	returned := make(chan struct{}, 1)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		stop := make(chan struct{})
+		var watch sync.WaitGroup
+		watch.Go(func() {
+			select {
+			case <-r.Context().Done():
+				atCancel.Store(calls.Load())
+			case <-stop:
+			}
+		})
 		h.ServeHTTP(w, r)
-		returned <- time.Now()
+		close(stop)
+		watch.Wait()
+		returned <- struct{}{}
 	}))
 	defer srv.Close()
 	client := srv.Client()
@@ -311,12 +328,10 @@ func TestEnrichClientCancel(t *testing.T) {
 	}
 	req.Header.Set("Content-Type", "application/json")
 
-	var cancelled time.Time
 	var wg sync.WaitGroup
 	wg.Go(func() {
 		<-first // the workers are running
 		time.Sleep(10 * time.Millisecond)
-		cancelled = time.Now()
 		cancel()
 	})
 	resp, err := client.Do(req)
@@ -327,14 +342,19 @@ func TestEnrichClientCancel(t *testing.T) {
 	wg.Wait()
 
 	select {
-	case at := <-returned:
-		if d := at.Sub(cancelled); d > 50*time.Millisecond {
-			t.Errorf("handler returned %v after the cancel, want at most 50ms", d)
-		}
-	case <-time.After(5 * time.Second):
+	case <-returned:
+	case <-time.After(5 * time.Second): // a hang, not a timing bound
 		t.Fatal("handler did not return")
 	}
-	if n := calls.Load(); n >= 10_000 {
+	const workers = 2 // GOMAXPROCS above
+	seen, n := atCancel.Load(), calls.Load()
+	if seen < 0 {
+		t.Fatal("the handler returned before its context was cancelled")
+	}
+	if extra := n - seen; extra > workers*enrichStride {
+		t.Errorf("%d lookups ran after the server saw the cancel, want at most %d (one stride per worker)", extra, workers*enrichStride)
+	}
+	if n >= 10_000 {
 		t.Errorf("all %d lookups ran: the workers did not stop", n)
 	}
 	if line := logs.requestLine(t, "/v1/enrich"); line["status"] != float64(499) {

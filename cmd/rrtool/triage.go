@@ -19,7 +19,9 @@ package main
 //  4. Appends "28-day window: top 20 (triage)" to results/detector.md (an
 //     earlier section of that name is replaced), writes
 //     results/raw/detector/triage-28d-local.json and
-//     conflicts/current/gen-<gen>.json (store and bucket).
+//     conflicts/current/gen-<gen>.json (store and bucket); with
+//     -conflicts-rev R, triage-28d-rR-local.json and gen-<gen>.rR.json,
+//     new names that leave the earlier files as they are.
 
 import (
 	"context"
@@ -48,10 +50,15 @@ import (
 
 const triageHeading = "28-day window: top 20 (triage)"
 
+// triageV2Commit registered propose v2's thresholds, before the run that
+// used them.
+const triageV2Commit = "066b75a"
+
 type triageOpts struct {
 	rank2Opts
 	prefix           string
 	days, listN, top int
+	rev              uint64
 }
 
 func parseTriageFlags(args []string) (triageOpts, error) {
@@ -71,6 +78,7 @@ func parseTriageFlags(args []string) (triageOpts, error) {
 	fs.IntVar(&o.listN, "list", 1000, "conflicts in the served file (the top of the ranking)")
 	fs.StringVar(&o.bucket, "bucket", os.Getenv("RR_BUCKET"), "bucket for the conflicts file (default $RR_BUCKET, else BUCKET in .env.gcp)")
 	fs.BoolVar(&o.upload, "upload", true, "upload the conflicts file to the bucket")
+	fs.Uint64Var(&o.rev, "conflicts-rev", 0, "revision of the served file: a new object conflicts/current/gen-<gen>.r<rev>.json (0: gen-<gen>.json)")
 	size := fs.String("size", "28d", "window size")
 	if err := fs.Parse(args); err != nil {
 		return o, err
@@ -124,8 +132,10 @@ type triageReport struct {
 	GeneratedAt string `json:"generated_at"`
 	HEAD        string `json:"head"`
 	Ranking     string `json:"ranking"`
+	Heuristic   string `json:"triage_heuristic"`
 	Window      string `json:"window"`
 	Gen         uint64 `json:"prod_generation"`
+	Revision    uint64 `json:"conflicts_revision,omitempty"`
 	Peers       int    `json:"peers"`
 	InputFiles  int    `json:"input_files_verified"`
 	Prefixes    int    `json:"prefixes"`
@@ -166,7 +176,8 @@ func runTriage(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 	}
 	_, _, head, _ := provenance(ctx)
 	rep := &triageReport{Where: "local", CPU: cpuModel(), GoVersion: runtime.Version(), GeneratedAt: time.Now().UTC().Format(time.RFC3339),
-		HEAD: head.Hash, Ranking: "v2.3 (internal/detect/ranking_v2.go, registered in " + rankingV23Commit + "), 60 s window", Peers: len(peers)}
+		HEAD: head.Hash, Ranking: "v2.3 (internal/detect/ranking_v2.go, registered in " + rankingV23Commit + "), 60 s window", Peers: len(peers), Revision: o.rev,
+		Heuristic: "propose v2 (cmd/rrtool/triage.go, thresholds registered in " + triageV2Commit + ")"}
 
 	st, err := store.NewDir(o.storeDir)
 	if err != nil {
@@ -341,7 +352,7 @@ func runTriage(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 	if bucket == "" {
 		bucket = envFileValue(".env.gcp", "BUCKET")
 	}
-	doc := servedConflicts{Dataset: "current", Generation: ix.Gen, Ranking: "v2.3", RankingCommit: rankingV23Commit,
+	doc := servedConflicts{Dataset: "current", Generation: ix.Gen, Revision: o.rev, Ranking: "v2.3", RankingCommit: rankingV23Commit,
 		From: o.from.Format(time.RFC3339), To: o.to.Format(time.RFC3339), NRanked: len(ranked)}
 	for n, r := range ranked[:min(o.listN, len(ranked))] {
 		i := idx[r.C]
@@ -352,7 +363,9 @@ func runTriage(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 		if n < len(rep.Top) {
 			it.Evidence = map[string]any{"proposed_category": rep.Top[n].Category, "proposed_reason": rep.Top[n].Reason,
 				"duration_s": rep.Top[n].DurationS, "new_origin_prefixes_in_window": rep.Top[n].OriginPrefixes,
-				"ancestor_origin_also_announces_child_at_other_times": rep.Top[n].AncAlsoOther, "status": "proposed"}
+				"ancestor_origin_also_announces_child_at_other_times": rep.Top[n].AncAlsoOther, "status": "proposed",
+				"new_origin_short_conflict_covers": rep.Top[n].SerialCovers, "cover_unrelated_new_origins": rep.Top[n].CoverFanout,
+				"heuristic": rep.Heuristic}
 		}
 		doc.Items = append(doc.Items, it)
 	}
@@ -371,6 +384,9 @@ func runTriage(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 		return fmt.Errorf("triage: %w", err)
 	}
 	rawFile := filepath.Join(rawDir, fmt.Sprintf("triage-%dd-local.json", o.days))
+	if o.rev > 0 {
+		rawFile = filepath.Join(rawDir, fmt.Sprintf("triage-%dd-r%d-local.json", o.days, o.rev))
+	}
 	if err := os.WriteFile(rawFile, append(jb, '\n'), 0o644); err != nil { //nolint:gosec // results are public
 		return fmt.Errorf("triage: %w", err)
 	}
@@ -556,8 +572,10 @@ func renderTriage(rep *triageReport, raw string) string {
 		p("**The top of this ranking is a tie.** The first %d ranked conflicts are equal on every v2.3 key: unrelated, novel, and Spread60 = %d of %d selected peers (the most possible). Inside a tie v2.3 orders by start time, so the top %d below are the %d earliest of these %d (their starts run from %s to %s over the whole tie). Their order says when they began, not which is more suspicious.\n\n",
 			rep.TopTie, rep.TopTieSpread, rep.Peers, min(len(rep.Top), rep.TopTie), min(len(rep.Top), rep.TopTie), rep.TopTie, strings.Replace(rep.TopTieFirst, "T", " ", 1), strings.Replace(rep.TopTieLast, "T", " ", 1))
 	}
+	p("Categories: %s. Its thresholds were committed before this run: a conflict under %d s is transient; an origin whose conflicts shorter than %d h sit under at least %d distinct covering origin sets is a likely scrubbing or mitigation service (for its conflicts under %d h); a conflict lasting at least %d days under a cover that at least %d unrelated origins announce pieces of is likely sub-allocated or leased space; other novel, unrelated conflicts stay \"possible leak or hijack\".\n\n",
+		rep.Heuristic, triageTransientS, triageShortS/3600, triageSerialCovers, triageShortS/3600, triageLeaseS/86400, triageLeaseFanout)
 	p("Evidence columns are measured on the index, except Spread60 (selected peers whose route to the child had a new origin within 60 s of the start, from the replay). **Every category below is a proposal** (a heuristic in `propose`, cmd/rrtool/triage.go), written for a person to confirm; none was checked against an outside source. \"Existed at window start\" is no for every row by construction: only conflicts that began after the window start are ranked. \"peers seen\" is the index's count at the conflict's start only; Spread60 counts the peers that carried the new origin within 60 s.\n\n")
-	p("| rank | child | child origins | covering prefix (origins) | start (UTC) | duration | peers seen (at start) | Spread60 | existed at start | prefixes the new origin announces | cover's origin also announces child at other times | proposed category (proposed) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
+	p("| rank | child | child origins | covering prefix (origins) | start (UTC) | duration | peers seen (at start) | Spread60 | existed at start | prefixes the new origin announces | cover's origin also announces child at other times | covers of the new origin's short conflicts | unrelated new origins under this cover | proposed category (proposed) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
 	for _, e := range rep.Top {
 		var pf []string
 		for _, a := range e.NewOrigins {
@@ -567,10 +585,15 @@ func renderTriage(rep *triageReport, raw string) string {
 		if e.AncAlsoOther {
 			other = fmt.Sprintf("yes (%d s)", e.AncOtherSecs)
 		}
-		p("| %d | %s | %s | %s (%s) | %s | %s | %d | %d of %d | no | %s | %s | **%s**: %s |\n", e.Rank, e.Child, asList(e.ChildOrigins), e.Ancestor, asList(e.AncOrigins),
-			strings.Replace(e.Start, "T", " ", 1), time.Duration(e.DurationS)*time.Second, e.PeersSeen, e.Spread60, rep.Peers, strings.Join(pf, ", "), other, e.Category, e.Reason)
+		p("| %d | %s | %s | %s (%s) | %s | %s | %d | %d of %d | no | %s | %s | %d | %d | **%s** (proposed): %s |\n", e.Rank, e.Child, asList(e.ChildOrigins), e.Ancestor, asList(e.AncOrigins),
+			strings.Replace(e.Start, "T", " ", 1), time.Duration(e.DurationS)*time.Second, e.PeersSeen, e.Spread60, rep.Peers, strings.Join(pf, ", "), other, e.SerialCovers, e.CoverFanout, e.Category, e.Reason)
 	}
 	p("\nReplay notes: %s. Spread is computed from the window's first table dump and the update files (later dumps are not applied), so over 28 days a peer's table can drift from the real one; the same limitation as `rank2` with a longer window.\n\n", strings.Join(rep.Replay, "; "))
-	p("Served file: %s (the top of the ranking, with this evidence on the first %d rows).\n", strings.Join(rep.Objects, ", "), len(rep.Top))
+	kept := ""
+	if rep.Revision > 0 {
+		kept = fmt.Sprintf(" (revision %d, a new object; the earlier gen-%d.json and the earlier raw file are kept unchanged)", rep.Revision, rep.Gen)
+	}
+	p("Served file: %s%s. It holds the top of the ranking, with this evidence on the first %d rows, every category marked \"proposed\".\n", strings.Join(rep.Objects, ", "), kept, len(rep.Top))
+	p("\nNot done yet: Spread is replayed from the window's first table dump and update files only; measuring how far that replay drifts from each later dump (it would not change the frozen ranking) is future work, as is a human check of each row against whois, IRR and PeeringDB.\n")
 	return w.String()
 }

@@ -1,9 +1,12 @@
 package main
 
 // The conflicts file the server serves (GET /v1/conflicts): written to the
-// directory store as conflicts/<dataset>/gen-<N>.json and uploaded to the
-// bucket under the same name. A file is created once; an existing one with
-// other bytes is an error, so an earlier generation is never replaced.
+// directory store as conflicts/<dataset>/gen-<N>.json (revision 0) or
+// gen-<N>.r<R>.json (revision R) and uploaded to the bucket under the same
+// name. N is the index generation the conflicts were found in. A file is
+// created once; an existing one with other bytes is an error, so no file is
+// ever replaced: a new ranking or triage of the same generation is a new
+// revision.
 
 import (
 	"context"
@@ -37,6 +40,7 @@ type servedItem struct {
 type servedConflicts struct {
 	Dataset       string       `json:"dataset"`
 	Generation    uint64       `json:"generation"`
+	Revision      uint64       `json:"revision,omitempty"`
 	Ranking       string       `json:"ranking"`
 	RankingCommit string       `json:"ranking_commit"`
 	From          string       `json:"from"`
@@ -61,7 +65,7 @@ func (d conflictsDest) write(ctx context.Context, storeDir string, doc servedCon
 		return nil, fmt.Errorf("conflicts: %w", err)
 	}
 	b = append(b, '\n')
-	name := path.Join("conflicts", doc.Dataset, fmt.Sprintf("gen-%d.json", doc.Generation))
+	name := conflictsObject(doc.Dataset, doc.Generation, doc.Revision)
 	if err := createOnce(ctx, d.st, name, b); err != nil {
 		return nil, err
 	}
@@ -77,3 +81,12 @@ func (d conflictsDest) write(ctx context.Context, storeDir string, doc servedCon
 }
 
 func (d conflictsDest) String() string { return strings.TrimSpace(d.bucket) }
+
+// conflictsObject is the object name of revision rev of the conflicts of
+// generation gen.
+func conflictsObject(dataset string, gen, rev uint64) string {
+	if rev == 0 {
+		return path.Join("conflicts", dataset, fmt.Sprintf("gen-%d.json", gen))
+	}
+	return path.Join("conflicts", dataset, fmt.Sprintf("gen-%d.r%d.json", gen, rev))
+}

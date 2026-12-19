@@ -89,7 +89,7 @@ func (s *server) lookup(w http.ResponseWriter, r *http.Request) {
 	if dataset == "" {
 		dataset = "current"
 	}
-	if dataset != "current" {
+	if !s.knownDataset(dataset) {
 		fail(http.StatusNotFound, "unknown_dataset", fmt.Sprintf("unknown dataset %q", dataset), "dataset")
 		return
 	}
@@ -107,7 +107,7 @@ func (s *server) lookup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	snap := s.snapshot()
+	snap := s.datasetSnapshot(dataset)
 	if snap == nil {
 		fail(http.StatusServiceUnavailable, "not_ready", "index is not loaded", "")
 		return
@@ -132,7 +132,7 @@ func (s *server) lookup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp := s.answer(ix, res, ip, tSec, dataset, s.stale(ix))
+	resp := s.answer(ix, res, ip, tSec, dataset, s.datasetStale(dataset, ix))
 	resp.Collector = s.cfg.Collector
 	writeTimed(w, start, http.StatusOK, resp)
 }

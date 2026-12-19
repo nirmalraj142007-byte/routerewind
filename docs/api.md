@@ -32,7 +32,7 @@ the 10 s Cloud Run allows. A request still running after 7 s is cut off.
 | | |
 | --- | --- |
 | Auth | none |
-| Request | query `ip` (IPv4 text), `t` (RFC 3339 or Unix seconds), `dataset` (`current`, the default) |
+| Request | query `ip` (IPv4 text), `t` (RFC 3339 or Unix seconds), `dataset` (`current`, the default, or `incident-2018`: the 2018-04-24 08:00-16:00 UTC segment loaded once at startup from `RR_INCIDENT_SEGMENT`, never stale) |
 | Response 200 | `ip, t, dataset, prefix\|null, origins[], since, until, gap, stale, peers_seen\|null, peers_total, collector, generation, time_basis, semantics` |
 | Errors | 400 `bad_ip` (IPv6 included), `bad_t`; 404 `unknown_dataset`; 422 `outside_window`; 503 `not_ready`, `timeout` |
 | Idempotent | yes (read) |
@@ -49,7 +49,7 @@ Many lookups in one request, all answered by the same generation.
 | | |
 | --- | --- |
 | Auth | none |
-| Request | `Content-Type: application/json`; `{"dataset":"current","pairs":[{"ip":"...","t":"RFC 3339" \| unix}]}`; no other fields |
+| Request | `Content-Type: application/json`; `{"dataset":"current" \| "incident-2018","pairs":[{"ip":"...","t":"RFC 3339" \| unix}]}`; no other fields |
 | Response 200 | `{generation, stale, results:[...]}` in input order; each result has the fields of `/v1/lookup` except `collector` |
 | Errors | 400 `bad_request` (malformed), `bad_ip`, `bad_t`; 404 `unknown_dataset`; 413 `too_large`; 415 `unsupported_media_type`; 422 `too_many_pairs`, `outside_window`; 503 `not_ready`, `timeout` |
 | Idempotent | yes (read, although a POST) |
@@ -62,6 +62,24 @@ nothing is written and the log says status 499.
 ```bash
 curl -s -H 'Content-Type: application/json' "$BASE/v1/enrich" \
   -d '{"dataset":"current","pairs":[{"ip":"8.8.8.8","t":"2026-11-28T12:00:00Z"},{"ip":"1.1.1.1","t":1795867200}]}'
+```
+
+### GET /v1/conflicts
+
+Detector conflicts, ranked, from `conflicts/<dataset>/gen-<N>.json` in the
+store. The highest `N` is read once per serving generation and kept in memory.
+
+| | |
+| --- | --- |
+| Auth | none |
+| Request | query `dataset` (`current`, the default, or `incident-2018`), `limit` (1 to 100, default 20), `cursor` (rank offset: the number of items to skip, default 0) |
+| Response 200 | `{dataset, generation, ranking, from, to, total, items:[{rank, child, child_origins, ancestor, ancestor_origins, start, end, peers_seen, addresses, ...}], next_cursor}`; `total` is the number of items in the file; `next_cursor` is the string offset of the next page, `null` after the last |
+| Errors | 400 `bad_limit`, `bad_cursor` (not an integer, negative, or past `total`); 404 `unknown_dataset`; 503 `not_ready` (no file yet) |
+| Idempotent | yes (read) |
+| Limit | capacity |
+
+```bash
+curl -s "$BASE/v1/conflicts?dataset=incident-2018&limit=5"
 ```
 
 ### GET /v1/meta

@@ -90,6 +90,10 @@ type server struct {
 	serverVersion string
 	lookupOf      func(*index.Index) lookupFunc // replaced in tests to slow lookups down
 
+	// incident serves dataset=incident-2018; nil when none was given.
+	incident  generations
+	conflicts *Conflicts
+
 	// route -> stats. Filled while the handler is built, read-only after.
 	routes map[string]*routeStats
 }
@@ -111,6 +115,14 @@ func WithSwapper(sw serve.Swapper) Option { return func(s *server) { s.swapper =
 
 // WithServerVersion sets the git SHA /v1/meta reports as server_version.
 func WithServerVersion(sha string) Option { return func(s *server) { s.serverVersion = sha } }
+
+// WithIncident sets the holder of the incident-2018 dataset: a segment loaded
+// once at startup. Without one the dataset is unknown (404).
+func WithIncident(h generations) Option { return func(s *server) { s.incident = h } }
+
+// WithConflicts sets where GET /v1/conflicts reads its files from. Without
+// one the endpoint answers 503.
+func WithConflicts(c *Conflicts) Option { return func(s *server) { s.conflicts = c } }
 
 // WithExit sets what POST /admin/crash calls instead of os.Exit.
 func WithExit(exit func(code int)) Option { return func(s *server) { s.exit = exit } }
@@ -146,6 +158,7 @@ func NewHandler(cfg config.Config, log *slog.Logger, ready Readiness, static fs.
 		writeError(w, http.StatusMethodNotAllowed, "method_not_allowed", "use POST", "")
 	})
 	handle("GET /v1/meta", s.meta)
+	handle("GET /v1/conflicts", s.conflictsHandler)
 	// Unknown API paths must not fall through to the file server, whose 404
 	// drops Cache-Control.
 	handle("GET /v1/", notFound)
@@ -207,6 +220,33 @@ func (s *server) snapshot() *serve.Snapshot {
 		return g.Snapshot()
 	}
 	return nil
+}
+
+// Dataset names of /v1/lookup, /v1/enrich and /v1/conflicts.
+const (
+	datasetCurrent  = "current"
+	datasetIncident = "incident-2018"
+)
+
+// knownDataset reports whether name is a dataset this server answers for. The
+// incident dataset is known only when its segment was loaded at startup.
+func (s *server) knownDataset(name string) bool {
+	return name == datasetCurrent || name == datasetIncident && s.incident != nil
+}
+
+// datasetSnapshot is the serving generation of a known dataset, nil before
+// one is loaded.
+func (s *server) datasetSnapshot(name string) *serve.Snapshot {
+	if name == datasetIncident && s.incident != nil {
+		return s.incident.Snapshot()
+	}
+	return s.snapshot()
+}
+
+// datasetStale: the incident dataset is a fixed past window and is never
+// stale; current is stale when older than the pipeline's worst case.
+func (s *server) datasetStale(name string, ix *index.Index) bool {
+	return name != datasetIncident && s.stale(ix)
 }
 
 // freshnessLag is how long ago the data of ix ends.

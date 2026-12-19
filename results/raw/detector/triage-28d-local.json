@@ -1,0 +1,665 @@
+{
+ "where": "local",
+ "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+ "go_version": "go1.27.5",
+ "generated_at": "2026-12-19T02:52:41Z",
+ "head": "85c59405f4badfe35e6ca0fbcf5841f45be45b28",
+ "ranking": "v2.3 (internal/detect/ranking_v2.go, registered in 8174bbe), 60 s window",
+ "window": "2026-11-07T00:00:00Z to 2026-12-05T00:00:00Z",
+ "prod_generation": 1,
+ "peers": 17,
+ "input_files_verified": 3024,
+ "prefixes": 1207450,
+ "events": 4085434,
+ "novel_history": {
+  "days": 3,
+  "table_dump": "2026.11/RIBS/rib.20261104.0000.bz2",
+  "until": "2026-11-07T00:00:00Z",
+  "files": 289,
+  "prefix_origin_pairs": 1175035,
+  "records_failed_to_decode": 0,
+  "comment": "Novel lookback: origins the selected peers announced, from the last table dump at or before (window start - days) to the window start"
+ },
+ "caida": {
+  "as_rel_file": "20261101.as-rel.txt.bz2",
+  "as_rel_sha256": "4eaeb06bef595138dc62724e86f255e601b9e0a1f937313de59c8721a4b9e85a",
+  "p2c_links": 171391,
+  "as2org_file": "20261101.as-org2info.txt.gz",
+  "as2org_sha256": "911dedc115bf1f50d171b50a4c5ca8459d5faf4835ca493e6ba89b163978b9cb",
+  "as2org_ases": 123113,
+  "comment": "latest snapshot whose archive timestamp precedes the window; absent when none (DDR-14)",
+  "attribution": "The CAIDA AS Relationships Dataset, https://www.caida.org/catalog/datasets/as-relationships/ ; The CAIDA AS Organizations Dataset, https://www.caida.org/catalog/datasets/as-organizations , doi:10.21986/CAIDA.DATA.AS-TO-ORG-MAPPING"
+ },
+ "replay_notes": [
+  "2026.11/UPDATES/updates.20261107.0945.bz2: 2 records failed to decode",
+  "2026.11/UPDATES/updates.20261118.0115.bz2: 5 records failed to decode",
+  "2026.11/UPDATES/updates.20261118.0215.bz2: 4 records failed to decode",
+  "2026.11/UPDATES/updates.20261123.0715.bz2: 2 records failed to decode",
+  "2026.11/UPDATES/updates.20261124.0930.bz2: 1 records failed to decode",
+  "2026.12/UPDATES/updates.20261201.1315.bz2: 1 records failed to decode",
+  "2026.12/UPDATES/updates.20261201.1500.bz2: 1 records failed to decode",
+  "seeded from the table dump at 2026-11-07T00:00:00Z; 335 later dumps not applied (ingest resyncs with them)"
+ ],
+ "n_conflicts": 275523,
+ "n_began_in_window": 132200,
+ "n_novel": 5100,
+ "n_unrelated_60s": 17816,
+ "n_unrelated_novel_60s": 1998,
+ "detect_wall_seconds": 0.281582912,
+ "replay_wall_seconds": 405.486374296,
+ "top": [
+  {
+   "rank": 1,
+   "child": "38.110.244.0/24",
+   "child_origins": [
+    19905
+   ],
+   "new_origins": [
+    19905
+   ],
+   "ancestor": "38.110.244.0/22",
+   "ancestor_origins": [
+    400337
+   ],
+   "start": "2026-11-07T00:14:14Z",
+   "end": "2026-11-07T01:02:03Z",
+   "duration_s": 2869,
+   "peers_seen": 1,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS19905": 243
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS19905 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS400337, and announces 243 prefixes in the window"
+  },
+  {
+   "rank": 2,
+   "child": "204.54.193.0/24",
+   "child_origins": [
+    19905
+   ],
+   "new_origins": [
+    19905
+   ],
+   "ancestor": "204.54.192.0/19",
+   "ancestor_origins": [
+    10846
+   ],
+   "start": "2026-11-07T00:18:21Z",
+   "end": "2026-11-07T01:02:03Z",
+   "duration_s": 2622,
+   "peers_seen": 1,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS19905": 243
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS19905 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS10846, and announces 243 prefixes in the window"
+  },
+  {
+   "rank": 3,
+   "child": "45.43.130.0/24",
+   "child_origins": [
+    13768
+   ],
+   "new_origins": [
+    13768
+   ],
+   "ancestor": "45.43.130.0/23",
+   "ancestor_origins": [
+    397373
+   ],
+   "start": "2026-11-07T00:22:55Z",
+   "end": "2026-12-05T00:00:00Z",
+   "duration_s": 2417825,
+   "peers_seen": 1,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS13768": 494
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS13768 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS397373, and announces 494 prefixes in the window"
+  },
+  {
+   "rank": 4,
+   "child": "154.198.185.0/24",
+   "child_origins": [
+    401146
+   ],
+   "new_origins": [
+    401146
+   ],
+   "ancestor": "154.198.0.0/16",
+   "ancestor_origins": [
+    35916
+   ],
+   "start": "2026-11-07T01:49:07Z",
+   "end": "2026-11-07T11:22:01Z",
+   "duration_s": 34374,
+   "peers_seen": 1,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS401146": 6
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS401146 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS35916, and announces 6 prefixes in the window"
+  },
+  {
+   "rank": 5,
+   "child": "154.198.175.0/24",
+   "child_origins": [
+    402695
+   ],
+   "new_origins": [
+    402695
+   ],
+   "ancestor": "154.198.174.0/23",
+   "ancestor_origins": [
+    29802
+   ],
+   "start": "2026-11-07T01:52:11Z",
+   "end": "2026-11-07T11:19:11Z",
+   "duration_s": 34020,
+   "peers_seen": 1,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS402695": 2
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS402695 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS29802, and announces 2 prefixes in the window"
+  },
+  {
+   "rank": 6,
+   "child": "154.197.73.0/24",
+   "child_origins": [
+    17561,
+    402695
+   ],
+   "new_origins": [
+    17561,
+    402695
+   ],
+   "ancestor": "154.197.72.0/23",
+   "ancestor_origins": [
+    150698
+   ],
+   "start": "2026-11-07T01:52:15Z",
+   "end": "2026-11-07T01:52:45Z",
+   "duration_s": 30,
+   "peers_seen": 2,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS17561": 8524,
+    "AS402695": 2
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS17561 AS402695 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS150698, and announces 8524 prefixes in the window"
+  },
+  {
+   "rank": 7,
+   "child": "154.217.211.0/24",
+   "child_origins": [
+    152606
+   ],
+   "new_origins": [
+    152606
+   ],
+   "ancestor": "154.217.208.0/20",
+   "ancestor_origins": [
+    18978
+   ],
+   "start": "2026-11-07T02:24:19Z",
+   "end": "2026-11-24T07:03:35Z",
+   "duration_s": 1485556,
+   "peers_seen": 1,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS152606": 197
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS152606 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS18978, and announces 197 prefixes in the window"
+  },
+  {
+   "rank": 8,
+   "child": "156.229.0.0/24",
+   "child_origins": [
+    152606
+   ],
+   "new_origins": [
+    152606
+   ],
+   "ancestor": "156.229.0.0/16",
+   "ancestor_origins": [
+    35916
+   ],
+   "start": "2026-11-07T02:30:09Z",
+   "end": "2026-11-24T08:00:18Z",
+   "duration_s": 1488609,
+   "peers_seen": 1,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS152606": 197
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS152606 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS35916, and announces 197 prefixes in the window"
+  },
+  {
+   "rank": 9,
+   "child": "156.241.187.0/24",
+   "child_origins": [
+    134494
+   ],
+   "new_origins": [
+    134494
+   ],
+   "ancestor": "156.241.184.0/22",
+   "ancestor_origins": [
+    400619
+   ],
+   "start": "2026-11-07T02:31:41Z",
+   "end": "2026-11-24T06:07:46Z",
+   "duration_s": 1481765,
+   "peers_seen": 1,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS134494": 208
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS134494 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS400619, and announces 208 prefixes in the window"
+  },
+  {
+   "rank": 10,
+   "child": "156.245.119.0/24",
+   "child_origins": [
+    134494
+   ],
+   "new_origins": [
+    134494
+   ],
+   "ancestor": "156.245.96.0/19",
+   "ancestor_origins": [
+    398823
+   ],
+   "start": "2026-11-07T02:34:26Z",
+   "end": "2026-11-07T05:23:29Z",
+   "duration_s": 10143,
+   "peers_seen": 1,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS134494": 208
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS134494 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS398823, and announces 208 prefixes in the window"
+  },
+  {
+   "rank": 11,
+   "child": "154.198.60.0/24",
+   "child_origins": [
+    137410
+   ],
+   "new_origins": [
+    137410
+   ],
+   "ancestor": "154.198.0.0/16",
+   "ancestor_origins": [
+    35916
+   ],
+   "start": "2026-11-07T02:38:32Z",
+   "end": "2026-11-24T07:09:48Z",
+   "duration_s": 1485076,
+   "peers_seen": 1,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS137410": 249
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS137410 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS35916, and announces 249 prefixes in the window"
+  },
+  {
+   "rank": 12,
+   "child": "38.110.249.0/24",
+   "child_origins": [
+    19905
+   ],
+   "new_origins": [
+    19905
+   ],
+   "ancestor": "38.110.248.0/22",
+   "ancestor_origins": [
+    400337
+   ],
+   "start": "2026-11-07T02:38:33Z",
+   "end": "2026-11-07T04:14:06Z",
+   "duration_s": 5733,
+   "peers_seen": 1,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS19905": 243
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS19905 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS400337, and announces 243 prefixes in the window"
+  },
+  {
+   "rank": 13,
+   "child": "64.69.104.0/24",
+   "child_origins": [
+    134135,
+    147281
+   ],
+   "new_origins": [
+    134135,
+    147281
+   ],
+   "ancestor": "64.69.96.0/19",
+   "ancestor_origins": [
+    21769
+   ],
+   "start": "2026-11-07T03:08:44Z",
+   "end": "2026-11-07T03:09:02Z",
+   "duration_s": 18,
+   "peers_seen": 2,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS134135": 48,
+    "AS147281": 353
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS134135 AS147281 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS21769, and announces 353 prefixes in the window"
+  },
+  {
+   "rank": 14,
+   "child": "64.83.76.0/24",
+   "child_origins": [
+    147281,
+    207343
+   ],
+   "new_origins": [
+    147281,
+    207343
+   ],
+   "ancestor": "64.83.64.0/20",
+   "ancestor_origins": [
+    21769
+   ],
+   "start": "2026-11-07T03:09:39Z",
+   "end": "2026-11-07T03:10:03Z",
+   "duration_s": 24,
+   "peers_seen": 2,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS147281": 353,
+    "AS207343": 4
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS147281 AS207343 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS21769, and announces 353 prefixes in the window"
+  },
+  {
+   "rank": 15,
+   "child": "174.140.239.0/24",
+   "child_origins": [
+    147281
+   ],
+   "new_origins": [
+    147281
+   ],
+   "ancestor": "174.140.224.0/19",
+   "ancestor_origins": [
+    17252
+   ],
+   "start": "2026-11-07T03:11:41Z",
+   "end": "2026-11-10T07:41:24Z",
+   "duration_s": 275383,
+   "peers_seen": 1,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS147281": 353
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS147281 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS17252, and announces 353 prefixes in the window"
+  },
+  {
+   "rank": 16,
+   "child": "205.196.156.0/24",
+   "child_origins": [
+    147281
+   ],
+   "new_origins": [
+    147281
+   ],
+   "ancestor": "205.196.128.0/19",
+   "ancestor_origins": [
+    21769
+   ],
+   "start": "2026-11-07T03:12:26Z",
+   "end": "2026-11-23T07:27:03Z",
+   "duration_s": 1397677,
+   "peers_seen": 1,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS147281": 353
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS147281 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS21769, and announces 353 prefixes in the window"
+  },
+  {
+   "rank": 17,
+   "child": "162.214.80.0/24",
+   "child_origins": [
+    26337
+   ],
+   "new_origins": [
+    26337
+   ],
+   "ancestor": "162.214.80.0/23",
+   "ancestor_origins": [
+    31898
+   ],
+   "start": "2026-11-07T06:50:08Z",
+   "end": "2026-11-15T08:06:20Z",
+   "duration_s": 695772,
+   "peers_seen": 1,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS26337": 51
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS26337 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS31898, and announces 51 prefixes in the window"
+  },
+  {
+   "rank": 18,
+   "child": "190.242.184.0/24",
+   "child_origins": [
+    19905
+   ],
+   "new_origins": [
+    19905
+   ],
+   "ancestor": "190.242.184.0/23",
+   "ancestor_origins": [
+    27910
+   ],
+   "start": "2026-11-07T07:15:48Z",
+   "end": "2026-11-07T07:23:42Z",
+   "duration_s": 474,
+   "peers_seen": 1,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS19905": 243
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS19905 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS27910, and announces 243 prefixes in the window"
+  },
+  {
+   "rank": 19,
+   "child": "190.242.185.0/24",
+   "child_origins": [
+    19905
+   ],
+   "new_origins": [
+    19905
+   ],
+   "ancestor": "190.242.184.0/23",
+   "ancestor_origins": [
+    27910
+   ],
+   "start": "2026-11-07T07:15:48Z",
+   "end": "2026-11-07T07:23:42Z",
+   "duration_s": 474,
+   "peers_seen": 1,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS19905": 243
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS19905 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS27910, and announces 243 prefixes in the window"
+  },
+  {
+   "rank": 20,
+   "child": "156.245.118.0/24",
+   "child_origins": [
+    219075
+   ],
+   "new_origins": [
+    219075
+   ],
+   "ancestor": "156.245.96.0/19",
+   "ancestor_origins": [
+    398823
+   ],
+   "start": "2026-11-07T08:35:03Z",
+   "end": "2026-11-09T06:41:07Z",
+   "duration_s": 165964,
+   "peers_seen": 1,
+   "spread_60s": 17,
+   "existed_at_window_start": false,
+   "novel": true,
+   "linked_by_paths_60s": false,
+   "caida_related": false,
+   "new_origin_prefixes_in_window": {
+    "AS219075": 212
+   },
+   "ancestor_origin_also_announces_child_at_other_times": false,
+   "ancestor_origin_other_seconds": 0,
+   "proposed_category": "possible leak or hijack",
+   "proposed_reason": "AS219075 never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to AS398823, and announces 212 prefixes in the window"
+  }
+ ],
+ "objects_written": [
+  "data/store/conflicts/current/gen-1.json",
+  "gs://routerewind-rr/conflicts/current/gen-1.json"
+ ]
+}

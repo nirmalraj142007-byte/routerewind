@@ -39,6 +39,8 @@ import (
 	"strings"
 	"time"
 
+	"golang.org/x/sync/errgroup"
+
 	"github.com/nirmalraj142007-byte/routerewind/internal/detect"
 	"github.com/nirmalraj142007-byte/routerewind/internal/fetch"
 	"github.com/nirmalraj142007-byte/routerewind/internal/index"
@@ -69,7 +71,13 @@ type rank2Opts struct {
 	asrel, as2org, victimsPath                                                      string
 	from, to                                                                        time.Time
 	top, historyDays                                                                int
+	log                                                                             *slog.Logger // replay progress; may be nil
 	allowHeldout                                                                    bool
+	// -conflicts: also write the v2.3 (60 s) ranking of the conflicts that
+	// began in the window as conflicts/<name>/gen-<n>.json for the server.
+	conflictsName, bucket string
+	conflictsGen          uint64
+	upload                bool
 }
 
 type v2Row struct {
@@ -207,6 +215,10 @@ func parseRank2Flags(args []string) (rank2Opts, v2Incident, error) {
 	fs.IntVar(&o.historyDays, "history-days", 3, "Novel lookback before the window, in days (DDR-14: 3 for every window; 0 = none)")
 	fs.StringVar(&o.asrel, "asrel", "", "CAIDA serial-1 as-rel file under <root>/caida (\"\" = absent)")
 	fs.StringVar(&o.as2org, "as2org", "", "CAIDA as-org2info file under <root>/caida (\"\" = absent)")
+	fs.StringVar(&o.conflictsName, "conflicts", "", "write conflicts/<name>/gen-<n>.json (v2.3 order) for the server, e.g. incident-2018 (default: none)")
+	fs.Uint64Var(&o.conflictsGen, "conflicts-gen", 0, "generation number n of the conflicts file (required with -conflicts)")
+	fs.StringVar(&o.bucket, "bucket", os.Getenv("RR_BUCKET"), "bucket for the conflicts file (default $RR_BUCKET, else BUCKET in .env.gcp)")
+	fs.BoolVar(&o.upload, "upload", false, "with -conflicts: upload the file to the bucket")
 	fs.StringVar(&o.victimsPath, "victims", "results/raw/detector/v2-victims.json", "DDR-14 victim space")
 	fromOver := fs.String("from", "", "override the spec's window start (RFC 3339), e.g. when the archive's first dump is not on the even hour")
 	toOver := fs.String("to", "", "override the spec's window end (RFC 3339)")
@@ -239,6 +251,9 @@ func parseRank2Flags(args []string) (rank2Opts, v2Incident, error) {
 	}
 	if !found {
 		return o, inc, fmt.Errorf("rank2: %q is not in %s", o.id, o.specPath)
+	}
+	if o.conflictsName != "" && o.conflictsGen == 0 {
+		return o, inc, errors.New("rank2: -conflicts needs -conflicts-gen")
 	}
 	if inc.Split == "held-out" && !o.allowHeldout {
 		return o, inc, fmt.Errorf("rank2: %s is held out: Stage A does not open its data", o.id)
@@ -440,6 +455,25 @@ func runRank2(ctx context.Context, args []string, stdout io.Writer, log *slog.Lo
 		idx[k(c)] = i
 	}
 
+	var objects []string
+	if o.conflictsName != "" {
+		doc := servedConflicts{Dataset: o.conflictsName, Generation: o.conflictsGen, Ranking: "v2.3", RankingCommit: rankingV23Commit,
+			From: inc.From, To: inc.To, NRanked: len(in)}
+		for _, r := range primary {
+			doc.Items = append(doc.Items, servedItem{
+				Rank: r.Rank, Child: ix.Prefix(uint32(r.C.Child)).String(), ChildOrigins: setASNs(ix, r.C.ChildSet), //nolint:gosec // ids >= 0
+				Ancestor: ix.Prefix(uint32(r.C.Ancestor)).String(), AncestorOrigins: setASNs(ix, r.C.AncSet), //nolint:gosec // ids >= 0
+				Start: unixRFC(r.C.Start), End: unixRFC(r.C.End), PeersSeen: r.C.PeersSeen, Addresses: r.C.Addresses,
+				Novel: r.F.Novel, Spread60: r.F.Spread[detect.Spread60], Unrelated: !r.F.Linked[detect.Spread60] && !r.F.Outside,
+			})
+		}
+		dst, err := writeConflicts(ctx, o, doc)
+		if err != nil {
+			return err
+		}
+		objects = dst
+	}
+
 	// 3. Only now: the scoring conflicts (DDR-14) and the committed row rule.
 	var victim netip.Prefix
 	if inc.VictimNet != "" {
@@ -549,6 +583,9 @@ func runRank2(ctx context.Context, args []string, stdout io.Writer, log *slog.Lo
 		fmt.Fprintf(&sb, "  pass (v2.3, 60 s, best <= 10): %v\n", rep.Pass)
 	}
 	fmt.Fprintf(&sb, "wrote %s\n", name)
+	if len(objects) > 0 {
+		fmt.Fprintf(&sb, "conflicts file: %s\n", strings.Join(objects, ", "))
+	}
 	_, err = io.WriteString(stdout, sb.String())
 	return err
 }
@@ -593,77 +630,175 @@ func replay(ctx context.Context, src ingest.DirSource, o rank2Opts, peers []mrt.
 	ribHad := map[netip.Prefix]bool{} // prefixes the first dump had with the hijack origin
 
 	var dump time.Time
-	for _, f := range files {
+	dumpIdx := -1
+	for i, f := range files {
 		if f.Kind == ingest.KindRIB && !f.Start.Before(o.from) {
-			dump = f.Start
+			dump, dumpIdx = f.Start, i
 			break
 		}
 	}
 	if dump.IsZero() {
 		return hijackSeen{}, fmt.Errorf("rank2: no table dump in [%s, %s)", o.from, o.to)
 	}
-	dumps := 0
-	for _, f := range files {
-		if f.Start.Before(dump) || !f.Start.Before(o.to) {
-			continue
+	note := func(name string, st mrt.Stats) {
+		if st.Errors > 0 {
+			rep.Replay = append(rep.Replay, fmt.Sprintf("%s: %d records failed to decode", name, st.Errors))
 		}
+	}
+
+	// The first table dump seeds the tracker.
+	{
+		f := files[dumpIdx]
 		rc, err := src.Open(ctx, f)
 		if err != nil {
 			return hijackSeen{}, fmt.Errorf("rank2: %w", err)
 		}
-		var st mrt.Stats
-		if f.Kind == ingest.KindRIB {
-			dumps++
-			if dumps > 1 {
-				_ = rc.Close() // read-only
-				continue
+		st, err := mrt.ReadRIBPaths(ctx, rc, func(e mrt.RIBEntry, path []uint32) error {
+			s, ok := slot[e.Peer]
+			if !ok || !e.Prefix.Addr().Is4() { // IPv4 only, links included
+				return nil
 			}
-			st, err = mrt.ReadRIBPaths(ctx, rc, func(e mrt.RIBEntry, path []uint32) error {
-				s, ok := slot[e.Peer]
-				if !ok || !e.Prefix.Addr().Is4() { // IPv4 only, links included
-					return nil
-				}
-				tr.Seed(s, e.Prefix, e.Origin, path)
-				onRIB(e.Prefix, e.Origin)
-				if matches(e.Prefix, e.Origin) {
-					seenAll[s] = true
-					ribHad[e.Prefix] = true
-				}
-				return nil
-			})
-		} else {
-			st, err = mrt.ReadUpdatesPaths(ctx, rc, func(u mrt.Update, path []uint32) error {
-				s, ok := slot[u.Peer]
-				if !ok || !u.Prefix.Addr().Is4() || int64(u.T) < dump.Unix() || int64(u.T) >= o.to.Unix() {
-					return nil
-				}
-				var origin uint32
-				if !u.Withdraw {
-					origin = u.Origin
-				}
-				tr.Observe(int64(u.T), s, u.Prefix, origin, path)
-				if matches(u.Prefix, origin) {
-					seenAll[s] = true
-					if t := int64(u.T); t >= spanFrom && t <= spanTo && !ribHad[u.Prefix] {
-						seenSpan[s] = true
-					}
-				}
-				return nil
-			}, func(sc mrt.StateChange) error {
-				if s, ok := slot[sc.Peer]; ok && sc.Old == mrt.StateEstablished && sc.New != mrt.StateEstablished &&
-					int64(sc.T) >= dump.Unix() && int64(sc.T) < o.to.Unix() {
-					tr.PeerDown(int64(sc.T), s)
-				}
-				return nil
-			})
-		}
+			tr.Seed(s, e.Prefix, e.Origin, path)
+			onRIB(e.Prefix, e.Origin)
+			if matches(e.Prefix, e.Origin) {
+				seenAll[s] = true
+				ribHad[e.Prefix] = true
+			}
+			return nil
+		})
 		_ = rc.Close() // read-only
 		if err != nil {
 			return hijackSeen{}, fmt.Errorf("rank2: %s: %w", f.Name, err)
 		}
-		if st.Errors > 0 {
-			rep.Replay = append(rep.Replay, fmt.Sprintf("%s: %d records failed to decode", f.Name, st.Errors))
+		note(f.Name, st)
+	}
+	dumps := 1
+	var upd []ingest.FileRef
+	for _, f := range files {
+		switch {
+		case f.Start.Before(dump) || !f.Start.Before(o.to):
+		case f.Kind == ingest.KindRIB:
+			if !f.Start.Equal(dump) {
+				dumps++
+			}
+		default:
+			upd = append(upd, f)
 		}
+	}
+
+	// Update files are decoded ahead in parallel (at most workers files
+	// buffered) and fed to the tracker in file order, as ingest reads them.
+	type rec struct {
+		t        int64
+		slot     int
+		prefix   netip.Prefix
+		origin   uint32
+		path     []uint32
+		down     bool // a peer session went down; the other fields are unused
+		withdraw bool
+	}
+	type decoded struct {
+		recs []rec
+		st   mrt.Stats
+		err  error
+	}
+	decode := func(ctx context.Context, f ingest.FileRef) decoded {
+		var d decoded
+		rc, err := src.Open(ctx, f)
+		if err != nil {
+			d.err = fmt.Errorf("rank2: %w", err)
+			return d
+		}
+		defer func() { _ = rc.Close() }() // read-only
+		d.st, err = mrt.ReadUpdatesPaths(ctx, rc, func(u mrt.Update, path []uint32) error {
+			s, ok := slot[u.Peer]
+			if !ok || !u.Prefix.Addr().Is4() || int64(u.T) < dump.Unix() || int64(u.T) >= o.to.Unix() {
+				return nil
+			}
+			r := rec{t: int64(u.T), slot: s, prefix: u.Prefix, withdraw: u.Withdraw, path: slices.Clone(path)}
+			if !u.Withdraw {
+				r.origin = u.Origin
+			}
+			d.recs = append(d.recs, r)
+			return nil
+		}, func(sc mrt.StateChange) error {
+			if s, ok := slot[sc.Peer]; ok && sc.Old == mrt.StateEstablished && sc.New != mrt.StateEstablished &&
+				int64(sc.T) >= dump.Unix() && int64(sc.T) < o.to.Unix() {
+				d.recs = append(d.recs, rec{t: int64(sc.T), slot: s, down: true})
+			}
+			return nil
+		})
+		if err != nil {
+			d.err = fmt.Errorf("rank2: %s: %w", f.Name, err)
+		}
+		return d
+	}
+	ahead := max(min(runtime.NumCPU()/2, 8), 1)
+	cctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	g, gctx := errgroup.WithContext(cctx)
+	tokens := make(chan struct{}, ahead)
+	out := make([]chan decoded, len(upd))
+	for i := range out {
+		out[i] = make(chan decoded, 1)
+	}
+	g.Go(func() error {
+		for i, f := range upd {
+			select {
+			case tokens <- struct{}{}:
+			case <-gctx.Done():
+				return nil
+			}
+			g.Go(func() error {
+				out[i] <- decode(gctx, f)
+				return nil
+			})
+		}
+		return nil
+	})
+	var feedErr error
+feed:
+	for i, f := range upd {
+		var d decoded
+		select {
+		case d = <-out[i]:
+		case <-gctx.Done():
+			break feed
+		}
+		<-tokens
+		if d.err != nil {
+			feedErr = d.err
+			break
+		}
+		note(f.Name, d.st)
+		for _, r := range d.recs {
+			if r.down {
+				tr.PeerDown(r.t, r.slot)
+				continue
+			}
+			tr.Observe(r.t, r.slot, r.prefix, r.origin, r.path)
+			if matches(r.prefix, r.origin) {
+				seenAll[r.slot] = true
+				if r.t >= spanFrom && r.t <= spanTo && !ribHad[r.prefix] {
+					seenSpan[r.slot] = true
+				}
+			}
+		}
+		if o.log != nil && (i+1)%96 == 0 {
+			o.log.Info("replay", "files", i+1, "of", len(upd))
+		}
+	}
+	if feedErr != nil {
+		cancel() // unblock the producers before waiting for them
+	}
+	if err := g.Wait(); err != nil && feedErr == nil {
+		feedErr = err
+	}
+	if feedErr != nil {
+		return hijackSeen{}, feedErr
+	}
+	if err := ctx.Err(); err != nil {
+		return hijackSeen{}, fmt.Errorf("rank2: %w", err)
 	}
 	rep.Replay = append(rep.Replay, fmt.Sprintf("seeded from the table dump at %s; %d later dumps not applied (ingest resyncs with them)",
 		dump.UTC().Format(time.RFC3339), max(dumps-1, 0)))
@@ -684,4 +819,20 @@ func childChangedAt(ix *index.Index, id int32, t int64) bool {
 	rel := t - ix.Base
 	_, found := slices.BinarySearchFunc(ev, rel, func(e index.Event, r int64) int { return cmp.Compare(int64(e.T), r) })
 	return found
+}
+
+// writeConflicts writes doc to the directory store and, with -upload, the bucket.
+func writeConflicts(ctx context.Context, o rank2Opts, doc servedConflicts) ([]string, error) {
+	st, err := store.NewDir(o.storeDir)
+	if err != nil {
+		return nil, err
+	}
+	bucket := o.bucket
+	if bucket == "" {
+		bucket = envFileValue(".env.gcp", "BUCKET")
+	}
+	if o.upload && bucket == "" {
+		return nil, errors.New("rank2: no bucket: -bucket, $RR_BUCKET or BUCKET in .env.gcp")
+	}
+	return conflictsDest{st: st, bucket: bucket, upload: o.upload}.write(ctx, o.storeDir, doc)
 }

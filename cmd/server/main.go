@@ -3,6 +3,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"io/fs"
 	"log/slog"
@@ -14,6 +15,7 @@ import (
 	"github.com/nirmalraj142007-byte/routerewind/internal/api"
 	"github.com/nirmalraj142007-byte/routerewind/internal/config"
 	"github.com/nirmalraj142007-byte/routerewind/internal/manifest"
+	"github.com/nirmalraj142007-byte/routerewind/internal/segment"
 	"github.com/nirmalraj142007-byte/routerewind/internal/serve"
 	"github.com/nirmalraj142007-byte/routerewind/internal/store"
 	"github.com/nirmalraj142007-byte/routerewind/internal/version"
@@ -73,7 +75,15 @@ func run() int {
 		}
 	}()
 
-	h := api.NewHandler(cfg, log, holder, static, api.WithSwapper(poller), api.WithServerVersion(sha))
+	opts := []api.Option{api.WithSwapper(poller), api.WithServerVersion(sha), api.WithConflicts(api.NewConflicts(st))}
+	if inc, err := loadIncident(ctx, st, cfg.IncidentSegment); err != nil {
+		// The incident dataset is optional: a local run may not have it.
+		log.Warn("incident dataset not loaded", "segment", cfg.IncidentSegment, "err", err)
+	} else {
+		log.Info("incident dataset loaded", "segment", cfg.IncidentSegment, "generation", inc.Load().Gen)
+		opts = append(opts, api.WithIncident(inc))
+	}
+	h := api.NewHandler(cfg, log, holder, static, opts...)
 	serveErr := api.Run(ctx, api.NewHTTPServer(cfg, h), log,
 		serve.LoaderStep(cancelPoll, polled),
 		serve.FlushStep(os.Stdout.Sync),
@@ -87,6 +97,23 @@ func run() int {
 		return 1
 	}
 	return 0
+}
+
+// loadIncident loads the incident segment once, into a Holder of its own that
+// is never swapped.
+func loadIncident(ctx context.Context, st store.Store, name string) (*serve.Holder, error) {
+	rc, attrs, err := st.ReaderAt(ctx, name)
+	if err != nil {
+		return nil, fmt.Errorf("open %s: %w", name, err)
+	}
+	defer func() { _ = rc.Close() }()
+	ix, _, err := segment.Load(ctx, rc, attrs.Size)
+	if err != nil {
+		return nil, fmt.Errorf("load %s: %w", name, err)
+	}
+	h := &serve.Holder{}
+	h.Store(ix)
+	return h, nil
 }
 
 func openStore(ctx context.Context, cfg config.Config) (store.Store, io.Closer, error) {

@@ -253,7 +253,7 @@ func (s *server) enrich(w http.ResponseWriter, r *http.Request) {
 	if req.Dataset == "" {
 		req.Dataset = "current"
 	}
-	if req.Dataset != "current" {
+	if !s.knownDataset(req.Dataset) {
 		fail(http.StatusNotFound, "unknown_dataset", fmt.Sprintf("unknown dataset %q", req.Dataset), "dataset")
 		return
 	}
@@ -261,7 +261,7 @@ func (s *server) enrich(w http.ResponseWriter, r *http.Request) {
 
 	// One load for the whole request: every pair is answered by the same
 	// generation, whatever is swapped in meanwhile.
-	snap := s.snapshot()
+	snap := s.datasetSnapshot(req.Dataset)
 	if snap == nil {
 		fail(http.StatusServiceUnavailable, "not_ready", "index is not loaded", "")
 		return
@@ -275,7 +275,7 @@ func (s *server) enrich(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	stale := s.stale(ix)
+	stale := s.datasetStale(req.Dataset, ix)
 	results, err := s.lookupAll(ctx, ix, qs, req.Dataset, stale)
 	if gone() {
 		return

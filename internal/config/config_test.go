@@ -17,15 +17,16 @@ func TestLoadDefaults(t *testing.T) {
 		t.Fatalf("Load: %v", err)
 	}
 	want := Config{
-		Addr:           ":8080",
-		Env:            "local",
-		Store:          "dir",
-		Dir:            "./data/store",
-		Prefix:         "prod",
-		Collector:      "route-views2",
-		PeersTotal:     17,
-		PollInterval:   5 * time.Minute,
-		RequestTimeout: 2 * time.Second,
+		Addr:            ":8080",
+		Env:             "local",
+		Store:           "dir",
+		Dir:             "./data/store",
+		Prefix:          "prod",
+		Collector:       "route-views2",
+		IncidentSegment: "segments/incident/2018-04-24.rrwd",
+		PeersTotal:      17,
+		PollInterval:    5 * time.Minute,
+		RequestTimeout:  2 * time.Second,
 	}
 	if cfg != want {
 		t.Fatalf("got %+v, want %+v", cfg, want)
@@ -34,16 +35,17 @@ func TestLoadDefaults(t *testing.T) {
 
 func TestLoadOverrides(t *testing.T) {
 	cfg, err := Load(envFrom(map[string]string{
-		"PORT":               "9090",
-		"RR_ENV":             "prod",
-		"RR_STORE":           "gcs",
-		"RR_BUCKET":          "b",
-		"RR_PREFIX":          "p",
-		"RR_COLLECTOR":       "route-views.eqix",
-		"RR_PEERS_TOTAL":     "10",
-		"RR_POLL_INTERVAL":   "30s",
-		"RR_REQUEST_TIMEOUT": "500ms",
-		"RR_ADMIN_TOKEN":     "t",
+		"PORT":                "9090",
+		"RR_ENV":              "prod",
+		"RR_STORE":            "gcs",
+		"RR_BUCKET":           "b",
+		"RR_PREFIX":           "p",
+		"RR_COLLECTOR":        "route-views.eqix",
+		"RR_PEERS_TOTAL":      "10",
+		"RR_POLL_INTERVAL":    "30s",
+		"RR_REQUEST_TIMEOUT":  "500ms",
+		"RR_ADMIN_TOKEN":      "t",
+		"RR_INCIDENT_SEGMENT": "segments/x.rrwd",
 	}))
 	if err != nil {
 		t.Fatalf("Load: %v", err)
@@ -52,7 +54,8 @@ func TestLoadOverrides(t *testing.T) {
 		cfg.Prefix != "p" ||
 		cfg.Collector != "route-views.eqix" || cfg.PeersTotal != 10 ||
 		cfg.PollInterval != 30*time.Second ||
-		cfg.RequestTimeout != 500*time.Millisecond || cfg.AdminToken != "t" {
+		cfg.RequestTimeout != 500*time.Millisecond || cfg.AdminToken != "t" ||
+		cfg.IncidentSegment != "segments/x.rrwd" {
 		t.Fatalf("unexpected config %+v", cfg)
 	}
 }

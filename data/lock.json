@@ -48,6 +48,14 @@
     "v2-hist-2021-vodafone": {
       "from": "2021-04-13T10:00:00Z",
       "to": "2021-04-16T10:00:00Z"
+    },
+    "v23-hist-28d": {
+      "from": "2026-11-04T00:00:00Z",
+      "to": "2026-11-07T00:00:00Z"
+    },
+    "v23-hist-28d-rib": {
+      "from": "2026-11-04T00:00:00Z",
+      "to": "2026-11-04T00:15:00Z"
     }
   },
   "entries": [
@@ -9868,6 +9876,12 @@
       "bytes": 1735313
     },
     {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/RIBS/rib.20261104.0000.bz2",
+      "path": "route-views2/2026.11/RIBS/rib.20261104.0000.bz2",
+      "sha256": "43184f14db60d97dcd39c6fbb36c44e958004c3c3db1a471cf1a617d23510b8d",
+      "bytes": 78843544
+    },
+    {
       "url": "https://archive.routeviews.org/bgpdata/2026.11/RIBS/rib.20261107.0000.bz2",
       "path": "route-views2/2026.11/RIBS/rib.20261107.0000.bz2",
       "sha256": "2563957dc50dafb4937097afd1e74444b3397ef4eca5f005c9166b31a70917a7",
@@ -11594,6 +11608,1734 @@
       "path": "route-views2/2026.11/RIBS/rib.20261130.2200.bz2",
       "sha256": "aca198725d6e3590eaae4b0cbf21d2d85f4f2bdee204f3912ccf93e86d4f3cb3",
       "bytes": 80721406
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0000.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0000.bz2",
+      "sha256": "e7ffbe43ac0887e754b42f0fd5b2b4d2fda5d58e677edc39cb03ae210b6ffd24",
+      "bytes": 1414855
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0015.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0015.bz2",
+      "sha256": "f1b3d1bcca527806514845c57601220b35fbf0094bffe2b489d3e817e09d047f",
+      "bytes": 1234598
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0030.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0030.bz2",
+      "sha256": "f9464d6302b935f9c3bcd8f9083759be580ea5591d038433e22e1f22702fccd7",
+      "bytes": 1189318
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0045.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0045.bz2",
+      "sha256": "798be580a438b5b31738476938e0ec02bf1ec481b1d680b8eff4dcdf9700666a",
+      "bytes": 1024478
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0100.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0100.bz2",
+      "sha256": "bca440959a11c6426f1ba775dc5e15ce52b3ba4e76f70794063c2dd2e45a6131",
+      "bytes": 1672173
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0115.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0115.bz2",
+      "sha256": "a0b1f8bd883792c326f7440859a0a9797c2bde63ef7b712277384df09cfbaa2d",
+      "bytes": 976757
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0130.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0130.bz2",
+      "sha256": "751bc737609f080992d42078eb2549ec8b4cc2d89282efe9769b4be9b4d50bf4",
+      "bytes": 871238
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0145.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0145.bz2",
+      "sha256": "31c070de5f21a06b2c22b67dcb0ca01af0c60e9f492ac6321079e85717740473",
+      "bytes": 906632
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0200.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0200.bz2",
+      "sha256": "2b3ea22cad4f3ab6be2ad0643ca3bc1d24ee0af9dadf1c2abffd1bb0678bb827",
+      "bytes": 1232835
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0215.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0215.bz2",
+      "sha256": "809fb65945c30f3f8b6ecb523e1315b855ea359be47eb3424ed8bc87e08a4a4a",
+      "bytes": 1191246
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0230.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0230.bz2",
+      "sha256": "cd69579b44aa25e8891794f9f832afba8adb3cdf648fd7fe2177e062175c4d48",
+      "bytes": 923795
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0245.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0245.bz2",
+      "sha256": "58fea5845093d591dbcecd2417de3cbcc6b9472385801853e91df100a4d97787",
+      "bytes": 875280
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0300.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0300.bz2",
+      "sha256": "d183f7665063ff119bf6217f7e828d1f2f7083662ebe784095d0b3050cd83c21",
+      "bytes": 1673130
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0315.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0315.bz2",
+      "sha256": "add6cfb17337f5b931534ad16c48c3c538d225b1fbea25453ad864e4c33faf8d",
+      "bytes": 1113121
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0330.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0330.bz2",
+      "sha256": "0790656c1a4312300665880055a139519ac3bf3404b44bd3512eaa4d6485847d",
+      "bytes": 1076670
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0345.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0345.bz2",
+      "sha256": "068b149aaa90521d83fa88f47c76b8d2ac3c6bab7724a09219428878f721a79d",
+      "bytes": 992860
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0400.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0400.bz2",
+      "sha256": "16d52edf0264cbb5d89c6e392301d1d4eb7d397da0b2dbdcc2696e79dec8c61b",
+      "bytes": 1062060
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0415.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0415.bz2",
+      "sha256": "7d3dd0c96e75a773bbd80ae194caa39e9ce00b1b4cc1b31743d9fb329258c6bb",
+      "bytes": 799306
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0430.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0430.bz2",
+      "sha256": "381f46872d21b5e033b16920440e383ea4c7077db2312ecd2223ad979e87aea2",
+      "bytes": 937625
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0445.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0445.bz2",
+      "sha256": "2ebd7111f72727264a9b079bad12e69846a97f96c771c53594dfd7ad77a398e1",
+      "bytes": 1149484
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0500.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0500.bz2",
+      "sha256": "b38552db916e0598a39835b1b737a2973b7714b9314b7d192e81ab9186dd304e",
+      "bytes": 1230991
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0515.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0515.bz2",
+      "sha256": "cfbd85de3f98e151bab7f5bf735c4c633224fe6890cdd1e62d3eb51d5bd6870d",
+      "bytes": 1420691
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0530.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0530.bz2",
+      "sha256": "22f7e996b2528dc1b75763013da1b9ced9aa5391506aaf14e13b45ac2c4b7178",
+      "bytes": 945044
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0545.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0545.bz2",
+      "sha256": "02ae77ff03d17a4568cb180acbe4ca7a9d5d38e5093931bf6a9635fea9006d81",
+      "bytes": 1112818
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0600.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0600.bz2",
+      "sha256": "69d1b50c9a1d819c9c78245c9558c90cbefdc2c58db94ef337881b925395e8e5",
+      "bytes": 1309046
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0615.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0615.bz2",
+      "sha256": "e9e48fab3afbb8b8f631e03d72b81704b5e0b03d2f878dcccb69d359c50bc809",
+      "bytes": 1177343
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0630.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0630.bz2",
+      "sha256": "76b4fdf855afb9438aed13cf1ab8a75c467a37c990e10ee800cf0392272bd2c6",
+      "bytes": 2102771
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0645.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0645.bz2",
+      "sha256": "b906e9d53a2a71d4c0a3fadf208af08a235fad49f9bcfe5cdbb2e6f0e8ebc445",
+      "bytes": 1432273
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0700.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0700.bz2",
+      "sha256": "24da03a2ad2ab42bbde5bd54772e9df4f266327b387e1f7a63c633fc7d2bd73b",
+      "bytes": 1827062
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0715.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0715.bz2",
+      "sha256": "b02477e6574b729c9d93734718a5efaab545a49d403e39865f94d1f3dbbaffa8",
+      "bytes": 1210463
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0730.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0730.bz2",
+      "sha256": "b6e63dc30e0c85c4f971fe08c129752b7e50751fd75d58d12db90d184a9defe0",
+      "bytes": 1352008
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0745.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0745.bz2",
+      "sha256": "bc01cdb8d5fc0298041fa154a62bc0b6845e9aef50f9353b01090809009fec12",
+      "bytes": 1151231
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0800.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0800.bz2",
+      "sha256": "7f7845f35943e49d1dff564ed23bc41f6e409ccbb25b5489f7e849c3b355d436",
+      "bytes": 2059409
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0815.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0815.bz2",
+      "sha256": "325ca5fb77c559dd8d2a1e0cb09dec478051b09f9bfa1952535c466f491dc6b1",
+      "bytes": 1646551
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0830.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0830.bz2",
+      "sha256": "c59b81f3c94d2e91369326f73970f0486f89464035375d57f9e882e1c2e654b6",
+      "bytes": 1462622
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0845.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0845.bz2",
+      "sha256": "9f99e45e8a18045c7b6c4bb7dad27621c74afa73b6385add060e302745dacb1f",
+      "bytes": 1512876
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0900.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0900.bz2",
+      "sha256": "cdd54d3208d9076fdc6e7425e120f5d3aa6ead27023c078f66ff6c445f4b7b52",
+      "bytes": 1847109
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0915.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0915.bz2",
+      "sha256": "edbcb5202fa0e96f4738d022c274916b527ee4b82d3a0ba9c62db8993cb72c8a",
+      "bytes": 1712451
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0930.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0930.bz2",
+      "sha256": "a4e7ff3d3822227a0d23b6013613db8ff63a16781614d695465fd09d6f4bc339",
+      "bytes": 1277110
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.0945.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.0945.bz2",
+      "sha256": "47057eb5e55f74c122050e5db8260c66ec858711477153a4f5e3d5905ca30fea",
+      "bytes": 1168795
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1000.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1000.bz2",
+      "sha256": "ac953622cbf42bb7e9739f8c80ab2982eace45b57168ab5dfe44e9bf0255832b",
+      "bytes": 1415433
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1015.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1015.bz2",
+      "sha256": "594d0cb90de6872bb67c132daf4e79483bcf50530a1c46457c5de946b26c9624",
+      "bytes": 1998766
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1030.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1030.bz2",
+      "sha256": "fcad93f1d5e270e7400bad69d9f739c34779fb2e2e53497cdf3df4d58ef8dcf6",
+      "bytes": 1316661
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1045.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1045.bz2",
+      "sha256": "542c4375ec42f6196ddb3e8d92c7269be12ebd53a9c9e96e9a7162738dae814d",
+      "bytes": 1145328
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1100.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1100.bz2",
+      "sha256": "17b806a319dfa1a1d24e3f30e424c5055672f8a25936faa8f30da1d05b23f031",
+      "bytes": 1412695
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1115.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1115.bz2",
+      "sha256": "cc8c9897ee47bd8fe26eca6ef62664f8d64fe0bb55200dfb6d4122bce4e8c817",
+      "bytes": 1155014
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1130.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1130.bz2",
+      "sha256": "93f3cebf4b567db5a64e04755c21f6fbcea7cab6217ce9bd927b8fa2964b2437",
+      "bytes": 1198469
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1145.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1145.bz2",
+      "sha256": "cef2958785f2c4ac03cdf1a807cdc292fa8199ea5feeb10f06889bcc05663554",
+      "bytes": 1086807
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1200.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1200.bz2",
+      "sha256": "3511b0186b43cab23ee71cf059f2f26aefb956f500773431f0599616622c4905",
+      "bytes": 1195938
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1215.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1215.bz2",
+      "sha256": "313a04acbb00a05cc48af4f1f7c8c72ce37970034399dcd1a4085d459654257e",
+      "bytes": 1043190
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1230.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1230.bz2",
+      "sha256": "fe23385a24fab4afe84c3a05729ad357c07e702c09803bf5dc648763dc403c17",
+      "bytes": 1074449
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1245.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1245.bz2",
+      "sha256": "3fa4197632cc5dbfb34bb02c8a0162244b76779fdf8bbfc753c23b8d06e9100b",
+      "bytes": 1273416
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1300.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1300.bz2",
+      "sha256": "d05eee55e327170db4a66430128c2fd1c7494e52b374171cea178d95f7b02025",
+      "bytes": 1396366
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1315.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1315.bz2",
+      "sha256": "27aeb8aae4a8f1e75141fe8fbb2c65ca76bb2ec082d7d26fd9617f947794d04f",
+      "bytes": 1823045
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1330.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1330.bz2",
+      "sha256": "fb483e9b13929808868c4a84c595ef44ad2b5f32a2c2f9c1d065f71e98bc9d06",
+      "bytes": 1010128
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1345.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1345.bz2",
+      "sha256": "960b93d6f2bd2d2b39959149c9d1e0156efcdc4f06677b836e5ccb8743657228",
+      "bytes": 1063398
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1400.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1400.bz2",
+      "sha256": "1c2064e591f401d96a3acf75989ef35bebd81bf74874022a68708323292f9967",
+      "bytes": 1052786
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1415.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1415.bz2",
+      "sha256": "b822a18bddd48f92f3cdd2c48e2a26855d58652da233ad52b051a409f6d96ef5",
+      "bytes": 1352549
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1430.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1430.bz2",
+      "sha256": "2a2e27d1d97e131c011a77bfb01ba53b28bfd2a275ad68c5def380f971d008b2",
+      "bytes": 1388164
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1445.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1445.bz2",
+      "sha256": "6714d90e76c94f324321e6bf505efaf7c37f9f65143b9956fd5db8a5489f4d66",
+      "bytes": 1459749
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1500.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1500.bz2",
+      "sha256": "803e3588009b33dafe3480fde732c1e3a5b58c5ccb16d8520ae5aa7871b14038",
+      "bytes": 1746329
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1515.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1515.bz2",
+      "sha256": "bd6eb20ba9da0ffbd4cee39635a2108b4a0db9d7a158c037fd4aebc1a4317d03",
+      "bytes": 1685801
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1530.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1530.bz2",
+      "sha256": "dfabd295d08e15dbf20c874bbae43195cfb9177c5ebb626c38bcce431c51213a",
+      "bytes": 1529971
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1545.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1545.bz2",
+      "sha256": "0e85250be6528c1e25ff907124850334f07150812ce145ef75f2ae1fb652fad8",
+      "bytes": 2237871
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1600.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1600.bz2",
+      "sha256": "29f5e04c8b3e72a507599100ade6456b600c42960649fd890b9c0088d2043439",
+      "bytes": 1376771
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1615.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1615.bz2",
+      "sha256": "80a1c34adb5ba23a57116b2ee3e1989abf803ff5385461249311740bd672ca1e",
+      "bytes": 1788612
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1630.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1630.bz2",
+      "sha256": "aca24879d21e653ccf23afa7a6ecc00197c757f0c6623b8eadb747723de38025",
+      "bytes": 2009447
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1645.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1645.bz2",
+      "sha256": "f64290f61ff0b57bfd2d4d68926fa91f6ce977347f931358798ea1cd1a5225d7",
+      "bytes": 1276537
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1700.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1700.bz2",
+      "sha256": "4b9c80488a4fdcf6b015c5c63408a011c9d8e30ba85da8500595c945264d0092",
+      "bytes": 1202969
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1715.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1715.bz2",
+      "sha256": "62fd9184fcfca91e808861c791c2da92929ba3be4eaa95ada739d8fb9f691886",
+      "bytes": 1464242
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1730.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1730.bz2",
+      "sha256": "606ec4833867cd747971ba2629462794da552638f7a2bad5c866cef32a91de03",
+      "bytes": 1410013
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1745.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1745.bz2",
+      "sha256": "5331e82fdc27c3887da0d1b1a25e7c8cf74bc17e9984aac83ac61c4ce8cdd601",
+      "bytes": 1362989
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1800.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1800.bz2",
+      "sha256": "8fa9d5263086e0518ef1764564ebb07c350fc06f542360ff81d88e2e0867e6fd",
+      "bytes": 4575458
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1815.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1815.bz2",
+      "sha256": "6668564b5190d6cf88f9d0ce10521ca0b7ed3c4093ccb1e4631554ee970e6023",
+      "bytes": 5967620
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1830.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1830.bz2",
+      "sha256": "9a7af91a266689c5383590edb5437d11e83a822fb43a8f45cd60db34c32b4e8b",
+      "bytes": 1200622
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1845.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1845.bz2",
+      "sha256": "88429cf0e21dc1a2724fc94b966991bfe7adb2106d3e81ebcacce88ce83f8b86",
+      "bytes": 1286508
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1900.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1900.bz2",
+      "sha256": "9e6b932bd60857ba22d4d7bef68dbf50d10fd198541824df333e008501feee44",
+      "bytes": 1569514
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1915.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1915.bz2",
+      "sha256": "b442b33d0931d5c7adecd4a2d96ff2e5e615636cba938727c5ed8c039750dfd9",
+      "bytes": 1218743
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1930.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1930.bz2",
+      "sha256": "5ff7fb5eb8a62e10d5e8afd3cb0df91c8fe42df31954d9d4364b57d45a642de4",
+      "bytes": 1042210
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.1945.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.1945.bz2",
+      "sha256": "f8de9df06704fb40acecf8fbbd70cfee4a2820314dc3e9ff35143b013529c3ff",
+      "bytes": 1016936
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.2000.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.2000.bz2",
+      "sha256": "caa2bc90fe8254596cdf85886b82779434d1c3b79f268fe5ac46b05e5ddcd7df",
+      "bytes": 1249262
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.2015.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.2015.bz2",
+      "sha256": "7165be9e6e57defbdb8155088bc7d13c9da51ce0da5b9e957a4a0c533051b8d1",
+      "bytes": 1099025
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.2030.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.2030.bz2",
+      "sha256": "41e78532edc6d0d19de037afee7aa385cc6fba5252cb9428eb9f859a11f08415",
+      "bytes": 1597703
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.2045.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.2045.bz2",
+      "sha256": "ba94adac7d2a507d3da64cc24a1d6ce5c7be805b1d7e79de68ea97328c10017b",
+      "bytes": 1379432
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.2100.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.2100.bz2",
+      "sha256": "275f27c3838479e582f31c6a8a6c99e233121eb1c964a504b2b5be1adb170938",
+      "bytes": 1681804
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.2115.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.2115.bz2",
+      "sha256": "7845f48a0dacf6b66484151057c1828eb88f487c033f5105461bd1dffe6ce9cf",
+      "bytes": 1416528
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.2130.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.2130.bz2",
+      "sha256": "49a6395b89d8ff4eafe7876981cae65bafb90713fc9134f5b8d7a9d17afc6e6f",
+      "bytes": 1856419
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.2145.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.2145.bz2",
+      "sha256": "9fb4e71cf947d074636421f55beb11b48efbdbb64a1e06baefa4698a82adb661",
+      "bytes": 1389123
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.2200.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.2200.bz2",
+      "sha256": "b79a0d7d3e4f9a80f17d63869d29e67d81c377537c052503485963e0d78ebc55",
+      "bytes": 1185534
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.2215.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.2215.bz2",
+      "sha256": "bd19bda41f84c6f8f95bf71eb1fe66a7feec222d8f1dd6b23ce914d248a0cb40",
+      "bytes": 1000889
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.2230.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.2230.bz2",
+      "sha256": "a4f310293b6eca4b401faa59c3510f66ebe6ae1232a4b9718b84bc94ed6e2ad6",
+      "bytes": 1726417
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.2245.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.2245.bz2",
+      "sha256": "5eb8f5103ab332e10adc576777feabfa75e0f1ecc3f13a5e35904e56036d9638",
+      "bytes": 1493760
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.2300.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.2300.bz2",
+      "sha256": "668b66936060f68490c27ebe72364aec37503c79b562f3072ba86e5d1316bb6d",
+      "bytes": 1392207
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.2315.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.2315.bz2",
+      "sha256": "8a3c0ac78667ed348a4e706208df2e4b19e46437955baee0d6591a86de068983",
+      "bytes": 1282424
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.2330.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.2330.bz2",
+      "sha256": "df9f2d271c724e223bae753ba09144b6e06943d524f422406fe26a8722d8c09d",
+      "bytes": 1787818
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261104.2345.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261104.2345.bz2",
+      "sha256": "dc5ce68c3ef244cd8703d7a67885d5a1a93f73da5036b1b0f4c1c52f48c5ed1c",
+      "bytes": 1038269
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0000.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0000.bz2",
+      "sha256": "d04a193d38bb7e6a315a7f581275f817eb2507a44ca74b2efeaedd271eb7a2e8",
+      "bytes": 1090285
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0015.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0015.bz2",
+      "sha256": "a9acfa9b46dbf306fc6ec37457e416745d0bf1e9516b11273cca72f4901ee7d6",
+      "bytes": 1094456
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0030.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0030.bz2",
+      "sha256": "e46cc4c05e3756d80c40d28149c9055a3b6676692191e134add497e626a61533",
+      "bytes": 1627887
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0045.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0045.bz2",
+      "sha256": "a9464b2ff50da2959a57877925184d1f27bcfb1f12a491d3c738c684782747a1",
+      "bytes": 1079208
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0100.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0100.bz2",
+      "sha256": "443b66431738926e8b491f81bdede5e8cfdcc50f864c493489b4264212c2c718",
+      "bytes": 1144583
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0115.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0115.bz2",
+      "sha256": "c726f901823279c41fe7b64896ca05dcb064430aae213216656f5ad491983fb1",
+      "bytes": 967547
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0130.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0130.bz2",
+      "sha256": "7c78b85df941cf0b978519aa2fbdc3a236c6f64c5752174d32ccb99eb0eae721",
+      "bytes": 1568608
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0145.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0145.bz2",
+      "sha256": "19d8974446f19273ccdf3d332b32444ad43da079dfe75888279e9ca9bcabd5e8",
+      "bytes": 959344
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0200.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0200.bz2",
+      "sha256": "a15afd8a53f2908bd721d408a3442b33f4e9f6caa67715d07e584c3fca5aa305",
+      "bytes": 1026944
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0215.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0215.bz2",
+      "sha256": "6f1dd8239534b858819651ffc0fabedb5fe055c54931b8492c0b667d9ef87f8c",
+      "bytes": 951883
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0230.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0230.bz2",
+      "sha256": "7b2893c261dc754bb564f72d3dca6a1f1ee721bbd2b7a5867a4603e8e48596cd",
+      "bytes": 1164897
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0245.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0245.bz2",
+      "sha256": "2ccf265c7dfdf8fdfa69fc0582f3eef607eaaca47ab141c217e50fea9fdc779f",
+      "bytes": 1022080
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0300.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0300.bz2",
+      "sha256": "377ff02bcd32a4f76d470f2dac531c77347c85ccf07318a23ef357102aa79b03",
+      "bytes": 1137028
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0315.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0315.bz2",
+      "sha256": "f77665388dcd4ae3b88ba0d991a8e538ce8138e44d9955b79d5e28617c4b8c65",
+      "bytes": 1889058
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0330.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0330.bz2",
+      "sha256": "33556f04a845911bc4516e3146266b6f697d29144758e5557f33296fa4030031",
+      "bytes": 1593790
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0345.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0345.bz2",
+      "sha256": "e419a667c560b93709a94ced79021005619aac4f286f3d3d8ec0a59785f48074",
+      "bytes": 966951
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0400.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0400.bz2",
+      "sha256": "3e146f7a0993c30e77fe4c82ca062691967bf9d9e111961e37bd03fc7624056f",
+      "bytes": 1336027
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0415.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0415.bz2",
+      "sha256": "9674e47e912e41f20b8c9d8a0b86bceaed99484dd601899e3d639f64ea2e38c0",
+      "bytes": 1047516
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0430.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0430.bz2",
+      "sha256": "d7a3be1e1e5b77f1032932ab86d3ed295b84590eeb90987f16c20e6c7a1e02e4",
+      "bytes": 965515
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0445.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0445.bz2",
+      "sha256": "af803f325d5e0fe5ffdb88863d78e3d831d1874d90bbeedfdc00f79b1b0398ad",
+      "bytes": 893251
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0500.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0500.bz2",
+      "sha256": "4cba83177544267d39a8bbb3b09123de4dc7646b91a50977d39cab5fc960e43d",
+      "bytes": 997986
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0515.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0515.bz2",
+      "sha256": "d2f3c0db0b5bf72355b573c921cbb80286577bc40d5a132d4456f2f8c573654e",
+      "bytes": 935350
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0530.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0530.bz2",
+      "sha256": "4c19452ed1dc710eacbe30436e60c69b07341d232d8c5a45bcf00f42b52f58ca",
+      "bytes": 1078926
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0545.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0545.bz2",
+      "sha256": "8336801f9af3145350d4447642f17a8d4903c39ec04b5b00df474797a41c6abc",
+      "bytes": 1138513
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0600.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0600.bz2",
+      "sha256": "07b69b5284e73ec184d6bfa311e66ad9f995159f965564cb315fc77c6954781e",
+      "bytes": 2788870
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0615.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0615.bz2",
+      "sha256": "fafdfb666e891c60ece82566d5e788af7e36d0e07c7c2df0c1bc28b126922d86",
+      "bytes": 1046458
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0630.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0630.bz2",
+      "sha256": "dd6e017a3256feeb3432e00c07f69c71b84ad346feedf10c76f3a0c01bf6f0dc",
+      "bytes": 1454060
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0645.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0645.bz2",
+      "sha256": "394f99bfd5ca5030e39db96a81b59908efc6eac2450598b1cdf7b04cd63291d8",
+      "bytes": 1262408
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0700.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0700.bz2",
+      "sha256": "e09aade89192cf5d8f7491713ca6b17d88837a534f0b4b250a8caaaed176812b",
+      "bytes": 1408554
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0715.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0715.bz2",
+      "sha256": "25c8c163320687a9f601a6abdc1192feaa73ed34b7249f5879a6336ece4b8374",
+      "bytes": 1302661
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0730.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0730.bz2",
+      "sha256": "1c5874a51a81ab064870a883ecf05a76e8b41e940bb7928d1ea3ed520b93370e",
+      "bytes": 1043765
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0745.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0745.bz2",
+      "sha256": "c8680b34cb30b336e0b565417941f6392fbac28142a0ffd1bf97452f152e1401",
+      "bytes": 1106325
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0800.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0800.bz2",
+      "sha256": "e4c28dbf64bec24e722444576e892e8a9cec874bdbe1e7892ea8838ababcb6c6",
+      "bytes": 1270332
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0815.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0815.bz2",
+      "sha256": "0b00d873b95ebf23dde8b50dfb59e7fd655439e6b669b52e6527ab50786bdb1a",
+      "bytes": 1062226
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0830.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0830.bz2",
+      "sha256": "a41a0544a8cfb97bac2dc1ab085748efb2dbdf8389e7b70ce80b3f5f499f2a7f",
+      "bytes": 1505481
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0845.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0845.bz2",
+      "sha256": "e0c09d62d3ab64f3c4c86c3384a307d71deca4c712ecce36bad8df617353bc23",
+      "bytes": 1237639
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0900.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0900.bz2",
+      "sha256": "7044d032c4ea24da2735cb941b2ecaa870f54153d1b60b8c9aa31b02c9a81a7e",
+      "bytes": 1857267
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0915.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0915.bz2",
+      "sha256": "cf60bef8677790657ab874c230f91c2a31dd43ab01e8db43b3cb3b73d6b8d3b1",
+      "bytes": 1747499
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0930.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0930.bz2",
+      "sha256": "457f7751647f14934bb83b84ac7c5f2293334bd3f71578003a75b036a0b28b0d",
+      "bytes": 1221870
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.0945.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.0945.bz2",
+      "sha256": "4ee2a5174ed1b76d85e33728e484f5ede8b7d28091a4d6890f1fcef4b869d443",
+      "bytes": 1222844
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1000.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1000.bz2",
+      "sha256": "f2f712a5e8b920d30c8e0ce9c605034c1931064a289f28f6439857563c359eb0",
+      "bytes": 1206774
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1015.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1015.bz2",
+      "sha256": "74957f916fa2376de6614adde86e2f373e65ec2839fb11acf16e4af53f457a03",
+      "bytes": 1100779
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1030.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1030.bz2",
+      "sha256": "9cbe4c6b14d33c68f5f5445861db1f64de9e178152cdf4d92f1f2d4f69770f1a",
+      "bytes": 1396159
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1045.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1045.bz2",
+      "sha256": "a86cb3dd12ca19848c2b5df47821a87900e1c4bdff747c695b2d2d85cb938c61",
+      "bytes": 1282927
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1100.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1100.bz2",
+      "sha256": "e2b3bd490748517a4dfe646753e998f6416617e93acfff63f8c3c048624e746e",
+      "bytes": 1258740
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1115.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1115.bz2",
+      "sha256": "52a36d601c9612b5269f0df9980b7c91768f278333444c540c68716267708f86",
+      "bytes": 1160405
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1130.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1130.bz2",
+      "sha256": "f4713cf622e385ae94f541d9d17105e4926d7964870d159709be6248cdaf351d",
+      "bytes": 982502
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1145.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1145.bz2",
+      "sha256": "a46d6fc758b8de58ae69ffaf0b389a1a2e634446f211bfbb48a1ce9035a4615a",
+      "bytes": 1393630
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1200.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1200.bz2",
+      "sha256": "ab4a7b87fd5d33682aab40fe45aa93c20c52705ddf29fc94a969e7d1b6f67826",
+      "bytes": 1341049
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1215.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1215.bz2",
+      "sha256": "e8a0d6ec4b25802494ba3feb4e6cc81c9791452d06a24eb2473202e84cd0735d",
+      "bytes": 1411389
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1230.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1230.bz2",
+      "sha256": "1e4c5f282e386566ecd444aff215a46e585bd6c9a4977234ca9cd4e51d1f520c",
+      "bytes": 1338400
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1245.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1245.bz2",
+      "sha256": "0a4f4b656cfb52011e1fb45efb43f95864e64a0bbe7e9ee11ae6ff94257c51f3",
+      "bytes": 1310275
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1300.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1300.bz2",
+      "sha256": "6df76ec6b4211cccbfca23e54a6f8370df2a7a04d9c05916dd765ef52824b0ee",
+      "bytes": 1546366
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1315.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1315.bz2",
+      "sha256": "d741812022ca0b32fed08818c7600ac3cf9c41ca5f02033b9da08b73ed5db896",
+      "bytes": 1210032
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1330.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1330.bz2",
+      "sha256": "77812b6419b8d77039fa88ada068ab5b4890565d2d087b0fe5458afe853ba70a",
+      "bytes": 1191121
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1345.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1345.bz2",
+      "sha256": "2a3c795b49fdda32d3ffe1ef7df4f5d70e1c1922144078861ce3dbe2a82bf058",
+      "bytes": 1462816
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1400.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1400.bz2",
+      "sha256": "a38a406beeb586e63f911603e30b2cc42f4c77b17aac4d9d1748ff18a17ff685",
+      "bytes": 1371104
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1415.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1415.bz2",
+      "sha256": "d5438cee88aacbda7998328619a55707f1d4ae26350cf73412914d50534355c2",
+      "bytes": 1842544
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1430.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1430.bz2",
+      "sha256": "bbd4e791d6768db9abee50b07a313f902551df39332cf58254fb77fcb76e48e3",
+      "bytes": 1648721
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1445.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1445.bz2",
+      "sha256": "bf91f0a2e9bb5a18184bdd7ac9f88c0609890b19cfc6c561cae13293a3bcb632",
+      "bytes": 1570276
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1500.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1500.bz2",
+      "sha256": "92270de71d08e4b1dd5f5c5d6016aa063b1b1d23f3fc2d23b6ab0f36e3c6820d",
+      "bytes": 1858605
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1515.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1515.bz2",
+      "sha256": "124919654e37c1da42037fb1a8a7dd84a69fa723a628920025a17bbdb0c1f88b",
+      "bytes": 1620673
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1530.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1530.bz2",
+      "sha256": "af4797273f2ab68fa42eb88db11e1311951b332fd6e275d9ef6b14a109452796",
+      "bytes": 1294884
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1545.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1545.bz2",
+      "sha256": "fa3b4f9dec4b4bbd151d5a28f4a258d1cfa072b8806c8437797e1902beff32c4",
+      "bytes": 1310039
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1600.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1600.bz2",
+      "sha256": "ec52701fe39219d42366e2148e3fc81c7cd142a9d88044dd1d64b3b5dc19efa3",
+      "bytes": 1160615
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1615.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1615.bz2",
+      "sha256": "85ec748277ede188fac134b083c45ee0e21cc6ee2014a4ee067db30ce576b9cc",
+      "bytes": 1356894
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1630.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1630.bz2",
+      "sha256": "9eff59c2c8d6ff29010d66b4401c4741eefcb3f82f9ac695c118810c4aa56beb",
+      "bytes": 1788809
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1645.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1645.bz2",
+      "sha256": "d39ef12ea967d53cae9ee8c5d281d22b07eec2b619f878e11c2b8364a0f5ee93",
+      "bytes": 2205477
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1700.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1700.bz2",
+      "sha256": "f0d691a1ffb341b8b7ad2cd0385b29e79212e28ee68b9ecb4e6ca470396d39d4",
+      "bytes": 1434724
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1715.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1715.bz2",
+      "sha256": "1d2b64abe50f034e3233ff93c04ec58735f1cacfa538192af85fe27fe57c20da",
+      "bytes": 1852767
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1730.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1730.bz2",
+      "sha256": "2899a3a70083f07a9f5e4fb162ea083ca729180fcd03b798c0d1178083318bd1",
+      "bytes": 1210759
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1745.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1745.bz2",
+      "sha256": "a01b9e27257e96ebee9fd2577004e1b1e005ef77cc01f7b6390916fca98fe320",
+      "bytes": 1311765
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1800.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1800.bz2",
+      "sha256": "28fe8ccbb0e013c1123266384fda6584e6f5336788947db0a5dd3c7a9a8f838d",
+      "bytes": 1107509
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1815.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1815.bz2",
+      "sha256": "39b83a7852fa45eacec64e4f4f08057648ab709e21a9b1b8d3e0d2766e62d65d",
+      "bytes": 1237029
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1830.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1830.bz2",
+      "sha256": "f9bb27118fc9590c5d0a21b600bbc923c52078664123a21a24af46e1c728bb3e",
+      "bytes": 1028415
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1845.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1845.bz2",
+      "sha256": "1f6b2eb889dbd78c70320bb32c149606aee22151179a8cd7e77b08f3c6f7ee06",
+      "bytes": 1304502
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1900.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1900.bz2",
+      "sha256": "6270cb62cb2dc94409b6d013c5fd6d718006dfb1f7ce462a990314613b12318f",
+      "bytes": 1244701
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1915.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1915.bz2",
+      "sha256": "562971e81e078053b7866fa69101e76ec610a908e29ab9ecad259b6cb5f21706",
+      "bytes": 1271558
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1930.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1930.bz2",
+      "sha256": "a612bbce624ad37fa78116741da7942f6e2a0248f396daea92cc8581251079b8",
+      "bytes": 1348191
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.1945.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.1945.bz2",
+      "sha256": "04c629e9b3b3f0a548ce33da815199e76e1637755c363142889ab819eb6159fa",
+      "bytes": 1063797
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.2000.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.2000.bz2",
+      "sha256": "b515764e7206cd9936dc9743cbc051913fb7eb3234d0f1aa1cc136b444958d0f",
+      "bytes": 1227337
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.2015.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.2015.bz2",
+      "sha256": "35c273824f45b18852b7974029946c2977d4fe8c35f49e8c0a76144ae22021bc",
+      "bytes": 1390837
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.2030.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.2030.bz2",
+      "sha256": "0d8ff571037ab122966a0a52d61619ad1e203c637fa2e6622b1004df28b931e1",
+      "bytes": 1288946
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.2045.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.2045.bz2",
+      "sha256": "0bbc29f5c9b90270382656d5c0ea12fd7c7b34ba93ac252067579928fb60de5a",
+      "bytes": 1420208
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.2100.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.2100.bz2",
+      "sha256": "1b7dd73bd73d267d9c37f1799dfde220f90d0dbdf559f333446fdddd6749f469",
+      "bytes": 2653876
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.2115.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.2115.bz2",
+      "sha256": "1c2dae7a53bca905433979d033d9a553bc8d900c8752b597e1e9db35dd2509b0",
+      "bytes": 1929797
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.2130.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.2130.bz2",
+      "sha256": "1cc24bb3995553eb572b24c896751ddfeb2643220824bb7cc7708e08b08e4034",
+      "bytes": 1136961
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.2145.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.2145.bz2",
+      "sha256": "5569360907c90752595ce9359ef0d54e7af88ce0fd468693d3f968c7abdd1394",
+      "bytes": 1115249
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.2200.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.2200.bz2",
+      "sha256": "62efd8d0950013967fbf34151df38970a69428aded98700f9f0f12511eb62bec",
+      "bytes": 1471419
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.2215.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.2215.bz2",
+      "sha256": "b4944105ac229ba6ae1179cf48dbe4b2d19d47fbef30afd7abec19f09409810b",
+      "bytes": 2421913
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.2230.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.2230.bz2",
+      "sha256": "637d9c3bb6f05e464d6ce6de076a738470f3dfa076e6d98f0d619fa4824da4ea",
+      "bytes": 1162303
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.2245.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.2245.bz2",
+      "sha256": "29bd00c1f7f5ed6ce48b157584c6b5797ec7333c06dd820364bed04d34dd4b91",
+      "bytes": 1410430
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.2300.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.2300.bz2",
+      "sha256": "2ac625ce4092c81db7afcb7afe3606b4c039ddec306c6fe587be3009f903ce04",
+      "bytes": 1621802
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.2315.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.2315.bz2",
+      "sha256": "b5392d1351c3ffdb65a96bd244a1d3cfd39f6785f8a64df1cc31f759cd0a3e75",
+      "bytes": 1318754
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.2330.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.2330.bz2",
+      "sha256": "7eaa362a55a687b224e9e420a14e46eb6aa4f40b1df211c896af4b872e07e03b",
+      "bytes": 1403867
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261105.2345.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261105.2345.bz2",
+      "sha256": "654c3421d6dc17cb10b8f2bd79e89b457ac8339a4408a3c37e2f8b9b408d1271",
+      "bytes": 1302144
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0000.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0000.bz2",
+      "sha256": "0a617a0b207f59396854617038f2f3d8684873b245b6951f4781d335e2394d17",
+      "bytes": 993813
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0015.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0015.bz2",
+      "sha256": "ea64e03c46c27e76558a79a3981ae9440170a4f876f96d8ea2ef0e47aadcaece",
+      "bytes": 1094840
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0030.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0030.bz2",
+      "sha256": "44b571ef6b7dafd9bf5875df33305aeb9251d83d77ead498bb3685b6ee7bd624",
+      "bytes": 1166937
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0045.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0045.bz2",
+      "sha256": "0fcd83f873572478a4d072f3aa61c4190000064ad8ce96c98dba439ffcce5820",
+      "bytes": 1180678
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0100.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0100.bz2",
+      "sha256": "6c8350e29138e2d5df1b950ef8ffcd7d0530390bfb20778b4052d8d7096fb0ef",
+      "bytes": 6126577
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0115.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0115.bz2",
+      "sha256": "9ea56932400c29965486fe157ca0936f50a216f1533df5e9eff6318580c2e74e",
+      "bytes": 6109367
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0130.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0130.bz2",
+      "sha256": "baaa99a780b4df19d0c8ba1b57075554f935f529bdbb2fa8568e43ef31868d44",
+      "bytes": 5534143
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0145.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0145.bz2",
+      "sha256": "ef4b191c84545f77b45522d712abee8c8efbb63fc51f655404c63166badccc1c",
+      "bytes": 1523394
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0200.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0200.bz2",
+      "sha256": "84154b4083cc988195d40f60f6c57c81ee72fcbb09583d119dfcabbc4ae05e36",
+      "bytes": 6176080
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0215.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0215.bz2",
+      "sha256": "6f27a3023bc346465ec09084146be3cde54c2efccd844f2f1a2cf02649176d6e",
+      "bytes": 1035159
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0230.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0230.bz2",
+      "sha256": "0f29d662edd08b50d3c3622a008d08d29533dc462c51646f82b032c6e0e0a40f",
+      "bytes": 942488
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0245.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0245.bz2",
+      "sha256": "c789c95720f50ce74600ec2bc92e52412f213b388d359de927eaf47e42df3485",
+      "bytes": 910839
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0300.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0300.bz2",
+      "sha256": "2fc9bfeef12e7f8395061542dca4374e769f8919daaf7c3c83827fdfc813c798",
+      "bytes": 934322
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0315.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0315.bz2",
+      "sha256": "f6378a1736ca76de6699861c304ea0aa71b25179abb2c7aa34f317cd90076096",
+      "bytes": 932926
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0330.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0330.bz2",
+      "sha256": "2776c99ae094394e67769407443a99f22a002be704a3cc0e0b68d717729ad26d",
+      "bytes": 1005837
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0345.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0345.bz2",
+      "sha256": "1f9827f76737443829830cc22b771da3d1381b69ac5e2fecea38730dd087c3ae",
+      "bytes": 1088153
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0400.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0400.bz2",
+      "sha256": "9653b32e0a48367e679ac13e227613aa6a66fd5446bd5456e2cd87805ee3b00a",
+      "bytes": 1251237
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0415.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0415.bz2",
+      "sha256": "6b493a6ba1a103ec4385aac446061eedee8cd17a0654ae1fed0b29b487a7ce5d",
+      "bytes": 910649
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0430.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0430.bz2",
+      "sha256": "4c8596799a842358a14792749d1e8db07a87e4bc4f795732201dea3a96dcf70b",
+      "bytes": 924558
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0445.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0445.bz2",
+      "sha256": "7caea56712ebb08389a7654b762cffd62a8a863ab277bd4d4431d47d309abd69",
+      "bytes": 1417084
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0500.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0500.bz2",
+      "sha256": "51071abd84e01a6056620652cc2600e6200dc0e863c4dae21cca0ee0ddacd3d5",
+      "bytes": 1245181
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0515.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0515.bz2",
+      "sha256": "5ba8aeaa012f60b79b2f3da660b53922a070ddbf244bc79047be1a4409bd79e9",
+      "bytes": 1100239
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0530.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0530.bz2",
+      "sha256": "290480ee3e386666342a7ebe6d590fd033b4d04d0ef7b8611f6511ea68424ab7",
+      "bytes": 1036234
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0545.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0545.bz2",
+      "sha256": "700d5c288be45aeaec7bff7c46ea7ad7d3ae9e09107af874a8aa2360116b5e91",
+      "bytes": 1565592
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0600.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0600.bz2",
+      "sha256": "cb4f6e190f789e8982e79f986e28e79fa80be05c305e91f9af516796fbaef3ff",
+      "bytes": 1369418
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0615.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0615.bz2",
+      "sha256": "294fcb0b482fac790875b2acc74c60e7d9d10762ff7e4c94ca808f557afca183",
+      "bytes": 1208157
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0630.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0630.bz2",
+      "sha256": "529c7a943c7b74345f77cbb6cc114171c309a44aeb2c2746536030fb896eafc9",
+      "bytes": 1064501
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0645.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0645.bz2",
+      "sha256": "992ad2fee21bc6bd0238a3e791692d2ea37e3022817417e3f586dc59374ba65b",
+      "bytes": 1087574
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0700.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0700.bz2",
+      "sha256": "c220556a9b586ef8474b918eb8c92bb774a15df3e6f5b9a2558e9a62cf0e4932",
+      "bytes": 987152
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0715.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0715.bz2",
+      "sha256": "a9ecbe99fdbd2b1c239d013037661e41a50f3e94a6e280cfdf0d0e2dc25ca58d",
+      "bytes": 1076186
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0730.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0730.bz2",
+      "sha256": "b7d1eb0226ccd4fdc84f6a71596b68208e382438d6ff6afaaf5c875e2bf5f8d9",
+      "bytes": 2262843
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0745.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0745.bz2",
+      "sha256": "5691a6e568cf0dcf5f8477a46f32ec4add716e1d949a7023abb9f0948f2843a4",
+      "bytes": 1225921
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0800.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0800.bz2",
+      "sha256": "6b7ecfcfa0d08bd49ae45cecb824a10d2986c6d8a83a51dd99fcc4fc7a87fb8c",
+      "bytes": 1220841
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0815.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0815.bz2",
+      "sha256": "30b15d4ca20afd08311aa5d0675f6a62993c55f404a4d467fadb0c2530af587c",
+      "bytes": 1166736
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0830.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0830.bz2",
+      "sha256": "021ff68f3b6fb403b3264e7ec59c54399edb2adbb80dd078b7ef76ad119a0c11",
+      "bytes": 1198326
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0845.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0845.bz2",
+      "sha256": "91b4eade9133d0b06adae9cee8f93cb7ece1007b73545e661432fb73a41a42a9",
+      "bytes": 2331610
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0900.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0900.bz2",
+      "sha256": "712e60246e735b52743b85c717899a36515c7f090cdaff3f05515fcc3dc26b04",
+      "bytes": 1441446
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0915.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0915.bz2",
+      "sha256": "90c3ff00290b265d59f5b42835fcc270d5b873194820197f8cd3d4baa31d886e",
+      "bytes": 1332109
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0930.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0930.bz2",
+      "sha256": "c5a722c77a411937abb80128c07c53248c761a047a9f0c1a18363f2f713b86f5",
+      "bytes": 1066850
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.0945.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.0945.bz2",
+      "sha256": "e2eaea9e1452a64a49349bff50eeddd8f05fef35347e36ab01f783d6a51b2a42",
+      "bytes": 1177102
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1000.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1000.bz2",
+      "sha256": "227c5830601d9010b360d423545fbcd21e9ebef0e2470fb6367eb7b323e028d1",
+      "bytes": 1577171
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1015.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1015.bz2",
+      "sha256": "b24928ddcaa5d66f4d09915a4d2dfc597b6bbce1f5fde9cbf76f6fee2f9f01d7",
+      "bytes": 982498
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1030.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1030.bz2",
+      "sha256": "9677891c8e25563347211a868218eb3a14f2c3e2a1bfe224f346d118a246a333",
+      "bytes": 1116045
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1045.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1045.bz2",
+      "sha256": "fdd0573d848ca121ee5ecfc45dd32112a6165e959ab048997f8493c130015c09",
+      "bytes": 999081
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1100.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1100.bz2",
+      "sha256": "f4058c136ba1e3fe1216069c2138c050a0c85675fcb42201b54d2a104da0dcf2",
+      "bytes": 1078253
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1115.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1115.bz2",
+      "sha256": "be313c5d3f8ce851286c025ffaf6aa1354f3d52f506fb847083d3188e4fcbf16",
+      "bytes": 1133516
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1130.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1130.bz2",
+      "sha256": "bc0c3cc43364fa5188bbf4e2b796c7805a43fa44708f5c37704a6dc0a237bd49",
+      "bytes": 1397922
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1145.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1145.bz2",
+      "sha256": "02ad88ab8a3e9a728adfc6b473da546d3920b4b48f7521ddcc40ec0aafd0e7af",
+      "bytes": 1173776
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1200.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1200.bz2",
+      "sha256": "ddcf6c2cb624e8508f7f85891776df33476b30f9a74b54a4ce70ad63dacdde82",
+      "bytes": 1429256
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1215.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1215.bz2",
+      "sha256": "871c6c05bfe43ab52dea0251ad186b0174c3fd0ae87da3e7eebd8be0a631bbf9",
+      "bytes": 1260375
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1230.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1230.bz2",
+      "sha256": "a90da12a8b0a55955663844f69b0a095718a3040710a90f836b3177a5b24b43f",
+      "bytes": 1712902
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1245.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1245.bz2",
+      "sha256": "bb97ae8ee0d7c4e694aba002ec1e94954c09591ca395338f1988cd321630227c",
+      "bytes": 1317766
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1300.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1300.bz2",
+      "sha256": "4afecbd1cb7d55a63856e35a1aa696d55ba68d774326c34e255db8ef553b4180",
+      "bytes": 1062031
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1315.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1315.bz2",
+      "sha256": "c732371d7aad000be9d89cac7862a5edc273e9c077a92cea73307c20e7518f4b",
+      "bytes": 1328518
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1330.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1330.bz2",
+      "sha256": "1b8e6d5cbb24570b4b05f9f4fb67b90c6b079f3b92bee3e055264a9b10eec7bc",
+      "bytes": 1730403
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1345.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1345.bz2",
+      "sha256": "98682ddcca9dd64843f6fcf4c9b931fb4504b0d06744e859a973440379bc6feb",
+      "bytes": 1405313
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1400.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1400.bz2",
+      "sha256": "6dde92dddc90cb09df7e98036541a1a136544ad74da9f32dad81b6edd84ef8f0",
+      "bytes": 1480151
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1415.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1415.bz2",
+      "sha256": "283d7e549cbf095a48728d0bf76a7acf028995fb400ab493be37513cab07ecbb",
+      "bytes": 1474684
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1430.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1430.bz2",
+      "sha256": "d23bf2411291e2521b497e183d8e284e6404c6cb9ff4125c2f61d849fa606707",
+      "bytes": 1093408
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1445.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1445.bz2",
+      "sha256": "7d18485f066dd41d980eac0745b6ccefd7f27eb44c34cb8e8a87d24811bb71fe",
+      "bytes": 1245873
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1500.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1500.bz2",
+      "sha256": "08f2cf7ca9893f7e26990766e84cf87a78d0e45e4275705f9981ee44f348c0ce",
+      "bytes": 1437275
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1515.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1515.bz2",
+      "sha256": "b796382e2a08afc6773f500813fba79d2030cbb1c350e9d137f968cdbc10f0ff",
+      "bytes": 1294378
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1530.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1530.bz2",
+      "sha256": "0bfa25e1d4a6ed7db66bde3597f61ea290e25de35536e7e853e6fe7d31e5f6bc",
+      "bytes": 1539917
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1545.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1545.bz2",
+      "sha256": "7b9d9f65a23ea16bbff5eeeb714ff9795935c1b3372dc8f84fbfa1806c993c86",
+      "bytes": 1241328
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1600.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1600.bz2",
+      "sha256": "9bccd532b64710608041f8c646af6e2268f20d65022cf7699f87a23c9bbe7009",
+      "bytes": 1307523
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1615.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1615.bz2",
+      "sha256": "ce878698c9106152d990a540dd915682fe9fe18c51ef7e80bf08b4780877cdb7",
+      "bytes": 1585421
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1630.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1630.bz2",
+      "sha256": "921a18ee96a3d6e935894eefaf57fd1d1d0c179a15d4a2a5efb6abed4952465b",
+      "bytes": 1500165
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1645.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1645.bz2",
+      "sha256": "f1995e6c0acadbce827e7c5e9052466548342a31dd304a586f22df50ca383fa0",
+      "bytes": 1518130
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1700.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1700.bz2",
+      "sha256": "76f50e615c0538021cd491ee4db8136f2e83f705bb3aec6f3e8dee466fdeebd5",
+      "bytes": 1712360
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1715.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1715.bz2",
+      "sha256": "818ae2a291c36ff8fb9850f6966856f1199460e6c6b35643cc9b08df783dd621",
+      "bytes": 1325817
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1730.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1730.bz2",
+      "sha256": "43e2dfae5f2c71ce6e44dc2894f9d933b3d60932c20cf47fcb66876f291bd5aa",
+      "bytes": 1215262
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1745.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1745.bz2",
+      "sha256": "1ce867322074881ae7be1e1cf15feda3f5026a0a8333ee79e36967b81151985d",
+      "bytes": 1249654
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1800.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1800.bz2",
+      "sha256": "c907f55aef835d2c3fcf34a8819b30ffa7a1eab6f5eaeb1527854ae11a6abae9",
+      "bytes": 1689495
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1815.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1815.bz2",
+      "sha256": "51eefa947d13904faf6f4503f2073420d51db72525cef91febcf88d65480a680",
+      "bytes": 1431931
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1830.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1830.bz2",
+      "sha256": "80e04981aa067e73286533ec08db19052c67969662dfc6a573110c31d4037a46",
+      "bytes": 1240245
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1845.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1845.bz2",
+      "sha256": "eeaddd12925eec22383eb54d238f9b5affab0bffdce88c726d1b65b8a3a1785e",
+      "bytes": 1586639
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1900.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1900.bz2",
+      "sha256": "5c1ffbbca866988258e063acdbbb87e660f58a31434a066a124406d7caff5821",
+      "bytes": 1005254
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1915.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1915.bz2",
+      "sha256": "cf8edf54af01d3c46039714afc18c49572259c7d384863705f9a8d2c099fac09",
+      "bytes": 1596588
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1930.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1930.bz2",
+      "sha256": "63275dea6d07668fa874cf4f8154a73c5a13a8c418fd2a09d60ad38caa4ed3c3",
+      "bytes": 1181117
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.1945.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.1945.bz2",
+      "sha256": "375b8f72438212d603e24a3c4e753a137adf48d19bae3dcb2a09a4d82031fa1a",
+      "bytes": 1529441
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.2000.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.2000.bz2",
+      "sha256": "a6deb2d72e751335505367ae42d87a1fd04957e17df62f18d51454dba0f3c560",
+      "bytes": 1008712
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.2015.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.2015.bz2",
+      "sha256": "3b9408210c9c93c2593c873801306a8f079a2153bad1b46968ae4e9af2ec3cd9",
+      "bytes": 1236655
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.2030.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.2030.bz2",
+      "sha256": "7d33fb3a223e9b3a66ed76281a19ff71118fb0410a5c96fdc12e833692a03d5b",
+      "bytes": 1132599
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.2045.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.2045.bz2",
+      "sha256": "a33cf631f09aba00852588c847b72b83de3d544fc5018f567a4b414c16f92de9",
+      "bytes": 946051
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.2100.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.2100.bz2",
+      "sha256": "6db5e5cf90d956335e5097cc08a3b6dfb7a6f5af2c84d14bddd5471c62667181",
+      "bytes": 1220610
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.2115.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.2115.bz2",
+      "sha256": "2f6ec873f25e2a43e1e63bd8eb20b7c14f095a34e9f0342dedba990b9b035814",
+      "bytes": 897031
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.2130.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.2130.bz2",
+      "sha256": "f8a210bf0d3d1c94e6e2485fcd5af2ab057dae5ea046ac5c08aa2ffc2221da20",
+      "bytes": 991249
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.2145.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.2145.bz2",
+      "sha256": "30ca692e64c857607c5dcb8c61d958279c849ab39967898f6cd7006d0bc01bf8",
+      "bytes": 826412
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.2200.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.2200.bz2",
+      "sha256": "40321cd7fafc399b8e07a5c073f536e9ebd87ce259624fada81ac5ecff5721cb",
+      "bytes": 1008962
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.2215.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.2215.bz2",
+      "sha256": "86668a5695e66043ffffbd68dfeeb52facd97be65c3dec8440b54bfaef939039",
+      "bytes": 1730245
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.2230.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.2230.bz2",
+      "sha256": "536165d2c2f7f3bca3b814021229c71756d655bb1e32ea25aada534be1760d34",
+      "bytes": 842392
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.2245.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.2245.bz2",
+      "sha256": "301ce87e262bca8f5f2e1424b4b2749b2d6c46703228ce1208883224ef5608b7",
+      "bytes": 826643
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.2300.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.2300.bz2",
+      "sha256": "d66682c9373b4dcbd9f6a5066d7d0caef21f3fb1a4937c43fb4bdc01d1469d16",
+      "bytes": 932450
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.2315.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.2315.bz2",
+      "sha256": "543c7a1a1a5f7842826b6132fb520eebec65d637003381c056a73b15aff811f3",
+      "bytes": 981189
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.2330.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.2330.bz2",
+      "sha256": "d6834ee403944b53efda4be14de1e72a0a468a4c83858929f0a2b5d015ce735c",
+      "bytes": 1175997
+    },
+    {
+      "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261106.2345.bz2",
+      "path": "route-views2/2026.11/UPDATES/updates.20261106.2345.bz2",
+      "sha256": "d9eb411a19f8da99840bca6945b785c1ec851558431da0d6f04832a97b48e286",
+      "bytes": 1042742
     },
     {
       "url": "https://archive.routeviews.org/bgpdata/2026.11/UPDATES/updates.20261107.0000.bz2",

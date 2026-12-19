@@ -1,0 +1,988 @@
+{
+ "where": "local",
+ "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
+ "go_version": "go1.27.5",
+ "generated_at": "2026-12-19T02:12:26Z",
+ "window": "2018-04-24T08:00:00Z to 2018-04-24T16:00:00Z",
+ "peers_file": "data/peers-2018.json",
+ "peers": 32,
+ "index_generation": 1,
+ "input_files_verified": 36,
+ "overall": {
+  "sources_utc": {
+   "start": "11:05:41",
+   "end_a": "12:55:00",
+   "end_b": "13:03:00"
+  },
+  "earliest_start": "2018-04-24T11:05:41Z",
+  "latest_end": "2018-04-24T13:01:42Z",
+  "earliest_start_delta_s": 0,
+  "latest_end_delta_s_vs_12_55_00": 402,
+  "latest_end_delta_s_vs_13_03_00": -78,
+  "latest_end_delta_s_vs_nearer": -78,
+  "nearer_end_source": "13:03:00"
+ },
+ "slash24s": [
+  {
+   "prefix": "205.251.192.0/24",
+   "as10297_announced": true,
+   "intervals": 1,
+   "start_unix": 1524567941,
+   "end_unix": 1524574902,
+   "start": "2018-04-24T11:05:41Z",
+   "end": "2018-04-24T13:01:42Z",
+   "peers_seen_at_start": 1,
+   "peers_seen_max": 1,
+   "end_delta_s_vs_12_55_00": 402,
+   "end_delta_s_vs_13_03_00": -78,
+   "end_delta_s_vs_nearer": -78,
+   "two_hourly_start": {
+    "dump": "2018.04/RIBS/rib.20180424.1200.bz2",
+    "at": "2018-04-24T12:00:00Z",
+    "lag_s": 3259,
+    "reflected": true
+   },
+   "two_hourly_end": {
+    "dump": "2018.04/RIBS/rib.20180424.1400.bz2",
+    "at": "2018-04-24T14:00:00Z",
+    "lag_s": 3498,
+    "reflected": true
+   }
+  },
+  {
+   "prefix": "205.251.193.0/24",
+   "as10297_announced": true,
+   "intervals": 1,
+   "start_unix": 1524567941,
+   "end_unix": 1524574902,
+   "start": "2018-04-24T11:05:41Z",
+   "end": "2018-04-24T13:01:42Z",
+   "peers_seen_at_start": 1,
+   "peers_seen_max": 1,
+   "end_delta_s_vs_12_55_00": 402,
+   "end_delta_s_vs_13_03_00": -78,
+   "end_delta_s_vs_nearer": -78,
+   "two_hourly_start": {
+    "dump": "2018.04/RIBS/rib.20180424.1200.bz2",
+    "at": "2018-04-24T12:00:00Z",
+    "lag_s": 3259,
+    "reflected": true
+   },
+   "two_hourly_end": {
+    "dump": "2018.04/RIBS/rib.20180424.1400.bz2",
+    "at": "2018-04-24T14:00:00Z",
+    "lag_s": 3498,
+    "reflected": true
+   }
+  },
+  {
+   "prefix": "205.251.194.0/24",
+   "as10297_announced": false,
+   "intervals": 0
+  },
+  {
+   "prefix": "205.251.195.0/24",
+   "as10297_announced": true,
+   "intervals": 1,
+   "start_unix": 1524567941,
+   "end_unix": 1524574902,
+   "start": "2018-04-24T11:05:41Z",
+   "end": "2018-04-24T13:01:42Z",
+   "peers_seen_at_start": 1,
+   "peers_seen_max": 1,
+   "end_delta_s_vs_12_55_00": 402,
+   "end_delta_s_vs_13_03_00": -78,
+   "end_delta_s_vs_nearer": -78,
+   "two_hourly_start": {
+    "dump": "2018.04/RIBS/rib.20180424.1200.bz2",
+    "at": "2018-04-24T12:00:00Z",
+    "lag_s": 3259,
+    "reflected": true
+   },
+   "two_hourly_end": {
+    "dump": "2018.04/RIBS/rib.20180424.1400.bz2",
+    "at": "2018-04-24T14:00:00Z",
+    "lag_s": 3498,
+    "reflected": true
+   }
+  },
+  {
+   "prefix": "205.251.196.0/24",
+   "as10297_announced": false,
+   "intervals": 0
+  },
+  {
+   "prefix": "205.251.197.0/24",
+   "as10297_announced": true,
+   "intervals": 1,
+   "start_unix": 1524567941,
+   "end_unix": 1524574902,
+   "start": "2018-04-24T11:05:41Z",
+   "end": "2018-04-24T13:01:42Z",
+   "peers_seen_at_start": 1,
+   "peers_seen_max": 1,
+   "end_delta_s_vs_12_55_00": 402,
+   "end_delta_s_vs_13_03_00": -78,
+   "end_delta_s_vs_nearer": -78,
+   "two_hourly_start": {
+    "dump": "2018.04/RIBS/rib.20180424.1200.bz2",
+    "at": "2018-04-24T12:00:00Z",
+    "lag_s": 3259,
+    "reflected": true
+   },
+   "two_hourly_end": {
+    "dump": "2018.04/RIBS/rib.20180424.1400.bz2",
+    "at": "2018-04-24T14:00:00Z",
+    "lag_s": 3498,
+    "reflected": true
+   }
+  },
+  {
+   "prefix": "205.251.198.0/24",
+   "as10297_announced": false,
+   "intervals": 0
+  },
+  {
+   "prefix": "205.251.199.0/24",
+   "as10297_announced": true,
+   "intervals": 1,
+   "start_unix": 1524567941,
+   "end_unix": 1524574902,
+   "start": "2018-04-24T11:05:41Z",
+   "end": "2018-04-24T13:01:42Z",
+   "peers_seen_at_start": 1,
+   "peers_seen_max": 1,
+   "end_delta_s_vs_12_55_00": 402,
+   "end_delta_s_vs_13_03_00": -78,
+   "end_delta_s_vs_nearer": -78,
+   "two_hourly_start": {
+    "dump": "2018.04/RIBS/rib.20180424.1200.bz2",
+    "at": "2018-04-24T12:00:00Z",
+    "lag_s": 3259,
+    "reflected": true
+   },
+   "two_hourly_end": {
+    "dump": "2018.04/RIBS/rib.20180424.1400.bz2",
+    "at": "2018-04-24T14:00:00Z",
+    "lag_s": 3498,
+    "reflected": true
+   }
+  }
+ ],
+ "snapshots": [
+  {
+   "kind": "rib",
+   "name": "2018.04/RIBS/rib.20180424.0800.bz2",
+   "snapshot_time": "2018-04-24T08:00:00Z",
+   "snapshot_unix": 1524556800,
+   "prefixes": 736295,
+   "by_slash24": {
+    "205.251.192.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.192.0/23",
+     "has_as10297": false
+    },
+    "205.251.193.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.192.0/23",
+     "has_as10297": false
+    },
+    "205.251.194.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.195.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.196.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.197.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.198.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    },
+    "205.251.199.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    }
+   },
+   "by_slash24_all_peers": {
+    "205.251.192.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.192.0/23",
+     "has_as10297": false
+    },
+    "205.251.193.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.192.0/23",
+     "has_as10297": false
+    },
+    "205.251.194.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.195.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.196.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.197.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.198.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    },
+    "205.251.199.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    }
+   },
+   "peers_carrying_as10297_all_peers": {
+    "205.251.192.0/24": 0,
+    "205.251.193.0/24": 0,
+    "205.251.194.0/24": 0,
+    "205.251.195.0/24": 0,
+    "205.251.196.0/24": 0,
+    "205.251.197.0/24": 0,
+    "205.251.198.0/24": 0,
+    "205.251.199.0/24": 0
+   },
+   "exact_slash24_present": {
+    "205.251.192.0/24": false,
+    "205.251.193.0/24": false,
+    "205.251.194.0/24": false,
+    "205.251.195.0/24": false,
+    "205.251.196.0/24": false,
+    "205.251.197.0/24": false,
+    "205.251.198.0/24": false,
+    "205.251.199.0/24": false
+   }
+  },
+  {
+   "kind": "rib",
+   "name": "2018.04/RIBS/rib.20180424.1000.bz2",
+   "snapshot_time": "2018-04-24T10:00:00Z",
+   "snapshot_unix": 1524564000,
+   "prefixes": 736469,
+   "by_slash24": {
+    "205.251.192.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.192.0/23",
+     "has_as10297": false
+    },
+    "205.251.193.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.192.0/23",
+     "has_as10297": false
+    },
+    "205.251.194.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.195.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.196.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.197.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.198.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    },
+    "205.251.199.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    }
+   },
+   "by_slash24_all_peers": {
+    "205.251.192.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.192.0/23",
+     "has_as10297": false
+    },
+    "205.251.193.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.192.0/23",
+     "has_as10297": false
+    },
+    "205.251.194.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.195.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.196.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.197.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.198.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    },
+    "205.251.199.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    }
+   },
+   "peers_carrying_as10297_all_peers": {
+    "205.251.192.0/24": 0,
+    "205.251.193.0/24": 0,
+    "205.251.194.0/24": 0,
+    "205.251.195.0/24": 0,
+    "205.251.196.0/24": 0,
+    "205.251.197.0/24": 0,
+    "205.251.198.0/24": 0,
+    "205.251.199.0/24": 0
+   },
+   "exact_slash24_present": {
+    "205.251.192.0/24": false,
+    "205.251.193.0/24": false,
+    "205.251.194.0/24": false,
+    "205.251.195.0/24": false,
+    "205.251.196.0/24": false,
+    "205.251.197.0/24": false,
+    "205.251.198.0/24": false,
+    "205.251.199.0/24": false
+   }
+  },
+  {
+   "kind": "rib",
+   "name": "2018.04/RIBS/rib.20180424.1200.bz2",
+   "snapshot_time": "2018-04-24T12:00:00Z",
+   "snapshot_unix": 1524571200,
+   "prefixes": 736511,
+   "by_slash24": {
+    "205.251.192.0/24": {
+     "origins": [
+      10297
+     ],
+     "matched_prefix": "205.251.192.0/24",
+     "has_as10297": true
+    },
+    "205.251.193.0/24": {
+     "origins": [
+      10297
+     ],
+     "matched_prefix": "205.251.193.0/24",
+     "has_as10297": true
+    },
+    "205.251.194.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.195.0/24": {
+     "origins": [
+      10297
+     ],
+     "matched_prefix": "205.251.195.0/24",
+     "has_as10297": true
+    },
+    "205.251.196.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.197.0/24": {
+     "origins": [
+      10297
+     ],
+     "matched_prefix": "205.251.197.0/24",
+     "has_as10297": true
+    },
+    "205.251.198.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    },
+    "205.251.199.0/24": {
+     "origins": [
+      10297
+     ],
+     "matched_prefix": "205.251.199.0/24",
+     "has_as10297": true
+    }
+   },
+   "by_slash24_all_peers": {
+    "205.251.192.0/24": {
+     "origins": [
+      10297
+     ],
+     "matched_prefix": "205.251.192.0/24",
+     "has_as10297": true
+    },
+    "205.251.193.0/24": {
+     "origins": [
+      10297
+     ],
+     "matched_prefix": "205.251.193.0/24",
+     "has_as10297": true
+    },
+    "205.251.194.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.195.0/24": {
+     "origins": [
+      10297
+     ],
+     "matched_prefix": "205.251.195.0/24",
+     "has_as10297": true
+    },
+    "205.251.196.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.197.0/24": {
+     "origins": [
+      10297
+     ],
+     "matched_prefix": "205.251.197.0/24",
+     "has_as10297": true
+    },
+    "205.251.198.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    },
+    "205.251.199.0/24": {
+     "origins": [
+      10297
+     ],
+     "matched_prefix": "205.251.199.0/24",
+     "has_as10297": true
+    }
+   },
+   "peers_carrying_as10297_all_peers": {
+    "205.251.192.0/24": 7,
+    "205.251.193.0/24": 7,
+    "205.251.194.0/24": 0,
+    "205.251.195.0/24": 7,
+    "205.251.196.0/24": 0,
+    "205.251.197.0/24": 7,
+    "205.251.198.0/24": 0,
+    "205.251.199.0/24": 7
+   },
+   "exact_slash24_present": {
+    "205.251.192.0/24": true,
+    "205.251.193.0/24": true,
+    "205.251.194.0/24": false,
+    "205.251.195.0/24": true,
+    "205.251.196.0/24": false,
+    "205.251.197.0/24": true,
+    "205.251.198.0/24": false,
+    "205.251.199.0/24": true
+   }
+  },
+  {
+   "kind": "rib",
+   "name": "2018.04/RIBS/rib.20180424.1400.bz2",
+   "snapshot_time": "2018-04-24T14:00:00Z",
+   "snapshot_unix": 1524578400,
+   "prefixes": 736231,
+   "by_slash24": {
+    "205.251.192.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.192.0/23",
+     "has_as10297": false
+    },
+    "205.251.193.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.192.0/23",
+     "has_as10297": false
+    },
+    "205.251.194.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.195.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.196.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.197.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.198.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    },
+    "205.251.199.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    }
+   },
+   "by_slash24_all_peers": {
+    "205.251.192.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.192.0/23",
+     "has_as10297": false
+    },
+    "205.251.193.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.192.0/23",
+     "has_as10297": false
+    },
+    "205.251.194.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.195.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.196.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.197.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.198.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    },
+    "205.251.199.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    }
+   },
+   "peers_carrying_as10297_all_peers": {
+    "205.251.192.0/24": 0,
+    "205.251.193.0/24": 0,
+    "205.251.194.0/24": 0,
+    "205.251.195.0/24": 0,
+    "205.251.196.0/24": 0,
+    "205.251.197.0/24": 0,
+    "205.251.198.0/24": 0,
+    "205.251.199.0/24": 0
+   },
+   "exact_slash24_present": {
+    "205.251.192.0/24": false,
+    "205.251.193.0/24": false,
+    "205.251.194.0/24": false,
+    "205.251.195.0/24": false,
+    "205.251.196.0/24": false,
+    "205.251.197.0/24": false,
+    "205.251.198.0/24": false,
+    "205.251.199.0/24": false
+   }
+  },
+  {
+   "kind": "rib",
+   "name": "2018.04/RIBS/rib.20180424.1600.bz2",
+   "snapshot_time": "2018-04-24T16:00:00Z",
+   "snapshot_unix": 1524585600,
+   "prefixes": 736429,
+   "by_slash24": {
+    "205.251.192.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.192.0/23",
+     "has_as10297": false
+    },
+    "205.251.193.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.192.0/23",
+     "has_as10297": false
+    },
+    "205.251.194.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.195.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.196.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.197.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.198.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    },
+    "205.251.199.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    }
+   },
+   "by_slash24_all_peers": {
+    "205.251.192.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.192.0/23",
+     "has_as10297": false
+    },
+    "205.251.193.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.192.0/23",
+     "has_as10297": false
+    },
+    "205.251.194.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.195.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.196.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.197.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.198.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    },
+    "205.251.199.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    }
+   },
+   "peers_carrying_as10297_all_peers": {
+    "205.251.192.0/24": 0,
+    "205.251.193.0/24": 0,
+    "205.251.194.0/24": 0,
+    "205.251.195.0/24": 0,
+    "205.251.196.0/24": 0,
+    "205.251.197.0/24": 0,
+    "205.251.198.0/24": 0,
+    "205.251.199.0/24": 0
+   },
+   "exact_slash24_present": {
+    "205.251.192.0/24": false,
+    "205.251.193.0/24": false,
+    "205.251.194.0/24": false,
+    "205.251.195.0/24": false,
+    "205.251.196.0/24": false,
+    "205.251.197.0/24": false,
+    "205.251.198.0/24": false,
+    "205.251.199.0/24": false
+   }
+  },
+  {
+   "kind": "caida",
+   "name": "routeviews-rv2-20180424-1400.pfx2as.gz",
+   "snapshot_time": "2018-04-24T14:00:00Z",
+   "snapshot_unix": 1524578400,
+   "prefixes": 752861,
+   "by_slash24": {
+    "205.251.192.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.192.0/23",
+     "has_as10297": false
+    },
+    "205.251.193.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.192.0/23",
+     "has_as10297": false
+    },
+    "205.251.194.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.195.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.194.0/23",
+     "has_as10297": false
+    },
+    "205.251.196.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.197.0/24": {
+     "origins": [
+      16509
+     ],
+     "matched_prefix": "205.251.196.0/23",
+     "has_as10297": false
+    },
+    "205.251.198.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    },
+    "205.251.199.0/24": {
+     "origins": [
+      16509,
+      38895
+     ],
+     "matched_prefix": "205.251.198.0/23",
+     "has_as10297": false
+    }
+   },
+   "exact_slash24_present": {
+    "205.251.192.0/24": false,
+    "205.251.193.0/24": false,
+    "205.251.194.0/24": false,
+    "205.251.195.0/24": false,
+    "205.251.196.0/24": false,
+    "205.251.197.0/24": false,
+    "205.251.198.0/24": false,
+    "205.251.199.0/24": false
+   },
+   "note": "snapshot time is the file name's (UTC); origin fields split on '_' (AS set) and ',' (multiple origins)"
+  }
+ ],
+ "two_hourly_off_by_up_to_s": 3498,
+ "two_hourly_off_by_up_to_min": 58.3,
+ "two_hourly_all_reflected": true
+}

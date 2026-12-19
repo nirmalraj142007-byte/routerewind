@@ -28,8 +28,11 @@ const (
 // Config is the server configuration.
 type Config struct {
 	Addr, Env, Store, Dir, Bucket, Prefix, Collector, AdminToken string
-	PeersTotal                                                   int
-	PollInterval, RequestTimeout                                 time.Duration
+	// IncidentSegment is the store object of the incident-2018 dataset,
+	// loaded once at startup (RR_INCIDENT_SEGMENT).
+	IncidentSegment              string
+	PeersTotal                   int
+	PollInterval, RequestTimeout time.Duration
 }
 
 // Load reads configuration through getenv (typically os.Getenv), applying
@@ -69,6 +72,7 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 	cfg.Prefix = get("RR_PREFIX", "prod")
 	cfg.Collector = get("RR_COLLECTOR", "route-views2")
+	cfg.IncidentSegment = get("RR_INCIDENT_SEGMENT", "segments/incident/2018-04-24.rrwd")
 
 	peersRaw := get("RR_PEERS_TOTAL", "17")
 	peers, err := strconv.Atoi(peersRaw)

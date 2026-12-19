@@ -57,7 +57,7 @@ const (
 	srcStartCF = "11:05:00" // Cloudflare: "approximately 11:05:00"
 	srcStartOr = "11:05:00" // Oracle Internet Intelligence: "from 11:05"
 	srcEndA    = "12:55:00" // Cloudflare; also ISOC (Isolario, RIPE Stats) "around 12:55"
-	srcEndB    = "13:03:00" // Oracle Internet Intelligence: "to 13:03"
+	srcEndB    = "13:03:00" // Oracle Internet Intelligence (@InternetIntel): "to 13:03"
 	incidentD  = "2018-04-24"
 )
 
@@ -78,14 +78,18 @@ func incidentSources() []incidentSource {
 	return []incidentSource{
 		{Name: "Isolario, via the Internet Society", Start: srcStart, End: srcEndA, URL: urlISOC},
 		{Name: "Cloudflare", Start: srcStartCF, End: srcEndA, URL: urlCloudflare},
-		{Name: "Oracle Internet Intelligence", Start: srcStartOr, End: srcEndB, URL: urlOracle},
+		{Name: "Oracle Internet Intelligence (@InternetIntel)", Start: srcStartOr, End: srcEndB, URL: urlOracle},
 	}
 }
 
+// Where each source was read, and an archived copy of it (web.archive.org).
 const (
-	urlISOC       = "https://www.internetsociety.org/blog/2018/04/amazons-route-53-bgp-hijack/"
-	urlCloudflare = "https://blog.cloudflare.com/bgp-leaks-and-crypto-currencies"
-	urlOracle     = urlCloudflare // the 13:03 tweet is embedded there
+	urlISOC          = "https://www.internetsociety.org/blog/2018/04/amazons-route-53-bgp-hijack/"
+	urlISOCArchive   = "https://web.archive.org/web/20180502201855/https://www.internetsociety.org/blog/2018/04/amazons-route-53-bgp-hijack/"
+	urlCloudflare    = "https://blog.cloudflare.com/bgp-leaks-and-crypto-currencies"
+	urlCFArchive     = "https://web.archive.org/web/20180502200810/https://blog.cloudflare.com/bgp-leaks-and-crypto-currencies/"
+	urlOracle        = "https://twitter.com/InternetIntel/status/988792927068610561"
+	urlOracleArchive = "https://web.archive.org/web/20210809002507/https://twitter.com/InternetIntel/status/988792927068610561"
 )
 
 type incidentOpts struct {
@@ -670,7 +674,7 @@ func renderIncident(rep *incidentReport, raw, day string) string {
 	for _, s := range d.Sources {
 		p("| [%s](%s) | %s | **%s s** | %s | **%s s** |\n", s.Name, s.URL, s.Start, signed(s.StartDelta), s.End, signed(s.EndDelta))
 	}
-	p("\nThe two published ends are 8 min apart, so no single end delta is small against both; against the nearer end (%s) it is **%s s**.\n\n", d.NearerEnd, signed(d.EndDeltaNear))
+	p("\nThe Internet Society gives the end as \"around 12:55\"; it is taken as 12:55:00. The two published ends are 8 min apart, so no single end delta is small against both; against the nearer end (%s) it is **%s s**. Where each time was read, with archived copies, is under Sources.\n\n", d.NearerEnd, signed(d.EndDeltaNear))
 
 	p("## Per /24\n\n")
 	p("`peers_seen` is the index's count of selected peers carrying the origin set at an origin-set change; the reducer records it only at a change, so a peer that joins later without changing the set is not counted, and it is **not** a maximum over time. The last column counts, from the update files, the selected peers that announced AS10297 for the /24 at any time in the window.\n\n")
@@ -768,10 +772,10 @@ func renderIncident(rep *incidentReport, raw, day string) string {
 		p("| %s | %s | %s | %s | %s |\n", r.Prefix, a, b, c, e)
 	}
 
-	p("\n## Sources\n\nEach external timestamp, with where it was read. The page text was read on %s; archived copies are not kept in the repository.\n\n", time.Now().UTC().Format("2006-01-02"))
-	p("- **%s UTC start (Isolario)**: Internet Society, “What Happened? The Amazon Route 53 BGP Hijack…”, by Aftab Siddiqui, 27 April 2018: “at 11:05:41 (UTC), Isolario recorded the first more specific /24 malicious announcements”. https://www.internetsociety.org/blog/2018/04/amazons-route-53-bgp-hijack/ . The same page gives RIPE Stats' first sighting as 11:05:42; Kentik's own write-up is https://www.kentik.com/aws-route-53-bgp-hijack-what-kentik-saw (read only as a search result; it adds no timestamp I could confirm).\n", srcStart)
-	p("- **%s UTC end (Cloudflare)**: “Between approximately 11:05:00 UTC and 12:55:00 UTC today we saw the following announcements”. https://blog.cloudflare.com/bgp-leaks-and-crypto-currencies . The Internet Society page agrees: malicious prefixes “withdrawing from the routing table around 12:55 (UTC)”.\n", srcEndA)
-	p("- **%s UTC end (Oracle Internet Intelligence)**: “announced the following more-specifics of Amazon routes from 11:05 to 13:03 UTC today”, quoted on the Cloudflare page above (read) and attributed to Oracle Internet Intelligence in The Register, https://www.theregister.com/2018/04/24/myetherwallet_dns_hijack/ (**not opened**: the fetch was redirected to another host; its wording is known here only from a search-result excerpt).\n", srcEndB)
+	p("\n## Sources\n\nEach external timestamp, the words it comes from, where it was read (on %s) and an archived copy on web.archive.org.\n\n", time.Now().UTC().Format("2006-01-02"))
+	p("- **Isolario, via the Internet Society: start %s, end around 12:55.** Internet Society, “What Happened? The Amazon Route 53 BGP Hijack…”, by Aftab Siddiqui, 27 April 2018: “at 11:05:41 (UTC), Isolario recorded the first more specific /24 malicious announcements”, and both RIPE Stats and Isolario saw the prefixes “withdrawing from the routing table around 12:55 (UTC)”. The same page gives RIPE Stats' first sighting as 11:05:42. Read: %s . Archived 2018-05-02: %s .\n", srcStart, urlISOC, urlISOCArchive)
+	p("- **Cloudflare: start %s, end %s.** “Between approximately 11:05:00 UTC and 12:55:00 UTC today we saw the following announcements”. Read: %s . Archived 2018-05-02: %s .\n", srcStartCF, srcEndA, urlCloudflare, urlCFArchive)
+	p("- **Oracle Internet Intelligence: start %s, end %s.** A tweet by @InternetIntel, 24 April 2018 (the account of Oracle Internet Intelligence, formerly Dyn Research, at the time; neither page read here says so): “eNet (AS10297) of Columbus, OH announced the following more-specifics of Amazon routes from 11:05 to 13:03 UTC today”, listing the five /24s above. Tweet: %s . Its text was read where the Cloudflare page above embeds it; the tweet page itself was not fetched. Archived (the nearest capture is from 2021-08-09): %s .\n", srcStartOr, srcEndB, urlOracle, urlOracleArchive)
 	p("- CAIDA RouteViews prefix2as, `%s`, https://publicdata.caida.org/datasets/routing/routeviews-prefix2as/2018/04/ (locked in `data/lock.json`, SHA-256 checked).\n", func() string {
 		for _, s := range rep.Snapshots {
 			if s.Kind == "caida" {
@@ -781,6 +785,6 @@ func renderIncident(rep *incidentReport, raw, day string) string {
 		return "not obtained"
 	}())
 	p("- RouteViews route-views2 (University of Oregon, CC BY 4.0): the 32 update files and the RIB dumps of %s, https://archive.routeviews.org/route-views2/bgpdata/2018.04/ .\n", day)
-	p("- The sources do not agree with each other: start 11:05:41 (Isolario) against about 11:05:00 (Cloudflare); end 12:55 against 13:03. One delta against all three is not possible, so the end is given against both and against the nearer.\n")
+	p("- The sources do not agree with each other: start 11:05:41 (Isolario) against about 11:05 (Cloudflare, Oracle); end about 12:55 (Cloudflare, Isolario) against 13:03 (Oracle). One delta against all three is not possible, so the six-delta table gives the start and the end against each.\n")
 	return w.String()
 }

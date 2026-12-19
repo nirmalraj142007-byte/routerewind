@@ -2,7 +2,7 @@
  "where": "local",
  "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
  "go_version": "go1.27.5",
- "generated_at": "2026-12-19T09:07:57Z",
+ "generated_at": "2026-12-19T11:47:17Z",
  "window": "2018-04-24T08:00:00Z to 2018-04-24T16:00:00Z",
  "peers_file": "data/peers-2018.json",
  "peers": 32,
@@ -27,10 +27,10 @@
     "end_delta_s": 402
    },
    {
-    "name": "Oracle Internet Intelligence",
+    "name": "Oracle Internet Intelligence (@InternetIntel)",
     "start_utc": "11:05:00",
     "end_utc": "13:03:00",
-    "url": "https://blog.cloudflare.com/bgp-leaks-and-crypto-currencies",
+    "url": "https://twitter.com/InternetIntel/status/988792927068610561",
     "start_delta_s": 41,
     "end_delta_s": -78
    }

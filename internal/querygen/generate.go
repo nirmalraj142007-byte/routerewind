@@ -26,8 +26,30 @@ const topBucketLimit = 1000
 // the prefix (FAIRNESS item 12): it weights long prefixes, and it has almost
 // no misses. GenerateMisses is the supplementary miss-heavy mix.
 func Generate(ix *index.Index, seed int64, n int) []oracle.Query {
+	qs, _ := GenerateLabelled(ix, seed, n)
+	return qs
+}
+
+// Component is the part of the headline mix a query was drawn from.
+type Component uint8
+
+// The three components of Generate's mix.
+const (
+	Announced Component = iota // 70%: uniform over announced prefixes
+	Nested                     // 20%: the 1,000 most nested prefixes
+	Churned                    // 10%: the 1,000 prefixes with the most events
+)
+
+// String names the component as reports do.
+func (c Component) String() string {
+	return [...]string{"announced (70%)", "most nested (20%)", "most events (10%)"}[c]
+}
+
+// GenerateLabelled is Generate that also returns, per query, the component
+// it was drawn from. The queries are exactly Generate's.
+func GenerateLabelled(ix *index.Index, seed int64, n int) ([]oracle.Query, []Component) {
 	if ix == nil || len(ix.Prefixes) == 0 || ix.End <= ix.Base || n <= 0 {
-		return nil
+		return nil, nil
 	}
 
 	type candidate struct {
@@ -56,7 +78,7 @@ func Generate(ix *index.Index, seed int64, n int) []oracle.Query {
 		})
 	}
 	if len(items) == 0 {
-		return nil
+		return nil, nil
 	}
 
 	announced := make([]netip.Prefix, len(items))
@@ -96,22 +118,23 @@ func Generate(ix *index.Index, seed int64, n int) []oracle.Query {
 
 	span := ix.End - ix.Base
 	qs := make([]oracle.Query, n)
+	comp := make([]Component, n)
 	for i := range qs {
 		var p netip.Prefix
 		switch r := rng.IntN(10); {
 		case r < 7:
 			p = announced[rng.IntN(len(announced))]
 		case r < 9:
-			p = nested[rng.IntN(len(nested))]
+			p, comp[i] = nested[rng.IntN(len(nested))], Nested
 		default:
-			p = churned[rng.IntN(len(churned))]
+			p, comp[i] = churned[rng.IntN(len(churned))], Churned
 		}
 		qs[i] = oracle.Query{
 			IP: addrIn(rng, p),
 			T:  ix.Base + rng.Int64N(span),
 		}
 	}
-	return qs
+	return qs, comp
 }
 
 // MissShare is the share of misses in the supplementary miss-heavy mix.

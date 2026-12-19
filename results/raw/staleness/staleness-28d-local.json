@@ -2,7 +2,7 @@
  "where": "local",
  "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
  "go_version": "go1.27.5",
- "generated_at": "2026-12-19T06:52:49Z",
+ "generated_at": "2026-12-19T10:10:49Z",
  "size": "28d",
  "window": "2026-11-07T00:00:00Z to 2026-12-05T00:00:00Z",
  "mix": "headline",
@@ -386,6 +386,40 @@
   10,
   12
  ],
+ "query_file_by_component": [
+  {
+   "component": "announced (70%)",
+   "queries": 700296,
+   "daily_differs": 257,
+   "two_hourly_differs": 88,
+   "daily_pct": 0.03669876737836572,
+   "two_hourly_pct": 0.012566114899985149,
+   "control_differs_at_dump_second": 0,
+   "control_differs_at_dump_second_pct": 0
+  },
+  {
+   "component": "most nested (20%)",
+   "queries": 200278,
+   "daily_differs": 174,
+   "two_hourly_differs": 128,
+   "daily_pct": 0.08687923785937547,
+   "two_hourly_pct": 0.06391116348275896,
+   "control_differs_at_dump_second": 0,
+   "control_differs_at_dump_second_pct": 0
+  },
+  {
+   "component": "most events (10%)",
+   "queries": 99426,
+   "daily_differs": 5247,
+   "two_hourly_differs": 3880,
+   "daily_pct": 5.277291654094502,
+   "two_hourly_pct": 3.9023997747068173,
+   "control_differs_at_dump_second": 0,
+   "control_differs_at_dump_second_pct": 0
+  }
+ ],
+ "control_differs_at_dump_second": 0,
+ "control_differs_at_dump_second_pct": 0,
  "incident_window": "2018-04-24T08:00:00Z to 2018-04-24T16:00:00Z",
  "incident_seed": 42,
  "incident_dumps": [
@@ -395,8 +429,7 @@
   "2018.04/RIBS/rib.20180424.1400.bz2",
   "2018.04/RIBS/rib.20180424.1600.bz2"
  ],
- "incident_daily_dump_by_median_rule": "2018.04/RIBS/rib.20180424.1600.bz2",
- "incident_caida_file": "routeviews-rv2-20180424-1400.pfx2as.gz",
+ "incident_daily_caida_file": "routeviews-rv2-20180424-1400.pfx2as.gz",
  "incident_spans": [
   "205.251.192.0/24 2018-04-24T11:05:41Z to 2018-04-24T13:01:42Z",
   "205.251.193.0/24 2018-04-24T11:05:41Z to 2018-04-24T13:01:42Z",
@@ -410,6 +443,5 @@
   "two_hourly_differs": 46819,
   "daily_pct": 100,
   "two_hourly_pct": 46.819
- },
- "incident_caida_file_differs": 0
+ }
 }

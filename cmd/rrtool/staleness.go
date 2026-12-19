@@ -11,10 +11,15 @@ package main
 //     2-hourly (the latest dump at or before t), both read from the same
 //     dumps and peers as the input. A query differs when the origin sets
 //     differ (a miss is the empty set).
+//     The shares are also given per component of the mix (70/20/10): the
+//     components are recovered by regenerating the file with
+//     querygen.GenerateLabelled, which must reproduce it exactly.
 //  2. The same shares for queries inside the hijacked /24s of the 2018 Route
 //     53 incident, at uniform seconds from each /24's first to its last
 //     AS10297 second in the incident index (seeded, uniform over the five
-//     /24s and their 256 addresses).
+//     /24s and their 256 addresses). There the daily lane is CAIDA's
+//     published prefix2as file for the day (locked in data/lock.json), not
+//     the median rule: the incident window holds 5 of the day's 12 dumps.
 //  3. Writes results/staleness.md and results/raw/staleness/staleness-<size>-local.json.
 
 import (
@@ -47,6 +52,7 @@ import (
 	"github.com/nirmalraj142007-byte/routerewind/internal/manifest"
 	"github.com/nirmalraj142007-byte/routerewind/internal/mrt"
 	"github.com/nirmalraj142007-byte/routerewind/internal/oracle"
+	"github.com/nirmalraj142007-byte/routerewind/internal/querygen"
 	"github.com/nirmalraj142007-byte/routerewind/internal/reduce"
 	"github.com/nirmalraj142007-byte/routerewind/internal/store"
 )
@@ -121,16 +127,31 @@ type stalenessReport struct {
 	QueryHits   int      `json:"queries_found_in_index"`
 	Month       shareRow `json:"query_file"`
 	MonthByDump []int    `json:"two_hourly_differs_by_dump"`
+	// The same per component of the mix, in querygen.Component order.
+	ByComponent []componentRow `json:"query_file_by_component"`
+	// Control: the same addresses asked at the second of the dump that
+	// answers them under 2-hourly, where the snapshot has no age. What
+	// differs there is not staleness.
+	AtDumpDiff int     `json:"control_differs_at_dump_second"`
+	AtDumpPct  float64 `json:"control_differs_at_dump_second_pct"`
 
-	IncidentWindow  string   `json:"incident_window"`
-	IncidentSeed    uint64   `json:"incident_seed"`
-	IncidentDumps   []string `json:"incident_dumps"`
-	IncidentDaily   string   `json:"incident_daily_dump_by_median_rule"`
-	IncidentCAIDA   string   `json:"incident_caida_file,omitempty"`
-	IncidentSpans   []string `json:"incident_spans"`
-	Incident        shareRow `json:"incident_queries"`
-	IncidentCAIDAdf int      `json:"incident_caida_file_differs"`
-	Notes           []string `json:"notes,omitempty"`
+	IncidentWindow string   `json:"incident_window"`
+	IncidentSeed   uint64   `json:"incident_seed"`
+	IncidentDumps  []string `json:"incident_dumps"`
+	// The daily lane of the incident queries: CAIDA's file for the day,
+	// answered by the covering prefix of each /24.
+	IncidentCAIDA string   `json:"incident_daily_caida_file"`
+	IncidentSpans []string `json:"incident_spans"`
+	Incident      shareRow `json:"incident_queries"`
+	Notes         []string `json:"notes,omitempty"`
+}
+
+// componentRow is shareRow for one component of the mix, with the control.
+type componentRow struct {
+	Component string `json:"component"`
+	shareRow
+	AtDumpDiff int     `json:"control_differs_at_dump_second"`
+	AtDumpPct  float64 `json:"control_differs_at_dump_second_pct"`
 }
 
 func runStaleness(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger) error {
@@ -225,6 +246,15 @@ func stalenessMonth(ctx context.Context, o stalenessOpts, sums map[string]fetch.
 		return fmt.Errorf("staleness: %w", err)
 	}
 	rep.Gaps = len(ix.Gaps)
+	// The component of each query: regenerate the file from the same index
+	// and seed; it must come out identical.
+	if o.mix != bench.MixHeadline {
+		return fmt.Errorf("staleness: components are known only for the %s mix, not %s", bench.MixHeadline, o.mix)
+	}
+	regen, comp := querygen.GenerateLabelled(ix, seed, len(qs))
+	if !slices.Equal(regen, qs) {
+		return errors.New("staleness: querygen.GenerateLabelled does not reproduce the saved query file")
+	}
 
 	// The index's answer per query.
 	want := make([][]uint32, len(qs))
@@ -269,6 +299,8 @@ func stalenessMonth(ctx context.Context, o stalenessOpts, sums map[string]fetch.
 	}
 	byHourly := make([][]int32, len(dumps))
 	byDaily := map[int64][]int32{}
+	// The index's answer at the second of the query's 2-hourly dump (control).
+	wantAtDump := make([][]uint32, len(qs))
 	for i, q := range qs {
 		k := sort.Search(len(dumpAt), func(j int) bool { return dumpAt[j] > q.T }) - 1
 		if k < 0 {
@@ -276,6 +308,13 @@ func stalenessMonth(ctx context.Context, o stalenessOpts, sums map[string]fetch.
 			continue
 		}
 		byHourly[k] = append(byHourly[k], int32(i)) //nolint:gosec // 1M queries
+		r, err := ix.Lookup(q.IP, dumpAt[k])
+		if err != nil {
+			return fmt.Errorf("staleness: query %d at dump %d: %w", i, dumpAt[k], err)
+		}
+		if r.Found {
+			wantAtDump[i] = r.Origins
+		}
 		day := time.Unix(q.T, 0).UTC().Truncate(24 * time.Hour).Unix()
 		if at, ok := dayDump[day]; ok {
 			byDaily[at] = append(byDaily[at], int32(i)) //nolint:gosec // 1M queries
@@ -286,6 +325,10 @@ func stalenessMonth(ctx context.Context, o stalenessOpts, sums map[string]fetch.
 
 	sizes := make([]baseline.DumpSize, len(dumps))
 	hourlyDiff := make([]int, len(dumps))
+	atDumpDiff := make([]int, len(dumps))
+	// Per query (each is answered by one 2-hourly and one daily dump, so
+	// every index is written by one worker only).
+	qHourly, qDaily, qAtDump := make([]bool, len(qs)), make([]bool, len(qs)), make([]bool, len(qs))
 	var dailyDiff atomic.Int64
 	var done atomic.Int64
 	g, gctx := errgroup.WithContext(ctx)
@@ -317,6 +360,19 @@ func stalenessMonth(ctx context.Context, o stalenessOpts, sums map[string]fetch.
 				}
 				if d {
 					hourlyDiff[k]++
+					qHourly[i] = true
+				}
+				ans, err := series.Lookup(qs[i].IP, snap.At())
+				if err != nil {
+					return fmt.Errorf("staleness: %w", err)
+				}
+				var got []uint32
+				if ans.Found {
+					got = series.Origins(ans.Set)
+				}
+				if !slices.Equal(got, wantAtDump[i]) {
+					atDumpDiff[k]++
+					qAtDump[i] = true
 				}
 			}
 			if dailyAt[f.Start.Unix()] {
@@ -327,6 +383,7 @@ func stalenessMonth(ctx context.Context, o stalenessOpts, sums map[string]fetch.
 					}
 					if d {
 						dailyDiff.Add(1)
+						qDaily[i] = true
 					}
 				}
 			}
@@ -359,6 +416,44 @@ func stalenessMonth(ctx context.Context, o stalenessOpts, sums map[string]fetch.
 	}
 	rep.Month.DailyDiff = int(dailyDiff.Load())
 	rep.Month.finish()
+	for _, n := range atDumpDiff {
+		rep.AtDumpDiff += n
+	}
+	if rep.Month.N > 0 {
+		rep.AtDumpPct = 100 * float64(rep.AtDumpDiff) / float64(rep.Month.N)
+	}
+	// Per component. Queries left out above (no dump answers them) are left
+	// out here too.
+	unanswered := make([]bool, len(qs))
+	for i, q := range qs {
+		k := sort.Search(len(dumpAt), func(j int) bool { return dumpAt[j] > q.T }) - 1
+		_, hasDay := dayDump[time.Unix(q.T, 0).UTC().Truncate(24*time.Hour).Unix()]
+		unanswered[i] = k < 0 || !hasDay
+	}
+	rows := []componentRow{{Component: querygen.Announced.String()}, {Component: querygen.Nested.String()}, {Component: querygen.Churned.String()}}
+	for i := range qs {
+		if unanswered[i] {
+			continue
+		}
+		r := &rows[comp[i]]
+		r.N++
+		if qDaily[i] {
+			r.DailyDiff++
+		}
+		if qHourly[i] {
+			r.HourlyDiff++
+		}
+		if qAtDump[i] {
+			r.AtDumpDiff++
+		}
+	}
+	for i := range rows {
+		rows[i].finish()
+		if rows[i].N > 0 {
+			rows[i].AtDumpPct = 100 * float64(rows[i].AtDumpDiff) / float64(rows[i].N)
+		}
+	}
+	rep.ByComponent = rows
 	return nil
 }
 
@@ -414,8 +509,6 @@ func stalenessIncident(ctx context.Context, o stalenessOpts, sums map[string]fet
 	}
 	intern := reduce.NewInterner()
 	var snaps []*baseline.Snapshot
-	var sizes []baseline.DumpSize
-	names := map[int64]string{}
 	for _, f := range files {
 		if f.Kind != ingest.KindRIB {
 			continue
@@ -425,8 +518,6 @@ func stalenessIncident(ctx context.Context, o stalenessOpts, sums map[string]fet
 			return err
 		}
 		snaps = append(snaps, snap)
-		sizes = append(sizes, baseline.DumpSize{At: snap.At(), Prefixes: snap.Len()})
-		names[snap.At()] = f.Name
 		rep.IncidentDumps = append(rep.IncidentDumps, f.Name)
 		log.Info("staleness: incident dump", "file", f.Name, "prefixes", snap.Len())
 	}
@@ -435,13 +526,26 @@ func stalenessIncident(ctx context.Context, o stalenessOpts, sums map[string]fet
 	}
 	sets := internerSets(intern)
 	hourly := baseline.NewSeries(snaps, baseline.TwoHourly, sets)
-	daily := baseline.NewSeries(snaps, baseline.Daily, sets)
-	if at := baseline.ChooseDaily(sizes); len(at) == 1 {
-		rep.IncidentDaily = names[at[0]]
+	// The daily lane: CAIDA's published file for the day (checked against the
+	// lock), by covering prefix of each /24.
+	c, _ := filepath.Glob(filepath.Join(o.root, "caida", "routeviews-rv2-20180424-*.pfx2as.gz"))
+	if len(c) != 1 {
+		return fmt.Errorf("staleness: want one CAIDA prefix2as file for 2018-04-24 under %s/caida, found %d", o.root, len(c))
 	}
-	if c, _ := filepath.Glob(filepath.Join(o.root, "caida", "routeviews-rv2-20180424-*.pfx2as.gz")); len(c) == 1 {
-		rep.IncidentCAIDA = filepath.Base(c[0])
+	rep.IncidentCAIDA = filepath.Base(c[0])
+	b, _, err := lockedBytes(sums, o.root, path.Join("caida", rep.IncidentCAIDA))
+	if err != nil {
+		return err
 	}
+	var slashes []netip.Prefix
+	for _, s := range spans {
+		slashes = append(slashes, s.p)
+	}
+	caidaRow, err := caidaSnapshot(ctx, rep.IncidentCAIDA, b, slashes)
+	if err != nil {
+		return err
+	}
+	caida := caidaRow.Cells
 
 	// Queries: uniform /24 of the hijacked ones, address, then second inside
 	// that /24's span.
@@ -460,21 +564,20 @@ func stalenessIncident(ctx context.Context, o stalenessOpts, sums map[string]fet
 		if !r.Found || !slices.Contains(r.Origins, hijackOrigin) {
 			rep.Notes = append(rep.Notes, fmt.Sprintf("incident query %s at %s is not answered AS10297 by the index", q.IP, unixRFC(q.T)))
 		}
-		for _, s := range []struct {
-			ser *baseline.Series
-			n   *int
-		}{{hourly, &rep.Incident.HourlyDiff}, {daily, &rep.Incident.DailyDiff}} {
-			ans, err := s.ser.Lookup(q.IP, q.T)
-			if err != nil {
-				return fmt.Errorf("staleness: %w", err)
-			}
-			var got []uint32
-			if ans.Found {
-				got = s.ser.Origins(ans.Set)
-			}
-			if !slices.Equal(got, r.Origins) {
-				*s.n++
-			}
+		p24 := netip.PrefixFrom(q.IP, 24).Masked().String()
+		if !slices.Equal(slices.Sorted(slices.Values(caida[p24].Origins)), r.Origins) {
+			rep.Incident.DailyDiff++
+		}
+		ans, err := hourly.Lookup(q.IP, q.T)
+		if err != nil {
+			return fmt.Errorf("staleness: %w", err)
+		}
+		var got []uint32
+		if ans.Found {
+			got = hourly.Origins(ans.Set)
+		}
+		if !slices.Equal(got, r.Origins) {
+			rep.Incident.HourlyDiff++
 		}
 	}
 	rep.Incident.finish()
@@ -489,24 +592,37 @@ func renderStaleness(rep *stalenessReport, raw string) string {
 	p := func(format string, a ...any) { fmt.Fprintf(&w, format, a...) }
 	p("# Staleness of snapshot baselines (B3)\n\n")
 	p("local · %s · %s · Generated by `go run ./cmd/rrtool staleness -size %s` (%s) at %s. Raw: `%s`.\n\n", rep.CPU, rep.Size, rep.Size, rep.GoVersion, rep.GeneratedAt, filepath.ToSlash(raw))
-	p("A query **differs** when the origin set a baseline answers (longest-prefix match in its snapshot; none = the empty set) is not equal to the index's answer for the same address and second. Both baselines are built from the same RIB dumps and the same peers as the index, so every difference is staleness, not data.\n\n")
-	p("- **B3 daily**: the CAIDA prefix2as rule: per UTC day the dump whose prefix count is the median of that day's dumps (upper median); every query of the day is answered from it.\n")
+	p("A query **differs** when the origin set a baseline answers (longest-prefix match in its snapshot; none = the empty set) is not equal to the index's answer for the same address and second. Both baselines are built from the same RIB dumps and the same peers as the index, so a difference is expected to be staleness. As a control, the same addresses asked at the second of their 2-hourly dump, where the snapshot has no age, differ in **%d of %d (%.4f%%)**", rep.AtDumpDiff, rep.Month.N, rep.AtDumpPct)
+	if rep.AtDumpDiff == 0 {
+		p(": at a dump's own second the index and the dump agree exactly, so every difference below comes from the snapshot's age.\n\n")
+	} else {
+		p(": that part is not staleness (a dump and the update-derived index disagree at the same second), and it is included in the shares below.\n\n")
+	}
+	p("- **B3 daily**: over the %s query file, the CAIDA prefix2as rule: per UTC day the dump whose prefix count is the median of that day's dumps (upper median); every query of the day is answered from it. Inside the hijack, CAIDA's own published file for the day.\n", rep.Size)
 	p("- **B3 2-hourly**: the latest RIB dump at or before t.\n\n")
 
 	p("## Over the saved %s query file\n\n", rep.Size)
 	p("Query mix: `%s`, seed %d, %d queries (querygen.Generate, pre-registered): 70%% an address uniform inside a uniformly chosen announced prefix, 20%% inside one of the 1,000 most nested prefixes, 10%% inside one of the 1,000 prefixes with the most events; times uniform over the window %s. %d of the queries are found in the index (the rest answer \"no origin\"). %d dumps; the daily rule chose %d of them.\n\n",
 		rep.Mix, rep.QuerySeed, rep.Month.N+rep.Unanswered, rep.Window, rep.QueryHits, rep.Dumps, len(rep.DailyDumps))
 	p("| baseline | queries | differs from the index | share |\n| --- | --- | --- | --- |\n")
-	p("| B3 daily | %d | %d | **%.4f%%** |\n| B3 2-hourly | %d | %d | **%.4f%%** |\n\n", rep.Month.N, rep.Month.DailyDiff, rep.Month.DailyPct, rep.Month.N, rep.Month.HourlyDiff, rep.Month.HourlyPct)
+	p("| B3 daily | %d | %d | **%.4f%%** |\n| B3 2-hourly | %d | %d | **%.4f%%** |\n| control: 2-hourly dump at its own second | %d | %d | %.4f%% |\n\n",
+		rep.Month.N, rep.Month.DailyDiff, rep.Month.DailyPct, rep.Month.N, rep.Month.HourlyDiff, rep.Month.HourlyPct, rep.Month.N, rep.AtDumpDiff, rep.AtDumpPct)
 	if rep.Unanswered > 0 {
 		p("%d queries could not be answered by a dump and are left out of both counts.\n\n", rep.Unanswered)
 	}
+	p("### By component of the mix\n\n")
+	p("The component of each query is recovered by regenerating the saved file with `querygen.GenerateLabelled` (same index, same seed), which reproduced it exactly.\n\n")
+	p("| component | queries | B3 daily differs | share | B3 2-hourly differs | share | control at the dump second | share |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n")
+	for _, c := range rep.ByComponent {
+		p("| %s | %d | %d | **%.4f%%** | %d | **%.4f%%** | %d | %.4f%% |\n", c.Component, c.N, c.DailyDiff, c.DailyPct, c.HourlyDiff, c.HourlyPct, c.AtDumpDiff, c.AtDumpPct)
+	}
+	p("\n")
 
 	p("## Inside the hijacked /24s, during the hijack\n\n")
-	p("Query mix (different from the file above, and not a mix anyone would run in production): %d queries, seed %d; each picks one of the %d hijacked /24s of 205.251.192.0/21 uniformly, a uniform address of its 256, and a uniform second from that /24's first to its last second with AS10297 in the incident index (%s). The index answers AS10297 for all of them. Incident index window %s; dumps %s. The daily rule picks %s from these five dumps; CAIDA's published file for the day is %s.\n\n",
-		rep.Incident.N, rep.IncidentSeed, len(rep.IncidentSpans), strings.Join(rep.IncidentSpans[:1], "; ")+", the others alike", rep.IncidentWindow, strings.Join(rep.IncidentDumps, ", "), rep.IncidentDaily, orNotPresent(rep.IncidentCAIDA))
+	p("Query mix (different from the file above, and not a mix anyone would run in production): %d queries, seed %d; each picks one of the %d hijacked /24s of 205.251.192.0/21 uniformly, a uniform address of its 256, and a uniform second from that /24's first to its last second with AS10297 in the incident index (%s). The index answers AS10297 for all of them. Incident index window %s; 2-hourly dumps %s. The daily lane is CAIDA's published file for the day, `%s` (locked in `data/lock.json`; its snapshot time, from the file name, is 14:00 UTC), answered by the covering prefix of each /24; the median rule is not used here because the incident window holds only 5 of the day's 12 dumps.\n\n",
+		rep.Incident.N, rep.IncidentSeed, len(rep.IncidentSpans), strings.Join(rep.IncidentSpans[:1], "; ")+", the others alike", rep.IncidentWindow, strings.Join(rep.IncidentDumps, ", "), rep.IncidentCAIDA)
 	p("| baseline | queries | differs from the index | share |\n| --- | --- | --- | --- |\n")
-	p("| B3 daily | %d | %d | **%.2f%%** |\n| B3 2-hourly | %d | %d | **%.2f%%** |\n\n", rep.Incident.N, rep.Incident.DailyDiff, rep.Incident.DailyPct, rep.Incident.N, rep.Incident.HourlyDiff, rep.Incident.HourlyPct)
+	p("| B3 daily (CAIDA's file) | %d | %d | **%.2f%%** |\n| B3 2-hourly | %d | %d | **%.2f%%** |\n\n", rep.Incident.N, rep.Incident.DailyDiff, rep.Incident.DailyPct, rep.Incident.N, rep.Incident.HourlyDiff, rep.Incident.HourlyPct)
 	p("How many minutes the 2-hourly snapshots are off at the start and end of the hijack, per /24, is in `results/incident.md` (\"2-hourly snapshots: off by up to N min\").\n\n")
 	for _, n := range rep.Notes {
 		p("- %s\n", n)
@@ -516,11 +632,4 @@ func renderStaleness(rep *stalenessReport, raw string) string {
 	p("- The second table is the rate inside the one place and hour where staleness was known to matter. It selects the queries on which a snapshot has to fail, so it says how bad the worst case is, not how common it is.\n")
 	p("- Neither is an accuracy claim about the index: the index's answer is the reference here. Index vs oracle agreement is measured separately (`results/raw/oracle`).\n")
 	return w.String()
-}
-
-func orNotPresent(s string) string {
-	if s == "" {
-		return "not present"
-	}
-	return s
 }

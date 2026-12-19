@@ -119,6 +119,33 @@ func TestGenerateDeterminismAndMix(t *testing.T) {
 	checkShare("churned (172.16+)", in172, 0.70*(1000.0/3203.0)+0.10)
 }
 
+// GenerateLabelled returns Generate's queries exactly, and each label is the
+// component the query was drawn from.
+func TestGenerateLabelled(t *testing.T) {
+	ix, _, _ := buildMixTestIndex(t)
+	const n = 50_000
+	qs, comp := GenerateLabelled(ix, 42, n)
+	if !slices.Equal(qs, Generate(ix, 42, n)) || len(comp) != n {
+		t.Fatal("GenerateLabelled's queries differ from Generate's")
+	}
+	var count [3]int
+	p100 := netip.MustParsePrefix("100.0.0.0/8")
+	p172 := netip.MustParsePrefix("172.16.0.0/12")
+	for i, c := range comp {
+		count[c]++
+		// The nested bucket lies in 100.0.0.0/8 and the churned one in
+		// 172.16.0.0/12 (buildMixTestIndex).
+		if c == Nested && !p100.Contains(qs[i].IP) || c == Churned && !p172.Contains(qs[i].IP) {
+			t.Fatalf("query %d (%s) labelled %s", i, qs[i].IP, c)
+		}
+	}
+	for c, want := range []float64{0.7, 0.2, 0.1} {
+		if got := float64(count[c]) / n; got < want-0.01 || got > want+0.01 {
+			t.Errorf("%s share %.4f, want %.2f ± 0.01", Component(c), got, want)
+		}
+	}
+}
+
 func TestGenerateEdgeCases(t *testing.T) {
 	if got := Generate(nil, 1, 10); got != nil {
 		t.Errorf("nil index: got %v", got)

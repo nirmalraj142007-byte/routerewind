@@ -107,8 +107,14 @@ type evidence struct {
 	OriginPrefixes map[string]int `json:"new_origin_prefixes_in_window"`
 	AncAlsoOther   bool           `json:"ancestor_origin_also_announces_child_at_other_times"`
 	AncOtherSecs   int64          `json:"ancestor_origin_other_seconds"`
-	Category       string         `json:"proposed_category"`
-	Reason         string         `json:"proposed_reason"`
+	// SerialCovers: the most distinct covering origin sets that one new
+	// origin's short conflicts (under triageShortS) sit under in the window.
+	SerialCovers int `json:"new_origin_short_conflict_covers"`
+	// CoverFanout: distinct new origins of the unrelated conflicts under this
+	// conflict's covering prefix in the window.
+	CoverFanout int    `json:"cover_unrelated_new_origins"`
+	Category    string `json:"proposed_category"`
+	Reason      string `json:"proposed_reason"`
 }
 
 type triageReport struct {
@@ -303,6 +309,11 @@ func runTriage(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 		}
 	}
 	announced := originPrefixCounts(ix, targets)
+	newOf := make([][]uint32, len(in))
+	for i := range in {
+		newOf[i] = inputs[i].New
+	}
+	serial, fanout := triageSignals(in, feats, newOf)
 	for _, r := range top {
 		i := idx[r.C]
 		ev := evidence{
@@ -317,6 +328,10 @@ func runTriage(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 		}
 		ev.AncOtherSecs = ancestorOtherSeconds(ix, r.C, inputs[i].Anc)
 		ev.AncAlsoOther = ev.AncOtherSecs > 0
+		for _, a := range inputs[i].New {
+			ev.SerialCovers = max(ev.SerialCovers, serial[a])
+		}
+		ev.CoverFanout = fanout[r.C.Ancestor]
 		ev.Category, ev.Reason = propose(ev, announced)
 		rep.Top = append(rep.Top, ev)
 	}
@@ -410,8 +425,67 @@ func ancestorOtherSeconds(ix *index.Index, c detect.Conflict, anc []uint32) int6
 	return total
 }
 
-// propose gives a proposed category and a one-line reason from the evidence.
-// It is a heuristic for a human to confirm, not a finding.
+// Triage thresholds (propose v2). Registered in their own commit before the
+// 28-day triage was re-run with them, as the rankings are; the v1 top-20
+// table had been seen when they were written. The top of v2.3 is by
+// construction novel and unrelated by paths and CAIDA, so v1, which branched
+// on those same keys, could only answer "possible leak or hijack" there. v2
+// adds evidence the ranking does not use: how long the conflict lasts, how
+// many unrelated covers the new origin's short conflicts sit under, and how
+// many unrelated new origins announce pieces of the same cover.
+const (
+	// triageTransientS: a conflict shorter than this is a transient.
+	triageTransientS = 120
+	// triageShortS and triageSerialCovers: an origin whose short conflicts
+	// sit under at least triageSerialCovers distinct covering origin sets
+	// announces other networks' space for short spells, as a DDoS
+	// mitigation or scrubbing service does.
+	triageShortS       = 24 * 3600
+	triageSerialCovers = 3
+	// triageLeaseS and triageLeaseFanout: a conflict lasting at least
+	// triageLeaseS under a cover that at least triageLeaseFanout unrelated
+	// new origins announce pieces of looks like sub-allocated or leased
+	// space announced by its users.
+	triageLeaseS      = 7 * 24 * 3600
+	triageLeaseFanout = 3
+)
+
+// triageSignals computes, over every conflict that began in the window
+// (in, with its features f and new origins newOf), SerialCovers per new
+// origin and CoverFanout per covering prefix id.
+func triageSignals(in []detect.Conflict, f []detect.V2, newOf [][]uint32) (serial map[uint32]int, fanout map[int32]int) {
+	covers := map[uint32]map[uint32]bool{} // origin -> covering origin sets of its short conflicts
+	origins := map[int32]map[uint32]bool{} // cover prefix -> unrelated new origins
+	for i, c := range in {
+		unrelated := !f[i].Linked[detect.Spread60] && !f[i].Outside
+		for _, a := range newOf[i] {
+			if c.End-c.Start < triageShortS {
+				if covers[a] == nil {
+					covers[a] = map[uint32]bool{}
+				}
+				covers[a][c.AncSet] = true
+			}
+			if unrelated {
+				if origins[c.Ancestor] == nil {
+					origins[c.Ancestor] = map[uint32]bool{}
+				}
+				origins[c.Ancestor][a] = true
+			}
+		}
+	}
+	serial, fanout = map[uint32]int{}, map[int32]int{}
+	for a, s := range covers {
+		serial[a] = len(s)
+	}
+	for p, s := range origins {
+		fanout[p] = len(s)
+	}
+	return serial, fanout
+}
+
+// propose gives a proposed category and a one-line reason from the evidence
+// (propose v2, thresholds above). It is a heuristic for a human to confirm,
+// not a finding.
 func propose(e evidence, announced map[uint32]int) (cat, reason string) {
 	most := 0
 	for _, a := range e.NewOrigins {
@@ -430,10 +504,16 @@ func propose(e evidence, announced map[uint32]int) (cat, reason string) {
 		return "customer more-specific", "a peer's route to one origin passes through the other's AS within 60 s of the start, as a customer route would"
 	case shared:
 		return "MOAS", "the child is announced by the covering origin " + asList(e.AncOrigins) + " and by " + asList(e.NewOrigins) + " together"
+	case e.DurationS < triageTransientS:
+		return "transient (unknown)", fmt.Sprintf("lasted %d s, under %d s: too short to tell a mistake, a flap or an attack apart", e.DurationS, triageTransientS)
 	case e.AncAlsoOther && most >= 10:
 		return "anycast or scrubbing", fmt.Sprintf("the covering origin announces the child at other times (%d s) and %s announces %d prefixes in the window: an origin toggling a protected or anycast prefix", e.AncOtherSecs, asList(e.NewOrigins), most)
 	case e.AncAlsoOther:
 		return "MOAS", fmt.Sprintf("the covering origin also announces the child at other times (%d s) and an unrelated origin %s takes turns with it", e.AncOtherSecs, asList(e.NewOrigins))
+	case e.SerialCovers >= triageSerialCovers && e.DurationS < triageShortS:
+		return "DDoS scrubbing or mitigation", fmt.Sprintf("%s announced short more-specifics under %d distinct covering origin sets in the window and this one lasted %s: a pattern of a mitigation service announcing customers' space", asList(e.NewOrigins), e.SerialCovers, time.Duration(e.DurationS)*time.Second)
+	case e.CoverFanout >= triageLeaseFanout && e.DurationS >= triageLeaseS:
+		return "sub-allocated or leased space", fmt.Sprintf("%d unrelated origins announce pieces of %s in the window and this one lasted %s: space the holder lets others announce, without a BGP relationship", e.CoverFanout, e.Ancestor, time.Duration(e.DurationS)*time.Second)
 	case e.Novel:
 		return "possible leak or hijack", fmt.Sprintf("%s never announced this prefix under the cover in the 3 days before the window, has no path or CAIDA relation to %s, and announces %d prefixes in the window", asList(e.NewOrigins), asList(e.AncOrigins), most)
 	}

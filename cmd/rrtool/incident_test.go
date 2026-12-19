@@ -124,13 +124,13 @@ func TestAncestorOtherSeconds(t *testing.T) {
 
 func TestReplaceMDSection(t *testing.T) {
 	f := filepath.Join(t.TempDir(), "d.md")
-	if err := os.WriteFile(f, []byte("# T\n\n## A\n\nx\n\n## "+triageHeading+"\n\nold\n\n## B\n\ny\n"), 0o644); err != nil {
+	if err := os.WriteFile(f, []byte("# T\n\n## A\n\nx\n\n## "+triageHeading+"\n\nold\n\n## B\n\ny\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if err := replaceMDSection(f, triageHeading, "## "+triageHeading+"\n\nnew\n"); err != nil {
 		t.Fatal(err)
 	}
-	b, _ := os.ReadFile(f)
+	b, _ := os.ReadFile(f) //nolint:gosec // test file in t.TempDir
 	s := string(b)
 	if strings.Contains(s, "old") || !strings.Contains(s, "new") || !strings.Contains(s, "## A") || !strings.Contains(s, "## B") || strings.Count(s, triageHeading) != 1 {
 		t.Fatalf("after replace:\n%s", s)
@@ -138,7 +138,7 @@ func TestReplaceMDSection(t *testing.T) {
 	if err := replaceMDSection(f, triageHeading, "## "+triageHeading+"\n\nnewer\n"); err != nil {
 		t.Fatal(err)
 	}
-	b, _ = os.ReadFile(f)
+	b, _ = os.ReadFile(f) //nolint:gosec // test file in t.TempDir
 	if strings.Count(string(b), triageHeading) != 1 || !strings.Contains(string(b), "newer") {
 		t.Fatalf("second replace:\n%s", b)
 	}

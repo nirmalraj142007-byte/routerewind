@@ -130,8 +130,10 @@ func TestIncidentDataset(t *testing.T) {
 
 	// Without an incident holder the dataset is unknown.
 	h := NewHandler(testCfg(t), discard(), &cur, fstest.MapFS{}, WithClock(freshClock))
-	if r := do(t, h, q); r.StatusCode != http.StatusNotFound {
-		t.Fatalf("no incident holder: %d, want 404", r.StatusCode)
+	r0 := do(t, h, q)
+	_ = r0.Body.Close()
+	if r0.StatusCode != http.StatusNotFound {
+		t.Fatalf("no incident holder: %d, want 404", r0.StatusCode)
 	}
 
 	h = NewHandler(testCfg(t), discard(), &cur, fstest.MapFS{}, WithClock(freshClock), WithIncident(&inc))
@@ -162,8 +164,10 @@ func TestIncidentDataset(t *testing.T) {
 		t.Fatalf("enrich: %d %s", rec.Code, rec.Body.String())
 	}
 	// An unknown dataset is still 404.
-	if r := do(t, h, "/v1/lookup?ip=10.1.2.3&t=1700000100&dataset=x"); r.StatusCode != http.StatusNotFound {
-		t.Fatalf("unknown dataset: %d", r.StatusCode)
+	r3 := do(t, h, "/v1/lookup?ip=10.1.2.3&t=1700000100&dataset=x")
+	_ = r3.Body.Close()
+	if r3.StatusCode != http.StatusNotFound {
+		t.Fatalf("unknown dataset: %d", r3.StatusCode)
 	}
 }
 

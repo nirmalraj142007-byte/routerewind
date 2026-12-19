@@ -563,13 +563,6 @@ func firstReflect(snaps []snapRow, prefix string, t int64, wantHijack bool) *sna
 	return &snapReflect{}
 }
 
-func asOr(as []uint32, empty string) string {
-	if len(as) == 0 {
-		return empty
-	}
-	return asList(as)
-}
-
 func signed(s int64) string { return fmt.Sprintf("%+d", s) }
 
 func renderIncident(rep *incidentReport, raw, day string) string {

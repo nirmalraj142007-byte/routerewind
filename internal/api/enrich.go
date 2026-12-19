@@ -167,7 +167,7 @@ func enrichQueries(ix *index.Index, pairs []enrichPair) ([]enrichQuery, int, *ap
 // writing its own range of the results, so none needs a lock. A worker looks
 // at ctx every 1,024 pairs and stops when it is done. All workers have exited
 // when lookupAll returns.
-func (s *server) lookupAll(ctx context.Context, ix *index.Index, qs []enrichQuery, dataset string, stale bool) ([]lookupResponse, error) {
+func (s *server) lookupAll(ctx context.Context, ix *index.Index, peers int, qs []enrichQuery, dataset string, stale bool) ([]lookupResponse, error) {
 	results := make([]lookupResponse, len(qs))
 	if len(qs) == 0 {
 		return results, nil
@@ -191,7 +191,7 @@ func (s *server) lookupAll(ctx context.Context, ix *index.Index, qs []enrichQuer
 				if err != nil {
 					return fmt.Errorf("api: lookup pairs[%d]: %w", i, err)
 				}
-				results[i] = s.answer(ix, res, q.ip, q.t, dataset, stale)
+				results[i] = s.answer(ix, peers, res, q.ip, q.t, dataset, stale)
 			}
 			return nil
 		})
@@ -276,7 +276,7 @@ func (s *server) enrich(w http.ResponseWriter, r *http.Request) {
 	}
 
 	stale := s.datasetStale(req.Dataset, ix)
-	results, err := s.lookupAll(ctx, ix, qs, req.Dataset, stale)
+	results, err := s.lookupAll(ctx, ix, s.peersTotal(snap), qs, req.Dataset, stale)
 	if gone() {
 		return
 	}

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/index"
+	"github.com/nirmalraj142007-byte/routerewind/internal/serve"
 )
 
 type errorEnvelope struct {
@@ -132,13 +133,23 @@ func (s *server) lookup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp := s.answer(ix, res, ip, tSec, dataset, s.datasetStale(dataset, ix))
+	resp := s.answer(ix, s.peersTotal(snap), res, ip, tSec, dataset, s.datasetStale(dataset, ix))
 	resp.Collector = s.cfg.Collector
 	writeTimed(w, start, http.StatusOK, resp)
 }
 
-// answer is the body for one lookup of ip at tSec in ix, without collector.
-func (s *server) answer(ix *index.Index, res index.Result, ip netip.Addr, tSec int64, dataset string, stale bool) lookupResponse {
+// peersTotal is the peer count of snap's dataset: its own (Meta.PeersTotal),
+// else, for a segment that records none, the configured RR_PEERS_TOTAL.
+func (s *server) peersTotal(snap *serve.Snapshot) int {
+	if snap.Meta.PeersTotal > 0 {
+		return snap.Meta.PeersTotal
+	}
+	return s.cfg.PeersTotal
+}
+
+// answer is the body for one lookup of ip at tSec in ix, a dataset of peers
+// peers, without collector.
+func (s *server) answer(ix *index.Index, peers int, res index.Result, ip netip.Addr, tSec int64, dataset string, stale bool) lookupResponse {
 	resp := lookupResponse{
 		IP:         ip.String(),
 		T:          rfc3339(tSec),
@@ -146,10 +157,10 @@ func (s *server) answer(ix *index.Index, res index.Result, ip netip.Addr, tSec i
 		Origins:    []uint32{},
 		Gap:        res.Gap,
 		Stale:      stale,
-		PeersTotal: s.cfg.PeersTotal,
+		PeersTotal: peers,
 		Generation: ix.Gen,
 		TimeBasis:  timeBasis,
-		Semantics:  semantics(false, 0, s.cfg.PeersTotal),
+		Semantics:  semantics(false, 0, peers),
 	}
 	if res.Found {
 		pfx := res.Prefix.String()
@@ -161,7 +172,7 @@ func (s *server) answer(ix *index.Index, res index.Result, ip netip.Addr, tSec i
 		if seen > 0 {
 			resp.PeersSeen = &seen
 		}
-		resp.Semantics = semantics(true, seen, s.cfg.PeersTotal)
+		resp.Semantics = semantics(true, seen, peers)
 		if res.Origins != nil {
 			resp.Origins = res.Origins
 		}

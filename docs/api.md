@@ -33,7 +33,7 @@ the 10 s Cloud Run allows. A request still running after 7 s is cut off.
 | --- | --- |
 | Auth | none |
 | Request | query `ip` (IPv4 text), `t` (RFC 3339 or Unix seconds), `dataset` (`current`, the default, or `incident-2018`: the 2018-04-24 08:00-16:00 UTC segment loaded once at startup from `RR_INCIDENT_SEGMENT`, never stale) |
-| Response 200 | `ip, t, dataset, prefix\|null, origins[], since, until, gap, stale, peers_seen\|null, peers_total, collector, generation, time_basis, semantics` |
+| Response 200 | `ip, t, dataset, prefix\|null, origins[], since, until, gap, stale, peers_seen\|null, peers_total, collector, generation, time_basis, semantics`; `peers_total` is the dataset's own peer count: for `current` its manifest's peer list (17), for `incident-2018` the most peers any event of its index was seen by (32); `RR_PEERS_TOTAL` only for a segment that records neither |
 | Errors | 400 `bad_ip` (IPv6 included), `bad_t`; 404 `unknown_dataset`; 422 `outside_window`; 503 `not_ready`, `timeout` |
 | Idempotent | yes (read) |
 | Limit | capacity |
@@ -92,7 +92,7 @@ curl -s "$BASE/v1/conflicts?dataset=incident-2018&limit=5"
 | --- | --- |
 | Auth | none |
 | Request | none |
-| Response 200 | `collector, peers_total, window_start, window_end, generation, changes_indexed, updates_processed\|null, freshness_lag_s, stale, swapping, degraded` |
+| Response 200 | `collector, peers_total, window_start, window_end, generation, changes_indexed, updates_processed\|null, freshness_lag_s, stale, swapping, degraded`; all of the `current` dataset (`peers_total` as in `/v1/lookup`) |
 | Errors | 503 `not_ready` |
 | Idempotent | yes |
 | Limit | capacity |

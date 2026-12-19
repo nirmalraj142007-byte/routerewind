@@ -287,7 +287,13 @@ func TestProp_LookupMatchesIndex(t *testing.T) {
 			}
 			_ = res.Body.Close()
 
-			if got.Generation != ix.Gen || got.Collector != cfg.Collector || got.PeersTotal != cfg.PeersTotal || got.Gap != want.Gap {
+			// The dataset's own peer count: the most peers any event was
+			// seen by, or RR_PEERS_TOTAL when the index records none.
+			wantPeers := serve.IndexPeers(ix)
+			if wantPeers == 0 {
+				wantPeers = cfg.PeersTotal
+			}
+			if got.Generation != ix.Gen || got.Collector != cfg.Collector || got.PeersTotal != wantPeers || got.Gap != want.Gap {
 				rt.Fatalf("metadata mismatch: %+v", got)
 			}
 			if want.Found {

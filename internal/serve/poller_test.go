@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -101,8 +102,8 @@ func segmentBytes(t testing.TB, ix *index.Index, n uint64) []byte {
 }
 
 // publish stores b as generation n's segment and commits the manifest naming
-// it, as the ingest job does.
-func publish(t testing.TB, st store.Store, n uint64, b []byte) {
+// it, with the peer list peers, as the ingest job does.
+func publish(t testing.TB, st store.Store, n uint64, b []byte, peers ...string) {
 	t.Helper()
 	ctx := context.Background()
 	seg := manifest.SegmentName(env, n, [32]byte{byte(n), byte(n >> 8)}) //nolint:gosec // truncation intended: a name tag
@@ -113,7 +114,7 @@ func publish(t testing.TB, st store.Store, n uint64, b []byte) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	m := manifest.Manifest{Schema: manifest.Schema, WindowDays: 28, CodeVersion: testSHA,
+	m := manifest.Manifest{Schema: manifest.Schema, WindowDays: 28, CodeVersion: testSHA, Peers: peers,
 		Current: manifest.GenRef{Gen: n, Segment: seg, State: "state/test/unused.bin", ChangesIndexed: 7, UpdatesProcessed: int64(n)}} //nolint:gosec // n is small
 	if prev.Current.Gen != 0 && prev.Current.Gen == n-1 {
 		m.Previous = append([]manifest.GenRef{prev.Current}, prev.Previous...)
@@ -553,5 +554,49 @@ func TestPoller_SwapStress(t *testing.T) {
 	}
 	if mismatches.Load() != 0 {
 		t.Errorf("%d oracle mismatches", mismatches.Load())
+	}
+}
+
+// TestPoller_PeersTotal: a generation's peer count is its manifest's peer
+// list; with none listed, the most peers any event of its index was seen by.
+func TestPoller_PeersTotal(t *testing.T) {
+	a, _ := buildGens(t)
+	fromIndex := serve.IndexPeers(a.ix)
+	if fromIndex == 0 {
+		t.Fatal("fixture has no peers_seen")
+	}
+	listed := []string{}
+	for i := range fromIndex + 2 {
+		listed = append(listed, fmt.Sprintf("192.0.2.%d", i+1))
+	}
+	for _, tc := range []struct {
+		name  string
+		peers []string
+		want  int
+	}{
+		{"manifest", listed, len(listed)},
+		{"index", nil, fromIndex},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				st := newDir(t)
+				publish(t, st, 1, segmentBytes(t, a.ix, 1), tc.peers...)
+				h := &serve.Holder{}
+				p := &serve.Poller{St: st, Manifest: manifest.Name(env), Holder: h, Interval: 5 * time.Minute,
+					Log: slog.New(slog.DiscardHandler), Started: time.Now()}
+				ctx, cancel := context.WithCancel(context.Background())
+				done := make(chan error, 1)
+				go func() { done <- p.Run(ctx) }()
+				synctest.Wait()
+				snap := h.Snapshot()
+				cancel()
+				if err := <-done; err != nil && !errors.Is(err, context.Canceled) {
+					t.Fatal(err)
+				}
+				if snap == nil || snap.Meta.PeersTotal != tc.want {
+					t.Fatalf("snapshot %+v, want peers_total %d", snap, tc.want)
+				}
+			})
+		})
 	}
 }

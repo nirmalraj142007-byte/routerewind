@@ -191,11 +191,15 @@ func (p *Poller) poll(ctx context.Context, started time.Time) error {
 	loadDur := time.Since(began)
 
 	updates := ref.UpdatesProcessed
+	peers := len(m.Peers)
+	if peers == 0 {
+		peers = IndexPeers(ix)
+	}
 	// The one write readers can observe. Everything the loader wrote into ix
 	// happens before this Store, so a reader whose Load returns it sees all
 	// of it (Go memory model, sync/atomic).
 	p.Holder.Publish(Snapshot{Index: ix, Meta: Meta{
-		ChangesIndexed: ref.ChangesIndexed, UpdatesProcessed: &updates, CodeVersion: m.CodeVersion,
+		ChangesIndexed: ref.ChangesIndexed, UpdatesProcessed: &updates, CodeVersion: m.CodeVersion, PeersTotal: peers,
 	}})
 	p.Holder.SetDegraded(false)
 

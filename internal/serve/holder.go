@@ -25,6 +25,22 @@ type Meta struct {
 	// CodeVersion is the git SHA of the code that built the generation, as
 	// its manifest records it; "" when unknown.
 	CodeVersion string
+	// PeersTotal is how many peers the dataset was built from: the
+	// manifest's peer list when it has one, else IndexPeers of the index.
+	// 0 when unknown (a segment without peers_seen and no manifest).
+	PeersTotal int
+}
+
+// IndexPeers is the most peers any event of ix was seen by, the peer count
+// of a dataset loaded without a manifest. Every event is seen by at most the
+// peers the index was built from, and in a table dump nearly every prefix is
+// seen by all of them. 0 for a segment without peers_seen (version 1 or 2).
+func IndexPeers(ix *index.Index) int {
+	var most uint8
+	for _, n := range ix.PeersSeen {
+		most = max(most, n)
+	}
+	return int(most)
 }
 
 // Snapshot is one generation and its description. It is immutable once
@@ -65,7 +81,7 @@ func (h *Holder) Publish(s Snapshot) {
 
 // Store publishes ix with what the index itself tells about the generation.
 func (h *Holder) Store(ix *index.Index) {
-	h.Publish(Snapshot{Index: ix, Meta: Meta{ChangesIndexed: int64(len(ix.Ev))}})
+	h.Publish(Snapshot{Index: ix, Meta: Meta{ChangesIndexed: int64(len(ix.Ev)), PeersTotal: IndexPeers(ix)}})
 }
 
 // Swaps counts the generations that replaced an earlier one.

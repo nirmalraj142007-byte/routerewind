@@ -35,7 +35,7 @@ func (s *server) meta(w http.ResponseWriter, r *http.Request) {
 	_, degraded, _ := s.ready.Ready()
 	writeTimed(w, start, http.StatusOK, metaResponse{
 		Collector:        s.cfg.Collector,
-		PeersTotal:       s.cfg.PeersTotal,
+		PeersTotal:       s.peersTotal(snap),
 		WindowStart:      rfc3339(ix.Base),
 		WindowEnd:        rfc3339(ix.End),
 		Generation:       ix.Gen,

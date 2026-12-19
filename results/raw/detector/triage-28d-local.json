@@ -2,8 +2,8 @@
  "where": "local",
  "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
  "go_version": "go1.27.5",
- "generated_at": "2026-12-19T02:52:41Z",
- "head": "85c59405f4badfe35e6ca0fbcf5841f45be45b28",
+ "generated_at": "2026-12-19T08:28:56Z",
+ "head": "b969b0f4132ef44ac5c4a3aa91f46d37854aa96a",
  "ranking": "v2.3 (internal/detect/ranking_v2.go, registered in 8174bbe), 60 s window",
  "window": "2026-11-07T00:00:00Z to 2026-12-05T00:00:00Z",
  "prod_generation": 1,
@@ -45,8 +45,8 @@
  "n_novel": 5100,
  "n_unrelated_60s": 17816,
  "n_unrelated_novel_60s": 1998,
- "detect_wall_seconds": 0.281582912,
- "replay_wall_seconds": 405.486374296,
+ "detect_wall_seconds": 0.318095305,
+ "replay_wall_seconds": 397.822196762,
  "top": [
   {
    "rank": 1,

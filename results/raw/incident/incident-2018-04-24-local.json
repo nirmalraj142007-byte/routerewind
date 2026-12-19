@@ -2,7 +2,7 @@
  "where": "local",
  "cpu": "13th Gen Intel(R) Core(TM) i5-13450HX",
  "go_version": "go1.27.5",
- "generated_at": "2026-12-19T02:12:26Z",
+ "generated_at": "2026-12-19T08:24:23Z",
  "window": "2018-04-24T08:00:00Z to 2018-04-24T16:00:00Z",
  "peers_file": "data/peers-2018.json",
  "peers": 32,

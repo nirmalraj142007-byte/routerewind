@@ -358,3 +358,34 @@ they cannot be told apart.
 hijack time are the next signal to add (Cloudflare's route-leak and hijack
 detection uses both); they are new data sources and were not added in
 Stage A.
+
+**Held-out result (Stage B, 2026-12-18/19; a 2-incident test, not a
+detection rate).** Fetched with the same rules (8 h window, 3-day lookback,
+CAIDA as-rel 20171201 / 20210401 and as2org 20170401 / 20210101, peers by
+the Day-2 fallback rule), run once each with v2.3 as registered (8174bbe).
+Best rank of a scoring conflict / median / in the top 50, 30 / 60 / 120 s:
+
+| incident (scoring conflicts) | v1 (DDR-13) | v2.2 | v2.3 | primary (<= 10 at 60 s) | secondary (<= 30) |
+| --- | --- | --- | --- | --- | --- |
+| 2017-dvlink (91) | 1 / 1,117 / 19 | 16, 25, 33 / 1,341 / 16 | 16, **25**, 33 / 1,290 / 16 | **FAIL** | pass |
+| 2021-vodafone (14,126) | 16 / 68,092.5 / 1 | 3, 4, 4 / 46,956.5 / 1 | 3, **4**, 4 / 46,334.5 / 1 | **pass** | pass |
+
+1 of 2 held-out incidents meets the primary bar (training: 3 of 3), as the
+expectation said: held-out did no better. Notes, none of which changes the
+result:
+
+- 2017: AS39523's burst (04:43:26) ranks 2-9 under v2.3, but those
+  prefixes belong to networks the cited sources do not name, so DDR-14
+  does not count them; the committed row rule would give 2. The first
+  scoring conflict is Google's 66.249.80.0/20 at 25 (seen by 31 of 32
+  peers at 60 s, behind fully visible, unrelated, novel conflicts). v1
+  (DDR-13) ranks a scoring conflict first on this incident and has more
+  in the top 50 (19 against 16): here v1 beats v2.3.
+- 2021: the scoring conflict at 4 is 2.19.108.0/22 (Akamai) with AS55410
+  in its origin set at 13:48:59, inside the documented span; v2.3 ranks
+  4-12 are all rows of that burst. Only 1 of 14,126 scoring conflicts is
+  in the top 50 (median 46,334.5): the first alert is found, the extent
+  of the leak is not.
+- The first 2021 run was cut off at 17:06 UTC on 2026-12-18 during index
+  build (the machine stopped; it had written no ranking or result) and was
+  run to completion once at 01:17 UTC on 2026-12-19 with the same binary.

@@ -347,3 +347,14 @@ their own shell's command line, so they never started; I stopped them and
 ran everything from one sequential script. No result was affected (each
 run is one `rrtool rank2` process writing its own file).
 
+## Stage B: held-out result (2026-12-18/19)
+
+Run once per incident, v2.3 as registered (8174bbe), DDR-14 scoring; full
+table and notes in DDR-14 (`docs/design.md`). Best rank at 60 s:
+**2017-dvlink 25 (primary FAIL, secondary pass), 2021-vodafone 4 (pass,
+pass)**: 1 of 2 against 3 of 3 in training. On 2017, v1 (DDR-13) does
+better than v2.3 (best rank 1, 19 against 16 in the top 50). Results:
+`v2-2017-dvlink-v23-local.json`, `v2-2021-vodafone-v23-local.json`. The
+first 2021 run was interrupted mid-ingest before writing anything and was
+run to completion once afterwards. Design stays stopped.
+

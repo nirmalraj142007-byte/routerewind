@@ -1,0 +1,38 @@
+time=2026-12-18T15:17:22.539Z level=INFO msg="day2 files" updates=32 ribs=5 missing=71
+first RIB rib.20171212.0200.bz2: 53 peers; max IPv4 prefixes 699671, full-feed threshold 629703 (90%)
+32 update files; full-feed peers 47; median full-feed updates 198656, noisy limit 993280 (5x); noisy full-feed peers 0
+all full-feed peers, excluding noisy, at most 32: selected 32
+  134.222.87.1 AS286
+  198.129.33.85 AS293
+  154.11.98.225 AS852
+  203.62.252.83 AS1221
+  198.58.198.254 AS1403
+  198.58.198.255 AS1403
+  66.185.128.1 AS1668
+  137.164.16.84 AS2152
+  202.232.0.3 AS2497
+  129.250.1.71 AS2914
+  195.208.112.161 AS3277
+  217.192.89.50 AS3303
+  168.209.255.56 AS3741
+  194.153.0.253 AS5413
+  216.18.31.102 AS6539
+  64.71.137.241 AS6939
+  85.114.0.217 AS8492
+  96.4.0.55 AS11686
+  202.73.40.45 AS18106
+  212.66.96.126 AS20912
+  45.61.0.85 AS22652
+  203.189.128.233 AS23673
+  91.228.151.1 AS31019
+  105.16.0.247 AS37100
+  216.221.157.162 AS40191
+  185.44.116.1 AS47872
+  91.218.184.60 AS49788
+  162.251.163.2 AS53767
+  140.192.8.16 AS54728
+  37.139.139.0 AS57866
+  192.241.164.4 AS62567
+  162.243.188.2 AS393406
+per-peer origin changes: 183462 per day, 5136936 over 28 days
+wrote data/peers-2017-dvlink.json

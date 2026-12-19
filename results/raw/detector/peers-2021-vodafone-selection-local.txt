@@ -1,0 +1,39 @@
+time=2026-12-18T16:26:28.572Z level=INFO msg="day2 files" updates=32 ribs=5 missing=71
+first RIB rib.20210416.1000.bz2: 43 peers; max IPv4 prefixes 882921, full-feed threshold 794628 (90%)
+32 update files; full-feed peers 35; median full-feed updates 262551, noisy limit 1312755 (5x); noisy full-feed peers 1
+  noisy: 62.115.129.4 AS1299, 2240356 updates
+all full-feed peers, excluding noisy, at most 32: selected 32
+  134.222.87.1 AS286
+  198.129.33.85 AS293
+  137.39.3.55 AS701
+  203.62.252.83 AS1221
+  198.58.198.252 AS1403
+  137.164.16.84 AS2152
+  202.232.0.3 AS2497
+  129.250.1.71 AS2914
+  147.28.7.1 AS3130
+  89.149.178.10 AS3257
+  195.208.112.161 AS3277
+  217.192.89.50 AS3303
+  208.51.134.246 AS3549
+  208.51.134.255 AS3549
+  206.24.210.80 AS3561
+  168.209.255.56 AS3741
+  194.153.0.253 AS5413
+  64.71.137.241 AS6939
+  12.0.1.63 AS7018
+  85.114.0.217 AS8492
+  96.4.0.55 AS11686
+  202.73.40.45 AS18106
+  140.192.8.16 AS20130
+  212.66.96.126 AS20912
+  45.61.0.85 AS22652
+  203.189.128.233 AS23673
+  91.228.151.1 AS31019
+  94.156.252.18 AS34224
+  105.16.0.247 AS37100
+  91.218.184.60 AS49788
+  162.251.163.2 AS53767
+  37.139.139.17 AS57866
+per-peer origin changes: 2590599 per day, 72536772 over 28 days
+wrote data/peers-2021-vodafone.json

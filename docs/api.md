@@ -66,15 +66,19 @@ curl -s -H 'Content-Type: application/json' "$BASE/v1/enrich" \
 
 ### GET /v1/conflicts
 
-Detector conflicts, ranked, from `conflicts/<dataset>/gen-<N>.json` in the
-store. The highest `N` is read once per serving generation and kept in memory.
+Detector conflicts, ranked, from `conflicts/<dataset>/gen-<N>.json` (revision
+0) or `gen-<N>.r<R>.json` (revision `R`) in the store. A revision is a new
+object; no file is ever replaced. The server serves the highest `N` at or below
+the dataset's serving generation, and its highest revision. The choice is made
+once per serving generation and kept in memory; concurrent requests share one
+read of the store, and "no file" is remembered for 30 s.
 
 | | |
 | --- | --- |
 | Auth | none |
 | Request | query `dataset` (`current`, the default, or `incident-2018`), `limit` (1 to 100, default 20), `cursor` (rank offset: the number of items to skip, default 0) |
-| Response 200 | `{dataset, generation, ranking, from, to, total, items:[{rank, child, child_origins, ancestor, ancestor_origins, start, end, peers_seen, addresses, ...}], next_cursor}`; `total` is the number of items in the file; `next_cursor` is the string offset of the next page, `null` after the last |
-| Errors | 400 `bad_limit`, `bad_cursor` (not an integer, negative, or past `total`); 404 `unknown_dataset`; 503 `not_ready` (no file yet) |
+| Response 200 | `{dataset, generation, revision, ranking, ranking_commit, from, to, total, listed, items:[{rank, child, child_origins, ancestor, ancestor_origins, start, end, peers_seen, addresses, novel, spread_60s, unrelated, evidence}], next_cursor}`; `generation` is the index generation the file belongs to (from its name); `total` is the number of conflicts ranked (`n_ranked`), `listed` how many of the top of them the file holds; pages run over the listed ones; `novel`, `spread_60s`, `unrelated` and `evidence` are left out when the file has none; `next_cursor` is the string offset of the next page, `null` after the last |
+| Errors | 400 `bad_limit`, `bad_cursor` (not an integer, negative, or past `listed`); 404 `unknown_dataset` (also `incident-2018` when its segment is not loaded); 503 `not_ready` (index not loaded, or no file at or below its generation); 500 `internal_error` (store, size cap or parse failure) |
 | Idempotent | yes (read) |
 | Limit | capacity |
 

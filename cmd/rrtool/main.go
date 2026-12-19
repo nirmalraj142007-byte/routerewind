@@ -40,7 +40,7 @@ func main() {
 	}
 }
 
-var errUsage = errors.New("usage: rrtool <day2|cut|reduce|oracle|build|benchprep|bench-ingest|latency|machine|verify|ribcheck|publish|detect|rank2|incident|staleness|triage> [flags]")
+var errUsage = errors.New("usage: rrtool <day2|cut|reduce|oracle|build|benchprep|bench-ingest|latency|machine|verify|ribcheck|publish|detect|rank2|incident|staleness|triage|conflicts-rev> [flags]")
 
 func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger) error {
 	if len(args) == 0 {
@@ -77,6 +77,8 @@ func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger)
 		return runIncident(ctx, args[1:], stdout, log)
 	case "staleness":
 		return runStaleness(ctx, args[1:], stdout, log)
+	case "conflicts-rev":
+		return runConflictsRev(ctx, args[1:], stdout, log)
 	case "triage":
 		return runTriage(ctx, args[1:], stdout, log)
 	case "rank2":

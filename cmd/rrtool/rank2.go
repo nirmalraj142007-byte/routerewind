@@ -77,6 +77,7 @@ type rank2Opts struct {
 	// began in the window as conflicts/<name>/gen-<n>.json for the server.
 	conflictsName, bucket string
 	conflictsGen          uint64
+	conflictsRev          uint64
 	upload                bool
 }
 
@@ -216,7 +217,8 @@ func parseRank2Flags(args []string) (rank2Opts, v2Incident, error) {
 	fs.StringVar(&o.asrel, "asrel", "", "CAIDA serial-1 as-rel file under <root>/caida (\"\" = absent)")
 	fs.StringVar(&o.as2org, "as2org", "", "CAIDA as-org2info file under <root>/caida (\"\" = absent)")
 	fs.StringVar(&o.conflictsName, "conflicts", "", "write conflicts/<name>/gen-<n>.json (v2.3 order) for the server, e.g. incident-2018 (default: none)")
-	fs.Uint64Var(&o.conflictsGen, "conflicts-gen", 0, "generation number n of the conflicts file (required with -conflicts)")
+	fs.Uint64Var(&o.conflictsGen, "conflicts-gen", 0, "index generation of the served dataset the file belongs to, e.g. 1 for incident-2018 (required with -conflicts)")
+	fs.Uint64Var(&o.conflictsRev, "conflicts-rev", 0, "revision of the conflicts file: a new object gen-<n>.r<rev>.json; 0 writes gen-<n>.json")
 	fs.StringVar(&o.bucket, "bucket", os.Getenv("RR_BUCKET"), "bucket for the conflicts file (default $RR_BUCKET, else BUCKET in .env.gcp)")
 	fs.BoolVar(&o.upload, "upload", false, "with -conflicts: upload the file to the bucket")
 	fs.StringVar(&o.victimsPath, "victims", "results/raw/detector/v2-victims.json", "DDR-14 victim space")
@@ -457,7 +459,7 @@ func runRank2(ctx context.Context, args []string, stdout io.Writer, log *slog.Lo
 
 	var objects []string
 	if o.conflictsName != "" {
-		doc := servedConflicts{Dataset: o.conflictsName, Generation: o.conflictsGen, Ranking: "v2.3", RankingCommit: rankingV23Commit,
+		doc := servedConflicts{Dataset: o.conflictsName, Generation: o.conflictsGen, Revision: o.conflictsRev, Ranking: "v2.3", RankingCommit: rankingV23Commit,
 			From: inc.From, To: inc.To, NRanked: len(in)}
 		for _, r := range primary {
 			doc.Items = append(doc.Items, servedItem{

@@ -135,6 +135,13 @@ type triageReport struct {
 	NUnrelated      int `json:"n_unrelated_60s"`
 	NUnrelatedNovel int `json:"n_unrelated_novel_60s"`
 
+	// The ranked conflicts that tie with rank 1 on every v2.3 key (unrelated,
+	// novel, Spread60); v2.3 orders them by start time.
+	TopTie       int    `json:"top_tie_size"`
+	TopTieSpread uint8  `json:"top_tie_spread_60s"`
+	TopTieFirst  string `json:"top_tie_first_start"`
+	TopTieLast   string `json:"top_tie_last_start"`
+
 	DetectSeconds float64    `json:"detect_wall_seconds"`
 	ReplaySeconds float64    `json:"replay_wall_seconds"`
 	Top           []evidence `json:"top"`
@@ -262,6 +269,26 @@ func runTriage(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 		}
 	}
 	ranked := detect.RankV2(in, feats, ws, detect.Spread60)
+	if len(ranked) > 0 {
+		key := func(f detect.V2) [3]int {
+			b := func(v bool) int {
+				if v {
+					return 1
+				}
+				return 0
+			}
+			return [3]int{b(!f.Linked[detect.Spread60] && !f.Outside), b(f.Novel), int(f.Spread[detect.Spread60])}
+		}
+		k0 := key(ranked[0].F)
+		for _, r := range ranked {
+			if key(r.F) != k0 {
+				break
+			}
+			rep.TopTie++
+			rep.TopTieLast = unixRFC(r.C.Start)
+		}
+		rep.TopTieSpread, rep.TopTieFirst = ranked[0].F.Spread[detect.Spread60], unixRFC(ranked[0].C.Start)
+	}
 	idx := map[detect.Conflict]int{}
 	for i, c := range in {
 		idx[c] = i
@@ -445,8 +472,12 @@ func renderTriage(rep *triageReport, raw string) string {
 		rep.CPU, rep.Window, rep.Gen, rep.Peers, rep.GoVersion, rep.GeneratedAt, short(rep.HEAD), filepath.ToSlash(raw))
 	p("Ranking: %s. N = %d conflicts in the window, %d began inside it and are ranked; %d of those are novel (the (prefix, origin) pair was not announced under the cover in the %d days before the window) and %d are unrelated by paths and CAIDA at 60 s, %d both. Inputs: %d files checked against `data/lock.json`; novelty history from `%s` (%d files, %d pairs); CAIDA `%s` and `%s`.\n\n",
 		rep.Ranking, rep.N, rep.NInWindow, rep.NNovel, rep.History.Days, rep.NUnrelated, rep.NUnrelatedNovel, rep.InputFiles, rep.History.Dump, rep.History.Files, rep.History.Pairs, rep.CAIDA.ASRel, rep.CAIDA.AS2Org)
-	p("Evidence columns are measured on the index. **Every category below is a proposal** (a heuristic in `propose`, cmd/rrtool/triage.go), written for a person to confirm; none was checked against an outside source. \"Existed at window start\" is no for every row by construction: only conflicts that began after the window start are ranked.\n\n")
-	p("| rank | child | child origins | covering prefix (origins) | start (UTC) | duration | peers seen | existed at start | prefixes the new origin announces | cover's origin also announces child at other times | proposed category (proposed) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
+	if rep.TopTie > 1 {
+		p("**The top of this ranking is a tie.** The first %d ranked conflicts are equal on every v2.3 key: unrelated, novel, and Spread60 = %d of %d selected peers (the most possible). Inside a tie v2.3 orders by start time, so the top %d below are the %d earliest of these %d (their starts run from %s to %s over the whole tie). Their order says when they began, not which is more suspicious.\n\n",
+			rep.TopTie, rep.TopTieSpread, rep.Peers, min(len(rep.Top), rep.TopTie), min(len(rep.Top), rep.TopTie), rep.TopTie, strings.Replace(rep.TopTieFirst, "T", " ", 1), strings.Replace(rep.TopTieLast, "T", " ", 1))
+	}
+	p("Evidence columns are measured on the index, except Spread60 (selected peers whose route to the child had a new origin within 60 s of the start, from the replay). **Every category below is a proposal** (a heuristic in `propose`, cmd/rrtool/triage.go), written for a person to confirm; none was checked against an outside source. \"Existed at window start\" is no for every row by construction: only conflicts that began after the window start are ranked. \"peers seen\" is the index's count at the conflict's start only; Spread60 counts the peers that carried the new origin within 60 s.\n\n")
+	p("| rank | child | child origins | covering prefix (origins) | start (UTC) | duration | peers seen (at start) | Spread60 | existed at start | prefixes the new origin announces | cover's origin also announces child at other times | proposed category (proposed) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
 	for _, e := range rep.Top {
 		var pf []string
 		for _, a := range e.NewOrigins {
@@ -456,8 +487,8 @@ func renderTriage(rep *triageReport, raw string) string {
 		if e.AncAlsoOther {
 			other = fmt.Sprintf("yes (%d s)", e.AncOtherSecs)
 		}
-		p("| %d | %s | %s | %s (%s) | %s | %s | %d | no | %s | %s | **%s**: %s |\n", e.Rank, e.Child, asList(e.ChildOrigins), e.Ancestor, asList(e.AncOrigins),
-			strings.Replace(e.Start, "T", " ", 1), time.Duration(e.DurationS)*time.Second, e.PeersSeen, strings.Join(pf, ", "), other, e.Category, e.Reason)
+		p("| %d | %s | %s | %s (%s) | %s | %s | %d | %d of %d | no | %s | %s | **%s**: %s |\n", e.Rank, e.Child, asList(e.ChildOrigins), e.Ancestor, asList(e.AncOrigins),
+			strings.Replace(e.Start, "T", " ", 1), time.Duration(e.DurationS)*time.Second, e.PeersSeen, e.Spread60, rep.Peers, strings.Join(pf, ", "), other, e.Category, e.Reason)
 	}
 	p("\nReplay notes: %s. Spread is computed from the window's first table dump and the update files (later dumps are not applied), so over 28 days a peer's table can drift from the real one; the same limitation as `rank2` with a longer window.\n\n", strings.Join(rep.Replay, "; "))
 	p("Served file: %s (the top of the ranking, with this evidence on the first %d rows).\n", strings.Join(rep.Objects, ", "), len(rep.Top))

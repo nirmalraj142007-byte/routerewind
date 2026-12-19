@@ -9,8 +9,10 @@ package main
 //  1. Inputs are checked against the lock; the incident index is the dataset's
 //     current generation (rrtool detect built it), as detect uses it.
 //  2. Per /24 of 205.251.192.0/21: the first second a set containing AS10297
-//     starts (peers_seen = peers announcing it when it began, and the most
-//     any later event of that interval reports) and the second it ends.
+//     starts and the second it ends. peers_seen is the index's count at an
+//     origin-set change (the reducer snapshots it only then, so it is not a
+//     maximum over time); the selected peers that announced AS10297 for the
+//     /24 at any time are counted from the update files.
 //  3. Per RIB dump of the window: the selected peers' union of origins per
 //     prefix (baseline.SnapshotBuilder, the streaming form of SnapshotFromRIB),
 //     looked up by LPM; and what any peer of the dump carried.
@@ -49,11 +51,41 @@ import (
 )
 
 // The three published sources' timestamps, UTC on 2018-04-24 (blueprint §10).
+// Each source gives a start and an end: six deltas.
 const (
-	srcStart  = "11:05:41" // Isolario, via the Internet Society write-up
-	srcEndA   = "12:55:00" // Cloudflare; also ISOC (Isolario, RIPE Stats) "around 12:55"
-	srcEndB   = "13:03:00" // Oracle Internet Intelligence, via The Register
-	incidentD = "2018-04-24"
+	srcStart   = "11:05:41" // Isolario, via the Internet Society write-up
+	srcStartCF = "11:05:00" // Cloudflare: "approximately 11:05:00"
+	srcStartOr = "11:05:00" // Oracle Internet Intelligence: "from 11:05"
+	srcEndA    = "12:55:00" // Cloudflare; also ISOC (Isolario, RIPE Stats) "around 12:55"
+	srcEndB    = "13:03:00" // Oracle Internet Intelligence: "to 13:03"
+	incidentD  = "2018-04-24"
+)
+
+// incidentSource is one published report: its start and end and where each
+// was read.
+type incidentSource struct {
+	Name  string `json:"name"`
+	Start string `json:"start_utc"`
+	End   string `json:"end_utc"`
+	URL   string `json:"url"`
+	// Deltas of the index's earliest start and latest end, in seconds.
+	StartDelta int64 `json:"start_delta_s"`
+	EndDelta   int64 `json:"end_delta_s"`
+}
+
+// incidentSources are the three reports, in the order of the six-delta table.
+func incidentSources() []incidentSource {
+	return []incidentSource{
+		{Name: "Isolario, via the Internet Society", Start: srcStart, End: srcEndA, URL: urlISOC},
+		{Name: "Cloudflare", Start: srcStartCF, End: srcEndA, URL: urlCloudflare},
+		{Name: "Oracle Internet Intelligence", Start: srcStartOr, End: srcEndB, URL: urlOracle},
+	}
+}
+
+const (
+	urlISOC       = "https://www.internetsociety.org/blog/2018/04/amazons-route-53-bgp-hijack/"
+	urlCloudflare = "https://blog.cloudflare.com/bgp-leaks-and-crypto-currencies"
+	urlOracle     = urlCloudflare // the 13:03 tweet is embedded there
 )
 
 type incidentOpts struct {
@@ -96,23 +128,31 @@ type hijackSpan struct {
 	StartUnix    int64
 	EndUnix      int64
 	PeersAtStart int
-	PeersMax     int
+	PeersMax     int // the most at any origin-set change of the run, not over time
 }
 
 type slashRow struct {
-	Prefix       string       `json:"prefix"`
-	Announced    bool         `json:"as10297_announced"`
-	Intervals    int          `json:"intervals"`
-	StartS       int64        `json:"start_unix,omitempty"`
-	EndS         int64        `json:"end_unix,omitempty"`
-	Start        string       `json:"start,omitempty"`
-	End          string       `json:"end,omitempty"`
-	PeersAtStart int          `json:"peers_seen_at_start,omitempty"`
-	PeersMax     int          `json:"peers_seen_max,omitempty"`
-	StartDelta   int64        `json:"start_delta_s_vs_11_05_41,omitempty"`
-	EndDeltaA    int64        `json:"end_delta_s_vs_12_55_00,omitempty"`
-	EndDeltaB    int64        `json:"end_delta_s_vs_13_03_00,omitempty"`
-	EndDeltaNear int64        `json:"end_delta_s_vs_nearer,omitempty"`
+	Prefix    string `json:"prefix"`
+	Announced bool   `json:"as10297_announced"`
+	Intervals int    `json:"intervals"`
+	StartS    int64  `json:"start_unix,omitempty"`
+	EndS      int64  `json:"end_unix,omitempty"`
+	Start     string `json:"start,omitempty"`
+	End       string `json:"end,omitempty"`
+	// The index's peers_seen when the run began, and the most at any later
+	// origin-set change of it (the reducer records peers only at a change).
+	PeersAtStart  int `json:"peers_seen_at_start,omitempty"`
+	PeersAtChange int `json:"peers_seen_max_at_set_changes,omitempty"`
+	// Selected peers that announced AS10297 for this /24 in the window's
+	// update files, at any time.
+	PeersUpdates int `json:"selected_peers_announcing_in_updates,omitempty"`
+	// Deltas: pointers so that a 0 s delta is written, and a /24 never
+	// announced has none.
+	StartDelta   *int64       `json:"start_delta_s_vs_11_05_41,omitempty"`
+	StartDeltaCF *int64       `json:"start_delta_s_vs_11_05_00,omitempty"`
+	EndDeltaA    *int64       `json:"end_delta_s_vs_12_55_00,omitempty"`
+	EndDeltaB    *int64       `json:"end_delta_s_vs_13_03_00,omitempty"`
+	EndDeltaNear *int64       `json:"end_delta_s_vs_nearer,omitempty"`
 	Snap2hStart  *snapReflect `json:"two_hourly_start,omitempty"`
 	Snap2hEnd    *snapReflect `json:"two_hourly_end,omitempty"`
 }
@@ -157,18 +197,16 @@ type incidentReport struct {
 	Gen         uint64 `json:"index_generation"`
 	Inputs      int    `json:"input_files_verified"`
 	Deltas      struct {
-		Sources struct {
-			Start string `json:"start"`
-			EndA  string `json:"end_a"`
-			EndB  string `json:"end_b"`
-		} `json:"sources_utc"`
-		EarliestStart string `json:"earliest_start"`
-		LatestEnd     string `json:"latest_end"`
-		StartDelta    int64  `json:"earliest_start_delta_s"`
-		EndDeltaA     int64  `json:"latest_end_delta_s_vs_12_55_00"`
-		EndDeltaB     int64  `json:"latest_end_delta_s_vs_13_03_00"`
-		EndDeltaNear  int64  `json:"latest_end_delta_s_vs_nearer"`
-		NearerEnd     string `json:"nearer_end_source"`
+		// The six deltas: start and end against each source.
+		Sources       []incidentSource `json:"sources"`
+		EarliestStart string           `json:"earliest_start"`
+		LatestEnd     string           `json:"latest_end"`
+		StartDelta    int64            `json:"earliest_start_delta_s_vs_11_05_41"`
+		StartDeltaCF  int64            `json:"earliest_start_delta_s_vs_11_05_00"`
+		EndDeltaA     int64            `json:"latest_end_delta_s_vs_12_55_00"`
+		EndDeltaB     int64            `json:"latest_end_delta_s_vs_13_03_00"`
+		EndDeltaNear  int64            `json:"latest_end_delta_s_vs_nearer"`
+		NearerEnd     string           `json:"nearer_end_source"`
 	} `json:"overall"`
 	Rows        []slashRow `json:"slash24s"`
 	Snapshots   []snapRow  `json:"snapshots"`
@@ -220,7 +258,8 @@ func runIncident(ctx context.Context, args []string, stdout io.Writer, log *slog
 		t, _ := time.Parse(time.RFC3339, day+"T"+clock+"Z")
 		return t.Unix()
 	}
-	t0, ta, tb := at(srcStart), at(srcEndA), at(srcEndB)
+	t0, tcf, ta, tb := at(srcStart), at(srcStartCF), at(srcEndA), at(srcEndB)
+	ptr := func(v int64) *int64 { return &v }
 	nearer := func(e int64) int64 { // signed delta to the nearer end source
 		da, db := e-ta, e-tb
 		if abs64(da) <= abs64(db) {
@@ -258,10 +297,10 @@ func runIncident(ctx context.Context, args []string, stdout io.Writer, log *slog
 				row.Start, row.End = unixRFC(f.StartUnix), unixRFC(l.EndUnix)
 				row.PeersAtStart = f.PeersAtStart
 				for _, s := range spans {
-					row.PeersMax = max(row.PeersMax, s.PeersMax)
+					row.PeersAtChange = max(row.PeersAtChange, s.PeersMax)
 				}
-				row.StartDelta = f.StartUnix - t0
-				row.EndDeltaA, row.EndDeltaB, row.EndDeltaNear = l.EndUnix-ta, l.EndUnix-tb, nearer(l.EndUnix)
+				row.StartDelta, row.StartDeltaCF = ptr(f.StartUnix-t0), ptr(f.StartUnix-tcf)
+				row.EndDeltaA, row.EndDeltaB, row.EndDeltaNear = ptr(l.EndUnix-ta), ptr(l.EndUnix-tb), ptr(nearer(l.EndUnix))
 				if earliest == 0 || f.StartUnix < earliest {
 					earliest = f.StartUnix
 				}
@@ -277,9 +316,12 @@ func runIncident(ctx context.Context, args []string, stdout io.Writer, log *slog
 		return errors.New("incident: AS10297 is announced for no /24 of 205.251.192.0/21 in the index")
 	}
 	d := &rep.Deltas
-	d.Sources.Start, d.Sources.EndA, d.Sources.EndB = srcStart, srcEndA, srcEndB
 	d.EarliestStart, d.LatestEnd = unixRFC(earliest), unixRFC(latest)
-	d.StartDelta, d.EndDeltaA, d.EndDeltaB, d.EndDeltaNear = earliest-t0, latest-ta, latest-tb, nearer(latest)
+	d.StartDelta, d.StartDeltaCF, d.EndDeltaA, d.EndDeltaB, d.EndDeltaNear = earliest-t0, earliest-tcf, latest-ta, latest-tb, nearer(latest)
+	for _, s := range incidentSources() {
+		s.StartDelta, s.EndDelta = earliest-at(s.Start), latest-at(s.End)
+		d.Sources = append(d.Sources, s)
+	}
 	d.NearerEnd = srcEndA
 	if abs64(latest-tb) < abs64(latest-ta) {
 		d.NearerEnd = srcEndB
@@ -289,6 +331,17 @@ func runIncident(ctx context.Context, args []string, stdout io.Writer, log *slog
 	all, err := src.Files(ctx, o.from.Add(-time.Nanosecond), o.to.Add(time.Nanosecond))
 	if err != nil {
 		return fmt.Errorf("incident: %w", err)
+	}
+	// Selected peers that announced AS10297 for each /24 in the update
+	// files (inputs already checked against the lock).
+	announcers, err := updateAnnouncers(ctx, src, all, peers, o.from, o.to)
+	if err != nil {
+		return err
+	}
+	for i := range rep.Rows {
+		if p := netip.MustParsePrefix(rep.Rows[i].Prefix); rep.Rows[i].Announced {
+			rep.Rows[i].PeersUpdates = len(announcers[p])
+		}
 	}
 	for _, f := range all {
 		if f.Kind != ingest.KindRIB {
@@ -365,6 +418,42 @@ func runIncident(ctx context.Context, args []string, stdout io.Writer, log *slog
 	_, err = fmt.Fprintf(stdout, "incident: start %s (%+d s vs %s), end %s (%+d s vs %s, %+d s vs %s); 2-hourly off by up to %.1f min\nwrote %s, %s\n",
 		d.EarliestStart, d.StartDelta, srcStart, d.LatestEnd, d.EndDeltaA, srcEndA, d.EndDeltaB, srcEndB, rep.TwoHourlyM, raw, md)
 	return err
+}
+
+// updateAnnouncers returns, per /24 of the hijacked /21, the selected peers
+// that announced it with origin AS10297 in the update files of [from, to).
+func updateAnnouncers(ctx context.Context, src ingest.DirSource, files []ingest.FileRef, peers []mrt.PeerKey, from, to time.Time) (map[netip.Prefix]map[mrt.PeerKey]bool, error) {
+	sel := make(map[mrt.PeerKey]bool, len(peers))
+	for _, p := range peers {
+		sel[p] = true
+	}
+	out := map[netip.Prefix]map[mrt.PeerKey]bool{}
+	for _, f := range files {
+		if f.Kind == ingest.KindRIB {
+			continue
+		}
+		rc, err := src.Open(ctx, f)
+		if err != nil {
+			return nil, fmt.Errorf("incident: %w", err)
+		}
+		_, err = mrt.ReadUpdates(ctx, rc, func(u mrt.Update) error {
+			t := int64(u.T)
+			if u.Withdraw || u.Origin != hijackOrigin || !sel[u.Peer] || t < from.Unix() || t >= to.Unix() ||
+				u.Prefix.Bits() != 24 || !hijackNet.Contains(u.Prefix.Addr()) {
+				return nil
+			}
+			if out[u.Prefix] == nil {
+				out[u.Prefix] = map[mrt.PeerKey]bool{}
+			}
+			out[u.Prefix][u.Peer] = true
+			return nil
+		}, nil)
+		_ = rc.Close() // read-only
+		if err != nil {
+			return nil, fmt.Errorf("incident: %s: %w", f.Name, err)
+		}
+	}
+	return out, nil
 }
 
 func abs64(x int64) int64 {
@@ -574,19 +663,33 @@ func renderIncident(rep *incidentReport, raw, day string) string {
 	p("Generated by `go run ./cmd/rrtool incident` (%s) at %s. Raw: `%s`. %d input files checked against `data/lock.json`.\n\n", rep.GoVersion, rep.GeneratedAt, filepath.ToSlash(raw), rep.Inputs)
 	p("Deltas are in whole seconds, collector receive time minus the source's time (positive: the index is later). They are differences between two clocks that mean different things, not a claim of ±1 s accuracy.\n\n")
 
-	p("## Deltas\n\n")
-	p("The index's time for a /24 is the first second at which any of the %d selected peers announced AS10297 for it (start) and the second the origin set stopped containing AS10297 (end).\n\n", rep.Peers)
-	p("| | index | vs %s UTC (start, Isolario) | vs %s UTC (end, Cloudflare / ISOC) | vs %s UTC (end, Oracle via The Register) | vs the nearer end |\n| --- | --- | --- | --- | --- | --- |\n", srcStart, srcEndA, srcEndB)
+	p("## The six deltas\n\n")
+	p("The index's hijack runs from %s (earliest start over the /24s: the first second at which any of the %d selected peers announced AS10297) to %s (latest end: the second the origin set stopped containing AS10297). Each source gives a start and an end; each delta is linked to the source it is measured against.\n\n",
+		clockOf(d.EarliestStart), rep.Peers, clockOf(d.LatestEnd))
+	p("| source | its start (UTC) | index start − source start | its end (UTC) | index end − source end |\n| --- | --- | --- | --- | --- |\n")
+	for _, s := range d.Sources {
+		p("| [%s](%s) | %s | **%s s** | %s | **%s s** |\n", s.Name, s.URL, s.Start, signed(s.StartDelta), s.End, signed(s.EndDelta))
+	}
+	p("\nThe two published ends are 8 min apart, so no single end delta is small against both; against the nearer end (%s) it is **%s s**.\n\n", d.NearerEnd, signed(d.EndDeltaNear))
+
+	p("## Per /24\n\n")
+	p("`peers_seen` is the index's count of selected peers carrying the origin set at an origin-set change; the reducer records it only at a change, so a peer that joins later without changing the set is not counted, and it is **not** a maximum over time. The last column counts, from the update files, the selected peers that announced AS10297 for the /24 at any time in the window.\n\n")
+	p("| /24 | index | peers_seen (at start / most at a set change) | selected peers that announced AS10297 (updates) | start vs %s | start vs %s | end vs %s | end vs %s |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n", srcStart, srcStartCF, srcEndA, srcEndB)
+	ds := func(v *int64) string {
+		if v == nil {
+			return ""
+		}
+		return signed(*v) + " s"
+	}
 	for _, r := range rep.Rows {
 		if !r.Announced {
-			p("| %s | never announced by AS10297 | | | | |\n", r.Prefix)
+			p("| %s | never announced by AS10297 | | | | | | |\n", r.Prefix)
 			continue
 		}
-		p("| %s | %s – %s (peers %d at start, max %d) | %s s | %s s | %s s | %s s |\n", r.Prefix, clockOf(r.Start), clockOf(r.End), r.PeersAtStart, r.PeersMax,
-			signed(r.StartDelta), signed(r.EndDeltaA), signed(r.EndDeltaB), signed(r.EndDeltaNear))
+		p("| %s | %s – %s | %d / %d | %d of %d | %s | %s | %s | %s |\n", r.Prefix, clockOf(r.Start), clockOf(r.End), r.PeersAtStart, r.PeersAtChange, r.PeersUpdates, rep.Peers,
+			ds(r.StartDelta), ds(r.StartDeltaCF), ds(r.EndDeltaA), ds(r.EndDeltaB))
 	}
-	p("| **overall** (earliest start, latest end) | %s – %s | **%s s** | **%s s** | **%s s** | **%s s** (nearer: %s) |\n\n",
-		clockOf(d.EarliestStart), clockOf(d.LatestEnd), signed(d.StartDelta), signed(d.EndDeltaA), signed(d.EndDeltaB), signed(d.EndDeltaNear), d.NearerEnd)
+	p("\n")
 	for _, n := range rep.Notes {
 		p("- %s\n", n)
 	}

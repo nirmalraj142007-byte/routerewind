@@ -1,11 +1,11 @@
-local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.4 · GOMAXPROCS=16
-recorded:    2026-12-10T13:15:53Z
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+recorded:    2026-12-22T13:47:26Z
 cpu:         13th Gen Intel(R) Core(TM) i5-13450HX
 cpus:        16 logical (runtime.NumCPU)
-ram:         8161751040 bytes (7.6 GiB, /proc/meminfo MemTotal)
+ram:         8161755136 bytes (7.6 GiB, /proc/meminfo MemTotal)
 os:          Ubuntu 26.04.1 LTS
 kernel:      6.18.33.2-microsoft-standard-WSL2
-go:          go1.27.4 linux/amd64
+go:          go1.27.5 linux/amd64
 gomaxprocs:  16
 gomemlimit:  unset
 governor:    unavailable (no cpufreq in this kernel; under WSL2 the Windows power plan governs)

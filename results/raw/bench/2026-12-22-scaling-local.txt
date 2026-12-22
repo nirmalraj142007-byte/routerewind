@@ -1,0 +1,1259 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup
+BenchmarkLookup/struct=rr/size=1d
+BenchmarkLookup/struct=rr/size=1d-16         	 4145862	       293.4 ns/op	        67.52 MB	        56.14 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=1d-16         	 3906208	       307.4 ns/op	        67.52 MB	        56.14 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=1d-16         	 4102206	       286.6 ns/op	        67.52 MB	        56.14 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=1d-16         	 3933450	       297.5 ns/op	        67.52 MB	        56.14 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=1d-16         	 4258098	       293.5 ns/op	        67.52 MB	        56.14 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=1d-16         	 4123634	       293.5 ns/op	        67.52 MB	        56.14 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=1d-16         	 3943039	       305.3 ns/op	        67.52 MB	        56.14 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=1d-16         	 4230567	       287.6 ns/op	        67.52 MB	        56.14 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=1d-16         	 4328838	       284.4 ns/op	        67.52 MB	        56.14 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=1d-16         	 4006213	       303.9 ns/op	        67.52 MB	        56.14 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=1d
+BenchmarkLookup/struct=b0p/size=1d-16        	  672601	      1675 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=1d-16        	  653013	      1829 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=1d-16        	  733524	      1730 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=1d-16        	  741792	      1754 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=1d-16        	  786813	      1683 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=1d-16        	  703774	      1765 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=1d-16        	  770776	      1659 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=1d-16        	  680866	      1725 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=1d-16        	  679881	      1771 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=1d-16        	  499882	      2136 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=1d
+BenchmarkLookup/struct=b2b-k1000/size=1d-16  	  527689	      2437 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=1d-16  	  492987	      2355 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=1d-16  	  499758	      2426 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=1d-16  	  513754	      2490 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=1d-16  	  511942	      2379 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=1d-16  	  475628	      2443 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=1d-16  	  512672	      2431 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=1d-16  	  487303	      2490 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=1d-16  	  515072	      2382 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=1d-16  	  486351	      2431 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=1d
+BenchmarkLookup/struct=b2b-k10000/size=1d-16 	   76279	     15450 ns/op	        76.93 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=1d-16 	   78640	     15417 ns/op	        76.93 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=1d-16 	   76574	     15493 ns/op	        76.93 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=1d-16 	   75738	     15390 ns/op	        76.93 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=1d-16 	   79360	     15268 ns/op	        76.93 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=1d-16 	   79044	     15192 ns/op	        76.93 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=1d-16 	   80151	     15374 ns/op	        76.93 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=1d-16 	   78384	     15586 ns/op	        76.93 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=1d-16 	   79824	     15409 ns/op	        76.93 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=1d-16 	   77325	     15829 ns/op	        76.93 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=1d
+BenchmarkLookup/struct=b2b-k100000/size=1d-16         	    5845	    219734 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=1d-16         	    5884	    216354 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=1d-16         	    5558	    215398 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=1d-16         	    5859	    224346 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=1d-16         	    5840	    217491 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=1d-16         	    5839	    219740 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=1d-16         	    5880	    217689 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=1d-16         	    5976	    221234 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=1d-16         	    5878	    214369 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=1d-16         	    5862	    217614 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=1d
+BenchmarkLookup/struct=b2b-k1000000/size=1d-16        	    1839	    564155 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=1d-16        	    2287	    533360 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=1d-16        	    2227	    552593 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=1d-16        	    2294	    533527 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=1d-16        	    2330	    527829 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=1d-16        	    1994	    537000 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=1d-16        	    2245	    541062 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=1d-16        	    2328	    526870 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=1d-16        	    2124	    536941 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=1d-16        	    2245	    543295 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=1d
+BenchmarkLookup/struct=b2/size=1d-16                  	 1504177	       807.5 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=1d-16                  	 1411233	       842.9 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=1d-16                  	 1504706	       804.5 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=1d-16                  	 1416758	       853.7 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=1d-16                  	 1423966	       842.9 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=1d-16                  	 1374742	       858.5 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=1d-16                  	 1383958	       862.7 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=1d-16                  	 1422685	       850.5 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=1d-16                  	 1465442	       825.3 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=1d-16                  	 1495602	       810.6 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=1d
+BenchmarkLookup/struct=b3daily/size=1d-16             	 6449071	       200.4 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=1d-16             	 6478347	       198.7 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=1d-16             	 6125590	       200.4 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=1d-16             	 5910996	       198.5 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=1d-16             	 6395247	       202.1 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=1d-16             	 6578698	       185.4 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=1d-16             	 6301923	       192.6 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=1d-16             	 6190638	       188.0 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=1d-16             	 6446014	       192.8 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=1d-16             	 6237804	       189.1 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=3d
+BenchmarkLookup/struct=rr/size=3d-16                  	 3153769	       333.2 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=3d-16                  	 4016122	       316.7 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=3d-16                  	 3653791	       316.5 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=3d-16                  	 3779277	       321.7 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=3d-16                  	 3704432	       321.5 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=3d-16                  	 3891291	       322.1 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=3d-16                  	 3759085	       321.7 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=3d-16                  	 3551364	       322.0 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=3d-16                  	 3630411	       337.5 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=3d-16                  	 3890973	       315.3 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=3d
+BenchmarkLookup/struct=b0p/size=3d-16                 	  716025	      1669 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=3d-16                 	  731659	      1777 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=3d-16                 	  676192	      1696 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=3d-16                 	  761388	      1678 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=3d-16                 	  730310	      1757 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=3d-16                 	  749049	      1676 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=3d-16                 	  731234	      1679 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=3d-16                 	  729804	      1638 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=3d-16                 	  745587	      1679 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=3d-16                 	  724158	      1735 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=3d
+BenchmarkLookup/struct=b2b-k1000/size=3d-16           	  461988	      2768 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=3d-16           	  419397	      2790 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=3d-16           	  452521	      2693 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=3d-16           	  461440	      2751 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=3d-16           	  433866	      2724 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=3d-16           	  453879	      2779 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=3d-16           	  383572	      2791 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=3d-16           	  421585	      2851 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=3d-16           	  453254	      2745 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=3d-16           	  461805	      2654 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=3d
+BenchmarkLookup/struct=b2b-k10000/size=3d-16          	   71998	     16660 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=3d-16          	   72405	     16580 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=3d-16          	   71964	     16709 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=3d-16          	   72908	     16843 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=3d-16          	   72424	     16545 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=3d-16          	   72986	     16831 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=3d-16          	   65908	     17273 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=3d-16          	   71844	     16570 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=3d-16          	   73266	     16603 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=3d-16          	   72720	     16610 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=3d
+BenchmarkLookup/struct=b2b-k100000/size=3d-16         	    7411	    162757 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=3d-16         	    7344	    166584 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=3d-16         	    7164	    164857 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=3d-16         	    7168	    168267 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=3d-16         	    7297	    167642 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=3d-16         	    6570	    167255 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=3d-16         	    7420	    164875 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=3d-16         	    7538	    164051 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=3d-16         	    7003	    166919 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=3d-16         	    7335	    171107 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=3d
+BenchmarkLookup/struct=b2b-k1000000/size=3d-16        	    1502	    925453 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=3d-16        	    1498	    758821 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=3d-16        	    1532	    766134 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=3d-16        	    1524	    770353 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=3d-16        	    1568	    757345 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=3d-16        	    1562	    735963 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=3d-16        	    1521	    770820 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=3d-16        	    1576	    740547 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=3d-16        	    1432	    748124 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=3d-16        	    1563	    760842 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=3d
+BenchmarkLookup/struct=b2/size=3d-16                  	  887244	      1229 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=3d-16                  	  965641	      1321 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=3d-16                  	  972764	      1163 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=3d-16                  	 1000000	      1305 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=3d-16                  	  900919	      1294 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=3d-16                  	  991017	      1458 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=3d-16                  	  867769	      1368 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=3d-16                  	  823635	      1378 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=3d-16                  	  990516	      1161 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=3d-16                  	  924780	      1147 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=3d
+BenchmarkLookup/struct=b3daily/size=3d-16             	 3398785	       299.2 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=3d-16             	 4224915	       298.1 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=3d-16             	 3656773	       314.2 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=3d-16             	 3960897	       304.9 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=3d-16             	 3902328	       308.5 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=3d-16             	 4076895	       319.0 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=3d-16             	 3565510	       316.1 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=3d-16             	 4117014	       299.2 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=3d-16             	 3579902	       300.7 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=3d-16             	 3887054	       305.0 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=7d
+BenchmarkLookup/struct=rr/size=7d-16                  	 3877711	       301.6 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=7d-16                  	 3908136	       299.1 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=7d-16                  	 4071234	       306.0 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=7d-16                  	 3984392	       307.7 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=7d-16                  	 4086565	       318.0 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=7d-16                  	 3810259	       319.2 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=7d-16                  	 3764372	       303.6 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=7d-16                  	 4216064	       296.6 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=7d-16                  	 4094006	       290.7 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=7d-16                  	 4121079	       292.2 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=7d
+BenchmarkLookup/struct=b0p/size=7d-16                 	  705237	      1773 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=7d-16                 	  706591	      1796 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=7d-16                 	  708318	      1675 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=7d-16                 	  726627	      1753 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=7d-16                 	  749712	      1648 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=7d-16                 	  660428	      1612 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=7d-16                 	  690808	      1670 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=7d-16                 	  754642	      1686 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=7d-16                 	  756705	      1722 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=7d-16                 	  738914	      1704 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=7d
+BenchmarkLookup/struct=b2b-k1000/size=7d-16           	  384290	      3039 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=7d-16           	  407128	      3234 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=7d-16           	  398017	      3169 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=7d-16           	  396574	      2992 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=7d-16           	  363344	      3033 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=7d-16           	  404208	      3103 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=7d-16           	  406767	      3127 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=7d-16           	  382124	      3079 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=7d-16           	  378424	      3158 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=7d-16           	  384075	      3172 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=7d
+BenchmarkLookup/struct=b2b-k10000/size=7d-16          	   68289	     18585 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=7d-16          	   66196	     18047 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=7d-16          	   67570	     17713 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=7d-16          	   68770	     17717 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=7d-16          	   64856	     17990 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=7d-16          	   65606	     20144 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=7d-16          	   66704	     17907 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=7d-16          	   65511	     18222 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=7d-16          	   64980	     18124 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=7d-16          	   66634	     18209 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=7d
+BenchmarkLookup/struct=b2b-k100000/size=7d-16         	    7484	    161384 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=7d-16         	    7555	    162329 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=7d-16         	    7303	    165911 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=7d-16         	    7440	    166292 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=7d-16         	    7214	    163397 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=7d-16         	    7458	    161354 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=7d-16         	    7377	    160749 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=7d-16         	    7447	    166213 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=7d-16         	    7192	    164348 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=7d-16         	    7406	    164066 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=7d
+BenchmarkLookup/struct=b2b-k1000000/size=7d-16        	     910	   1275525 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=7d-16        	     902	   1275837 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=7d-16        	     901	   1283913 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=7d-16        	     868	   1265201 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=7d-16        	     910	   1270013 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=7d-16        	     870	   1328436 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=7d-16        	     891	   1278140 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=7d-16        	     865	   1306945 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=7d-16        	     878	   1300826 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=7d-16        	     874	   1294610 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=7d
+    bench_test.go:125: b2 runs at 1d and 3d only (R43)
+--- SKIP: BenchmarkLookup/struct=b2/size=7d
+BenchmarkLookup/struct=b3daily/size=7d
+BenchmarkLookup/struct=b3daily/size=7d-16             	 3247753	       371.8 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=7d-16             	 3180832	       384.4 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=7d-16             	 3000945	       391.9 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=7d-16             	 3161101	       391.2 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=7d-16             	 3139464	       404.4 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=7d-16             	 3155564	       379.8 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=7d-16             	 2705119	       412.7 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=7d-16             	 2752333	       411.0 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=7d-16             	 3089812	       395.2 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=7d-16             	 2944686	       398.2 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=14d
+BenchmarkLookup/struct=rr/size=14d-16                 	 4028706	       315.9 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=14d-16                 	 3950191	       313.9 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=14d-16                 	 3863463	       306.1 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=14d-16                 	 3846925	       309.6 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=14d-16                 	 3922216	       303.1 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=14d-16                 	 4083007	       302.0 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=14d-16                 	 3943911	       301.3 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=14d-16                 	 3744789	       311.0 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=14d-16                 	 3810508	       315.2 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=14d-16                 	 3962476	       312.0 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=14d
+BenchmarkLookup/struct=b0p/size=14d-16                	  768445	      1537 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=14d-16                	  813278	      1549 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=14d-16                	  786242	      1624 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=14d-16                	  654733	      1737 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=14d-16                	  658992	      1769 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=14d-16                	  716796	      1812 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=14d-16                	  691874	      1700 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=14d-16                	  737373	      1718 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=14d-16                	  709942	      1692 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=14d-16                	  698978	      1769 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=14d
+BenchmarkLookup/struct=b2b-k1000/size=14d-16          	  291116	      3547 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=14d-16          	  341540	      3521 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=14d-16          	  287409	      3813 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=14d-16          	  307233	      3617 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=14d-16          	  354142	      3427 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=14d-16          	  369532	      3308 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=14d-16          	  341541	      3610 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=14d-16          	  350036	      3587 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=14d-16          	  368715	      3498 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=14d-16          	  361658	      3441 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=14d
+BenchmarkLookup/struct=b2b-k10000/size=14d-16         	   60526	     19141 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=14d-16         	   65202	     18657 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=14d-16         	   63145	     19411 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=14d-16         	   64101	     18862 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=14d-16         	   62433	     18992 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=14d-16         	   65323	     18928 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=14d-16         	   64620	     19232 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=14d-16         	   61383	     18610 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=14d-16         	   64326	     18912 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=14d-16         	   62221	     18943 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=14d
+BenchmarkLookup/struct=b2b-k100000/size=14d-16        	    7216	    161487 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=14d-16        	    6837	    167000 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=14d-16        	    7098	    173625 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=14d-16        	    6751	    160579 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=14d-16        	    6782	    161360 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=14d-16        	    7358	    161771 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=14d-16        	    6892	    170018 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=14d-16        	    7272	    159254 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=14d-16        	    7414	    167845 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=14d-16        	    6772	    164155 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=14d
+BenchmarkLookup/struct=b2b-k1000000/size=14d-16       	     718	   1482430 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=14d-16       	     712	   1552916 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=14d-16       	     747	   1540286 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=14d-16       	     748	   1485851 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=14d-16       	     769	   1471786 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=14d-16       	     721	   1506342 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=14d-16       	     766	   1458622 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=14d-16       	     721	   1510362 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=14d-16       	     655	   1535535 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=14d-16       	     729	   1505962 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=14d
+    bench_test.go:125: b2 runs at 1d and 3d only (R43)
+--- SKIP: BenchmarkLookup/struct=b2/size=14d
+BenchmarkLookup/struct=b3daily/size=14d
+BenchmarkLookup/struct=b3daily/size=14d-16            	 2485527	       476.7 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=14d-16            	 2499364	       484.6 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=14d-16            	 2642868	       481.9 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=14d-16            	 2709768	       496.5 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=14d-16            	 2702826	       456.1 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=14d-16            	 2546094	       503.6 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=14d-16            	 2486656	       464.4 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=14d-16            	 2625088	       458.4 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=14d-16            	 2604500	       468.9 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=14d-16            	 2473933	       471.6 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d
+BenchmarkLookup/struct=rr/size=28d-16                 	 3571082	       330.6 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16                 	 3797082	       311.6 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16                 	 3868470	       306.9 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16                 	 3836266	       321.2 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16                 	 3493041	       331.3 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16                 	 3701187	       327.8 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16                 	 3501007	       347.3 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16                 	 3663655	       334.0 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16                 	 3595623	       335.2 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16                 	 3785726	       310.1 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d
+BenchmarkLookup/struct=b0p/size=28d-16                	  760598	      1661 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16                	  708979	      1688 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16                	  618120	      1703 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16                	  740349	      1612 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16                	  712758	      1679 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16                	  690361	      1731 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16                	  689737	      1764 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16                	  751172	      1623 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16                	  613486	      1684 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16                	  657448	      1669 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=28d
+BenchmarkLookup/struct=b2b-k1000/size=28d-16          	  291163	      4058 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=28d-16          	  307414	      4045 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=28d-16          	  294392	      4088 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=28d-16          	  260235	      4131 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=28d-16          	  300712	      3947 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=28d-16          	  298381	      4168 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=28d-16          	  303636	      4258 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=28d-16          	  317900	      3892 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=28d-16          	  300372	      3983 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000/size=28d-16          	  323221	      3802 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=28d
+BenchmarkLookup/struct=b2b-k10000/size=28d-16         	   63714	     19243 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=28d-16         	   63790	     19688 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=28d-16         	   54757	     21255 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=28d-16         	   57945	     20372 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=28d-16         	   57378	     20419 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=28d-16         	   60175	     20334 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=28d-16         	   58978	     20281 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=28d-16         	   58068	     20729 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=28d-16         	   57886	     20186 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k10000/size=28d-16         	   62163	     19454 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=28d
+BenchmarkLookup/struct=b2b-k100000/size=28d-16        	    7240	    167995 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=28d-16        	    7210	    168090 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=28d-16        	    7654	    166320 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=28d-16        	    7744	    168827 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=28d-16        	    7305	    168623 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=28d-16        	    7657	    173167 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=28d-16        	    7105	    169230 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=28d-16        	    7035	    168884 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=28d-16        	    7653	    168255 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k100000/size=28d-16        	    7675	    174664 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=28d
+BenchmarkLookup/struct=b2b-k1000000/size=28d-16       	     723	   1738039 ns/op	       153.2 MB	        37.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=28d-16       	     712	   1715536 ns/op	       153.2 MB	        37.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=28d-16       	     750	   1714637 ns/op	       153.2 MB	        37.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=28d-16       	     729	   1724315 ns/op	       153.2 MB	        37.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=28d-16       	     746	   1729603 ns/op	       153.2 MB	        37.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=28d-16       	     724	   1749770 ns/op	       153.2 MB	        37.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=28d-16       	     662	   1794839 ns/op	       153.2 MB	        37.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=28d-16       	     751	   1652523 ns/op	       153.2 MB	        37.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=28d-16       	     720	   1779857 ns/op	       153.2 MB	        37.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2b-k1000000/size=28d-16       	     762	   1739047 ns/op	       153.2 MB	        37.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b2/size=28d
+    bench_test.go:125: b2 runs at 1d and 3d only (R43)
+--- SKIP: BenchmarkLookup/struct=b2/size=28d
+BenchmarkLookup/struct=b3daily/size=28d
+BenchmarkLookup/struct=b3daily/size=28d-16            	 2001039	       582.6 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=28d-16            	 2113909	       589.5 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=28d-16            	 2167057	       598.1 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=28d-16            	 2088141	       559.2 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=28d-16            	 2082014	       566.5 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=28d-16            	 2184186	       552.6 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=28d-16            	 2125377	       577.5 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=28d-16            	 2167630	       594.7 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=28d-16            	 2201516	       559.1 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b3daily/size=28d-16            	 1869746	       599.6 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss
+BenchmarkLookupMiss/struct=rr/size=1d
+BenchmarkLookupMiss/struct=rr/size=1d-16              	 5293788	       215.9 ns/op	        67.52 MB	        56.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=1d-16              	 5661518	       207.5 ns/op	        67.52 MB	        56.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=1d-16              	 5830417	       207.1 ns/op	        67.52 MB	        56.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=1d-16              	 5856886	       210.6 ns/op	        67.52 MB	        56.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=1d-16              	 6131577	       212.0 ns/op	        67.52 MB	        56.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=1d-16              	 5824279	       211.6 ns/op	        67.52 MB	        56.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=1d-16              	 5675371	       215.3 ns/op	        67.52 MB	        56.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=1d-16              	 5533150	       215.9 ns/op	        67.52 MB	        56.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=1d-16              	 5745992	       209.7 ns/op	        67.52 MB	        56.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=1d-16              	 5627380	       211.9 ns/op	        67.52 MB	        56.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=1d
+BenchmarkLookupMiss/struct=b0p/size=1d-16             	  490256	      2423 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=1d-16             	  506060	      2474 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=1d-16             	  537010	      2587 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=1d-16             	  499240	      2485 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=1d-16             	  516841	      2361 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=1d-16             	  516229	      2332 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=1d-16             	  436411	      2351 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=1d-16             	  505693	      2425 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=1d-16             	  496354	      2444 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=1d-16             	  525237	      2503 ns/op	       144.6 MB	       120.2 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=1d
+BenchmarkLookupMiss/struct=b2b-k1000/size=1d-16       	  567043	      1998 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=1d-16       	  631546	      1936 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=1d-16       	  620857	      2001 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=1d-16       	  595908	      1996 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=1d-16       	  621544	      2013 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=1d-16       	  635851	      2002 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=1d-16       	  545935	      2026 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=1d-16       	  574303	      2016 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=1d-16       	  625414	      1912 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=1d-16       	  649185	      2002 ns/op	        90.81 MB	        75.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=1d
+BenchmarkLookupMiss/struct=b2b-k10000/size=1d-16      	   82492	     14744 ns/op	        76.92 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=1d-16      	   84416	     14457 ns/op	        76.92 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=1d-16      	   84021	     14499 ns/op	        76.92 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=1d-16      	   82953	     14519 ns/op	        76.92 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=1d-16      	   84067	     14589 ns/op	        76.92 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=1d-16      	   81573	     14609 ns/op	        76.92 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=1d-16      	   84924	     14813 ns/op	        76.92 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=1d-16      	   82912	     14548 ns/op	        76.92 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=1d-16      	   84519	     14420 ns/op	        76.92 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=1d-16      	   83851	     14587 ns/op	        76.92 MB	        63.95 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=1d
+BenchmarkLookupMiss/struct=b2b-k100000/size=1d-16     	    5844	    214544 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=1d-16     	    5913	    215330 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=1d-16     	    5385	    213368 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=1d-16     	    5791	    214192 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=1d-16     	    5695	    217828 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=1d-16     	    5835	    217793 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=1d-16     	    5818	    214804 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=1d-16     	    5780	    215339 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=1d-16     	    6018	    211027 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=1d-16     	    5784	    211317 ns/op	        73.44 MB	        61.05 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=1d
+BenchmarkLookupMiss/struct=b2b-k1000000/size=1d-16    	    2288	    532091 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=1d-16    	    2257	    528058 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=1d-16    	    2331	    525397 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=1d-16    	    2268	    526978 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=1d-16    	    2269	    516916 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=1d-16    	    2356	    529936 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=1d-16    	    2304	    524765 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=1d-16    	    2083	    532199 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=1d-16    	    2354	    508411 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=1d-16    	    2337	    527189 ns/op	        65.77 MB	        54.68 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=1d
+BenchmarkLookupMiss/struct=b2/size=1d-16              	 2335790	       532.1 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=1d-16              	 2367319	       522.1 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=1d-16              	 2205033	       531.7 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=1d-16              	 1948504	       588.2 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=1d-16              	 2304979	       524.8 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=1d-16              	 2374951	       496.8 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=1d-16              	 2230863	       516.4 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=1d-16              	 2346834	       508.0 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=1d-16              	 2055082	       565.7 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=1d-16              	 2313045	       530.4 ns/op	       239.0 MB	       198.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=1d
+BenchmarkLookupMiss/struct=b3daily/size=1d-16         	10622503	       109.7 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=1d-16         	 9844720	       109.2 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=1d-16         	11086683	       105.9 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=1d-16         	11435320	       110.0 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=1d-16         	11604442	       108.1 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=1d-16         	10610664	       113.9 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=1d-16         	 9798657	       110.9 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=1d-16         	11339654	       110.7 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=1d-16         	11399785	       103.6 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=1d-16         	11308279	       111.0 ns/op	        27.52 MB	        22.88 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=3d
+BenchmarkLookupMiss/struct=rr/size=3d-16              	 5743111	       211.9 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=3d-16              	 5312786	       206.1 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=3d-16              	 5704720	       209.3 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=3d-16              	 5351498	       212.2 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=3d-16              	 5993287	       208.5 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=3d-16              	 5903498	       203.6 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=3d-16              	 5625481	       207.7 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=3d-16              	 5484850	       205.0 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=3d-16              	 6082221	       198.8 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=3d-16              	 5736024	       202.9 ns/op	        69.40 MB	        49.59 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=3d
+BenchmarkLookupMiss/struct=b0p/size=3d-16             	  551605	      2393 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=3d-16             	  553192	      2346 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=3d-16             	  567117	      2284 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=3d-16             	  530103	      2181 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=3d-16             	  514592	      2313 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=3d-16             	  530386	      2335 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=3d-16             	  523092	      2342 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=3d-16             	  476421	      2527 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=3d-16             	  541911	      2388 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=3d-16             	  539796	      2371 ns/op	       146.2 MB	       104.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=3d
+BenchmarkLookupMiss/struct=b2b-k1000/size=3d-16       	  568868	      2242 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=3d-16       	  548557	      2286 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=3d-16       	  507898	      2264 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=3d-16       	  549072	      2236 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=3d-16       	  571568	      2185 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=3d-16       	  550056	      2186 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=3d-16       	  564847	      2230 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=3d-16       	  547742	      2281 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=3d-16       	  506677	      2278 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=3d-16       	  567513	      2279 ns/op	       164.4 MB	       117.4 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=3d
+BenchmarkLookupMiss/struct=b2b-k10000/size=3d-16      	   74647	     16008 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=3d-16      	   73550	     16145 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=3d-16      	   74833	     15909 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=3d-16      	   74731	     16258 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=3d-16      	   74496	     16267 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=3d-16      	   75187	     15962 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=3d-16      	   76092	     16093 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=3d-16      	   74494	     16156 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=3d-16      	   74649	     16082 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=3d-16      	   75990	     15928 ns/op	       103.0 MB	        73.58 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=3d
+BenchmarkLookupMiss/struct=b2b-k100000/size=3d-16     	    6676	    165274 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=3d-16     	    7117	    164068 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=3d-16     	    7084	    166845 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=3d-16     	    6645	    164109 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=3d-16     	    7030	    162676 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=3d-16     	    6975	    159094 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=3d-16     	    6934	    161487 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=3d-16     	    7023	    159905 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=3d-16     	    7176	    160875 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=3d-16     	    7099	    160375 ns/op	        80.93 MB	        57.82 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=3d
+BenchmarkLookupMiss/struct=b2b-k1000000/size=3d-16    	    1605	    721880 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=3d-16    	    1611	    734224 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=3d-16    	    1563	    726479 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=3d-16    	    1542	    740138 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=3d-16    	    1610	    728377 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=3d-16    	    1618	    723848 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=3d-16    	    1593	    731799 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=3d-16    	    1550	    732010 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=3d-16    	    1579	    725466 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=3d-16    	    1518	    744482 ns/op	        68.96 MB	        49.27 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=3d
+BenchmarkLookupMiss/struct=b2/size=3d-16              	 1518904	       799.6 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=3d-16              	 1392206	       824.0 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=3d-16              	 1564290	       781.5 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=3d-16              	 1543318	       783.3 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=3d-16              	 1570470	       769.4 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=3d-16              	 1634702	       748.3 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=3d-16              	 1540714	       767.1 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=3d-16              	 1450180	       829.6 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=3d-16              	 1411756	       844.3 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=3d-16              	 1454446	       805.3 ns/op	      1375 MB	       982.3 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=3d
+BenchmarkLookupMiss/struct=b3daily/size=3d-16         	 6464697	       178.2 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=3d-16         	 7432578	       170.8 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=3d-16         	 6922375	       174.2 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=3d-16         	 6880393	       181.0 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=3d-16         	 6207016	       178.2 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=3d-16         	 5294272	       207.1 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=3d-16         	 6070476	       183.4 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=3d-16         	 6156369	       175.5 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=3d-16         	 7351327	       180.6 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=3d-16         	 6481729	       178.6 ns/op	        81.25 MB	        58.06 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=7d
+BenchmarkLookupMiss/struct=rr/size=7d-16              	 5173832	       210.5 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=7d-16              	 5554700	       211.8 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=7d-16              	 5322582	       225.0 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=7d-16              	 5284778	       217.3 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=7d-16              	 5911434	       204.9 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=7d-16              	 5732709	       211.0 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=7d-16              	 5783107	       204.3 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=7d-16              	 5936072	       205.8 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=7d-16              	 5492726	       210.1 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=7d-16              	 5799284	       210.1 ns/op	        73.17 MB	        42.30 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=7d
+BenchmarkLookupMiss/struct=b0p/size=7d-16             	  528628	      2418 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=7d-16             	  567703	      2292 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=7d-16             	  491583	      2259 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=7d-16             	  532104	      2252 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=7d-16             	  575724	      2270 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=7d-16             	  450762	      2363 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=7d-16             	  543498	      2448 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=7d-16             	  582201	      2279 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=7d-16             	  561852	      2252 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=7d-16             	  518928	      2353 ns/op	       149.0 MB	        86.13 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=7d
+BenchmarkLookupMiss/struct=b2b-k1000/size=7d-16       	  460996	      2597 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=7d-16       	  466054	      2596 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=7d-16       	  477351	      2513 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=7d-16       	  466407	      2498 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=7d-16       	  466900	      2604 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=7d-16       	  493557	      2594 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=7d-16       	  494095	      2575 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=7d-16       	  460268	      2594 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=7d-16       	  498736	      2560 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=7d-16       	  467488	      2513 ns/op	       307.3 MB	       177.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=7d
+BenchmarkLookupMiss/struct=b2b-k10000/size=7d-16      	   69405	     17236 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=7d-16      	   70668	     16884 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=7d-16      	   70524	     16991 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=7d-16      	   70645	     17243 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=7d-16      	   69840	     17213 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=7d-16      	   69218	     17313 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=7d-16      	   69198	     17302 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=7d-16      	   68688	     17254 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=7d-16      	   69349	     17182 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=7d-16      	   71518	     17169 ns/op	       160.5 MB	        92.80 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=7d
+BenchmarkLookupMiss/struct=b2b-k100000/size=7d-16     	    7167	    166301 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=7d-16     	    6432	    168047 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=7d-16     	    6724	    165127 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=7d-16     	    7069	    168548 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=7d-16     	    6718	    167200 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=7d-16     	    6625	    166613 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=7d-16     	    7010	    166359 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=7d-16     	    6619	    168685 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=7d-16     	    6552	    166882 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=7d-16     	    7176	    163759 ns/op	       108.1 MB	        62.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=7d
+BenchmarkLookupMiss/struct=b2b-k1000000/size=7d-16    	     892	   1278114 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=7d-16    	     882	   1284770 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=7d-16    	     829	   1310647 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=7d-16    	     880	   1296307 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=7d-16    	     890	   1291162 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=7d-16    	     799	   1302001 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=7d-16    	     866	   1303464 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=7d-16    	     849	   1309124 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=7d-16    	     891	   1303778 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=7d-16    	     883	   1287149 ns/op	        74.55 MB	        43.10 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=7d
+    bench_test.go:125: b2 runs at 1d and 3d only (R43)
+--- SKIP: BenchmarkLookupMiss/struct=b2/size=7d
+BenchmarkLookupMiss/struct=b3daily/size=7d
+BenchmarkLookupMiss/struct=b3daily/size=7d-16         	 5383921	       222.6 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=7d-16         	 4253188	       260.1 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=7d-16         	 4346428	       259.0 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=7d-16         	 4535022	       261.5 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=7d-16         	 4623544	       235.5 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=7d-16         	 5201322	       233.4 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=7d-16         	 5249403	       230.7 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=7d-16         	 5249988	       225.2 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=7d-16         	 5368562	       223.6 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=7d-16         	 5481864	       228.6 ns/op	       188.7 MB	       109.1 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=14d
+BenchmarkLookupMiss/struct=rr/size=14d-16             	 4967143	       232.2 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=14d-16             	 5574501	       225.7 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=14d-16             	 5733037	       219.4 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=14d-16             	 5598642	       213.1 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=14d-16             	 5606347	       212.5 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=14d-16             	 5539089	       212.8 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=14d-16             	 5009721	       218.9 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=14d-16             	 5380164	       222.0 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=14d-16             	 5325180	       225.8 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=14d-16             	 5793597	       218.6 ns/op	        79.87 MB	        33.02 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=14d
+BenchmarkLookupMiss/struct=b0p/size=14d-16            	  528429	      2182 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=14d-16            	  536077	      2187 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=14d-16            	  524086	      2287 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=14d-16            	  551276	      2280 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=14d-16            	  484413	      2389 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=14d-16            	  561718	      2263 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=14d-16            	  587053	      2304 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=14d-16            	  554680	      2211 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=14d-16            	  573612	      2186 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=14d-16            	  543208	      2277 ns/op	       154.7 MB	        63.94 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=14d
+BenchmarkLookupMiss/struct=b2b-k1000/size=14d-16      	  363367	      2895 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=14d-16      	  409324	      2932 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=14d-16      	  453882	      2939 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=14d-16      	  448365	      2879 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=14d-16      	  422137	      2857 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=14d-16      	  444114	      2779 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=14d-16      	  453277	      2869 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=14d-16      	  430917	      3004 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=14d-16      	  385201	      3045 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=14d-16      	  379869	      2854 ns/op	       560.4 MB	       231.7 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=14d
+BenchmarkLookupMiss/struct=b2b-k10000/size=14d-16     	   66962	     18145 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=14d-16     	   65661	     18118 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=14d-16     	   67928	     18165 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=14d-16     	   67023	     18055 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=14d-16     	   67966	     17744 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=14d-16     	   66750	     17833 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=14d-16     	   68360	     17702 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=14d-16     	   67831	     17604 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=14d-16     	   68948	     17662 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=14d-16     	   69703	     17952 ns/op	       264.8 MB	       109.5 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=14d
+BenchmarkLookupMiss/struct=b2b-k100000/size=14d-16    	    6546	    159664 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=14d-16    	    6986	    160071 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=14d-16    	    6382	    166820 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=14d-16    	    6585	    164874 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=14d-16    	    6728	    160747 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=14d-16    	    7023	    161420 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=14d-16    	    6699	    167975 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=14d-16    	    6489	    166082 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=14d-16    	    6422	    163317 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=14d-16    	    6782	    162984 ns/op	       153.2 MB	        63.31 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=14d
+BenchmarkLookupMiss/struct=b2b-k1000000/size=14d-16   	     746	   1526558 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=14d-16   	     782	   1580228 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=14d-16   	     783	   1489883 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=14d-16   	     744	   1508589 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=14d-16   	     781	   1501868 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=14d-16   	     762	   1518704 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=14d-16   	     801	   1509746 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=14d-16   	     764	   1518073 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=14d-16   	     799	   1526997 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=14d-16   	     763	   1515012 ns/op	       100.7 MB	        41.62 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=14d
+    bench_test.go:125: b2 runs at 1d and 3d only (R43)
+--- SKIP: BenchmarkLookupMiss/struct=b2/size=14d
+BenchmarkLookupMiss/struct=b3daily/size=14d
+BenchmarkLookupMiss/struct=b3daily/size=14d-16        	 4133450	       295.3 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=14d-16        	 4211731	       277.1 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=14d-16        	 4277563	       277.1 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=14d-16        	 4223367	       288.7 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=14d-16        	 3750384	       299.9 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=14d-16        	 3946516	       308.7 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=14d-16        	 4053567	       302.1 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=14d-16        	 4381533	       286.8 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=14d-16        	 3950212	       282.1 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=14d-16        	 4128247	       281.6 ns/op	       377.3 MB	       156.0 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d
+BenchmarkLookupMiss/struct=rr/size=28d-16             	 5150079	       236.1 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16             	 4955721	       228.3 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16             	 4942471	       227.6 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16             	 5383296	       227.1 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16             	 5523868	       220.9 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16             	 5545645	       222.7 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16             	 5605740	       226.9 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16             	 5508570	       228.6 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16             	 5334398	       231.2 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16             	 4982500	       227.2 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d
+BenchmarkLookupMiss/struct=b0p/size=28d-16            	  513312	      2240 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16            	  536935	      2233 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16            	  526849	      2211 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16            	  556593	      2290 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16            	  543126	      2359 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16            	  542558	      2337 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16            	  480003	      2197 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16            	  564777	      2291 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16            	  534846	      2214 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16            	  545797	      2295 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=28d
+BenchmarkLookupMiss/struct=b2b-k1000/size=28d-16      	  363571	      3236 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=28d-16      	  388670	      3293 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=28d-16      	  367051	      3309 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=28d-16      	  376885	      3319 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=28d-16      	  354945	      3269 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=28d-16      	  320250	      3296 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=28d-16      	  385526	      3159 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=28d-16      	  351933	      3289 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=28d-16      	  373978	      3330 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000/size=28d-16      	  371988	      3237 ns/op	      1123 MB	       274.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=28d
+BenchmarkLookupMiss/struct=b2b-k10000/size=28d-16     	   62022	     19410 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=28d-16     	   63120	     19436 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=28d-16     	   59236	     19446 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=28d-16     	   64554	     19423 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=28d-16     	   61114	     19479 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=28d-16     	   63044	     19308 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=28d-16     	   60547	     19274 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=28d-16     	   63541	     18693 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=28d-16     	   62191	     19359 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k10000/size=28d-16     	   58720	     19318 ns/op	       489.5 MB	       119.8 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=28d
+BenchmarkLookupMiss/struct=b2b-k100000/size=28d-16    	    7564	    172267 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=28d-16    	    7522	    171756 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=28d-16    	    7605	    168699 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=28d-16    	    7386	    167622 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=28d-16    	    6722	    171084 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=28d-16    	    6370	    168526 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=28d-16    	    6724	    171394 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=28d-16    	    7014	    168200 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=28d-16    	    7108	    173593 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k100000/size=28d-16    	    6882	    172314 ns/op	       248.3 MB	        60.78 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=28d
+BenchmarkLookupMiss/struct=b2b-k1000000/size=28d-16   	     656	   1681039 ns/op	       153.2 MB	        37.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=28d-16   	     650	   1729580 ns/op	       153.2 MB	        37.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=28d-16   	     670	   1693962 ns/op	       153.2 MB	        37.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=28d-16   	     628	   1705146 ns/op	       153.2 MB	        37.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=28d-16   	     618	   1709347 ns/op	       153.2 MB	        37.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=28d-16   	     651	   1661963 ns/op	       153.2 MB	        37.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=28d-16   	     673	   1704819 ns/op	       153.2 MB	        37.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=28d-16   	     620	   1745526 ns/op	       153.2 MB	        37.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=28d-16   	     644	   1705804 ns/op	       153.2 MB	        37.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2b-k1000000/size=28d-16   	     612	   1762574 ns/op	       153.2 MB	        37.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b2/size=28d
+    bench_test.go:125: b2 runs at 1d and 3d only (R43)
+--- SKIP: BenchmarkLookupMiss/struct=b2/size=28d
+BenchmarkLookupMiss/struct=b3daily/size=28d
+BenchmarkLookupMiss/struct=b3daily/size=28d-16        	 3492223	       363.1 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=28d-16        	 3487764	       362.3 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=28d-16        	 3549484	       359.2 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=28d-16        	 3594421	       331.8 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=28d-16        	 3540152	       330.1 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=28d-16        	 3760431	       354.2 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=28d-16        	 3682809	       354.4 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=28d-16        	 3198444	       391.2 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=28d-16        	 3488887	       360.9 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b3daily/size=28d-16        	 3632724	       329.1 ns/op	       755.6 MB	       184.9 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkBuild
+BenchmarkBuild/struct=rr/size=1d
+BenchmarkBuild/struct=rr/size=1d-16                   	       2	 619142230 ns/op	610718464 B/op	 1014440 allocs/op
+BenchmarkBuild/struct=rr/size=1d-16                   	       2	 586314512 ns/op	610718448 B/op	 1014440 allocs/op
+BenchmarkBuild/struct=rr/size=1d-16                   	       2	 610614732 ns/op	610718464 B/op	 1014440 allocs/op
+BenchmarkBuild/struct=rr/size=1d-16                   	       2	 615730680 ns/op	610718408 B/op	 1014440 allocs/op
+BenchmarkBuild/struct=rr/size=1d-16                   	       2	 626560912 ns/op	610718464 B/op	 1014440 allocs/op
+BenchmarkBuild/struct=rr/size=1d-16                   	       2	 617373061 ns/op	610718416 B/op	 1014440 allocs/op
+BenchmarkBuild/struct=rr/size=1d-16                   	       2	 614174064 ns/op	610718464 B/op	 1014440 allocs/op
+BenchmarkBuild/struct=rr/size=1d-16                   	       2	 603261982 ns/op	610718480 B/op	 1014440 allocs/op
+BenchmarkBuild/struct=rr/size=1d-16                   	       2	 603230163 ns/op	610718536 B/op	 1014441 allocs/op
+BenchmarkBuild/struct=rr/size=1d-16                   	       2	 600931841 ns/op	610718464 B/op	 1014440 allocs/op
+BenchmarkBuild/struct=b0p/size=1d
+BenchmarkBuild/struct=b0p/size=1d-16                  	       2	 786210658 ns/op	379652928 B/op	 1177406 allocs/op
+BenchmarkBuild/struct=b0p/size=1d-16                  	       2	 785442188 ns/op	379653000 B/op	 1177406 allocs/op
+BenchmarkBuild/struct=b0p/size=1d-16                  	       2	 793786333 ns/op	379652928 B/op	 1177406 allocs/op
+BenchmarkBuild/struct=b0p/size=1d-16                  	       2	 803944358 ns/op	379652984 B/op	 1177406 allocs/op
+BenchmarkBuild/struct=b0p/size=1d-16                  	       2	 778384838 ns/op	379652984 B/op	 1177406 allocs/op
+BenchmarkBuild/struct=b0p/size=1d-16                  	       2	 763225247 ns/op	379652928 B/op	 1177406 allocs/op
+BenchmarkBuild/struct=b0p/size=1d-16                  	       2	 766970101 ns/op	379652936 B/op	 1177406 allocs/op
+BenchmarkBuild/struct=b0p/size=1d-16                  	       2	 780669912 ns/op	379652952 B/op	 1177406 allocs/op
+BenchmarkBuild/struct=b0p/size=1d-16                  	       2	 781131543 ns/op	379653040 B/op	 1177407 allocs/op
+BenchmarkBuild/struct=b0p/size=1d-16                  	       2	 783259736 ns/op	379653152 B/op	 1177408 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=1d
+BenchmarkBuild/struct=b2b-k1000/size=1d-16            	       1	2585530102 ns/op	8857297232 B/op	86769311 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=1d-16            	       1	2628217021 ns/op	8857297472 B/op	86769312 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=1d-16            	       1	2696704008 ns/op	8857296992 B/op	86769310 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=1d-16            	       1	2581357077 ns/op	8857296736 B/op	86769307 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=1d-16            	       1	2548859889 ns/op	8857296848 B/op	86769308 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=1d-16            	       1	2595672856 ns/op	8857297040 B/op	86769308 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=1d-16            	       1	2601014736 ns/op	8857297120 B/op	86769310 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=1d-16            	       1	2634201511 ns/op	8857296784 B/op	86769306 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=1d-16            	       1	2584232245 ns/op	8857296992 B/op	86769308 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=1d-16            	       1	2634844795 ns/op	8857297248 B/op	86769310 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=1d
+BenchmarkBuild/struct=b2b-k10000/size=1d-16           	       1	2592557704 ns/op	8857278384 B/op	86769312 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=1d-16           	       1	2580984358 ns/op	8857278112 B/op	86769310 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=1d-16           	       1	2607633320 ns/op	8857277792 B/op	86769307 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=1d-16           	       1	2599419908 ns/op	8857277616 B/op	86769306 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=1d-16           	       1	2569818928 ns/op	8857277936 B/op	86769310 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=1d-16           	       1	2614420158 ns/op	8857278128 B/op	86769310 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=1d-16           	       1	2653837820 ns/op	8857277600 B/op	86769305 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=1d-16           	       1	2661122767 ns/op	8857278192 B/op	86769310 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=1d-16           	       1	2614982630 ns/op	8857277808 B/op	86769307 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=1d-16           	       1	2556085433 ns/op	8857278144 B/op	86769310 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=1d
+BenchmarkBuild/struct=b2b-k100000/size=1d-16          	       1	2580720695 ns/op	8857276512 B/op	86769310 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=1d-16          	       1	2578636493 ns/op	8857276192 B/op	86769309 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=1d-16          	       1	2612280526 ns/op	8857275792 B/op	86769307 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=1d-16          	       1	2595304540 ns/op	8857276560 B/op	86769314 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=1d-16          	       1	2590658706 ns/op	8857276720 B/op	86769313 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=1d-16          	       1	2563616398 ns/op	8857276400 B/op	86769310 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=1d-16          	       1	2584078430 ns/op	8857275952 B/op	86769308 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=1d-16          	       1	2587758424 ns/op	8857276080 B/op	86769309 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=1d-16          	       1	2733392012 ns/op	8857276320 B/op	86769310 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=1d-16          	       1	2545061832 ns/op	8857276448 B/op	86769310 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=1d
+BenchmarkBuild/struct=b2b-k1000000/size=1d-16         	       1	2617793641 ns/op	8857275920 B/op	86769308 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=1d-16         	       1	2577145126 ns/op	8857275808 B/op	86769308 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=1d-16         	       1	2615242462 ns/op	8857275680 B/op	86769307 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=1d-16         	       1	2626175754 ns/op	8857276032 B/op	86769310 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=1d-16         	       1	2597034975 ns/op	8857275664 B/op	86769307 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=1d-16         	       1	2588530866 ns/op	8857275712 B/op	86769307 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=1d-16         	       1	2567286351 ns/op	8857275568 B/op	86769306 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=1d-16         	       1	2629440125 ns/op	8857275792 B/op	86769307 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=1d-16         	       1	2588135002 ns/op	8857275792 B/op	86769309 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=1d-16         	       1	2583591908 ns/op	8857276016 B/op	86769311 allocs/op
+BenchmarkBuild/struct=b2/size=1d
+BenchmarkBuild/struct=b2/size=1d-16                   	       2	 634559414 ns/op	982260440 B/op	 5762167 allocs/op
+BenchmarkBuild/struct=b2/size=1d-16                   	       2	 616880861 ns/op	982260440 B/op	 5762167 allocs/op
+BenchmarkBuild/struct=b2/size=1d-16                   	       2	 631374943 ns/op	982260424 B/op	 5762167 allocs/op
+BenchmarkBuild/struct=b2/size=1d-16                   	       2	 606391254 ns/op	982260472 B/op	 5762168 allocs/op
+BenchmarkBuild/struct=b2/size=1d-16                   	       2	 606719451 ns/op	982260472 B/op	 5762167 allocs/op
+BenchmarkBuild/struct=b2/size=1d-16                   	       2	 607689555 ns/op	982260352 B/op	 5762167 allocs/op
+BenchmarkBuild/struct=b2/size=1d-16                   	       2	 604902696 ns/op	982260408 B/op	 5762167 allocs/op
+BenchmarkBuild/struct=b2/size=1d-16                   	       2	 620304018 ns/op	982260384 B/op	 5762167 allocs/op
+BenchmarkBuild/struct=b2/size=1d-16                   	       2	 614375584 ns/op	982260448 B/op	 5762167 allocs/op
+BenchmarkBuild/struct=b2/size=1d-16                   	       2	 622730774 ns/op	982260520 B/op	 5762168 allocs/op
+BenchmarkBuild/struct=b3daily/size=1d
+BenchmarkBuild/struct=b3daily/size=1d-16              	      27	  43523794 ns/op	47169626 B/op	 1004913 allocs/op
+BenchmarkBuild/struct=b3daily/size=1d-16              	      28	  43354914 ns/op	47169606 B/op	 1004913 allocs/op
+BenchmarkBuild/struct=b3daily/size=1d-16              	      27	  43453701 ns/op	47169609 B/op	 1004913 allocs/op
+BenchmarkBuild/struct=b3daily/size=1d-16              	      28	  43943437 ns/op	47169615 B/op	 1004913 allocs/op
+BenchmarkBuild/struct=b3daily/size=1d-16              	      27	  43230415 ns/op	47169618 B/op	 1004913 allocs/op
+BenchmarkBuild/struct=b3daily/size=1d-16              	      27	  43133227 ns/op	47169609 B/op	 1004913 allocs/op
+BenchmarkBuild/struct=b3daily/size=1d-16              	      28	  42945293 ns/op	47169606 B/op	 1004913 allocs/op
+BenchmarkBuild/struct=b3daily/size=1d-16              	      28	  43157534 ns/op	47169618 B/op	 1004913 allocs/op
+BenchmarkBuild/struct=b3daily/size=1d-16              	      27	  43936926 ns/op	47169606 B/op	 1004913 allocs/op
+BenchmarkBuild/struct=b3daily/size=1d-16              	      28	  42717979 ns/op	47169609 B/op	 1004913 allocs/op
+BenchmarkBuild/struct=rr/size=3d
+BenchmarkBuild/struct=rr/size=3d-16                   	       2	 618706124 ns/op	613425008 B/op	 1016382 allocs/op
+BenchmarkBuild/struct=rr/size=3d-16                   	       2	 615024190 ns/op	613425008 B/op	 1016382 allocs/op
+BenchmarkBuild/struct=rr/size=3d-16                   	       2	 580097612 ns/op	613425000 B/op	 1016382 allocs/op
+BenchmarkBuild/struct=rr/size=3d-16                   	       2	 585524519 ns/op	613425000 B/op	 1016382 allocs/op
+BenchmarkBuild/struct=rr/size=3d-16                   	       2	 594262535 ns/op	613425056 B/op	 1016382 allocs/op
+BenchmarkBuild/struct=rr/size=3d-16                   	       2	 604130043 ns/op	613425000 B/op	 1016382 allocs/op
+BenchmarkBuild/struct=rr/size=3d-16                   	       2	 600025978 ns/op	613425112 B/op	 1016383 allocs/op
+BenchmarkBuild/struct=rr/size=3d-16                   	       2	 601345240 ns/op	613425000 B/op	 1016382 allocs/op
+BenchmarkBuild/struct=rr/size=3d-16                   	       2	 599612368 ns/op	613425056 B/op	 1016382 allocs/op
+BenchmarkBuild/struct=rr/size=3d-16                   	       2	 595496361 ns/op	613424992 B/op	 1016382 allocs/op
+BenchmarkBuild/struct=b0p/size=3d
+BenchmarkBuild/struct=b0p/size=3d-16                  	       2	 793990298 ns/op	381295272 B/op	 1179593 allocs/op
+BenchmarkBuild/struct=b0p/size=3d-16                  	       2	 803210101 ns/op	381295224 B/op	 1179592 allocs/op
+BenchmarkBuild/struct=b0p/size=3d-16                  	       2	 799117304 ns/op	381295160 B/op	 1179592 allocs/op
+BenchmarkBuild/struct=b0p/size=3d-16                  	       2	 819885900 ns/op	381295168 B/op	 1179592 allocs/op
+BenchmarkBuild/struct=b0p/size=3d-16                  	       2	 805663862 ns/op	381295160 B/op	 1179592 allocs/op
+BenchmarkBuild/struct=b0p/size=3d-16                  	       2	 803110632 ns/op	381295168 B/op	 1179592 allocs/op
+BenchmarkBuild/struct=b0p/size=3d-16                  	       2	 793411086 ns/op	381295184 B/op	 1179592 allocs/op
+BenchmarkBuild/struct=b0p/size=3d-16                  	       2	 838670850 ns/op	381295160 B/op	 1179592 allocs/op
+BenchmarkBuild/struct=b0p/size=3d-16                  	       2	 828398766 ns/op	381295160 B/op	 1179592 allocs/op
+BenchmarkBuild/struct=b0p/size=3d-16                  	       2	 844815042 ns/op	381295176 B/op	 1179592 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=3d
+BenchmarkBuild/struct=b2b-k1000/size=3d-16            	       1	3386039311 ns/op	11433113440 B/op	120510153 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=3d-16            	       1	3417284053 ns/op	11433113120 B/op	120510150 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=3d-16            	       1	3437476971 ns/op	11433113264 B/op	120510151 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=3d-16            	       1	3390755080 ns/op	11433113472 B/op	120510153 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=3d-16            	       1	3428908234 ns/op	11433112720 B/op	120510147 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=3d-16            	       1	3381185906 ns/op	11433113200 B/op	120510152 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=3d-16            	       1	3346888896 ns/op	11433112960 B/op	120510151 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=3d-16            	       1	3414006329 ns/op	11433113312 B/op	120510151 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=3d-16            	       1	3400405517 ns/op	11433112768 B/op	120510149 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=3d-16            	       1	3387424127 ns/op	11433112864 B/op	120510148 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=3d
+BenchmarkBuild/struct=b2b-k10000/size=3d-16           	       1	3369462520 ns/op	11433087200 B/op	120510152 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=3d-16           	       1	3363243566 ns/op	11433087008 B/op	120510148 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=3d-16           	       1	3383010685 ns/op	11433086672 B/op	120510145 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=3d-16           	       1	3344038109 ns/op	11433087536 B/op	120510152 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=3d-16           	       1	3364330731 ns/op	11433087072 B/op	120510149 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=3d-16           	       1	3332249873 ns/op	11433087072 B/op	120510150 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=3d-16           	       1	3349466777 ns/op	11433086960 B/op	120510148 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=3d-16           	       1	3333141294 ns/op	11433086832 B/op	120510148 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=3d-16           	       1	3372073171 ns/op	11433087392 B/op	120510152 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=3d-16           	       1	3343615091 ns/op	11433086720 B/op	120510147 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=3d
+BenchmarkBuild/struct=b2b-k100000/size=3d-16          	       1	3341724774 ns/op	11433084560 B/op	120510148 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=3d-16          	       1	3332777043 ns/op	11433084480 B/op	120510148 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=3d-16          	       1	3325676612 ns/op	11433085168 B/op	120510153 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=3d-16          	       1	3358931831 ns/op	11433084640 B/op	120510150 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=3d-16          	       1	3311942146 ns/op	11433084848 B/op	120510151 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=3d-16          	       1	3348981784 ns/op	11433084992 B/op	120510152 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=3d-16          	       1	3359123142 ns/op	11433084832 B/op	120510150 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=3d-16          	       1	3377276837 ns/op	11433084736 B/op	120510150 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=3d-16          	       1	3334705903 ns/op	11433084416 B/op	120510148 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=3d-16          	       1	3350534916 ns/op	11433085744 B/op	120510158 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=3d
+BenchmarkBuild/struct=b2b-k1000000/size=3d-16         	       1	3332505581 ns/op	11433084576 B/op	120510151 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=3d-16         	       1	3362878643 ns/op	11433083984 B/op	120510146 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=3d-16         	       1	3329280917 ns/op	11433084768 B/op	120510151 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=3d-16         	       1	3309888218 ns/op	11433084224 B/op	120510148 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=3d-16         	       1	3343883968 ns/op	11433084160 B/op	120510147 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=3d-16         	       1	3324341223 ns/op	11433084704 B/op	120510152 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=3d-16         	       1	3338791120 ns/op	11433084640 B/op	120510152 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=3d-16         	       1	3341318447 ns/op	11433084256 B/op	120510148 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=3d-16         	       1	3320990689 ns/op	11433084480 B/op	120510150 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=3d-16         	       1	3368459273 ns/op	11433084096 B/op	120510147 allocs/op
+BenchmarkBuild/struct=b2/size=3d
+BenchmarkBuild/struct=b2/size=3d-16                   	       1	1759306845 ns/op	3558978296 B/op	39503008 allocs/op
+BenchmarkBuild/struct=b2/size=3d-16                   	       1	1735142355 ns/op	3558978184 B/op	39503007 allocs/op
+BenchmarkBuild/struct=b2/size=3d-16                   	       1	1696861102 ns/op	3558978136 B/op	39503007 allocs/op
+BenchmarkBuild/struct=b2/size=3d-16                   	       1	1772263764 ns/op	3558978152 B/op	39503007 allocs/op
+BenchmarkBuild/struct=b2/size=3d-16                   	       1	1735621298 ns/op	3558978120 B/op	39503007 allocs/op
+BenchmarkBuild/struct=b2/size=3d-16                   	       1	1778569925 ns/op	3558978168 B/op	39503008 allocs/op
+BenchmarkBuild/struct=b2/size=3d-16                   	       1	1738712183 ns/op	3558978056 B/op	39503007 allocs/op
+BenchmarkBuild/struct=b2/size=3d-16                   	       1	1706289002 ns/op	3558978264 B/op	39503008 allocs/op
+BenchmarkBuild/struct=b2/size=3d-16                   	       1	1731958622 ns/op	3558978168 B/op	39503007 allocs/op
+BenchmarkBuild/struct=b2/size=3d-16                   	       1	1703679364 ns/op	3558978232 B/op	39503008 allocs/op
+BenchmarkBuild/struct=b3daily/size=3d
+BenchmarkBuild/struct=b3daily/size=3d-16              	       8	 129261501 ns/op	140229948 B/op	 3015226 allocs/op
+BenchmarkBuild/struct=b3daily/size=3d-16              	       9	 128855035 ns/op	140229960 B/op	 3015226 allocs/op
+BenchmarkBuild/struct=b3daily/size=3d-16              	       8	 132088903 ns/op	140229948 B/op	 3015226 allocs/op
+BenchmarkBuild/struct=b3daily/size=3d-16              	       9	 130475618 ns/op	140229964 B/op	 3015226 allocs/op
+BenchmarkBuild/struct=b3daily/size=3d-16              	       8	 133666450 ns/op	140229972 B/op	 3015226 allocs/op
+BenchmarkBuild/struct=b3daily/size=3d-16              	       8	 132961641 ns/op	140229964 B/op	 3015226 allocs/op
+BenchmarkBuild/struct=b3daily/size=3d-16              	       8	 132320977 ns/op	140229950 B/op	 3015226 allocs/op
+BenchmarkBuild/struct=b3daily/size=3d-16              	       9	 132758109 ns/op	140229948 B/op	 3015226 allocs/op
+BenchmarkBuild/struct=b3daily/size=3d-16              	       8	 132733659 ns/op	140229960 B/op	 3015226 allocs/op
+BenchmarkBuild/struct=b3daily/size=3d-16              	       8	 131920332 ns/op	140229946 B/op	 3015226 allocs/op
+BenchmarkBuild/struct=rr/size=7d
+BenchmarkBuild/struct=rr/size=7d-16                   	       2	 618845732 ns/op	636597552 B/op	 1029854 allocs/op
+BenchmarkBuild/struct=rr/size=7d-16                   	       2	 621348454 ns/op	636597504 B/op	 1029854 allocs/op
+BenchmarkBuild/struct=rr/size=7d-16                   	       2	 601455833 ns/op	636597496 B/op	 1029854 allocs/op
+BenchmarkBuild/struct=rr/size=7d-16                   	       2	 603584460 ns/op	636597496 B/op	 1029854 allocs/op
+BenchmarkBuild/struct=rr/size=7d-16                   	       2	 620163092 ns/op	636597496 B/op	 1029854 allocs/op
+BenchmarkBuild/struct=rr/size=7d-16                   	       2	 636027378 ns/op	636597512 B/op	 1029854 allocs/op
+BenchmarkBuild/struct=rr/size=7d-16                   	       2	 619929212 ns/op	636597496 B/op	 1029854 allocs/op
+BenchmarkBuild/struct=rr/size=7d-16                   	       2	 606251708 ns/op	636597496 B/op	 1029854 allocs/op
+BenchmarkBuild/struct=rr/size=7d-16                   	       2	 618529914 ns/op	636597512 B/op	 1029854 allocs/op
+BenchmarkBuild/struct=rr/size=7d-16                   	       2	 598486526 ns/op	636597496 B/op	 1029854 allocs/op
+BenchmarkBuild/struct=b0p/size=7d
+BenchmarkBuild/struct=b0p/size=7d-16                  	       2	 831423247 ns/op	384015728 B/op	 1196279 allocs/op
+BenchmarkBuild/struct=b0p/size=7d-16                  	       2	 835501198 ns/op	384015608 B/op	 1196278 allocs/op
+BenchmarkBuild/struct=b0p/size=7d-16                  	       2	 867812470 ns/op	384015616 B/op	 1196278 allocs/op
+BenchmarkBuild/struct=b0p/size=7d-16                  	       2	 870311388 ns/op	384015608 B/op	 1196278 allocs/op
+BenchmarkBuild/struct=b0p/size=7d-16                  	       2	 844376262 ns/op	384015736 B/op	 1196279 allocs/op
+BenchmarkBuild/struct=b0p/size=7d-16                  	       2	 833679580 ns/op	384015608 B/op	 1196278 allocs/op
+BenchmarkBuild/struct=b0p/size=7d-16                  	       2	 832304268 ns/op	384015616 B/op	 1196278 allocs/op
+BenchmarkBuild/struct=b0p/size=7d-16                  	       2	 834689529 ns/op	384015616 B/op	 1196278 allocs/op
+BenchmarkBuild/struct=b0p/size=7d-16                  	       2	 853382980 ns/op	384015608 B/op	 1196278 allocs/op
+BenchmarkBuild/struct=b0p/size=7d-16                  	       2	 875553569 ns/op	384015624 B/op	 1196278 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=7d
+BenchmarkBuild/struct=b2b-k1000/size=7d-16            	       1	4971895536 ns/op	15629383064 B/op	174080285 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=7d-16            	       1	4895385312 ns/op	15629382936 B/op	174080284 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=7d-16            	       1	4897261017 ns/op	15629383304 B/op	174080286 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=7d-16            	       1	4939379423 ns/op	15629382792 B/op	174080283 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=7d-16            	       1	4930009540 ns/op	15629383304 B/op	174080287 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=7d-16            	       1	4881975917 ns/op	15629383128 B/op	174080285 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=7d-16            	       1	4899964046 ns/op	15629383560 B/op	174080289 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=7d-16            	       1	4891873781 ns/op	15629383992 B/op	174080293 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=7d-16            	       1	4954433308 ns/op	15629383336 B/op	174080290 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=7d-16            	       1	4895238054 ns/op	15629382872 B/op	174080285 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=7d
+BenchmarkBuild/struct=b2b-k10000/size=7d-16           	       1	4740664265 ns/op	15629349064 B/op	174080286 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=7d-16           	       1	4688116609 ns/op	15629348504 B/op	174080282 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=7d-16           	       1	4753632203 ns/op	15629349944 B/op	174080292 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=7d-16           	       1	4742975364 ns/op	15629349544 B/op	174080288 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=7d-16           	       1	4729658303 ns/op	15629348936 B/op	174080282 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=7d-16           	       1	4731079328 ns/op	15629349432 B/op	174080286 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=7d-16           	       1	4715844193 ns/op	15629349464 B/op	174080290 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=7d-16           	       1	4663075920 ns/op	15629349656 B/op	174080289 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=7d-16           	       1	4735660388 ns/op	15629349592 B/op	174080288 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=7d-16           	       1	4692175861 ns/op	15629348888 B/op	174080283 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=7d
+BenchmarkBuild/struct=b2b-k100000/size=7d-16          	       1	4626111474 ns/op	15629345672 B/op	174080287 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=7d-16          	       1	4678931851 ns/op	15629345176 B/op	174080282 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=7d-16          	       1	4700652919 ns/op	15629345560 B/op	174080286 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=7d-16          	       1	4688792606 ns/op	15629345624 B/op	174080287 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=7d-16          	       1	4625877620 ns/op	15629345384 B/op	174080284 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=7d-16          	       1	4625410920 ns/op	15629345544 B/op	174080285 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=7d-16          	       1	4709378470 ns/op	15629344952 B/op	174080281 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=7d-16          	       1	4674604169 ns/op	15629345368 B/op	174080285 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=7d-16          	       1	4630291988 ns/op	15629345256 B/op	174080283 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=7d-16          	       1	4681561842 ns/op	15629345304 B/op	174080283 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=7d
+BenchmarkBuild/struct=b2b-k1000000/size=7d-16         	       1	4652060534 ns/op	15629344808 B/op	174080283 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=7d-16         	       1	4679463871 ns/op	15629345368 B/op	174080285 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=7d-16         	       1	4579908317 ns/op	15629344952 B/op	174080283 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=7d-16         	       1	4651723280 ns/op	15629344952 B/op	174080284 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=7d-16         	       1	4621782600 ns/op	15629345032 B/op	174080285 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=7d-16         	       1	4644042830 ns/op	15629345560 B/op	174080288 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=7d-16         	       1	4667564756 ns/op	15629345272 B/op	174080288 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=7d-16         	       1	4648857718 ns/op	15629345960 B/op	174080291 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=7d-16         	       1	4600693492 ns/op	15629344632 B/op	174080281 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=7d-16         	       1	4655558184 ns/op	15629345432 B/op	174080287 allocs/op
+BenchmarkBuild/struct=b2/size=7d
+    bench_test.go:207: b2 runs at 1d and 3d only (R43)
+--- SKIP: BenchmarkBuild/struct=b2/size=7d
+BenchmarkBuild/struct=b3daily/size=7d
+BenchmarkBuild/struct=b3daily/size=7d-16              	       3	 333912724 ns/op	326379250 B/op	 7036938 allocs/op
+BenchmarkBuild/struct=b3daily/size=7d-16              	       4	 322764420 ns/op	326379268 B/op	 7036938 allocs/op
+BenchmarkBuild/struct=b3daily/size=7d-16              	       4	 314857750 ns/op	326379260 B/op	 7036938 allocs/op
+BenchmarkBuild/struct=b3daily/size=7d-16              	       4	 289017307 ns/op	326379256 B/op	 7036938 allocs/op
+BenchmarkBuild/struct=b3daily/size=7d-16              	       4	 288602609 ns/op	326379260 B/op	 7036938 allocs/op
+BenchmarkBuild/struct=b3daily/size=7d-16              	       4	 290348406 ns/op	326379292 B/op	 7036938 allocs/op
+BenchmarkBuild/struct=b3daily/size=7d-16              	       4	 290753684 ns/op	326379256 B/op	 7036938 allocs/op
+BenchmarkBuild/struct=b3daily/size=7d-16              	       4	 289331605 ns/op	326379256 B/op	 7036938 allocs/op
+BenchmarkBuild/struct=b3daily/size=7d-16              	       4	 290164216 ns/op	326379260 B/op	 7036938 allocs/op
+BenchmarkBuild/struct=b3daily/size=7d-16              	       4	 287501090 ns/op	326379248 B/op	 7036938 allocs/op
+BenchmarkBuild/struct=rr/size=14d
+BenchmarkBuild/struct=rr/size=14d-16                  	       2	 643900232 ns/op	646285728 B/op	 1038729 allocs/op
+BenchmarkBuild/struct=rr/size=14d-16                  	       2	 629975141 ns/op	646285728 B/op	 1038729 allocs/op
+BenchmarkBuild/struct=rr/size=14d-16                  	       2	 663107640 ns/op	646285672 B/op	 1038729 allocs/op
+BenchmarkBuild/struct=rr/size=14d-16                  	       2	 619585844 ns/op	646285728 B/op	 1038729 allocs/op
+BenchmarkBuild/struct=rr/size=14d-16                  	       2	 645607744 ns/op	646285736 B/op	 1038729 allocs/op
+BenchmarkBuild/struct=rr/size=14d-16                  	       2	 614312368 ns/op	646285672 B/op	 1038729 allocs/op
+BenchmarkBuild/struct=rr/size=14d-16                  	       2	 645194816 ns/op	646285672 B/op	 1038729 allocs/op
+BenchmarkBuild/struct=rr/size=14d-16                  	       2	 635270642 ns/op	646285672 B/op	 1038729 allocs/op
+BenchmarkBuild/struct=rr/size=14d-16                  	       2	 648059346 ns/op	646285672 B/op	 1038729 allocs/op
+BenchmarkBuild/struct=rr/size=14d-16                  	       2	 639072324 ns/op	646285680 B/op	 1038729 allocs/op
+BenchmarkBuild/struct=b0p/size=14d
+BenchmarkBuild/struct=b0p/size=14d-16                 	       2	 937889922 ns/op	389705256 B/op	 1206187 allocs/op
+BenchmarkBuild/struct=b0p/size=14d-16                 	       2	 962018939 ns/op	389705256 B/op	 1206187 allocs/op
+BenchmarkBuild/struct=b0p/size=14d-16                 	       2	 949514422 ns/op	389705320 B/op	 1206187 allocs/op
+BenchmarkBuild/struct=b0p/size=14d-16                 	       2	 932913272 ns/op	389705312 B/op	 1206187 allocs/op
+BenchmarkBuild/struct=b0p/size=14d-16                 	       2	 926046460 ns/op	389705328 B/op	 1206187 allocs/op
+BenchmarkBuild/struct=b0p/size=14d-16                 	       2	 926886879 ns/op	389705256 B/op	 1206187 allocs/op
+BenchmarkBuild/struct=b0p/size=14d-16                 	       2	 934446921 ns/op	389705256 B/op	 1206187 allocs/op
+BenchmarkBuild/struct=b0p/size=14d-16                 	       2	 940562366 ns/op	389705264 B/op	 1206187 allocs/op
+BenchmarkBuild/struct=b0p/size=14d-16                 	       2	 949816950 ns/op	389705264 B/op	 1206187 allocs/op
+BenchmarkBuild/struct=b0p/size=14d-16                 	       2	 933130438 ns/op	389705256 B/op	 1206187 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=14d
+BenchmarkBuild/struct=b2b-k1000/size=14d-16           	       1	8151114594 ns/op	24780404800 B/op	297189407 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=14d-16           	       1	8098725177 ns/op	24780404352 B/op	297189406 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=14d-16           	       1	8132647020 ns/op	24780404480 B/op	297189406 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=14d-16           	       1	8118487250 ns/op	24780405584 B/op	297189416 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=14d-16           	       1	8161719714 ns/op	24780404880 B/op	297189410 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=14d-16           	       1	8185012294 ns/op	24780404496 B/op	297189406 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=14d-16           	       1	8215266678 ns/op	24780404800 B/op	297189410 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=14d-16           	       1	8331489745 ns/op	24780405552 B/op	297189414 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=14d-16           	       1	8185342865 ns/op	24780404592 B/op	297189408 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=14d-16           	       1	8149215343 ns/op	24780404464 B/op	297189405 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=14d
+BenchmarkBuild/struct=b2b-k10000/size=14d-16          	       1	7596548802 ns/op	24780349440 B/op	297189406 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=14d-16          	       1	7624869057 ns/op	24780349392 B/op	297189405 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=14d-16          	       1	7640055819 ns/op	24780350320 B/op	297189416 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=14d-16          	       1	7687490219 ns/op	24780350112 B/op	297189410 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=14d-16          	       1	7691091053 ns/op	24780349536 B/op	297189407 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=14d-16          	       1	7639193063 ns/op	24780349248 B/op	297189403 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=14d-16          	       1	7653406137 ns/op	24780349104 B/op	297189405 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=14d-16          	       1	7702254146 ns/op	24780349920 B/op	297189412 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=14d-16          	       1	7666464412 ns/op	24780349648 B/op	297189410 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=14d-16          	       1	7664489924 ns/op	24780349936 B/op	297189409 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=14d
+BenchmarkBuild/struct=b2b-k100000/size=14d-16         	       1	7372169125 ns/op	24780344544 B/op	297189408 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=14d-16         	       1	7395373797 ns/op	24780343808 B/op	297189404 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=14d-16         	       1	7405468483 ns/op	24780343440 B/op	297189402 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=14d-16         	       1	7367960407 ns/op	24780344224 B/op	297189404 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=14d-16         	       1	7422996632 ns/op	24780344160 B/op	297189407 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=14d-16         	       1	7374164001 ns/op	24780343952 B/op	297189406 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=14d-16         	       1	7365622837 ns/op	24780344000 B/op	297189406 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=14d-16         	       1	7400080223 ns/op	24780344304 B/op	297189408 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=14d-16         	       1	7459207968 ns/op	24780344272 B/op	297189407 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=14d-16         	       1	7567582695 ns/op	24780344592 B/op	297189409 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=14d
+BenchmarkBuild/struct=b2b-k1000000/size=14d-16        	       1	8587748330 ns/op	24780343456 B/op	297189403 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=14d-16        	       1	8458458031 ns/op	24780344096 B/op	297189406 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=14d-16        	       1	7824353308 ns/op	24780343680 B/op	297189406 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=14d-16        	       1	7641854054 ns/op	24780344272 B/op	297189410 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=14d-16        	       1	7968983812 ns/op	24780344640 B/op	297189414 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=14d-16        	       1	7884763640 ns/op	24780343440 B/op	297189402 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=14d-16        	       1	7582309446 ns/op	24780343424 B/op	297189405 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=14d-16        	       1	7511864570 ns/op	24780342720 B/op	297189400 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=14d-16        	       1	7965299580 ns/op	24780343728 B/op	297189405 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=14d-16        	       1	7322903398 ns/op	24780343472 B/op	297189404 allocs/op
+BenchmarkBuild/struct=b2/size=14d
+    bench_test.go:207: b2 runs at 1d and 3d only (R43)
+--- SKIP: BenchmarkBuild/struct=b2/size=14d
+BenchmarkBuild/struct=b3daily/size=14d
+BenchmarkBuild/struct=b3daily/size=14d-16             	       2	 727985178 ns/op	652897288 B/op	14095650 allocs/op
+BenchmarkBuild/struct=b3daily/size=14d-16             	       2	 606133157 ns/op	652897304 B/op	14095650 allocs/op
+BenchmarkBuild/struct=b3daily/size=14d-16             	       2	 615056940 ns/op	652897288 B/op	14095650 allocs/op
+BenchmarkBuild/struct=b3daily/size=14d-16             	       2	 644440384 ns/op	652897296 B/op	14095650 allocs/op
+BenchmarkBuild/struct=b3daily/size=14d-16             	       2	 607092527 ns/op	652897296 B/op	14095650 allocs/op
+BenchmarkBuild/struct=b3daily/size=14d-16             	       2	 603588330 ns/op	652897288 B/op	14095650 allocs/op
+BenchmarkBuild/struct=b3daily/size=14d-16             	       2	 582113802 ns/op	652897288 B/op	14095650 allocs/op
+BenchmarkBuild/struct=b3daily/size=14d-16             	       2	 599815070 ns/op	652897336 B/op	14095650 allocs/op
+BenchmarkBuild/struct=b3daily/size=14d-16             	       2	 589535905 ns/op	652897304 B/op	14095650 allocs/op
+BenchmarkBuild/struct=b3daily/size=14d-16             	       2	 616001554 ns/op	652897280 B/op	14095650 allocs/op
+BenchmarkBuild/struct=rr/size=28d
+BenchmarkBuild/struct=rr/size=28d-16                  	       2	 734751189 ns/op	668870224 B/op	 1050774 allocs/op
+BenchmarkBuild/struct=rr/size=28d-16                  	       2	 674656838 ns/op	668870208 B/op	 1050774 allocs/op
+BenchmarkBuild/struct=rr/size=28d-16                  	       2	 671294284 ns/op	668870272 B/op	 1050774 allocs/op
+BenchmarkBuild/struct=rr/size=28d-16                  	       2	 663100393 ns/op	668870200 B/op	 1050774 allocs/op
+BenchmarkBuild/struct=rr/size=28d-16                  	       2	 692439156 ns/op	668870200 B/op	 1050774 allocs/op
+BenchmarkBuild/struct=rr/size=28d-16                  	       2	 684242168 ns/op	668870224 B/op	 1050774 allocs/op
+BenchmarkBuild/struct=rr/size=28d-16                  	       2	 686120437 ns/op	668870272 B/op	 1050774 allocs/op
+BenchmarkBuild/struct=rr/size=28d-16                  	       2	 662414449 ns/op	668870200 B/op	 1050774 allocs/op
+BenchmarkBuild/struct=rr/size=28d-16                  	       2	 663929527 ns/op	668870200 B/op	 1050774 allocs/op
+BenchmarkBuild/struct=rr/size=28d-16                  	       2	 669070838 ns/op	668870208 B/op	 1050774 allocs/op
+BenchmarkBuild/struct=b0p/size=28d
+BenchmarkBuild/struct=b0p/size=28d-16                 	       1	1132919579 ns/op	403292944 B/op	 1219772 allocs/op
+BenchmarkBuild/struct=b0p/size=28d-16                 	       1	1117710475 ns/op	403293040 B/op	 1219773 allocs/op
+BenchmarkBuild/struct=b0p/size=28d-16                 	       1	1110524103 ns/op	403292928 B/op	 1219772 allocs/op
+BenchmarkBuild/struct=b0p/size=28d-16                 	       1	1128640762 ns/op	403292944 B/op	 1219772 allocs/op
+BenchmarkBuild/struct=b0p/size=28d-16                 	       1	1154956661 ns/op	403292928 B/op	 1219772 allocs/op
+BenchmarkBuild/struct=b0p/size=28d-16                 	       1	1151609337 ns/op	403292928 B/op	 1219772 allocs/op
+BenchmarkBuild/struct=b0p/size=28d-16                 	       1	1166191122 ns/op	403292928 B/op	 1219772 allocs/op
+BenchmarkBuild/struct=b0p/size=28d-16                 	       1	1187581063 ns/op	403292928 B/op	 1219772 allocs/op
+BenchmarkBuild/struct=b0p/size=28d-16                 	       1	1119846637 ns/op	403292944 B/op	 1219772 allocs/op
+BenchmarkBuild/struct=b0p/size=28d-16                 	       1	1131143757 ns/op	403292944 B/op	 1219772 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=28d
+BenchmarkBuild/struct=b2b-k1000/size=28d-16           	       1	16723993006 ns/op	47311306440 B/op	602289081 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=28d-16           	       1	16529645313 ns/op	47311306856 B/op	602289085 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=28d-16           	       1	16832784451 ns/op	47311306056 B/op	602289078 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=28d-16           	       1	16578779605 ns/op	47311306344 B/op	602289081 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=28d-16           	       1	16881213226 ns/op	47311306456 B/op	602289081 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=28d-16           	       1	17380347039 ns/op	47311306648 B/op	602289081 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=28d-16           	       1	17837014821 ns/op	47311306600 B/op	602289082 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=28d-16           	       1	16661723337 ns/op	47311306120 B/op	602289079 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=28d-16           	       1	16677357005 ns/op	47311306168 B/op	602289079 allocs/op
+BenchmarkBuild/struct=b2b-k1000/size=28d-16           	       1	16408218710 ns/op	47311306728 B/op	602289084 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=28d
+BenchmarkBuild/struct=b2b-k10000/size=28d-16          	       1	14986819609 ns/op	47311204584 B/op	602289086 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=28d-16          	       1	14958592739 ns/op	47311203960 B/op	602289082 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=28d-16          	       1	15391169915 ns/op	47311204040 B/op	602289082 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=28d-16          	       1	14884104570 ns/op	47311204056 B/op	602289082 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=28d-16          	       1	15023749152 ns/op	47311203704 B/op	602289078 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=28d-16          	       1	14875479056 ns/op	47311204328 B/op	602289087 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=28d-16          	       1	15154081641 ns/op	47311204168 B/op	602289086 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=28d-16          	       1	15300181817 ns/op	47311204360 B/op	602289084 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=28d-16          	       1	14927432957 ns/op	47311204008 B/op	602289082 allocs/op
+BenchmarkBuild/struct=b2b-k10000/size=28d-16          	       1	14953039956 ns/op	47311203784 B/op	602289082 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=28d
+BenchmarkBuild/struct=b2b-k100000/size=28d-16         	       1	14267174295 ns/op	47311193848 B/op	602289083 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=28d-16         	       1	14223137678 ns/op	47311194024 B/op	602289083 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=28d-16         	       1	14501574070 ns/op	47311193064 B/op	602289076 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=28d-16         	       1	14172122034 ns/op	47311193144 B/op	602289079 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=28d-16         	       1	14155985713 ns/op	47311193992 B/op	602289085 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=28d-16         	       1	14146139125 ns/op	47311193896 B/op	602289084 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=28d-16         	       1	14095067104 ns/op	47311193640 B/op	602289080 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=28d-16         	       1	14105765057 ns/op	47311193928 B/op	602289086 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=28d-16         	       1	14126940154 ns/op	47311193976 B/op	602289084 allocs/op
+BenchmarkBuild/struct=b2b-k100000/size=28d-16         	       1	14801449159 ns/op	47311193016 B/op	602289077 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=28d
+BenchmarkBuild/struct=b2b-k1000000/size=28d-16        	       1	13767885583 ns/op	47311193112 B/op	602289085 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=28d-16        	       1	13765781982 ns/op	47311192280 B/op	602289077 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=28d-16        	       1	13714484998 ns/op	47311192872 B/op	602289082 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=28d-16        	       1	13930862447 ns/op	47311193032 B/op	602289084 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=28d-16        	       1	13844031280 ns/op	47311192824 B/op	602289081 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=28d-16        	       1	13880871664 ns/op	47311192840 B/op	602289079 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=28d-16        	       1	13776584663 ns/op	47311192504 B/op	602289081 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=28d-16        	       1	13711195403 ns/op	47311192808 B/op	602289082 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=28d-16        	       1	13635549371 ns/op	47311192312 B/op	602289076 allocs/op
+BenchmarkBuild/struct=b2b-k1000000/size=28d-16        	       1	13649055624 ns/op	47311192552 B/op	602289080 allocs/op
+BenchmarkBuild/struct=b2/size=28d
+    bench_test.go:207: b2 runs at 1d and 3d only (R43)
+--- SKIP: BenchmarkBuild/struct=b2/size=28d
+BenchmarkBuild/struct=b3daily/size=28d
+BenchmarkBuild/struct=b3daily/size=28d-16             	       1	2016228692 ns/op	1308198536 B/op	28269588 allocs/op
+BenchmarkBuild/struct=b3daily/size=28d-16             	       1	1144373579 ns/op	1308198520 B/op	28269588 allocs/op
+BenchmarkBuild/struct=b3daily/size=28d-16             	       1	1169102171 ns/op	1308198520 B/op	28269588 allocs/op
+BenchmarkBuild/struct=b3daily/size=28d-16             	       1	1125595238 ns/op	1308198520 B/op	28269588 allocs/op
+BenchmarkBuild/struct=b3daily/size=28d-16             	       1	1120965403 ns/op	1308198520 B/op	28269588 allocs/op
+BenchmarkBuild/struct=b3daily/size=28d-16             	       1	1129625044 ns/op	1308198536 B/op	28269588 allocs/op
+BenchmarkBuild/struct=b3daily/size=28d-16             	       1	1130971927 ns/op	1308198536 B/op	28269588 allocs/op
+BenchmarkBuild/struct=b3daily/size=28d-16             	       1	1138695787 ns/op	1308198536 B/op	28269588 allocs/op
+BenchmarkBuild/struct=b3daily/size=28d-16             	       1	1112573544 ns/op	1308198520 B/op	28269588 allocs/op
+BenchmarkBuild/struct=b3daily/size=28d-16             	       1	1124168557 ns/op	1308198520 B/op	28269588 allocs/op
+PASS
+ok  	github.com/nirmalraj142007-byte/routerewind/bench	3633.642s
+# GOMEMLIMIT=5GiB; machine at the end: local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains

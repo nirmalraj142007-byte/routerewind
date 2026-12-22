@@ -54,3 +54,21 @@ Evidence: `results/raw/bench/2026-12-07-*`. Tables are in
 | P6 | **Not testable yet.** No B2b k uses rr's memory or less: at k = 1M, B2b uses 1.09× rr's memory at 3 days and 1.12× at 7 days. At those points its p99 is 1,136× and 2,200× rr's. P6 is judged at 28 days. | same files, B2b frontier |
 
 P2, P3 and P8 are judged at 28 days or on 8 cores and are not scored here.
+
+## Results 2026-12-22 (Phase 19, 28 days)
+
+Predictions above are unchanged. `local`, WSL2, i5-13450HX, Go 1.27.5, on mains; the index has its final layout
+(parent links and peer counts). Tables: `results/scaling.md`, `results/gc.md`.
+
+| # | Outcome | Evidence |
+| --- | --- | --- |
+| P2 | **Review's range held (1.5–5×); mine missed (1–3×).** Lookup p99 at 28 days: 573.5 ns against B0' 1,997.6 ns, **3.5× faster** (one unpinned run). | `2026-12-22-latency-28d-local.txt` |
+| P3 | **Both missed.** 95.5 MB against 168.2 MB: **1.76× less**, below the review's 2–4× and above my 0.8–1.3×. | same |
+| P4 | **Missed.** At an equal 2.0 M lookups/s, mark CPU is **1.08×** less, not ≥ 5×. Per forced collection it is 3.5× less, but the index's smaller heap is collected 1.6× as often. | `results/raw/gc/2026-12-22-local.txt` |
+| P5 | **Held.** 0 allocations per lookup for both, at all five sizes. | `2026-12-22-scaling-benchstat.txt` |
+| P6 | **Held where it can be tested; no point qualifies at 28 days.** Only k = 1M ever uses the index's memory or less: 0.97× at 1 day and 0.99× at 3 days, where its p99 is 1,498× and 1,823× slower. At 28 days k = 1M uses 1.60× the memory and its p99 is still 3,631× slower. | `2026-12-22-latency-{1d,3d,28d}-local.txt` |
+| P7 | **Missed on the final layout, narrowly.** B2 at 3 days: 1,374.7 MB against 69.4 MB, **19.8×**, not ≥ 20×. This replaces the 21.7× of 2026-12-07, as that entry said it might. | `2026-12-22-latency-3d-local.txt` |
+| P8 | **Latency half held:** p50 311.5 ns (≤ 1 µs), p99 573.5 ns (≤ 5 µs). **Bulk on 8 cores: not measured here.** | `2026-12-22-latency-28d-local.txt` |
+
+"What would embarrass me" (within 1.2× of B0' on latency, memory *and* GC at once) did not happen: only GC under
+equal load is within 1.2×.

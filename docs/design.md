@@ -193,7 +193,9 @@ and B3 daily (`b3daily`).
   measured with `metrics.MeasureBytes`. Measured on the 2026-11-28 sample.
   On the pinned window (from 2026-11-07, measured 2026-12-07) it is 26.9 MB at
   3 days (1,167,270 prefixes) and 27.3 MB at 7 days (1,183,956 prefixes).
-  28 days is not measured yet.
+  At 28 days it is 27.8 MB (1,207,450 prefixes, measured 2026-12-22), and the
+  time-aware lookup p99 is 573.5 ns (one unpinned run): both far inside the
+  limits below.
 - **Time-aware lookup p99**, by the median of five runs of
   `rrtool latency -size 1d -n 1000000` (headline mix, p99 of 64-lookup batch
   means). The runs were pinned with `taskset -c 0-11` and `GOMAXPROCS=12`,

@@ -14,13 +14,13 @@ import (
 )
 
 // Header is the first line of every results file:
-// "local · <CPU> · <RAM> · Go <version> · GOMAXPROCS=<n>".
+// "local · <CPU> · <RAM> · Go <version> · GOMAXPROCS=<n> · power=<mains|battery|unknown>".
 func Header() string {
 	ram := "RAM unknown"
 	if n, err := metrics.PhysicalRAM(); err == nil {
 		ram = fmt.Sprintf("%.1f GiB RAM", float64(n)/(1<<30))
 	}
-	return fmt.Sprintf("local · %s · %s · Go %s · GOMAXPROCS=%d", CPUModel(), ram, strings.TrimPrefix(runtime.Version(), "go"), runtime.GOMAXPROCS(0))
+	return fmt.Sprintf("local · %s · %s · Go %s · GOMAXPROCS=%d · power=%s", CPUModel(), ram, strings.TrimPrefix(runtime.Version(), "go"), runtime.GOMAXPROCS(0), PowerSource())
 }
 
 // CPUModel reads the CPU model name on Linux.
@@ -70,6 +70,23 @@ func osName() string {
 		}
 	}
 	return runtime.GOOS
+}
+
+// PowerSource is "mains", "battery" or "unknown": on battery the CPU may be
+// throttled, so every results file says which it was when it was written.
+func PowerSource() string {
+	dirs, _ := filepath.Glob("/sys/class/power_supply/*")
+	src := "unknown"
+	for _, d := range dirs {
+		if readFirst(filepath.Join(d, "type")) != "Mains" {
+			continue
+		}
+		if readFirst(filepath.Join(d, "online")) == "1" {
+			return "mains"
+		}
+		src = "battery"
+	}
+	return src
 }
 
 func power() string {

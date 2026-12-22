@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"flag"
@@ -31,10 +32,15 @@ type latencyOpts struct {
 // batch is how many lookups share one pair of clock readings.
 const batch = 64
 
+// defaultBenchDir is the Makefile's RR_BENCH_DIR.
+const defaultBenchDir = "data/bench"
+
+func benchDir() string { return cmp.Or(os.Getenv(bench.EnvDir), defaultBenchDir) }
+
 func parseLatencyFlags(args []string) (latencyOpts, error) {
 	var o latencyOpts
 	fs := flag.NewFlagSet("latency", flag.ContinueOnError)
-	fs.StringVar(&o.dir, "dir", os.Getenv(bench.EnvDir), "benchmark inputs (default $"+bench.EnvDir+")")
+	fs.StringVar(&o.dir, "dir", benchDir(), "benchmark inputs (default $"+bench.EnvDir+", or "+defaultBenchDir+")")
 	fs.StringVar(&o.out, "out", "results", "results directory")
 	fs.StringVar(&o.mix, "mix", bench.MixHeadline, "query mix: headline (pre-registered 70/20/10) or miss (supplementary)")
 	size := fs.String("size", "7d", "input size")
@@ -49,8 +55,6 @@ func parseLatencyFlags(args []string) (latencyOpts, error) {
 	switch {
 	case fs.NArg() > 0:
 		return o, fmt.Errorf("latency: unexpected arguments: %v", fs.Args())
-	case o.dir == "":
-		return o, fmt.Errorf("latency: -dir or $%s is required", bench.EnvDir)
 	case o.n < batch || o.warmup < 0:
 		return o, fmt.Errorf("latency: -n must be at least %d and -warmup not negative", batch)
 	case o.mix != bench.MixHeadline && o.mix != bench.MixMiss:
@@ -79,7 +83,7 @@ func runLatency(ctx context.Context, args []string, stdout io.Writer, log *slog.
 	if err != nil {
 		return err
 	}
-	in, err := bench.Load(o.dir, o.days)
+	in, err := bench.LoadStream(o.dir, o.days)
 	if err != nil {
 		return fmt.Errorf("latency: %w", err)
 	}
@@ -109,7 +113,13 @@ func runLatency(ctx context.Context, args []string, stdout io.Writer, log *slog.
 			rows = append(rows, row)
 			continue
 		}
+		if s.Name == "b3daily" { // its snapshots outweigh the other inputs, so only it has them
+			if in.Daily, err = bench.LoadDaily(o.dir, o.days); err != nil {
+				return fmt.Errorf("latency: %w", err)
+			}
+		}
 		built, err := s.Measure(in)
+		in.Daily = nil
 		if errors.Is(err, baseline.ErrOverBudget) {
 			row.skipped = "memory guard refused, extrapolated (not measured): " + err.Error()
 			rows = append(rows, row)

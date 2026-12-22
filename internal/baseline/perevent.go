@@ -21,15 +21,16 @@ const GuardSample = 10_000
 // is set) that B2 may use when NewPerEvent is given budget 0.
 const BudgetFraction = 0.6
 
-// ErrOverBudget is returned (wrapped in an *OverBudgetError) when B2's
-// projected memory exceeds its budget.
-var ErrOverBudget = errors.New("baseline: B2 over memory budget")
+// ErrOverBudget is returned (wrapped in an *OverBudgetError) when the
+// projected memory of B2 or B2b exceeds its budget.
+var ErrOverBudget = errors.New("baseline: over memory budget")
 
 // OverBudgetError carries the guard's projection. The projection is
 // extrapolated from a sample, not measured.
 type OverBudgetError struct {
-	Projected int64 // bytes, extrapolated
-	Budget    int64 // bytes
+	Struct    string // "B2" or "B2b k=<k>"
+	Projected int64  // bytes, extrapolated
+	Budget    int64  // bytes
 	From      string
 	Sampled   int // events the per-event growth was measured over
 	Events    int // events in all
@@ -40,8 +41,8 @@ func (e *OverBudgetError) Error() string {
 	if e.From != "caller" {
 		of = fmt.Sprintf("%.0f%% of %s", BudgetFraction*100, e.From)
 	}
-	return fmt.Sprintf("baseline: B2 projected %.1f MB (extrapolated from %d of %d events) exceeds the budget of %.1f MB (%s)",
-		float64(e.Projected)/1e6, e.Sampled, e.Events, float64(e.Budget)/1e6, of)
+	return fmt.Sprintf("baseline: %s projected %.1f MB (extrapolated from %d of %d events) exceeds the budget of %.1f MB (%s)",
+		e.Struct, float64(e.Projected)/1e6, e.Sampled, e.Events, float64(e.Budget)/1e6, of)
 }
 
 func (e *OverBudgetError) Unwrap() error { return ErrOverBudget }
@@ -137,7 +138,7 @@ func NewPerEvent(base, end int64, changes []reduce.Change, sets [][]uint32, budg
 			perEvent := float64(int64(now)-int64(afterFirst)) / float64(sampled)                //nolint:gosec // heap sizes fit int64
 			projected := int64(now) - int64(start) + int64(perEvent*float64(len(ev)-sampleEnd)) //nolint:gosec // heap sizes fit int64
 			if projected > budget {
-				return nil, &OverBudgetError{Projected: projected, Budget: budget, From: from, Sampled: sampled, Events: len(ev)}
+				return nil, &OverBudgetError{Struct: "B2", Projected: projected, Budget: budget, From: from, Sampled: sampled, Events: len(ev)}
 			}
 		}
 	}

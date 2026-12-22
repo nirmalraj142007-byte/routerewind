@@ -15,6 +15,7 @@ import (
 	"net/netip"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -132,23 +133,121 @@ func Save(path string, in *Input) error {
 // Load reads a size's input from dir; errors.Is(err, ErrNoInput) when the
 // size has not been prepared.
 func Load(dir string, days int) (*Input, error) {
+	var in Input
+	if err := decodeInput(dir, days, &in); err != nil {
+		return nil, err
+	}
+	return &in, checkDays(dir, in.Days, days)
+}
+
+// stream is Input without Daily. gob matches fields by name and skips the
+// ones the receiver lacks, so decoding into it never holds B3's snapshots.
+type stream struct {
+	Days      int
+	From      string
+	Collector string
+	Peers     int
+	Base, End int64
+	Changes   []reduce.Change
+	Sets      [][]uint32
+}
+
+// LoadStream is Load without B3's daily snapshots (Daily is nil). At 28 days
+// they are 28 tables of about a million prefixes, more than everything else in
+// the input, and only B3 reads them; see LoadDaily.
+func LoadStream(dir string, days int) (*Input, error) {
+	var s stream
+	if err := decodeInput(dir, days, &s); err != nil {
+		return nil, err
+	}
+	return &Input{Days: s.Days, From: s.From, Collector: s.Collector, Peers: s.Peers, Base: s.Base, End: s.End, Changes: s.Changes, Sets: s.Sets},
+		checkDays(dir, s.Days, days)
+}
+
+// LoadDaily reads only B3's daily snapshots of a size.
+func LoadDaily(dir string, days int) ([]Snapshot, error) {
+	var d struct {
+		Days  int
+		Daily []Snapshot
+	}
+	if err := decodeInput(dir, days, &d); err != nil {
+		return nil, err
+	}
+	return d.Daily, checkDays(dir, d.Days, days)
+}
+
+func decodeInput(dir string, days int, into any) error {
 	path := InputPath(dir, days)
 	f, err := os.Open(path) //nolint:gosec // operator-supplied benchmark directory
 	if errors.Is(err, os.ErrNotExist) {
-		return nil, fmt.Errorf("%w for size=%s in %s (run `rrtool benchprep -sizes %d -out %s`)", ErrNoInput, Size(days), dir, days, dir)
+		return fmt.Errorf("%w for size=%s in %s (run `rrtool benchprep -sizes %d -out %s`)", ErrNoInput, Size(days), dir, days, dir)
 	}
 	if err != nil {
-		return nil, fmt.Errorf("bench: load: %w", err)
+		return fmt.Errorf("bench: load: %w", err)
 	}
 	defer func() { _ = f.Close() }() // read-only
-	var in Input
-	if err := gob.NewDecoder(bufio.NewReaderSize(f, 1<<20)).Decode(&in); err != nil {
-		return nil, fmt.Errorf("bench: load %s: %w", path, err)
+	if err := gob.NewDecoder(bufio.NewReaderSize(f, 1<<20)).Decode(into); err != nil {
+		return fmt.Errorf("bench: load %s: %w", path, err)
 	}
-	if in.Days != days {
-		return nil, fmt.Errorf("bench: %s holds %d days, not %d", path, in.Days, days)
+	return nil
+}
+
+func checkDays(dir string, got, want int) error {
+	if got != want {
+		return fmt.Errorf("bench: %s holds %d days, not %d", InputPath(dir, want), got, want)
 	}
-	return &in, nil
+	return nil
+}
+
+const daySeconds = 24 * 60 * 60
+
+// Truncate cuts in to its first days days: what benchprep would have reduced
+// from those days' raw files. The reducer only looks backwards, so the shorter
+// window's change stream is a prefix of the longer one's, and set ids are
+// given in stream order, so the ids in that prefix are the same too. Only
+// B3's snapshots, interned after the stream, need their extra sets numbered
+// again. in is not modified; the result shares its memory.
+func Truncate(in *Input, days int) (*Input, error) {
+	if days < 1 || days > in.Days {
+		return nil, fmt.Errorf("bench: cannot cut %d days from %d", days, in.Days)
+	}
+	out := *in
+	out.Days, out.End, out.Daily = days, in.Base+int64(days)*daySeconds, nil
+	n, top := len(in.Changes), uint32(0)
+	for i, c := range in.Changes {
+		if i > 0 && c.T < in.Changes[i-1].T {
+			return nil, fmt.Errorf("bench: change %d goes back in time", i)
+		}
+		if int64(c.T) >= out.End {
+			n = i
+			break
+		}
+		top = max(top, c.Set)
+	}
+	out.Changes = slices.Clip(in.Changes[:n])
+	out.Sets = slices.Clip(in.Sets[:top+1])
+	renumbered := make(map[uint32]uint32)
+	for _, d := range in.Daily {
+		if d.At >= out.End {
+			break // by day
+		}
+		sets := make([]uint32, len(d.Sets))
+		for i, s := range d.Sets {
+			if s > top {
+				id, ok := renumbered[s]
+				if !ok {
+					id = uint32(len(out.Sets)) //nolint:gosec // at most len(in.Sets)
+					renumbered[s] = id
+					out.Sets = append(out.Sets, in.Sets[s])
+				}
+				s = id
+			}
+			sets[i] = s
+		}
+		d.Sets = sets
+		out.Daily = append(out.Daily, d)
+	}
+	return &out, nil
 }
 
 // LoadQueries reads a mix's saved queries for a size.

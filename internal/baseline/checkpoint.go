@@ -2,11 +2,13 @@ package baseline
 
 import (
 	"encoding/binary"
+	"fmt"
 	"net/netip"
 
 	"github.com/gaissmai/bart"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/index"
+	"github.com/nirmalraj142007-byte/routerewind/internal/metrics"
 	"github.com/nirmalraj142007-byte/routerewind/internal/oracle"
 	"github.com/nirmalraj142007-byte/routerewind/internal/reduce"
 )
@@ -37,8 +39,47 @@ type Checkpoint struct {
 // last, so only that one is kept. sets are the origin sets the Set values
 // refer to; Origins resolves them.
 func NewCheckpoint(base, end int64, changes []reduce.Change, sets [][]uint32, k int) *Checkpoint {
+	c, err := NewCheckpointBudget(base, end, changes, sets, k, -1)
+	if err != nil {
+		panic(err) // unreachable: only the guard fails, and it is off
+	}
+	return c
+}
+
+// guardCheckpoints is how many checkpoints after the first second the B2b
+// memory guard builds before it projects the total.
+const guardCheckpoints = 10
+
+// NewCheckpointBudget is NewCheckpoint with B2's memory guard (NewPerEvent):
+// after the first second and then guardCheckpoints checkpoints (at least
+// GuardSample events), it measures the live-heap growth per event, projects
+// the total for all events and returns an *OverBudgetError if that exceeds
+// budget. A log that ends before the sample does is built without a
+// projection: it holds at most guardCheckpoints checkpoints after the first
+// second, each at most one whole table. budget 0 means BudgetFraction of
+// GOMEMLIMIT or of physical RAM; a negative budget turns the guard, and its
+// forced collections, off.
+func NewCheckpointBudget(base, end int64, changes []reduce.Change, sets [][]uint32, k int, budget int64) (*Checkpoint, error) {
 	k = max(k, 1)
+	from := "caller"
+	if budget == 0 {
+		var err error
+		if budget, from, err = metrics.MemoryBudget(BudgetFraction); err != nil {
+			return nil, fmt.Errorf("baseline: B2b budget: %w", err)
+		}
+	}
+	guard := budget > 0
+	var start, afterFirst uint64
+	if guard {
+		start = metrics.HeapAlloc()
+	}
 	log, prefixes := newEventLog(base, end, changes)
+	first := 0 // events of the first second
+	for first < len(log.ev) && log.ev[first].T == log.ev[0].T {
+		first++
+	}
+	sampleEnd := first + max(GuardSample, guardCheckpoints*k)
+	guard = guard && sampleEnd < len(log.ev)
 	c := &Checkpoint{eventLog: log, setTable: newSetTable(sets)}
 
 	c.points = make([]cpPoint, 0, 1+len(c.ev)/k)
@@ -54,9 +95,24 @@ func NewCheckpoint(base, end int64, changes []reduce.Change, sets [][]uint32, k 
 		if (i+1)%k == 0 {
 			c.addPoint(cpPoint{t: c.ev[i].T, idx: uint32(i + 1), tbl: cur}) //nolint:gosec // event count fits uint32
 		}
+		if !guard {
+			continue
+		}
+		switch i + 1 {
+		case first:
+			afterFirst = metrics.HeapAlloc()
+		case sampleEnd:
+			now := metrics.HeapAlloc()
+			sampled := sampleEnd - first
+			perEvent := float64(int64(now)-int64(afterFirst)) / float64(sampled)                  //nolint:gosec // heap sizes fit int64
+			projected := int64(now) - int64(start) + int64(perEvent*float64(len(c.ev)-sampleEnd)) //nolint:gosec // heap sizes fit int64
+			if projected > budget {
+				return nil, &OverBudgetError{Struct: fmt.Sprintf("B2b k=%d", k), Projected: projected, Budget: budget, From: from, Sampled: sampled, Events: len(c.ev)}
+			}
+		}
 	}
 	c.points = exact(c.points)
-	return c
+	return c, nil
 }
 
 // addPoint appends pt, replacing the last checkpoint if it has the same time:

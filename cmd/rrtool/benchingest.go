@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -14,6 +15,7 @@ import (
 	"runtime"
 	"runtime/debug"
 	"runtime/metrics"
+	"runtime/pprof"
 	"slices"
 	"strconv"
 	"strings"
@@ -42,6 +44,8 @@ func runBenchIngest(ctx context.Context, args []string, stdout io.Writer, log *s
 	reps := fs.Int("reps", 3, "runs per decoder count")
 	downloaders := fs.Int("downloaders", ingest.DefaultDownloaders, "files opened at once")
 	out := fs.String("out", "", "results file (default: stdout only)")
+	cpuProfile := fs.String("cpuprofile", "", "write a CPU profile of the decode runs here")
+	memProfile := fs.String("memprofile", "", "write an allocation profile of the decode runs here")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -94,6 +98,17 @@ func runBenchIngest(ctx context.Context, args []string, stdout io.Writer, log *s
 		heapMiB      float64
 		sum          string
 	}
+	if *cpuProfile != "" {
+		f, err := createFile(*cpuProfile)
+		if err != nil {
+			return fmt.Errorf("bench-ingest: %w", err)
+		}
+		defer func() { _ = f.Close() }() // closed below; this is for the error paths
+		if err := pprof.StartCPUProfile(f); err != nil {
+			return fmt.Errorf("bench-ingest: %w", err)
+		}
+		defer pprof.StopCPUProfile() // a second stop does nothing
+	}
 	var rows []row
 	biggest, biggestName := 0, ""
 	for _, w := range workers {
@@ -132,6 +147,13 @@ func runBenchIngest(ctx context.Context, args []string, stdout io.Writer, log *s
 			rows = append(rows, r)
 			log.Info("bench-ingest", "decoders", w, "rep", rep, "wall", st.Wall, "records", st.Records, "max_reorder", st.MaxReorder,
 				"peak_rss_mib", int(r.rssMiB), "sha256", r.sum[:16])
+		}
+	}
+
+	pprof.StopCPUProfile()
+	if *memProfile != "" {
+		if err := writeAllocProfile(*memProfile); err != nil {
+			return fmt.Errorf("bench-ingest: %w", err)
 		}
 	}
 
@@ -204,6 +226,24 @@ func runBenchIngest(ctx context.Context, args []string, stdout io.Writer, log *s
 		return fmt.Errorf("bench-ingest: %w", err)
 	}
 	return nil
+}
+
+func createFile(path string) (*os.File, error) {
+	if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
+		return nil, err
+	}
+	return os.Create(path) //nolint:gosec // operator-supplied output path
+}
+
+// writeAllocProfile writes every allocation since the start, as go test's
+// -memprofile does.
+func writeAllocProfile(path string) error {
+	f, err := createFile(path)
+	if err != nil {
+		return err
+	}
+	runtime.GC() // brings the profile up to date
+	return errors.Join(pprof.Lookup("allocs").WriteTo(f, 0), f.Close())
 }
 
 // recordBytes is the size of an ingest.Record.

@@ -2,9 +2,13 @@ package bench
 
 import (
 	"errors"
+	"flag"
 	"fmt"
 	"os"
+	"regexp"
 	"runtime"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -44,6 +48,34 @@ func benchEnv(b testing.TB) (string, []int) {
 	return dir, sizes
 }
 
+// selected reports whether -bench can match a structure's sub-benchmark at a
+// size, so a filtered run (a profile of one structure) builds nothing else.
+// go test matches each /-separated part of the pattern against that part of
+// the name; the first is the Benchmark function's.
+func selected(s Structure, days int) bool {
+	f := flag.Lookup("test.bench")
+	if f == nil {
+		return true
+	}
+	if strings.Contains(f.Value.String(), "|") {
+		return true // alternatives: let go test sort them out
+	}
+	pats := strings.Split(f.Value.String(), "/")[1:]
+	for i, part := range strings.Split(name(s, days), "/") {
+		if i >= len(pats) {
+			break
+		}
+		if ok, err := regexp.MatchString(pats[i], part); err == nil && !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func anySelected(days int) bool {
+	return slices.ContainsFunc(Structures(), func(s Structure) bool { return selected(s, days) })
+}
+
 func name(s Structure, days int) string { return fmt.Sprintf("struct=%s/size=%s", s.Name, Size(days)) }
 
 // skipAll reports every structure of a size as skipped, for reason.
@@ -62,11 +94,14 @@ func BenchmarkLookupMiss(b *testing.B) { benchLookup(b, MixMiss) }
 func benchLookup(b *testing.B, mix string) {
 	dir, sizes := benchEnv(b)
 	for _, days := range sizes {
-		in, err := Load(dir, days)
+		if !anySelected(days) {
+			continue
+		}
+		in, err := LoadStream(dir, days)
 		if err == nil {
 			var qs []oracle.Query
 			if qs, _, err = LoadQueries(dir, mix, days); err == nil {
-				lookupSize(b, in, qs, days)
+				lookupSize(b, dir, in, qs, days)
 				continue
 			}
 		}
@@ -79,15 +114,20 @@ func benchLookup(b *testing.B, mix string) {
 
 // lookupSize builds one structure at a time, measures it, checks it against
 // the index, and times it; each is freed before the next is built.
-func lookupSize(b *testing.B, in *Input, qs []oracle.Query, days int) {
+func lookupSize(b *testing.B, dir string, in *Input, qs []oracle.Query, days int) {
 	events := Events(in)
 	var want []Answer
 	for _, s := range Structures() {
+		if !selected(s, days) {
+			continue
+		}
 		if !s.Runs(days) {
 			b.Run(name(s, days), func(b *testing.B) { b.Skipf("%s runs at 1d and 3d only (R43)", s.Name) })
 			continue
 		}
+		withDaily(b, s, in, dir)
 		built, err := s.Measure(in)
+		in.Daily = nil
 		if errors.Is(err, baseline.ErrOverBudget) {
 			b.Run(name(s, days), func(b *testing.B) { b.Skipf("memory guard refused (extrapolated, not measured): %v", err) })
 			continue
@@ -95,11 +135,12 @@ func lookupSize(b *testing.B, in *Input, qs []oracle.Query, days int) {
 		if err != nil {
 			b.Fatal(err)
 		}
+		runtime.GC() // the build's garbage; the timed loop allocates nothing
 		cq := qs[:min(check, len(qs))]
 		switch {
 		case s.Name == "rr":
 			want = Record(built.Lookup, cq)
-		case s.Exact:
+		case s.Exact && want != nil: // nil when -bench leaves the index out
 			if n, first := Check(want, built.Lookup, cq); n > 0 {
 				b.Fatalf("%s: %d of %d answers differ from the index's; first: %s", s.Name, n, len(cq), first)
 			}
@@ -128,13 +169,29 @@ func lookupSize(b *testing.B, in *Input, qs []oracle.Query, days int) {
 	}
 }
 
-// BenchmarkBuild times each constructor on the same input. B2 is built once
-// with its memory guard first and timed only if the guard admits it; timed
+// withDaily gives in B3's snapshots if s is B3. They are more than all the
+// other inputs together at 28 days, so nothing else is built beside them.
+func withDaily(b *testing.B, s Structure, in *Input, dir string) {
+	if s.Name != "b3daily" {
+		return
+	}
+	d, err := LoadDaily(dir, in.Days)
+	if err != nil {
+		b.Fatal(err)
+	}
+	in.Daily = d
+}
+
+// BenchmarkBuild times each constructor on the same input. B2 and B2b are built once
+// with their memory guard first and timed only if the guard admits it; timed
 // builds run with the guard off, so no structure pays forced collections.
 func BenchmarkBuild(b *testing.B) {
 	dir, sizes := benchEnv(b)
 	for _, days := range sizes {
-		in, err := Load(dir, days)
+		if !anySelected(days) {
+			continue
+		}
+		in, err := LoadStream(dir, days)
 		if errors.Is(err, ErrNoInput) {
 			skipAll(b, days, err.Error())
 			continue
@@ -143,11 +200,14 @@ func BenchmarkBuild(b *testing.B) {
 			b.Fatal(err)
 		}
 		for _, s := range Structures() {
+			if !selected(s, days) {
+				continue
+			}
 			if !s.Runs(days) {
 				b.Run(name(s, days), func(b *testing.B) { b.Skipf("%s runs at 1d and 3d only (R43)", s.Name) })
 				continue
 			}
-			if s.Name == "b2" {
+			if s.Guarded {
 				_, _, err := s.Build(in, true)
 				if errors.Is(err, baseline.ErrOverBudget) {
 					b.Run(name(s, days), func(b *testing.B) { b.Skipf("memory guard refused (extrapolated, not measured): %v", err) })
@@ -157,6 +217,7 @@ func BenchmarkBuild(b *testing.B) {
 					b.Fatal(err)
 				}
 			}
+			withDaily(b, s, in, dir)
 			b.Run(name(s, days), func(b *testing.B) {
 				b.ReportAllocs()
 				for b.Loop() {
@@ -165,6 +226,7 @@ func BenchmarkBuild(b *testing.B) {
 					}
 				}
 			})
+			in.Daily = nil
 		}
 	}
 }

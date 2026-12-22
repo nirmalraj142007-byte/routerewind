@@ -19,9 +19,10 @@ import (
 // all pay the same indirect call.
 type Lookup func(ip netip.Addr, t int64) (prefix netip.Prefix, origins []uint32, found bool)
 
-// IndexNote labels every memory figure of the index until the final design.
-// Phase 10 added the parent links (4 bytes per prefix); peer counts come later.
-const IndexNote = "pre-final design (parent links, no peer counts yet)"
+// IndexNote labels every memory figure of the index. Figures up to
+// 2026-12-08 are of earlier layouts: before Phase 10 without the parent links,
+// before Phase 12 without the peer counts.
+const IndexNote = "final layout: parent links (4 B per prefix) and peer counts (1 B per event) included"
 
 // Structure is one benchmarked structure.
 type Structure struct {
@@ -29,6 +30,7 @@ type Structure struct {
 	MaxDays int  // largest size it runs at; 0 for every size
 	Exact   bool // answers must equal the index's (B3 answers from a snapshot)
 	Note    string
+	Guarded bool // Build can refuse with baseline.ErrOverBudget
 	build   func(in *Input, guard bool) (any, Lookup, error)
 }
 
@@ -48,8 +50,11 @@ func Structures() []Structure {
 		}},
 	}
 	for _, k := range []int{1_000, 10_000, 100_000, 1_000_000} {
-		ss = append(ss, Structure{Name: fmt.Sprintf("b2b-k%d", k), Exact: true, build: func(in *Input, _ bool) (any, Lookup, error) {
-			cp := baseline.NewCheckpoint(in.Base, in.End, in.Changes, in.Sets, k)
+		ss = append(ss, Structure{Name: fmt.Sprintf("b2b-k%d", k), Exact: true, Guarded: true, build: func(in *Input, guard bool) (any, Lookup, error) {
+			cp, err := baseline.NewCheckpointBudget(in.Base, in.End, in.Changes, in.Sets, k, guardBudget(guard))
+			if err != nil {
+				return nil, nil, err
+			}
 			return cp, func(ip netip.Addr, t int64) (netip.Prefix, []uint32, bool) {
 				a, _ := cp.Lookup(ip, t)
 				return a.Prefix, cp.Origins(a.Set), a.Found
@@ -57,12 +62,8 @@ func Structures() []Structure {
 		}})
 	}
 	ss = append(ss,
-		Structure{Name: "b2", MaxDays: B2Days, Exact: true, build: func(in *Input, guard bool) (any, Lookup, error) {
-			budget := int64(0) // the default: 60% of GOMEMLIMIT or physical RAM
-			if !guard {
-				budget = -1
-			}
-			pe, err := baseline.NewPerEvent(in.Base, in.End, in.Changes, in.Sets, budget)
+		Structure{Name: "b2", MaxDays: B2Days, Exact: true, Guarded: true, build: func(in *Input, guard bool) (any, Lookup, error) {
+			pe, err := baseline.NewPerEvent(in.Base, in.End, in.Changes, in.Sets, guardBudget(guard))
 			if err != nil {
 				return nil, nil, err
 			}
@@ -86,6 +87,15 @@ func Structures() []Structure {
 	return ss
 }
 
+// guardBudget is the budget B2 and B2b are built with: the default (60% of
+// GOMEMLIMIT or of physical RAM), or none.
+func guardBudget(guard bool) int64 {
+	if guard {
+		return 0
+	}
+	return -1
+}
+
 func buildIndex(in *Input, _ bool) (any, Lookup, error) {
 	ix, err := index.Build(in.Base, in.End, in.Changes, in.Sets, nil)
 	if err != nil {
@@ -100,7 +110,7 @@ func buildIndex(in *Input, _ bool) (any, Lookup, error) {
 // Runs reports whether s runs at the given size.
 func (s Structure) Runs(days int) bool { return s.MaxDays == 0 || days <= s.MaxDays }
 
-// Build builds s without measuring it. guard false turns B2's memory guard
+// Build builds s without measuring it. guard false turns the memory guard
 // off, so a timed build pays no forced collections; call it only after a
 // guarded build of the same input succeeded.
 func (s Structure) Build(in *Input, guard bool) (any, Lookup, error) {
@@ -115,7 +125,7 @@ type Built struct {
 	Bytes  int64 // retained heap bytes, metrics.MeasureBytes
 }
 
-// Measure builds s from in (with B2's guard on) and measures its retained
+// Measure builds s from in (with the memory guard on) and measures its retained
 // heap bytes with metrics.MeasureBytes, the one helper used for every
 // structure. The set table is included (see SetTableBytes).
 func (s Structure) Measure(in *Input) (*Built, error) {

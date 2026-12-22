@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"os"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/nirmalraj142007-byte/routerewind/bench"
@@ -28,6 +29,7 @@ type benchprepOpts struct {
 	n         int
 	seed      int64
 	force     bool
+	derive    string
 }
 
 func parseBenchprepFlags(args []string) (benchprepOpts, error) {
@@ -43,6 +45,7 @@ func parseBenchprepFlags(args []string) (benchprepOpts, error) {
 	fs.IntVar(&o.n, "n", bench.Queries, "queries per mix and size")
 	fs.Int64Var(&o.seed, "seed", bench.Seed, "query seed")
 	fs.BoolVar(&o.force, "force", false, "rebuild inputs that exist")
+	fs.StringVar(&o.derive, "derive-from", "", "<dir>:<days> of a larger saved input; missing sizes are cut from it (bench.Truncate) instead of reduced from the raw files")
 	if err := fs.Parse(args); err != nil {
 		return o, err
 	}
@@ -118,6 +121,9 @@ func benchprepSize(ctx context.Context, o benchprepOpts, from time.Time, days in
 	if !o.force && exists(inPath, qPath, mPath) {
 		return fmt.Sprintf("size=%s: inputs present in %s, kept (-force rebuilds)", size, o.out), nil
 	}
+	if o.derive != "" {
+		return benchprepDerive(o, from, days)
+	}
 	end := from.AddDate(0, 0, days)
 	_, missU := listFiles(o.reduce.root, o.reduce.collector, "updates", "UPDATES", from, end, 15*time.Minute)
 	_, missR := listFiles(o.reduce.root, o.reduce.collector, "rib", "RIBS", from, end, 2*time.Hour)
@@ -172,16 +178,53 @@ func benchprepSize(ctx context.Context, o benchprepOpts, from time.Time, days in
 		input.Sets[i] = in.Set(uint32(i)) //nolint:gosec // set ids are uint32
 	}
 
+	line, err := saveInput(o, input)
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%s; reduced from raw files, baseline %d, B3 daily dumps=%d of %d", line, res.Baseline, len(input.Daily), len(sizes)), nil
+}
+
+// benchprepDerive cuts a size from a larger one's saved input.
+func benchprepDerive(o benchprepOpts, from time.Time, days int) (string, error) {
+	dir, size, ok := strings.Cut(o.derive, ":")
+	if !ok {
+		return "", fmt.Errorf("benchprep: -derive-from %q: want <dir>:<days>", o.derive)
+	}
+	have, err := bench.ParseSize(size)
+	if err != nil {
+		return "", fmt.Errorf("benchprep: -derive-from: %w", err)
+	}
+	in, err := bench.Load(dir, have)
+	if err != nil {
+		return "", fmt.Errorf("benchprep: %w", err)
+	}
+	if in.Base != from.Unix() || in.Collector != o.reduce.collector {
+		return "", fmt.Errorf("benchprep: %s starts on %s (%s), not %s (%s)", bench.InputPath(dir, have), in.From, in.Collector, o.from, o.reduce.collector)
+	}
+	if in, err = bench.Truncate(in, days); err != nil {
+		return "", fmt.Errorf("benchprep: %w", err)
+	}
+	line, err := saveInput(o, in)
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%s; cut from %s", line, bench.InputPath(dir, have)), nil
+}
+
+// saveInput writes an input and the query files generated from its index.
+func saveInput(o benchprepOpts, input *bench.Input) (string, error) {
+	qPath, mPath := bench.QueryPath(o.out, bench.MixHeadline, input.Days), bench.QueryPath(o.out, bench.MixMiss, input.Days)
 	ix, err := index.Build(input.Base, input.End, input.Changes, input.Sets, nil)
 	if err != nil {
 		return "", fmt.Errorf("benchprep: %w", err)
 	}
 	qs := querygen.Generate(ix, o.seed, o.n)
 	ms := querygen.GenerateMisses(ix, o.seed, o.n)
-	if err := errors.Join(bench.Save(inPath, input), querygen.Save(qPath, qs, o.seed), querygen.Save(mPath, ms, o.seed)); err != nil {
+	if err := errors.Join(bench.Save(bench.InputPath(o.out, input.Days), input), querygen.Save(qPath, qs, o.seed), querygen.Save(mPath, ms, o.seed)); err != nil {
 		return "", fmt.Errorf("benchprep: %w", err)
 	}
-	return fmt.Sprintf("size=%s: [%s, %s) changes=%d (baseline %d) E=%d P=%d sets=%d B3 daily dumps=%d of %d; queries %s and %s: n=%d seed=%d",
-		size, res.From, res.To, len(changes), res.Baseline, len(ix.Ev), len(ix.Prefixes), len(input.Sets),
-		len(input.Daily), len(sizes), qPath, mPath, o.n, o.seed), nil
+	return fmt.Sprintf("size=%s: [%s, %s) changes=%d E=%d P=%d sets=%d daily snapshots=%d; queries %s and %s: n=%d seed=%d",
+		bench.Size(input.Days), time.Unix(input.Base, 0).UTC().Format(time.RFC3339), time.Unix(input.End, 0).UTC().Format(time.RFC3339),
+		len(input.Changes), len(ix.Ev), len(ix.Prefixes), len(input.Sets), len(input.Daily), qPath, mPath, o.n, o.seed), nil
 }

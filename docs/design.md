@@ -170,14 +170,15 @@ and B3 daily (`b3daily`).
   called through the same function type.
 - **Memory** is `metrics.MeasureBytes` (live-heap delta after two GCs) around
   the constructor, for every structure. bytes/event divides by E, the index's
-  event count. Until peer counts exist, the index's figures are labelled
-  "pre-final design"; up to Phase 9 "(no parent links / peer counts yet)",
-  from Phase 10 "(parent links, no peer counts yet)".
+  event count. Figures labelled "pre-final design" are of earlier index
+  layouts: up to Phase 9 without parent links and peer counts, in Phase 10
+  without peer counts. From Phase 19 on the figures include both.
 - **B2** keeps one persistent bart version per second (the last event of the
   second; every event is still built by path copying). It runs at 1 and 3 days
   only. Its guard builds 10,000 events after the first second, measures the
   live-heap growth per event, and refuses with the extrapolated projection when
-  that exceeds 60% of GOMEMLIMIT or physical RAM. A refusal is reported as
+  that exceeds 60% of GOMEMLIMIT or physical RAM. B2b has the same guard at
+  every k, sampled over ten checkpoints. A refusal is reported as
   "extrapolated (not measured)".
 - **Run controls.** Warm-up before timing: 100,000 lookups, or 2 s in the Go
   benchmarks for structures that are too slow for that. Before timing, every

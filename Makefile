@@ -81,10 +81,15 @@ stop-check:
 # RR_BENCH_DIR (gitignored); benchprep writes a size once and keeps it.
 # BENCH_FROM is the first day of every size: the pinned window's first day
 # (data/lock.json). The 2026-12-05/06 results used the 2026-11-28 sample,
-# taken before the pinned window was fetched. No -race and no debug flags here; -v only
+# taken before the pinned window was fetched. The 14-day input was cut from the
+# 28-day one (`rrtool benchprep -derive-from data/bench:28 -sizes 14`), which
+# gives the 1/3/7-day files byte for byte. No -race and no debug flags here; -v only
 # so that skipped sizes and structures print their reason in the raw file.
 SIZES ?= 1,3,7
 COUNT ?= 10
+# A soft heap limit, the same for every structure, so that a 28-day build cannot
+# push a 7.6 GB laptop into swap; the B2 and B2b guards take 60% of it.
+BENCH_MEMLIMIT ?= 5GiB
 LABEL ?= first
 BENCH ?= .
 BENCH_FROM ?= 2026-11-07
@@ -101,7 +106,8 @@ bench:
 	mkdir -p results/raw/bench $(RR_BENCH_DIR)
 	go run ./cmd/rrtool benchprep -sizes $(SIZES) -from $(BENCH_FROM) -out $(RR_BENCH_DIR)
 	go run ./cmd/rrtool machine -out results/raw/machine.txt > $(BENCH_RAW)
-	RR_BENCH_DIR=$(abspath $(RR_BENCH_DIR)) RR_BENCH_SIZES=$(SIZES) go test -v -run='^$$' -bench='$(BENCH)' -benchmem -count=$(COUNT) -timeout 0 ./bench >> $(BENCH_RAW)
+	GOMEMLIMIT=$(BENCH_MEMLIMIT) RR_BENCH_DIR=$(abspath $(RR_BENCH_DIR)) RR_BENCH_SIZES=$(SIZES) go test -v -run='^$$' -bench='$(BENCH)' -benchmem -count=$(COUNT) -timeout 0 ./bench >> $(BENCH_RAW)
+	go run ./cmd/rrtool machine | sed "s/^/# GOMEMLIMIT=$(BENCH_MEMLIMIT); machine at the end: /" >> $(BENCH_RAW)
 	scripts/benchstat.sh $(BENCH_RAW) $(SIZES) > $(BENCH_STAT)
 	scripts/query-sums.sh $(RR_BENCH_DIR) $(BENCH_FROM) > results/raw/bench/queries-sha256.txt
 

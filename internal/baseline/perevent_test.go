@@ -11,6 +11,7 @@ import (
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/index"
 	"github.com/nirmalraj142007-byte/routerewind/internal/index/indextest"
+	"github.com/nirmalraj142007-byte/routerewind/internal/metrics"
 	"github.com/nirmalraj142007-byte/routerewind/internal/oracle"
 	"github.com/nirmalraj142007-byte/routerewind/internal/reduce"
 )
@@ -76,6 +77,44 @@ func TestPerEventGuardRefuses(t *testing.T) {
 		t.Errorf("projection %+v", ob)
 	}
 	t.Log(err)
+}
+
+func TestCheckpointGuard(t *testing.T) {
+	base, end, changes := guardCase(50_000, 30_000)
+	const k = 500
+	_, err := NewCheckpointBudget(base, end, changes, indextest.Sets(), k, 1<<20) // 1 MiB
+	var ob *OverBudgetError
+	if !errors.Is(err, ErrOverBudget) || !errors.As(err, &ob) {
+		t.Fatalf("err = %v, want ErrOverBudget", err)
+	}
+	if ob.Struct != "B2b k=500" || ob.Projected <= ob.Budget || ob.Sampled != GuardSample || ob.Events != 80_000 {
+		t.Errorf("projection %+v", ob)
+	}
+	// The projection is close to what the whole build retains.
+	c, n, err := metrics.MeasureBytes(func() *Checkpoint { return NewCheckpoint(base, end, changes, indextest.Sets(), k) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := float64(ob.Projected) / float64(n); r < 0.5 || r > 2 {
+		t.Errorf("projected %d bytes, the build retains %d", ob.Projected, n)
+	}
+	// Admitted, and with a sample longer than the log, it is the same structure.
+	for _, tc := range []struct {
+		k      int
+		budget int64
+	}{{k, 1 << 40}, {100_000, 1 << 20}} {
+		g, err := NewCheckpointBudget(base, end, changes, indextest.Sets(), tc.k, tc.budget)
+		if err != nil {
+			t.Fatalf("k=%d: %v", tc.k, err)
+		}
+		for i := range 200 {
+			ip, at := changes[i*7].Prefix.Addr(), base+int64(i*149)
+			got, _ := g.Lookup(ip, at)
+			if want, _ := c.Lookup(ip, at); got != want {
+				t.Fatalf("k=%d %v at %d: %+v, want %+v", tc.k, ip, at, got, want)
+			}
+		}
+	}
 }
 
 func TestPerEventGuardAdmits(t *testing.T) {

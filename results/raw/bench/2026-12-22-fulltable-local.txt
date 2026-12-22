@@ -1,0 +1,7 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+fulltable · size=28d · window [2026-11-07T00:00:00Z, 2026-12-05T00:00:00Z) · collector route-views2 · 17 peers · P=1207450 prefixes · E=4085727 events
+whole table at the window midpoint 2026-11-21T00:00:00Z: median 3.97 ms of 10 runs (min 3.24, max 4.77), 3.3 ns per prefix
+announced at that time: 1169881 of 1207450 prefixes
+runs in order, ms: 3.69 3.62 3.92 3.24 3.30 4.15 4.17 4.77 4.35 4.01
+method: one goroutine; for every prefix, binary-search its timeline for the last event at or before t and write its origin-set id (0 = withdrawn or not yet seen) into a preallocated array of P ids; ids resolve to prefixes and ASNs through the index's arrays. Each run's array is compared, untimed, with a linear scan of every timeline.
+why: DDR-1 keeps one timeline per prefix, so a whole table at t costs O(P log m) (W18). A point lookup does not do this.

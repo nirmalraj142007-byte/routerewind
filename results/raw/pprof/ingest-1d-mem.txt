@@ -1,0 +1,36 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+rrtool bench-ingest -day 2026-11-07 -workers 4 -reps 1 -cpuprofile ... -memprofile ... · decode of 96 update files, before the hotspot fix · alloc_space
+
+File: rrtool
+Build ID: 9872ade41e0ba8ff7d0b9a0d8d56a49142b523f3
+Type: alloc_space
+Time: 2026-12-22 14:50:09 UTC
+Showing nodes accounting for 13662.67MB, 99.25% of 13765.70MB total
+Dropped 110 nodes (cum <= 68.83MB)
+Showing top 25 nodes out of 31
+      flat  flat%   sum%        cum   cum%
+ 4176.04MB 30.34% 30.34%  7216.65MB 52.42%  github.com/osrg/gobgp/v3/pkg/packet/bgp.(*BGPUpdate).DecodeFromBytes
+ 3363.50MB 24.43% 54.77%  3363.50MB 24.43%  github.com/nirmalraj142007-byte/routerewind/internal/ingest.decodeFile.func1
+ 1391.58MB 10.11% 64.88%  9879.82MB 71.77%  github.com/osrg/gobgp/v3/pkg/packet/mrt.ParseMRTBody
+ 1271.60MB  9.24% 74.12%  8488.24MB 61.66%  github.com/osrg/gobgp/v3/pkg/packet/bgp.parseBody
+  977.03MB  7.10% 81.21%   977.03MB  7.10%  github.com/osrg/gobgp/v3/pkg/packet/bgp.GetPathAttribute
+  587.02MB  4.26% 85.48%   587.02MB  4.26%  github.com/osrg/gobgp/v3/pkg/packet/bgp.GetBGPUpdateAttributes
+  464.02MB  3.37% 88.85%   464.02MB  3.37%  github.com/osrg/gobgp/v3/pkg/packet/bgp.(*PathAttributeCommunities).DecodeFromBytes
+  391.51MB  2.84% 91.69%   758.02MB  5.51%  github.com/osrg/gobgp/v3/pkg/packet/bgp.(*PathAttributeAsPath).DecodeFromBytes
+  366.51MB  2.66% 94.36%   366.51MB  2.66%  github.com/osrg/gobgp/v3/pkg/packet/bgp.(*As4PathParam).DecodeFromBytes
+  330.34MB  2.40% 96.76%   330.34MB  2.40%  compress/bzip2.(*reader).setup
+  108.50MB  0.79% 97.54% 13749.55MB 99.88%  github.com/nirmalraj142007-byte/routerewind/internal/mrt.loop
+  107.50MB  0.78% 98.33%   107.50MB  0.78%  github.com/osrg/gobgp/v3/pkg/packet/bgp.(*IPAddrPrefixDefault).decodePrefix
+   83.50MB  0.61% 98.93%    83.50MB  0.61%  github.com/osrg/gobgp/v3/pkg/packet/bgp.NewLargeCommunity (inline)
+   43.01MB  0.31% 99.24%   126.51MB  0.92%  github.com/osrg/gobgp/v3/pkg/packet/bgp.(*PathAttributeLargeCommunities).DecodeFromBytes
+    1.01MB 0.0073% 99.25%   384.97MB  2.80%  github.com/nirmalraj142007-byte/routerewind/internal/mrt.(*recordReader).next
+         0     0% 99.25%   383.97MB  2.79%  compress/bzip2.(*reader).Read
+         0     0% 99.25% 13750.06MB 99.89%  github.com/nirmalraj142007-byte/routerewind/internal/ingest.Run.func3
+         0     0% 99.25% 13749.55MB 99.88%  github.com/nirmalraj142007-byte/routerewind/internal/ingest.decodeFile
+         0     0% 99.25%   383.97MB  2.79%  github.com/nirmalraj142007-byte/routerewind/internal/mrt.(*file).Read
+         0     0% 99.25%  9892.58MB 71.86%  github.com/nirmalraj142007-byte/routerewind/internal/mrt.(*updateDecoder).decode
+         0     0% 99.25% 13749.55MB 99.88%  github.com/nirmalraj142007-byte/routerewind/internal/mrt.ReadUpdates
+         0     0% 99.25%  3363.50MB 24.43%  github.com/nirmalraj142007-byte/routerewind/internal/mrt.ReadUpdates.func1
+         0     0% 99.25% 13749.55MB 99.88%  github.com/nirmalraj142007-byte/routerewind/internal/mrt.readUpdates
+         0     0% 99.25%  3363.50MB 24.43%  github.com/nirmalraj142007-byte/routerewind/internal/mrt.readUpdates.func1
+         0     0% 99.25%  9892.58MB 71.86%  github.com/nirmalraj142007-byte/routerewind/internal/mrt.safeDecode

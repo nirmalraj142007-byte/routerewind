@@ -16,7 +16,7 @@ const realRoot = "../../data/raw"
 
 var realDay1 = time.Date(2026, 11, 7, 0, 0, 0, 0, time.UTC)
 
-func realPeers(t *testing.T) []mrt.PeerKey {
+func realPeers(t testing.TB) []mrt.PeerKey {
 	t.Helper()
 	b, err := os.ReadFile("../../data/peers.json")
 	if err != nil {

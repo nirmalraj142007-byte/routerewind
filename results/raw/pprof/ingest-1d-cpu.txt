@@ -1,0 +1,37 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+rrtool bench-ingest -day 2026-11-07 -workers 4 -reps 1 -cpuprofile ... -memprofile ... · decode of 96 update files, before the hotspot fix
+
+File: rrtool
+Build ID: 9872ade41e0ba8ff7d0b9a0d8d56a49142b523f3
+Type: cpu
+Time: 2026-12-22 14:49:53 UTC
+Duration: 15.35s, Total samples = 46.03s (299.96%)
+Showing nodes accounting for 38.61s, 83.88% of 46.03s total
+Dropped 345 nodes (cum <= 0.23s)
+Showing top 25 nodes out of 94
+      flat  flat%   sum%        cum   cum%
+    16.51s 35.87% 35.87%     16.53s 35.91%  compress/bzip2.(*reader).readFromBlock
+     6.54s 14.21% 50.08%      7.75s 16.84%  compress/bzip2.(*huffmanTree).Decode
+     2.87s  6.24% 56.31%     13.87s 30.13%  compress/bzip2.(*reader).readBlock
+     2.09s  4.54% 60.85%      2.10s  4.56%  compress/bzip2.inverseBWT (inline)
+     1.83s  3.98% 64.83%      1.83s  3.98%  runtime.memmove
+     1.69s  3.67% 68.50%      1.69s  3.67%  compress/bzip2.updateCRC
+     0.85s  1.85% 70.35%      1.24s  2.69%  compress/bzip2.(*bitReader).ReadBits64
+     0.82s  1.78% 72.13%      0.82s  1.78%  internal/runtime/maps.memHashAES
+     0.45s  0.98% 73.10%      0.61s  1.33%  runtime.mallocgcSmallScanNoHeaderSC2
+     0.43s  0.93% 74.04%      0.81s  1.76%  runtime.mallocgcSmallScanNoHeaderSC4
+     0.43s  0.93% 74.97%      0.43s  0.93%  runtime.memclrNoHeapPointers
+     0.42s  0.91% 75.89%      7.37s 16.01%  github.com/osrg/gobgp/v3/pkg/packet/bgp.(*BGPUpdate).DecodeFromBytes
+     0.37s   0.8% 76.69%      3.10s  6.73%  runtime.growslice
+     0.35s  0.76% 77.45%      0.35s  0.76%  crypto/internal/fips140/sha256.blockSHANI
+     0.33s  0.72% 78.17%      0.46s     1%  runtime.mallocgcTinySC2
+     0.32s   0.7% 78.86%      0.32s   0.7%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.31s  0.67% 79.54%      0.39s  0.85%  bufio.(*Reader).ReadByte
+     0.31s  0.67% 80.21%      1.42s  3.08%  runtime.mapaccess2
+     0.30s  0.65% 80.86%      0.54s  1.17%  runtime.mallocgcSmallScanNoHeaderSC6
+     0.26s  0.56% 81.43%      0.47s  1.02%  runtime.mallocgcSmallScanNoHeaderSC5
+     0.25s  0.54% 81.97%      0.83s  1.80%  github.com/nirmalraj142007-byte/routerewind/internal/mrt.(*updateDecoder).fromBGP
+     0.24s  0.52% 82.49%      2.48s  5.39%  runtime.mallocgc
+     0.23s   0.5% 82.99%      0.42s  0.91%  github.com/nirmalraj142007-byte/routerewind/internal/mrt.(*updateDecoder).fromBGP.func1 (inline)
+     0.21s  0.46% 83.45%      1.98s  4.30%  github.com/nirmalraj142007-byte/routerewind/internal/mrt.readUpdates.func1
+     0.20s  0.43% 83.88%      0.24s  0.52%  runtime.mallocgcSmallScanNoHeaderSC1

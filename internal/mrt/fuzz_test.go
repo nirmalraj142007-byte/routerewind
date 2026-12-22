@@ -43,6 +43,7 @@ func FuzzReadUpdates(f *testing.F) {
 				t.Fatalf("decoded %d bytes from %d", st.DecodedBytes, len(data))
 			}
 		})
+		sameAsWhole(t, data)
 	})
 }
 

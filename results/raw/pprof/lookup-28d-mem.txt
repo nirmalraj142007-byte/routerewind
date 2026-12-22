@@ -1,0 +1,36 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+RR_BENCH_DIR=data/bench RR_BENCH_SIZES=28 go test -run='^$' -bench='BenchmarkLookup/struct=rr/size=28d' -benchtime=30s -cpuprofile ... -memprofile ... ./bench · the pattern also matches BenchmarkLookupMiss, so both mixes are in it; loading the input and building the index are too · alloc_space: lookups allocate nothing, so this is the input's loading and the build
+
+File: bench.test
+Build ID: ac58a2c8d1619e6b92e56be8ff7cd16e11460d2b
+Type: alloc_space
+Time: 2026-12-22 14:49:49 UTC
+Showing nodes accounting for 7202.33MB, 98.89% of 7282.83MB total
+Dropped 79 nodes (cum <= 36.41MB)
+Showing top 25 nodes out of 35
+      flat  flat%   sum%        cum   cum%
+ 3323.67MB 45.64% 45.64%  3323.67MB 45.64%  internal/saferio.ReadData
+ 2183.73MB 29.98% 75.62%  2183.73MB 29.98%  reflect.growslice
+ 1177.96MB 16.17% 91.80%  1299.89MB 17.85%  github.com/nirmalraj142007-byte/routerewind/internal/index.Build
+  371.31MB  5.10% 96.89%   371.31MB  5.10%  github.com/nirmalraj142007-byte/routerewind/bench.Events (inline)
+   76.61MB  1.05% 97.95%    76.61MB  1.05%  github.com/gaissmai/bart/internal/sparse.(*Array256[go.shape.interface {}]).insertItem (inline)
+   61.05MB  0.84% 98.78%    62.11MB  0.85%  github.com/nirmalraj142007-byte/routerewind/internal/querygen.Load
+       8MB  0.11% 98.89%   110.61MB  1.52%  github.com/gaissmai/bart/internal/nodes.(*BartNode[go.shape.uint32]).Insert
+         0     0% 98.89%  5535.50MB 76.01%  encoding/gob.(*Decoder).Decode
+         0     0% 98.89%  5535.50MB 76.01%  encoding/gob.(*Decoder).DecodeValue
+         0     0% 98.89%  2211.82MB 30.37%  encoding/gob.(*Decoder).decOpFor.func3
+         0     0% 98.89%  2187.73MB 30.04%  encoding/gob.(*Decoder).decodeArrayHelper
+         0     0% 98.89%  2211.82MB 30.37%  encoding/gob.(*Decoder).decodeSlice
+         0     0% 98.89%  2211.82MB 30.37%  encoding/gob.(*Decoder).decodeStruct
+         0     0% 98.89%  3323.67MB 45.64%  encoding/gob.(*Decoder).decodeTypeSequence
+         0     0% 98.89%  2211.82MB 30.37%  encoding/gob.(*Decoder).decodeValue
+         0     0% 98.89%  3323.67MB 45.64%  encoding/gob.(*Decoder).readMessage
+         0     0% 98.89%  3323.67MB 45.64%  encoding/gob.(*Decoder).recvMessage
+         0     0% 98.89%   110.61MB  1.52%  github.com/gaissmai/bart.(*Table[go.shape.uint32]).Insert
+         0     0% 98.89%    76.61MB  1.05%  github.com/gaissmai/bart/internal/nodes.(*BartNode[go.shape.uint32]).InsertChild (inline)
+         0     0% 98.89%    76.61MB  1.05%  github.com/gaissmai/bart/internal/sparse.(*Array256[go.shape.interface {}]).InsertAt
+         0     0% 98.89%  3625.85MB 49.79%  github.com/nirmalraj142007-byte/routerewind/bench.BenchmarkLookup
+         0     0% 98.89%  3644.61MB 50.04%  github.com/nirmalraj142007-byte/routerewind/bench.BenchmarkLookupMiss
+         0     0% 98.89%    62.11MB  0.85%  github.com/nirmalraj142007-byte/routerewind/bench.LoadQueries
+         0     0% 98.89%  5536.65MB 76.02%  github.com/nirmalraj142007-byte/routerewind/bench.LoadStream
+         0     0% 98.89%  1299.89MB 17.85%  github.com/nirmalraj142007-byte/routerewind/bench.Structure.Measure

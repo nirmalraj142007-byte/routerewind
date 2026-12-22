@@ -1,0 +1,87 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+hotspot fix, before (commit a666f77's decoder) and after
+
+Profile: results/raw/pprof/ingest-1d-cpu.txt. The top non-runtime frames are compress/bzip2 (readFromBlock,
+huffmanTree.Decode, readBlock, inverseBWT, updateCRC): about 70% of CPU, cumulative, standard library, not changed. The next frame is
+GoBGP's bgp.(*BGPUpdate).DecodeFromBytes (16% cumulative, and the largest allocator: ingest-1d-mem.txt).
+Fix (internal/mrt/updates.go, splitPrefixes): the IPv4 withdrawn routes and NLRI, already bounds-checked by
+validBGPUpdate, are read straight from the record instead of through two heap objects each in GoBGP; GoBGP still
+decodes and judges every path attribute. Messages with an MP attribute still go to GoBGP whole.
+
+(1) BenchmarkDecode: the 96 update files of 2026-11-07, decompressed beforehand (bzip2 is NOT in these times), one
+    goroutine; -benchtime 1x, 10 runs each, alternating before/after in blocks of 5
+
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/internal/ingest
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+                  │   before   │               after                │
+                  │   sec/op   │   sec/op    vs base                │
+Decode/size=1d-16   9.813 ± 8%   8.811 ± 4%  -10.21% (p=0.000 n=10)
+
+                  │    before    │                after                 │
+                  │     B/s      │     B/s       vs base                │
+Decode/size=1d-16   123.3Mi ± 7%   137.3Mi ± 4%  +11.36% (p=0.000 n=10)
+
+                  │   before    │              after              │
+                  │ records/op  │ records/op   vs base            │
+Decode/size=1d-16   24.62M ± 0%   24.62M ± 0%  ~ (p=1.000 n=10) ¹
+¹ all samples are equal
+
+                  │    before     │                after                 │
+                  │     B/op      │     B/op      vs base                │
+Decode/size=1d-16   10.702Gi ± 0%   7.375Gi ± 0%  -31.08% (p=0.000 n=10)
+
+                  │   before    │                after                │
+                  │  allocs/op  │  allocs/op   vs base                │
+Decode/size=1d-16   323.0M ± 0%   231.9M ± 0%  -28.21% (p=0.000 n=10)
+
+(2) the whole decode pipeline, bzip2 included: rrtool bench-ingest -workers 4 -reps 5 (5 runs before, then 5 after)
+
+before:
+  decoders  rep  wall_s   records  records/s  MB/s  decode_busy_s  consume_busy_s  admit_wait_s  max_reorder  peak_rss_MiB  peak_heap_MiB                                                     stream_sha256
+         4    1   15.60  24621847    1578275  81.3           46.1            0.43          14.6            8           762            717  382dcc608d6efcc2c86e9051e4ff9b7123e93657b1e3392e4a7b1cd797126851
+         4    2   15.39  24621847    1599609  82.4           45.2            0.42          14.4            8           762            701  382dcc608d6efcc2c86e9051e4ff9b7123e93657b1e3392e4a7b1cd797126851
+         4    3   15.48  24621847    1591065  82.0           45.4            0.42          14.5            8           762            707  382dcc608d6efcc2c86e9051e4ff9b7123e93657b1e3392e4a7b1cd797126851
+         4    4   15.35  24621847    1603552  82.6           44.8            0.44          14.5            8           764            714  382dcc608d6efcc2c86e9051e4ff9b7123e93657b1e3392e4a7b1cd797126851
+         4    5   15.40  24621847    1598640  82.4           44.7            0.42          14.4            8           763            716  382dcc608d6efcc2c86e9051e4ff9b7123e93657b1e3392e4a7b1cd797126851
+
+# summary: median of the reps
+  decoders  wall_s  speed-up  efficiency  records/s  MB/s  max_reorder  bound  peak_rss_MiB  same_stream
+         4   15.40     4.00×        100%    1598640  82.4            8      8           764         true
+
+after:
+  decoders  rep  wall_s   records  records/s  MB/s  decode_busy_s  consume_busy_s  admit_wait_s  max_reorder  peak_rss_MiB  peak_heap_MiB                                                     stream_sha256
+         4    1   14.33  24621847    1718597  88.6           41.7            0.42          13.4            8           799            594  382dcc608d6efcc2c86e9051e4ff9b7123e93657b1e3392e4a7b1cd797126851
+         4    2   14.66  24621847    1679313  86.5           42.8            0.42          13.8            8           868            597  382dcc608d6efcc2c86e9051e4ff9b7123e93657b1e3392e4a7b1cd797126851
+         4    3   14.09  24621847    1746959  90.0           40.6            0.42          13.2            8           765            594  382dcc608d6efcc2c86e9051e4ff9b7123e93657b1e3392e4a7b1cd797126851
+         4    4   14.35  24621847    1716219  88.4           41.8            0.42          13.5            8           765            596  382dcc608d6efcc2c86e9051e4ff9b7123e93657b1e3392e4a7b1cd797126851
+         4    5   14.14  24621847    1741526  89.7           40.9            0.42          13.3            8           765            597  382dcc608d6efcc2c86e9051e4ff9b7123e93657b1e3392e4a7b1cd797126851
+
+# summary: median of the reps
+  decoders  wall_s  speed-up  efficiency  records/s  MB/s  max_reorder  bound  peak_rss_MiB  same_stream
+         4   14.33     4.00×        100%    1718597  88.6            8      8           868         true
+
+raw benchmark output:
+# before
+BenchmarkDecode/size=1d-16         	       1	10741123102 ns/op	 118.11 MB/s	  24621847 records/op	11490911344 B/op	323016662 allocs/op
+BenchmarkDecode/size=1d-16         	       1	9837909426 ns/op	 128.96 MB/s	  24621847 records/op	11490905960 B/op	323016657 allocs/op
+BenchmarkDecode/size=1d-16         	       1	9787963200 ns/op	 129.61 MB/s	  24621847 records/op	11490900408 B/op	323016647 allocs/op
+BenchmarkDecode/size=1d-16         	       1	10026339165 ns/op	 126.53 MB/s	  24621847 records/op	11490899960 B/op	323016641 allocs/op
+BenchmarkDecode/size=1d-16         	       1	9717660780 ns/op	 130.55 MB/s	  24621847 records/op	11490900104 B/op	323016643 allocs/op
+BenchmarkDecode/size=1d-16         	       1	10583710061 ns/op	 119.87 MB/s	  24621847 records/op	11490900352 B/op	323016649 allocs/op
+BenchmarkDecode/size=1d-16         	       1	9969702751 ns/op	 127.25 MB/s	  24621847 records/op	11490900368 B/op	323016651 allocs/op
+BenchmarkDecode/size=1d-16         	       1	9721840413 ns/op	 130.50 MB/s	  24621847 records/op	11490900400 B/op	323016648 allocs/op
+BenchmarkDecode/size=1d-16         	       1	9636962147 ns/op	 131.65 MB/s	  24621847 records/op	11490900272 B/op	323016646 allocs/op
+BenchmarkDecode/size=1d-16         	       1	9688369864 ns/op	 130.95 MB/s	  24621847 records/op	11490905816 B/op	323016652 allocs/op
+# after
+BenchmarkDecode/size=1d-16         	       1	9168026873 ns/op	 138.38 MB/s	  24621847 records/op	7919362560 B/op	231908316 allocs/op
+BenchmarkDecode/size=1d-16         	       1	8824384855 ns/op	 143.77 MB/s	  24621847 records/op	7919356944 B/op	231908308 allocs/op
+BenchmarkDecode/size=1d-16         	       1	8844342457 ns/op	 143.44 MB/s	  24621847 records/op	7919356696 B/op	231908304 allocs/op
+BenchmarkDecode/size=1d-16         	       1	8806196660 ns/op	 144.06 MB/s	  24621847 records/op	7919362680 B/op	231908316 allocs/op
+BenchmarkDecode/size=1d-16         	       1	8811083909 ns/op	 143.98 MB/s	  24621847 records/op	7919356832 B/op	231908305 allocs/op
+BenchmarkDecode/size=1d-16         	       1	9255517669 ns/op	 137.07 MB/s	  24621847 records/op	7919362664 B/op	231908321 allocs/op
+BenchmarkDecode/size=1d-16         	       1	8664168519 ns/op	 146.43 MB/s	  24621847 records/op	7919362568 B/op	231908316 allocs/op
+BenchmarkDecode/size=1d-16         	       1	8811773018 ns/op	 143.97 MB/s	  24621847 records/op	7919356816 B/op	231908305 allocs/op
+BenchmarkDecode/size=1d-16         	       1	8722988650 ns/op	 145.44 MB/s	  24621847 records/op	7919356616 B/op	231908303 allocs/op
+BenchmarkDecode/size=1d-16         	       1	8683176885 ns/op	 146.11 MB/s	  24621847 records/op	7919356848 B/op	231908305 allocs/op

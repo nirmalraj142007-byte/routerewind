@@ -82,6 +82,8 @@ type updateDecoder struct {
 
 	withPath bool
 	path     []uint32 // the announcements' AS path (withPath only)
+
+	msg []byte // splitPrefixes' scratch
 }
 
 func (d *updateDecoder) decode(h *gmrt.MRTHeader, body []byte) outcome {
@@ -123,46 +125,100 @@ func (d *updateDecoder) decode(h *gmrt.MRTHeader, body []byte) outcome {
 		d.state = &d.sc
 		return decoded
 	case gmrt.MESSAGE, gmrt.MESSAGE_AS4:
-		_, bgpBytes, ok := splitBGP4MP(body, h.SubType == uint16(gmrt.MESSAGE_AS4))
-		if !ok || !validBGPUpdate(bgpBytes, false) {
-			return bad
-		}
-		msg, err := gmrt.ParseMRTBody(h, body)
-		if err != nil {
-			return bad
-		}
-		m, ok := msg.Body.(*gmrt.BGP4MPMessage)
-		if !ok {
-			return bad
-		}
-		peer, ok := peerKey(m.BGP4MPHeader)
-		if !ok {
-			return bad
-		}
-		return d.fromBGP(h.Timestamp, peer, m.BGPMessage, h.SubType == uint16(gmrt.MESSAGE))
+		return d.message(h.Timestamp, body, h.SubType == uint16(gmrt.MESSAGE_AS4), false)
 	case gmrt.MESSAGE_ADDPATH, gmrt.MESSAGE_AS4_ADDPATH:
-		// ParseMRTBody decodes add-path records without the add-path
-		// option, which misreads the NLRI, so split the BGP4MP header here
-		// and decode the BGP message with path identifiers enabled.
-		peer, bgpBytes, ok := splitBGP4MP(body, h.SubType == uint16(gmrt.MESSAGE_AS4_ADDPATH))
-		if !ok || !validBGPUpdate(bgpBytes, true) {
-			return bad
-		}
-		bm, err := bgp.ParseBGPMessage(bgpBytes, addPathOpt)
-		if err != nil {
-			return bad
-		}
-		return d.fromBGP(h.Timestamp, peer, bm, h.SubType == uint16(gmrt.MESSAGE_ADDPATH))
+		return d.message(h.Timestamp, body, h.SubType == uint16(gmrt.MESSAGE_AS4_ADDPATH), true)
 	default:
 		// MESSAGE_LOCAL*: messages the collector sent, not routes it heard.
 		return skipped
 	}
 }
 
-// fromBGP collects one Update per prefix of a BGP UPDATE. as2 is set for a
-// session with 2-byte ASNs (the non-AS4 BGP4MP subtypes): its AS_PATH is
-// then decoded as 2-byte (as2Path).
-func (d *updateDecoder) fromBGP(t uint32, peer PeerKey, m *bgp.BGPMessage, as2 bool) outcome {
+// message decodes a BGP4MP message record. The BGP4MP header is split off here
+// rather than by GoBGP's ParseMRTBody, which decodes add-path records without
+// the add-path option and so misreads their NLRI.
+func (d *updateDecoder) message(t uint32, body []byte, as4, addPath bool) outcome {
+	peer, raw, ok := splitBGP4MP(body, as4)
+	if !ok || !validBGPUpdate(raw, addPath) {
+		return bad
+	}
+	raw, withdrawn, nlri := d.splitPrefixes(raw)
+	var opts []*bgp.MarshallingOption
+	if addPath {
+		opts = append(opts, addPathOpt)
+	}
+	m, err := bgp.ParseBGPMessage(raw, opts...)
+	if err != nil {
+		return bad
+	}
+	return d.fromBGP(t, peer, m, !as4, addPath, withdrawn, nlri)
+}
+
+// splitPrefixes takes the withdrawn routes and the NLRI (IPv4, in the
+// message's own sections) out of an UPDATE that validBGPUpdate accepted, so
+// that they are read where they are instead of through two heap objects each
+// in GoBGP. It returns a copy of the message with those sections empty.
+//
+// GoBGP decodes the rest the same without them: validBGPUpdate has already
+// made every check it makes on them, and the attributes' decoding looks at the
+// bytes after them in one case only (a PREFIX_SID, for the labels of a
+// labelled MP_REACH or MP_UNREACH). A message with an MP attribute is therefore
+// left whole, as is one that is not an UPDATE or has no such prefixes.
+func (d *updateDecoder) splitPrefixes(m []byte) (rest, withdrawn, nlri []byte) {
+	const hdrLen = 19
+	if m[18] != bgp.BGP_MSG_UPDATE {
+		return m, nil, nil
+	}
+	b := m[hdrLen:binary.BigEndian.Uint16(m[16:18])]
+	n := binary.BigEndian.Uint16(b)
+	withdrawn, b = b[2:2+n], b[2+n:]
+	n = binary.BigEndian.Uint16(b)
+	attrs, nlri := b[:2+n], b[2+n:]
+	if len(withdrawn)+len(nlri) == 0 || hasMPAttr(attrs[2:]) {
+		return m, nil, nil
+	}
+	d.msg = append(append(append(d.msg[:0], m[:hdrLen]...), 0, 0), attrs...)
+	binary.BigEndian.PutUint16(d.msg[16:18], uint16(len(d.msg))) //nolint:gosec // no longer than m
+	return d.msg, withdrawn, nlri
+}
+
+// hasMPAttr reports whether valid path attributes include MP_REACH_NLRI or
+// MP_UNREACH_NLRI.
+func hasMPAttr(b []byte) bool {
+	for len(b) > 0 {
+		if t := bgp.BGPAttrType(b[1]); t == bgp.BGP_ATTR_TYPE_MP_REACH_NLRI || t == bgp.BGP_ATTR_TYPE_MP_UNREACH_NLRI {
+			return true
+		}
+		if b[0]&0x10 != 0 { // extended length
+			b = b[4+int(binary.BigEndian.Uint16(b[2:4])):]
+		} else {
+			b = b[3+int(b[2]):]
+		}
+	}
+	return false
+}
+
+// eachPrefix calls f for every IPv4 prefix of a section that validPrefixes
+// accepted. Host bits are cleared.
+func eachPrefix(b []byte, addPath bool, f func(netip.Prefix)) {
+	for len(b) > 0 {
+		if addPath {
+			b = b[4:] // path identifier
+		}
+		bits := int(b[0])
+		n := 1 + (bits+7)/8
+		var a [4]byte
+		copy(a[:], b[1:n])
+		f(netip.PrefixFrom(netip.AddrFrom4(a), bits).Masked())
+		b = b[n:]
+	}
+}
+
+// fromBGP collects one Update per prefix of a BGP UPDATE, whose IPv4
+// withdrawn routes and NLRI are in m or were split off it (splitPrefixes).
+// as2 is set for a session with 2-byte ASNs (the non-AS4 BGP4MP subtypes): its
+// AS_PATH is then decoded as 2-byte (as2Path).
+func (d *updateDecoder) fromBGP(t uint32, peer PeerKey, m *bgp.BGPMessage, as2, addPath bool, withdrawn, nlri []byte) outcome {
 	if m == nil {
 		return bad
 	}
@@ -183,6 +239,9 @@ func (d *updateDecoder) fromBGP(t uint32, peer PeerKey, m *bgp.BGPMessage, as2 b
 		return bad
 	}
 	invalid := false
+	eachPrefix(withdrawn, addPath, func(p netip.Prefix) {
+		d.ups = append(d.ups, Update{T: t, Peer: peer, Prefix: p, Withdraw: true})
+	})
 	for _, w := range u.WithdrawnRoutes {
 		if pfx, ok := prefixFrom(w); ok {
 			d.ups = append(d.ups, Update{T: t, Peer: peer, Prefix: pfx, Withdraw: true})
@@ -221,6 +280,9 @@ func (d *updateDecoder) fromBGP(t uint32, peer PeerKey, m *bgp.BGPMessage, as2 b
 			}
 		}
 	}
+	eachPrefix(nlri, addPath, func(p netip.Prefix) {
+		d.ups = append(d.ups, Update{T: t, Peer: peer, Prefix: p, Origin: origin, ASSet: asSet})
+	})
 	for _, p := range u.NLRI {
 		announce(p)
 	}

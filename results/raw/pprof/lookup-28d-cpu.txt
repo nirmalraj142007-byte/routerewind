@@ -1,0 +1,37 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+RR_BENCH_DIR=data/bench RR_BENCH_SIZES=28 go test -run='^$' -bench='BenchmarkLookup/struct=rr/size=28d' -benchtime=30s -cpuprofile ... -memprofile ... ./bench · the pattern also matches BenchmarkLookupMiss, so both mixes are in it; loading the input and building the index are too
+
+File: bench.test
+Build ID: ac58a2c8d1619e6b92e56be8ff7cd16e11460d2b
+Type: cpu
+Time: 2026-12-22 14:48:37 UTC
+Duration: 72.08s, Total samples = 74.91s (103.92%)
+Showing nodes accounting for 70.80s, 94.51% of 74.91s total
+Dropped 223 nodes (cum <= 0.37s)
+Showing top 25 nodes out of 67
+      flat  flat%   sum%        cum   cum%
+    32.11s 42.86% 42.86%     64.02s 85.46%  github.com/nirmalraj142007-byte/routerewind/internal/index.(*Index).Lookup
+    11.90s 15.89% 58.75%     28.47s 38.01%  github.com/gaissmai/bart.(*Table[go.shape.uint32]).Lookup
+    10.23s 13.66% 72.41%     10.83s 14.46%  github.com/gaissmai/bart/internal/sparse.(*Array256[go.shape.interface {}]).MustGet (inline)
+     4.98s  6.65% 79.05%      4.99s  6.66%  github.com/gaissmai/bart/internal/bitset.(*BitSet256).Test (inline)
+     2.27s  3.03% 82.09%      2.27s  3.03%  github.com/nirmalraj142007-byte/routerewind/internal/index.(*Index).set (inline)
+     1.94s  2.59% 84.67%     65.96s 88.05%  github.com/nirmalraj142007-byte/routerewind/bench.buildIndex.func1
+     1.58s  2.11% 86.78%      1.58s  2.11%  runtime.memmove
+     1.06s  1.42% 88.20%      2.03s  2.71%  runtime.scanObject
+     0.73s  0.97% 89.17%      0.73s  0.97%  github.com/gaissmai/bart/internal/bitset.(*BitSet256).Rank (inline)
+     0.70s  0.93% 90.11%      0.70s  0.93%  net/netip.AddrFrom4 (inline)
+     0.60s   0.8% 90.91%      0.75s  1.00%  runtime.tryDeferToSpanScan
+     0.57s  0.76% 91.67%      0.57s  0.76%  runtime.procyieldAsm
+     0.54s  0.72% 92.39%      0.54s  0.72%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.50s  0.67% 93.06%      0.50s  0.67%  runtime.memclrNoHeapPointers
+     0.29s  0.39% 93.45%     66.29s 88.49%  github.com/nirmalraj142007-byte/routerewind/bench.lookupSize.func3
+     0.23s  0.31% 93.75%      0.97s  1.29%  github.com/nirmalraj142007-byte/routerewind/internal/index.(*Index).Prefix
+     0.18s  0.24% 93.99%      0.42s  0.56%  encoding/gob.(*decoderState).decodeUint
+     0.11s  0.15% 94.14%      0.89s  1.19%  runtime.mapaccess2
+     0.10s  0.13% 94.27%      1.36s  1.82%  github.com/nirmalraj142007-byte/routerewind/internal/index.Build
+     0.08s  0.11% 94.38%      1.93s  2.58%  encoding/gob.(*Decoder).decodeStruct
+     0.06s  0.08% 94.46%      0.54s  0.72%  encoding/gob.(*Decoder).ignoreArrayHelper
+     0.02s 0.027% 94.49%      0.72s  0.96%  github.com/nirmalraj142007-byte/routerewind/bench.Events
+     0.01s 0.013% 94.50%      1.93s  2.58%  runtime.growslice
+     0.01s 0.013% 94.51%      0.65s  0.87%  runtime.suspendG
+         0     0% 94.51%      3.32s  4.43%  encoding/gob.(*Decoder).Decode

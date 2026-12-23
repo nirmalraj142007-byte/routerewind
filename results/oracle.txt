@@ -1,0 +1,4 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · full-size n=100000 mismatches=0 wall=44s · 1-day n=10000000 mismatches=0 wall=42m2s · seeds=full:1;1-day:1,2,3,4
+
+Dumps aligned as ingest applies them (-align ingest). wall = time in the batched brute-force oracle. Total wall, with reduction from the raw files, index build, lookups and comparison: full-size 1h40m13s, 1-day 57m23s (4 windows).
+Raw, one line per window: results/raw/oracle/release-full-local.txt, results/raw/oracle/release-1d-local.txt.

@@ -1,0 +1,2 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+local · cpu=13th Gen Intel(R) Core(TM) i5-13450HX · from=2026-11-07 · to=2026-12-05 · align=ingest · E=4085434 · P=1207450 · n=100000 · seed=1 · mismatches=0 · oracle_wall=44.379s · index_wall=66ms · total_wall=1h40m13s · workers=16 · GOMAXPROCS=16 · commit=55ff80e8608dee338fe51a7b3a7b194efbd50a32 · finished=2026-12-23T15:46:15Z

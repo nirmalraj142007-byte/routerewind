@@ -10,6 +10,7 @@ import (
 	"net/netip"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"time"
 
@@ -30,6 +31,12 @@ type oracleOpts struct {
 	// day's own index and the baselines (segcheck.go).
 	segmentDir, prefix string
 	align              string // ingest or stream, see reduceOpts.betweenFiles
+
+	// size, when set, makes this a release run (release.go) over days windows
+	// of that size in the lock file's window, instead of one -day.
+	size, window, lock string
+	days, decoders     int
+	resume             bool // skip the windows the raw file already has
 }
 
 func parseOracleFlags(args []string) (oracleOpts, error) {
@@ -42,26 +49,45 @@ func parseOracleFlags(args []string) (oracleOpts, error) {
 	fs.StringVar(&o.reduce.out, "out", "results", "results directory")
 	fs.IntVar(&o.n, "n", 100_000, "number of queries")
 	fs.Uint64Var(&o.seed, "seed", 1, "seed of the queries")
-	fs.IntVar(&o.workers, "workers", 8, "oracle workers")
+	fs.IntVar(&o.workers, "workers", 8, "oracle workers (release runs: all CPUs unless set)")
+	fs.StringVar(&o.size, "size", "", "release run: window size, e.g. 28d or 1d, taken from the lock file's window (no -day)")
+	fs.IntVar(&o.days, "days", 1, "release run: how many distinct days, with -size 1d")
+	fs.StringVar(&o.window, "window", "pinned", "release run: window of the lock file")
+	fs.StringVar(&o.lock, "lock", "data/lock.json", "release run: lock file")
+	fs.IntVar(&o.decoders, "decoders", 4, "release run: table dumps decoded at once; 0 decodes in line with the reducer")
+	fs.BoolVar(&o.resume, "resume", false, "release run: skip a window the raw file already has from the same commit, n, seed and alignment")
 	fs.StringVar(&o.segmentDir, "segment-dir", "", "check this store's current segment against the day instead (see segcheck.go)")
 	fs.StringVar(&o.prefix, "prefix", "prod", "environment prefix of -segment-dir")
-	fs.StringVar(&o.align, "align", "", "dump alignment of the day's reduction: ingest (between files, sealed; the default with -segment-dir) or stream (inside the record stream; the default otherwise)")
+	fs.StringVar(&o.align, "align", "", "dump alignment of the reduction: ingest (between files, sealed; the default with -segment-dir and -size) or stream (inside the record stream; the default otherwise)")
 	if err := fs.Parse(args); err != nil {
 		return o, err
 	}
 	if o.align == "" {
 		o.align = "stream"
-		if o.segmentDir != "" {
+		if o.segmentDir != "" || o.size != "" {
 			o.align = "ingest"
 		}
 	}
 	o.reduce.betweenFiles = o.align == "ingest"
+	if o.size != "" {
+		set := false
+		fs.Visit(func(f *flag.Flag) { set = set || f.Name == "workers" })
+		if !set {
+			o.workers = runtime.GOMAXPROCS(0)
+		}
+		switch {
+		case o.reduce.day != "" || o.segmentDir != "":
+			return o, errors.New("oracle: -size does not go with -day or -segment-dir")
+		case o.decoders < 0:
+			return o, errors.New("oracle: -decoders must not be negative")
+		}
+	}
 	switch {
 	case o.align != "ingest" && o.align != "stream":
 		return o, fmt.Errorf("oracle: -align %q: want ingest or stream", o.align)
 	case fs.NArg() > 0:
 		return o, fmt.Errorf("oracle: unexpected arguments: %v", fs.Args())
-	case o.reduce.day == "":
+	case o.reduce.day == "" && o.size == "":
 		return o, errors.New("oracle: -day is required")
 	case o.n < 1 || o.workers < 1:
 		return o, errors.New("oracle: -n and -workers must be positive")
@@ -76,6 +102,9 @@ func runOracle(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 	o, err := parseOracleFlags(args)
 	if err != nil {
 		return err
+	}
+	if o.size != "" {
+		return runOracleRelease(ctx, o, stdout, log)
 	}
 	day, err := time.Parse("2006-01-02", o.reduce.day)
 	if err != nil {

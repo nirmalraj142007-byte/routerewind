@@ -428,7 +428,7 @@ func listFiles(root, collector, kind, dir string, from, to time.Time, step time.
 		found := false
 		for _, cand := range []string{name + ".bz2", name} {
 			p := filepath.Join(base, cand)
-			if fi, err := os.Stat(p); err == nil && fi.Mode().IsRegular() {
+			if fi, err := os.Stat(p); err == nil && fi.Mode().IsRegular() { //nolint:gosec // under the operator-supplied data root
 				present = append(present, fileRef{Name: cand, T: t, Bytes: fi.Size(), path: p})
 				found = true
 				break

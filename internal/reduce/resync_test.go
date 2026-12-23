@@ -303,3 +303,52 @@ func TestSeal(t *testing.T) {
 		{T: 101, Prefix: pfx2, Set: 4, PeersSeen: 1},
 	})
 }
+
+// TestResyncEach: every differing pair is reported once, with AddPath set when
+// the dump lists it more than once.
+func TestResyncEach(t *testing.T) {
+	peers := []mrt.PeerKey{
+		{Addr: netip.MustParseAddr("192.0.2.1"), ASN: 64501},
+		{Addr: netip.MustParseAddr("192.0.2.2"), ASN: 64502},
+	}
+	r, err := New(peers, NewInterner(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, b, c := netip.MustParsePrefix("10.1.0.0/16"), netip.MustParsePrefix("10.2.0.0/16"), netip.MustParsePrefix("10.3.0.0/16")
+	dumpOf := func(es ...mrt.RIBEntry) Dump {
+		return func(yield func(mrt.RIBEntry) error) error {
+			for _, e := range es {
+				if err := yield(e); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}
+	entry := func(peer int, p netip.Prefix, origin uint32) mrt.RIBEntry {
+		return mrt.RIBEntry{Peer: peers[peer], Prefix: p, Origin: origin}
+	}
+	if err := r.InitFromRIB(100, dumpOf(entry(0, a, 1), entry(1, a, 1), entry(0, b, 2))); err != nil {
+		t.Fatal(err)
+	}
+	var got []Disagreement
+	// b is listed twice by peer 1 and once, unchanged, by peer 0.
+	d, err := r.ResyncEach(200, dumpOf(entry(0, a, 9), entry(0, b, 2), entry(1, b, 3), entry(1, b, 4), entry(1, c, 5), entry(1, c, 5)),
+		func(x Disagreement) { got = append(got, x) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []Disagreement{
+		{Peer: peers[0], Prefix: a, State: 1, Dump: 9},
+		{Peer: peers[1], Prefix: a, State: 1},
+		{Peer: peers[1], Prefix: b, Dump: 4, AddPath: true},
+		{Peer: peers[1], Prefix: c, Dump: 5, AddPath: true},
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("disagreements %+v, want %+v", got, want)
+	}
+	if n := d.OnlyState + d.OnlyDump + d.Differ; n != len(want) || d.Equal != 1 {
+		t.Errorf("drift %+v", d)
+	}
+}

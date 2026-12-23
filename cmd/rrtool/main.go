@@ -4,6 +4,9 @@
 //	rrtool cut    -in data/raw/route-views2/2018.04/UPDATES/updates.20180424.1100.bz2 -out x.mrt -records 300
 //	rrtool reduce -root data/raw -collector route-views2 -day 2026-11-28 -peers data/peers.json
 //	rrtool oracle -root data/raw -collector route-views2 -day 2026-11-28 -peers data/peers.json -n 100000 -seed 1 -workers 8
+//	rrtool oracle -size 28d -n 100000           (release run over the pinned window)
+//	rrtool oracle -size 1d -days 4 -n 2500000   (release runs over four pinned days)
+//	rrtool replay -window pinned
 //	rrtool benchprep -sizes 1,3,7 -from 2026-11-28 -out $RR_BENCH_DIR
 //	rrtool latency -size 7d -n 1000000
 //	rrtool gcstudy -size 28d -struct rr,b0p -dur 60s
@@ -43,7 +46,7 @@ func main() {
 	}
 }
 
-var errUsage = errors.New("usage: rrtool <day2|cut|reduce|oracle|build|benchprep|bench-ingest|racestress|latency|gcstudy|fulltable|machine|verify|ribcheck|publish|detect|rank2|incident|staleness|triage|conflicts-rev> [flags]")
+var errUsage = errors.New("usage: rrtool <day2|cut|reduce|replay|oracle|build|benchprep|bench-ingest|racestress|latency|gcstudy|fulltable|machine|verify|ribcheck|publish|detect|rank2|incident|staleness|triage|conflicts-rev> [flags]")
 
 func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger) error {
 	if len(args) == 0 {
@@ -56,6 +59,8 @@ func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger)
 		return runCut(ctx, args[1:], stdout)
 	case "reduce":
 		return runReduce(ctx, args[1:], stdout, log)
+	case "replay":
+		return runReplay(ctx, args[1:], stdout, log)
 	case "oracle":
 		return runOracle(ctx, args[1:], stdout, log)
 	case "build":

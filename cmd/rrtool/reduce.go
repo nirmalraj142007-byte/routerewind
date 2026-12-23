@@ -37,6 +37,14 @@ type reduceOpts struct {
 	// dumpTap, unless nil, wraps every dump the reducer reads, so a caller
 	// sees the same entries (benchprep's B3 snapshots).
 	dumpTap func(f fileRef, d reduce.Dump) reduce.Dump
+	// updates, unless nil, reads an update file instead of streamUpdates, with
+	// the same records in the same order (prefetch.go decodes them ahead).
+	updates func(ctx context.Context, f fileRef, peerSet map[mrt.PeerKey]bool, onUpdate func(mrt.Update) error, onState func(mrt.StateChange) error) (mrt.Stats, error)
+	// onDisagree, unless nil, gets every (peer, prefix) pair that differs at
+	// the dump stamped t, before the state is resynced to it.
+	onDisagree func(t uint32, d reduce.Disagreement)
+	// endDump also compares with the table dump stamped at the window's end.
+	endDump bool
 }
 
 func parseReduceFlags(args []string) (reduceOpts, error) {
@@ -264,6 +272,15 @@ func ceilTime(t time.Time, step time.Duration) time.Time {
 	return t
 }
 
+// listRIBs lists the table dumps of [from, end), and the one stamped at end
+// when o.endDump is set.
+func listRIBs(o reduceOpts, from, end time.Time) (present []fileRef, missing []string) {
+	if o.endDump {
+		end = end.Add(time.Second)
+	}
+	return listFiles(o.root, o.collector, "rib", "RIBS", ceilTime(from, 2*time.Hour), end, 2*time.Hour)
+}
+
 // reduceWindow reduces [from, end), both in UTC. onChange, unless it is nil,
 // gets every Change in the order the reducer emits them, the baseline included;
 // their Set values are ids of the returned Interner.
@@ -277,7 +294,7 @@ func reduceWindow(ctx context.Context, o reduceOpts, from, end time.Time, peers 
 		return nil, nil, fmt.Errorf("reduce: no update files found for %s from %s to %s under %s",
 			o.collector, from.Format(time.RFC3339), end.Format(time.RFC3339), o.root)
 	}
-	ribFiles, ribMissing := listFiles(o.root, o.collector, "rib", "RIBS", ceilTime(from, 2*time.Hour), end, 2*time.Hour)
+	ribFiles, ribMissing := listRIBs(o, from, end)
 
 	res := &reduceResult{
 		Where: "local", CPU: cpuModel(), GOMAXPROCS: runtime.GOMAXPROCS(0), GoVersion: runtime.Version(),
@@ -361,7 +378,11 @@ func reduceWindow(ctx context.Context, o reduceOpts, from, end time.Time, peers 
 			return nil
 		}
 		dumpSec[t] = true
-		drift, err := red.Resync(t, dump)
+		var each func(reduce.Disagreement)
+		if o.onDisagree != nil {
+			each = func(d reduce.Disagreement) { o.onDisagree(t, d) }
+		}
+		drift, err := red.ResyncEach(t, dump, each)
 		if err != nil {
 			if ctx.Err() != nil {
 				return ctx.Err()
@@ -432,7 +453,13 @@ func reduceWindow(ctx context.Context, o reduceOpts, from, end time.Time, peers 
 			red.Seal()
 		}
 		updStarts = append(updStarts, f.T)
-		st, err := streamUpdates(ctx, f.path, peerSet, onUpdate, onState)
+		var st mrt.Stats
+		var err error
+		if o.updates != nil {
+			st, err = o.updates(ctx, f, peerSet, onUpdate, onState)
+		} else {
+			st, err = streamUpdates(ctx, f.path, peerSet, onUpdate, onState)
+		}
 		if err != nil {
 			if ctx.Err() != nil {
 				return nil, nil, fmt.Errorf("reduce: %w", ctx.Err())

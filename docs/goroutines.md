@@ -74,6 +74,7 @@ None of these run in the service.
 | `internal/oracle/oracle.go:133` | Scans all intervals for a block of 1,024 queries | `LookupBatch` (WaitGroup) | No blocks left, or the caller's context | yes | min(workers, blocks) |
 | `cmd/rrtool/racestress.go:127` | Oracle answers for a chunk of the sampled queries | `oracleAnswers` (errgroup with `SetLimit`) | Chunk done, or the group's context | yes | GOMAXPROCS |
 | `cmd/rrtool/racestress.go:185` | A reader that checks lookups against the oracle | `swapStress` (WaitGroup) | `-dur` over, or the caller's context | yes | `-readers` (64) |
+| `cmd/rrtool/prefetch.go:38` | Decodes table dumps, or update files, ahead of the reducer (`replay`, `oracle -size`) | `ordered`, which `prefetchReduce`'s returned function stops | All items loaded, or `stop` (or the caller's context) | yes | dump decoders (`-workers` or `-decoders`) + 2 for update files |
 | `cmd/rrtool/benchingest.go:297` | Samples the heap every 20 ms | `sampleHeap`'s caller, through the function it returns | That function closes `done` | yes | 1 |
 | `cmd/rrtool/gcstudy.go:212` | A load worker: lookups at a set rate | `load` (errgroup) | Duration over, or the caller's context | yes | GOMAXPROCS |
 | `cmd/rrtool/staleness.go:337` | Compares one table dump with the index's answers | `errgroup` in the same function | Dump done, or the group's context | yes | `-workers` |

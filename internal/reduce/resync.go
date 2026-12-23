@@ -42,6 +42,17 @@ func agreement(equal, onlyState, onlyDump, differ int) float64 {
 	return float64(equal) / float64(total)
 }
 
+// Disagreement is one (peer, prefix) pair that the state and a table dump
+// hold differently. State and Dump are the origins; 0 means not announced.
+type Disagreement struct {
+	Peer        mrt.PeerKey
+	Prefix      netip.Prefix
+	State, Dump uint32
+	// AddPath is set when the dump holds more than one path for this peer
+	// and prefix; Dump is then the last one's origin.
+	AddPath bool
+}
+
 // Dump streams the entries of one table dump: it calls yield once per entry,
 // in dump order, stops at the first error yield returns and returns that or
 // its own error. A nil return means the dump was read completely. The entries
@@ -60,7 +71,7 @@ type Dump func(yield func(mrt.RIBEntry) error) error
 // When the dump returns an error nothing is applied: the Reducer is left as it
 // was, and that error is returned.
 func (r *Reducer) InitFromRIB(dumpTime uint32, dump Dump) error {
-	return r.applyDump(dumpTime, dump, nil)
+	return r.applyDump(dumpTime, dump, nil, nil)
 }
 
 // Resync compares the state with a table dump, then sets the state to the dump
@@ -69,11 +80,18 @@ func (r *Reducer) InitFromRIB(dumpTime uint32, dump Dump) error {
 // stamped at dumpTime or later, afterwards. Entries are read, and a dump that
 // fails is dropped, as by InitFromRIB.
 func (r *Reducer) Resync(dumpTime uint32, dump Dump) (Drift, error) {
+	return r.ResyncEach(dumpTime, dump, nil)
+}
+
+// ResyncEach is Resync that also calls each, unless it is nil, once for every
+// (peer, prefix) pair that differs, in prefix-id and then peer-slot order.
+// each must not call the Reducer.
+func (r *Reducer) ResyncEach(dumpTime uint32, dump Dump, each func(Disagreement)) (Drift, error) {
 	d := Drift{T: dumpTime, PerPeer: make([]PeerDrift, len(r.origins))}
 	for p, slot := range r.peerSlot {
 		d.PerPeer[slot].Peer = p
 	}
-	if err := r.applyDump(dumpTime, dump, d.PerPeer); err != nil {
+	if err := r.applyDump(dumpTime, dump, d.PerPeer, each); err != nil {
 		return Drift{}, err
 	}
 	for _, p := range d.PerPeer {
@@ -86,10 +104,10 @@ func (r *Reducer) Resync(dumpTime uint32, dump Dump) (Drift, error) {
 }
 
 // applyDump replaces the per-peer state with the dump, counting into drift
-// (by slot) unless it is nil, and recomputes every prefix that differs. Until
-// the dump is complete only next and new prefix ids are written, so a failed
-// dump is undone by dropping them.
-func (r *Reducer) applyDump(dumpTime uint32, dump Dump, drift []PeerDrift) error {
+// (by slot) unless it is nil and reporting differing pairs to each, and
+// recomputes every prefix that differs. Until the dump is complete only next
+// and new prefix ids are written, so a failed dump is undone by dropping them.
+func (r *Reducer) applyDump(dumpTime uint32, dump Dump, drift []PeerDrift, each func(Disagreement)) error {
 	known := len(r.prefixes)
 	next := make([][]uint32, len(r.origins))
 	for slot := range next {
@@ -98,6 +116,12 @@ func (r *Reducer) applyDump(dumpTime uint32, dump Dump, drift []PeerDrift) error
 	// A dump lists all peers of a prefix together: remember the last lookup.
 	var lastPrefix netip.Prefix
 	var lastID uint32
+	// The pairs the dump lists more than once, for Disagreement.AddPath.
+	var multi map[uint64]bool
+	if each != nil {
+		multi = make(map[uint64]bool)
+	}
+	pair := func(id uint32, slot int) uint64 { return uint64(id)*MaxPeers + uint64(slot) } //nolint:gosec // slot < MaxPeers
 	err := dump(func(e mrt.RIBEntry) error {
 		slot, ok := r.peerSlot[e.Peer]
 		if !ok || !e.Prefix.IsValid() || e.Origin == 0 {
@@ -114,6 +138,9 @@ func (r *Reducer) applyDump(dumpTime uint32, dump Dump, drift []PeerDrift) error
 		if int(lastID) >= len(o) {
 			o = slices.Grow(o, int(lastID)+1-len(o))[:int(lastID)+1]
 			next[slot] = o
+		}
+		if multi != nil && o[lastID] != 0 {
+			multi[pair(lastID, slot)] = true
 		}
 		o[lastID] = e.Origin
 		return nil
@@ -147,6 +174,9 @@ func (r *Reducer) applyDump(dumpTime uint32, dump Dump, drift []PeerDrift) error
 				d.OnlyDump++
 			default:
 				d.Differ++
+			}
+			if each != nil && was != is {
+				each(Disagreement{Peer: drift[slot].Peer, Prefix: r.prefixes[id], State: was, Dump: is, AddPath: multi[pair(id, slot)]})
 			}
 		}
 		if changed {

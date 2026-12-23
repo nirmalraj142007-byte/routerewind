@@ -3,12 +3,17 @@ local · 13th Gen Intel(R) Core(TM) i5-13450HX · nproc=16 · go1.27.4 linux/amd
 # Fuzzing (R51)
 
 R51: fuzz targets for the MRT wrapper, segment loader and API parsers; 30 s
-each in CI, >= 1 CPU-hour each locally before v1.0. This file records the
-MRT wrapper runs. Raw logs: `results/raw/fuzz/`. Runner: `scripts/fuzz-long.sh`.
+each in CI, >= 1 CPU-hour each locally before v1.0. Raw logs:
+`results/raw/fuzz/`. Runner: `scripts/fuzz-long.sh`, which rewrites the block
+between the fuzz-long markers.
 
-## Long runs, MRT wrapper (2026-11-29)
+<!-- fuzz-long:begin -->
+<!-- fuzz-long:end -->
 
-Code under test: commit `4bb3574` (the top-up runs logged commit `9f74c45`,
+## Earlier runs, MRT wrapper (2026-11-29)
+
+These runs used an earlier version of the runner (one target per call, 12
+workers). Code under test: commit `4bb3574` (the top-up runs logged commit `9f74c45`,
 which changes only results and scripts; the Go code is identical). Each run:
 `go test -fuzz` for 7 min (top-ups: 3 min) with 12
 workers and Go's default minimization budget (`-fuzzminimizetime=60s`, i.e.
@@ -65,17 +70,3 @@ Notes:
 | GoBGP v3.37.0 panics on short RIB records (e.g. a body that ends after the prefix: `Rib.DecodeFromBytes` slices past the end) | upstream, `pkg/packet/mrt` | Every record is decoded under `recover`; the structural precheck now rejects these before GoBGP. Regression: `TestGoBGPPanicIsRecovered`, `TestMalformedRIBsCountedNotFatal`. Not yet reported upstream (E17). |
 | uint16 underflow in GoBGP v3 length loops (`BGPUpdate`, `RibEntry`): silent misparse, no error | upstream; fixed only in v4 (CVE-2026-7736 and gobgp 9ce8936) | `internal/mrt/precheck.go`; see `docs/VERSIONS.md`, "GoBGP advisories" |
 | Short CI fuzz runs barely fuzzed: `FuzzReadRIB` did 38 execs in 30 s, every worker minimizing kilobyte inputs | `scripts/fuzz-short.sh` | CI bounds minimization to 5000 tries (`FUZZMINIMIZETIME=5000x`) and the RIB malformed seeds are small; CI now runs about 1.1M execs per MRT target |
-
-## R51 status
-
-| Target | CI 30 s | >= 1 CPU-hour locally |
-| --- | --- | --- |
-| MRT `FuzzReadUpdates` | yes | yes, 1.792 CPU-h user + sys, 1.181 user only (2026-11-29) |
-| MRT `FuzzReadRIB` | yes | yes, 1.776 CPU-h user + sys, 1.151 user only (2026-11-29) |
-| Segment loader | target not written yet | — |
-| State loader | target not written yet | — |
-| API parsers | target not written yet | — |
-
-R51 asks for the >= 1 CPU-hour runs "before v1.0"; the MRT runs should be
-repeated on the final code before the evidence freeze (Day 24, 2026-12-18):
-`FUZZMINIMIZETIME=60s scripts/fuzz-long.sh ./internal/mrt FuzzReadRIB 7m 12`.

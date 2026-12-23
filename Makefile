@@ -1,4 +1,4 @@
-.PHONY: bench-ingest web build test test-real race-count up down check vuln fuzz-short bench latency-pinned fetch fetch-incident fetch-day2 fetch-pinned fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
+.PHONY: fuzz-long replay oracle long-run bench-ingest web build test test-real race-count up down check vuln fuzz-short bench latency-pinned fetch fetch-incident fetch-day2 fetch-pinned fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
 
 web:
 	cd web && npm ci && npm run build
@@ -37,6 +37,22 @@ vuln:
 
 fuzz-short:
 	scripts/fuzz-short.sh
+
+# R51: every fuzz target for FUZZTIME (default 1h) each; hours in total.
+fuzz-long:
+	scripts/fuzz-long.sh
+
+# R38: replay the pinned window against every 2-hourly dump (results/replay.md).
+replay:
+	go run ./cmd/rrtool replay -window pinned
+
+# R37: the release oracle run (results/oracle.txt).
+oracle:
+	scripts/release-oracle.sh
+
+# R37 and R51 unattended: oracle, then fuzzing, resumable (scripts/long-run.sh).
+long-run:
+	scripts/long-run.sh
 
 # RouteViews downloads (CC BY 4.0). Files land in data/raw (gitignored);
 # URL, SHA-256 and size of each are recorded in data/lock.json (committed).

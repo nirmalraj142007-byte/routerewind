@@ -11,8 +11,6 @@ import (
 	"sync"
 	"time"
 
-	"golang.org/x/sync/singleflight"
-
 	"github.com/nirmalraj142007-byte/routerewind/internal/store"
 )
 
@@ -75,19 +73,41 @@ type conflictsEntry struct {
 	missUntil time.Time
 }
 
+// conflictsKey names one read of the store.
+type conflictsKey struct {
+	dataset string
+	gen     uint64
+}
+
+// conflictsRead is one read of the store, shared by the requests waiting for
+// it. file and err are set before done is closed, and only read after.
+type conflictsRead struct {
+	done chan struct{}
+	file *conflictsFile
+	err  error
+}
+
 // Conflicts reads conflicts/<dataset>/ files from a store and keeps the
-// parsed file chosen for the dataset's serving generation. Reads of the store
-// are shared by concurrent requests (singleflight) and done without holding
-// the cache lock. Safe for concurrent use.
+// parsed file chosen for the dataset's serving generation. A read of the
+// store is shared by the requests that need it, runs on a goroutine of its
+// own and is done without holding the lock. Conflicts owns those goroutines:
+// Stop cancels them and Stopped says when the last has ended. Safe for
+// concurrent use.
 type Conflicts struct {
 	st      store.Store
 	now     func() time.Time
 	maxSize int64
 
-	flight singleflight.Group
+	// ctx is the parent of every read: a read outlives the request that
+	// started it, but not Stop.
+	ctx     context.Context
+	cancel  context.CancelFunc
+	stopped chan struct{} // closed once stopping and no read is left
 
-	mu    sync.Mutex
-	cache map[string]conflictsEntry
+	mu       sync.Mutex
+	cache    map[string]conflictsEntry
+	reads    map[conflictsKey]*conflictsRead // in progress
+	stopping bool                            // no read starts any more
 }
 
 // ConflictsOption configures a Conflicts.
@@ -103,7 +123,9 @@ func WithConflictsCap(n int64) ConflictsOption { return func(c *Conflicts) { c.m
 
 // NewConflicts returns a Conflicts reading from st.
 func NewConflicts(st store.Store, opts ...ConflictsOption) *Conflicts {
-	c := &Conflicts{st: st, now: time.Now, maxSize: defaultConflictsCap, cache: map[string]conflictsEntry{}}
+	c := &Conflicts{st: st, now: time.Now, maxSize: defaultConflictsCap, stopped: make(chan struct{}),
+		cache: map[string]conflictsEntry{}, reads: map[conflictsKey]*conflictsRead{}}
+	c.ctx, c.cancel = context.WithCancel(context.Background())
 	for _, o := range opts {
 		o(c)
 	}
@@ -112,50 +134,94 @@ func NewConflicts(st store.Store, opts ...ConflictsOption) *Conflicts {
 
 var errNoConflicts = errors.New("api: no conflicts file")
 
+// errConflictsStopped is the answer of a read that Stop cancelled or kept
+// from starting.
+var errConflictsStopped = errors.New("api: conflicts stopped")
+
+// Stop cancels the reads in progress and lets no new one start; cached files
+// are still served. It does not wait: Stopped does. It may be called more
+// than once.
+func (c *Conflicts) Stop() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.stopping {
+		return
+	}
+	c.stopping = true
+	c.cancel()
+	if len(c.reads) == 0 {
+		close(c.stopped)
+	}
+}
+
+// Stopped is closed when Stop has been called and the last read has ended.
+func (c *Conflicts) Stopped() <-chan struct{} { return c.stopped }
+
 // get returns the conflicts file of dataset for serving generation gen: the
 // highest index generation N <= gen that has a file, and its highest
 // revision. The store is read only when gen differs from the cached entry's
 // (or a remembered miss has expired); concurrent misses share one read, which
 // is not cancelled when one waiting request goes away.
 func (c *Conflicts) get(ctx context.Context, dataset string, gen uint64) (*conflictsFile, error) {
-	c.mu.Lock()
-	e, ok := c.cache[dataset]
-	c.mu.Unlock()
-	if ok && e.key == gen {
-		if e.file != nil {
-			return e.file, nil
-		}
-		if c.now().Before(e.missUntil) {
-			return nil, errNoConflicts
-		}
-	}
-	ch := c.flight.DoChan(dataset+"\x00"+strconv.FormatUint(gen, 10), func() (any, error) {
-		rctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), conflictsReadTimeout)
-		defer cancel()
-		f, err := c.load(rctx, dataset, gen)
-		switch {
-		case errors.Is(err, errNoConflicts):
-			c.put(dataset, conflictsEntry{key: gen, missUntil: c.now().Add(conflictsMissTTL)})
-		case err == nil:
-			c.put(dataset, conflictsEntry{key: gen, file: f})
-		}
+	f, r, err := c.cachedOrRead(conflictsKey{dataset, gen})
+	if f != nil || err != nil {
 		return f, err
-	})
+	}
 	select {
-	case r := <-ch:
-		if r.Err != nil {
-			return nil, r.Err
-		}
-		return r.Val.(*conflictsFile), nil
+	case <-r.done:
+		return r.file, r.err
 	case <-ctx.Done():
 		return nil, fmt.Errorf("api: conflicts of %s: %w", dataset, ctx.Err())
 	}
 }
 
-func (c *Conflicts) put(dataset string, e conflictsEntry) {
+// cachedOrRead returns the cached answer for k (a file or errNoConflicts), or
+// else the read to wait for: the one of k in progress, or one it starts.
+func (c *Conflicts) cachedOrRead(k conflictsKey) (*conflictsFile, *conflictsRead, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	c.cache[dataset] = e
+	if e, ok := c.cache[k.dataset]; ok && e.key == k.gen {
+		if e.file != nil {
+			return e.file, nil, nil
+		}
+		if c.now().Before(e.missUntil) {
+			return nil, nil, errNoConflicts
+		}
+	}
+	if r := c.reads[k]; r != nil {
+		return nil, r, nil
+	}
+	if c.stopping {
+		return nil, nil, errConflictsStopped
+	}
+	r := &conflictsRead{done: make(chan struct{})}
+	c.reads[k] = r
+	go c.read(k, r)
+	return nil, r, nil
+}
+
+// read does r, the read of k: it caches the outcome, hands it to the waiting
+// requests and, as the last read after Stop, closes stopped.
+func (c *Conflicts) read(k conflictsKey, r *conflictsRead) {
+	ctx, cancel := context.WithTimeout(c.ctx, conflictsReadTimeout)
+	defer cancel()
+	r.file, r.err = c.load(ctx, k.dataset, k.gen)
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	switch {
+	case r.err == nil:
+		c.cache[k.dataset] = conflictsEntry{key: k.gen, file: r.file}
+	case errors.Is(r.err, errNoConflicts):
+		c.cache[k.dataset] = conflictsEntry{key: k.gen, missUntil: c.now().Add(conflictsMissTTL)}
+	case c.stopping:
+		r.err = fmt.Errorf("%w: %w", errConflictsStopped, r.err)
+	}
+	delete(c.reads, k)
+	close(r.done)
+	if c.stopping && len(c.reads) == 0 {
+		close(c.stopped)
+	}
 }
 
 // load lists the dataset's files, chooses one for gen and parses it.
@@ -284,6 +350,9 @@ func (s *server) conflictsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	case errors.Is(r.Context().Err(), context.Canceled):
 		info(r).status = statusClientClosed // the client went away: nothing is written
+		return
+	case errors.Is(err, errConflictsStopped):
+		fail(http.StatusServiceUnavailable, "not_ready", "the server is shutting down", "")
 		return
 	case err != nil:
 		s.log.ErrorContext(r.Context(), "conflicts", "request_id", RequestID(r.Context()), "err", err)

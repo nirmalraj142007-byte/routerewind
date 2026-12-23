@@ -274,11 +274,11 @@ func NewHTTPServer(cfg config.Config, h http.Handler) *http.Server {
 	}
 }
 
-// Run serves srv until ctx is cancelled, then shuts down: it stops accepting
-// and gives in-flight requests up to serve.DrainTimeout to finish, then runs the steps in
-// after in order (serve.Shutdown). It returns nil after a clean shutdown, or
-// an error if the listener fails or a step does. The steps do not run if the
-// listener fails.
+// Run serves srv until ctx is cancelled or the listener fails, then shuts
+// down: it stops accepting and gives in-flight requests up to
+// serve.DrainTimeout to finish, then runs the steps in after in order
+// (serve.Shutdown). It returns nil after a clean shutdown, or an error if the
+// listener or a step failed.
 func Run(ctx context.Context, srv *http.Server, log *slog.Logger, after ...serve.Step) error {
 	if srv.ErrorLog == nil {
 		srv.ErrorLog = slog.NewLogLogger(log.Handler(), slog.LevelError)
@@ -290,19 +290,26 @@ func Run(ctx context.Context, srv *http.Server, log *slog.Logger, after ...serve
 	go func() { serveErr <- srv.ListenAndServe() }()
 	log.InfoContext(ctx, "server starting", "addr", srv.Addr)
 
+	shutdown := func() error {
+		log.Info("shutdown started")
+		err := serve.Shutdown(context.WithoutCancel(ctx), append([]serve.Step{serve.DrainStep(srv)}, after...)...)
+		if err != nil {
+			return fmt.Errorf("%w: %w", ErrShutdown, err)
+		}
+		return nil
+	}
 	select {
 	case err := <-serveErr:
-		return fmt.Errorf("api: listen %s: %w", srv.Addr, err)
+		return errors.Join(fmt.Errorf("api: listen %s: %w", srv.Addr, err), shutdown())
 	case <-ctx.Done():
 	}
 
-	log.Info("shutdown started")
-	shutdownErr := serve.Shutdown(context.WithoutCancel(ctx), append([]serve.Step{serve.DrainStep(srv)}, after...)...)
+	shutdownErr := shutdown()
 	if err := <-serveErr; err != nil && !errors.Is(err, http.ErrServerClosed) {
-		return fmt.Errorf("api: serve: %w", err)
+		return errors.Join(fmt.Errorf("api: serve: %w", err), shutdownErr)
 	}
 	if shutdownErr != nil {
-		return fmt.Errorf("%w: %w", ErrShutdown, shutdownErr)
+		return shutdownErr
 	}
 	log.Info("shutdown complete")
 	return nil

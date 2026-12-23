@@ -75,7 +75,8 @@ func run() int {
 		}
 	}()
 
-	opts := []api.Option{api.WithSwapper(poller), api.WithServerVersion(sha), api.WithConflicts(api.NewConflicts(st))}
+	conflicts := api.NewConflicts(st)
+	opts := []api.Option{api.WithSwapper(poller), api.WithServerVersion(sha), api.WithConflicts(conflicts)}
 	if inc, err := loadIncident(ctx, st, cfg.IncidentSegment); err != nil {
 		// The incident dataset is optional: a local run may not have it.
 		log.Warn("incident dataset not loaded", "segment", cfg.IncidentSegment, "err", err)
@@ -84,19 +85,23 @@ func run() int {
 		opts = append(opts, api.WithIncident(inc))
 	}
 	h := api.NewHandler(cfg, log, holder, static, opts...)
-	serveErr := api.Run(ctx, api.NewHTTPServer(cfg, h), log,
-		serve.LoaderStep(cancelPoll, polled),
-		serve.FlushStep(os.Stdout.Sync),
-	)
-	// Also reached when the listener failed and no step ran.
-	cancelPoll()
-	<-polled
-
-	if serveErr != nil {
-		log.Error("server", "err", serveErr)
+	// Run stops the background work too, whether it ends by a signal or by a
+	// failed listener. It is not waited for again here: a goroutine that
+	// ignored its cancel would keep the process past the shutdown budget.
+	if err := api.Run(ctx, api.NewHTTPServer(cfg, h), log, shutdownSteps(cancelPoll, polled, conflicts)...); err != nil {
+		log.Error("server", "err", err)
 		return 1
 	}
 	return 0
+}
+
+// shutdownSteps is what follows the HTTP drain: the poller and the conflicts
+// reads are cancelled together and waited for, then the logs are flushed.
+func shutdownSteps(cancelPoll context.CancelFunc, polled <-chan struct{}, conflicts *api.Conflicts) []serve.Step {
+	return []serve.Step{
+		serve.LoaderStep(func() { cancelPoll(); conflicts.Stop() }, polled, conflicts.Stopped()),
+		serve.FlushStep(os.Stdout.Sync),
+	}
 }
 
 // loadIncident loads the incident segment once, into a Holder of its own that

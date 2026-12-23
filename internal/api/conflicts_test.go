@@ -15,6 +15,7 @@ import (
 	"sync/atomic"
 	"testing"
 	"testing/fstest"
+	"testing/synctest"
 	"time"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/serve"
@@ -318,5 +319,111 @@ func TestConflictsConcurrentSwap(t *testing.T) {
 	}
 	if code, r, body := getConflicts(t, h, ""); code != 200 || r.Generation != gens-1 {
 		t.Fatalf("serving %d: %d %s, want generation %d", gens, code, body, gens-1)
+	}
+}
+
+// blockingStore is a real store whose List waits for its context to be
+// cancelled, then takes lag more to return.
+type blockingStore struct {
+	store.Store
+	lag   time.Duration
+	lists atomic.Int64 // started
+	ended atomic.Int64
+}
+
+func (b *blockingStore) List(ctx context.Context, _ string) ([]string, error) {
+	b.lists.Add(1)
+	defer b.ended.Add(1)
+	<-ctx.Done()
+	time.Sleep(b.lag)
+	return nil, ctx.Err()
+}
+
+// isClosed reports whether ch is closed.
+func isClosed(ch <-chan struct{}) bool {
+	select {
+	case <-ch:
+		return true
+	default:
+		return false
+	}
+}
+
+// Stop cancels a read that is in progress, Stopped waits for it to end, the
+// requests waiting for it get an answer, and no read starts afterwards. The
+// clock is fake: were the read not cancelled, it would end after its own 10 s.
+func TestConflictsStop(t *testing.T) {
+	testutil.NoLeaks(t)
+	dir, _ := newDirStore(t)
+	synctest.Test(t, func(t *testing.T) {
+		const lag = time.Second
+		st := &blockingStore{Store: dir, lag: lag}
+		c := NewConflicts(st)
+		h := NewHandler(testCfg(t), discard(), holderAt(t, 7), fstest.MapFS{}, WithConflicts(c))
+
+		// The request that starts the read leaves; another waits on.
+		leaving, leave := context.WithCancel(t.Context())
+		left := make(chan struct{})
+		go func() {
+			defer close(left)
+			h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/v1/conflicts", nil).WithContext(leaving))
+		}()
+		synctest.Wait()
+		waiting := make(chan int, 1)
+		go func() {
+			code, _, _ := getConflicts(t, h, "")
+			waiting <- code
+		}()
+		synctest.Wait()
+		leave()
+		<-left
+		synctest.Wait()
+		if n := st.lists.Load(); n != 1 || st.ended.Load() != 0 {
+			t.Fatalf("%d reads started, %d ended; want one shared read that outlives its first request", n, st.ended.Load())
+		}
+		if isClosed(c.Stopped()) {
+			t.Fatal("stopped before Stop")
+		}
+
+		start := time.Now()
+		c.Stop()
+		c.Stop() // harmless
+		synctest.Wait()
+		if isClosed(c.Stopped()) {
+			t.Fatal("Stopped closed while the read is still running")
+		}
+		<-c.Stopped()
+		if took := time.Since(start); took != lag || st.ended.Load() != 1 {
+			t.Errorf("stopped after %v with %d reads ended, want %v and 1", took, st.ended.Load(), lag)
+		}
+		if code := <-waiting; code != http.StatusServiceUnavailable {
+			t.Errorf("waiting request: %d, want 503", code)
+		}
+		if code, _, body := getConflicts(t, h, ""); code != http.StatusServiceUnavailable || !strings.Contains(body, "shutting down") {
+			t.Errorf("after Stop: %d %s, want 503", code, body)
+		}
+		if n := st.lists.Load(); n != 1 {
+			t.Errorf("%d reads started, want none after Stop", n)
+		}
+	})
+}
+
+// With nothing to wait for, Stopped is closed at once, and what is cached is
+// still served.
+func TestConflictsStopIdle(t *testing.T) {
+	testutil.NoLeaks(t)
+	st, _ := newDirStore(t)
+	putConflicts(t, st, "conflicts/current/gen-7.json", conflictsDoc(7, "v2.3", 2, 2))
+	c := NewConflicts(st)
+	h := NewHandler(testCfg(t), discard(), holderAt(t, 7), fstest.MapFS{}, WithConflicts(c))
+	if code, _, body := getConflicts(t, h, ""); code != 200 {
+		t.Fatalf("%d %s", code, body)
+	}
+	c.Stop()
+	if !isClosed(c.Stopped()) {
+		t.Fatal("Stopped not closed although nothing is being read")
+	}
+	if code, r, body := getConflicts(t, h, ""); code != 200 || r.Generation != 7 {
+		t.Fatalf("cached, after Stop: %d %s", code, body)
 	}
 }

@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log/slog"
 	"net"
@@ -14,6 +15,7 @@ import (
 	"time"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/config"
+	"github.com/nirmalraj142007-byte/routerewind/internal/serve"
 	"github.com/nirmalraj142007-byte/routerewind/internal/testutil"
 )
 
@@ -196,7 +198,12 @@ func TestRunListenError(t *testing.T) {
 	cfg := testCfg(t)
 	cfg.Addr = "127.0.0.1:-1"
 	srv := NewHTTPServer(cfg, http.NotFoundHandler())
-	if err := Run(t.Context(), srv, discard()); err == nil {
-		t.Fatal("expected listen error")
+	ran := false
+	step := serve.Step{Name: "after", Timeout: time.Second, Run: func(context.Context) error { ran = true; return nil }}
+	if err := Run(t.Context(), srv, discard(), step); err == nil || errors.Is(err, ErrShutdown) {
+		t.Fatalf("Run = %v, want the listen error alone", err)
+	}
+	if !ran {
+		t.Error("the shutdown steps did not run after the listener failed")
 	}
 }

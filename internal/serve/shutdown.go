@@ -34,17 +34,20 @@ func DrainStep(srv Server) Step {
 	}}
 }
 
-// LoaderStep cancels the goroutine that loads generations and waits for it to
-// close done.
-func LoaderStep(cancel context.CancelFunc, done <-chan struct{}) Step {
+// LoaderStep cancels the background goroutines that read the store (the one
+// that loads generations, the conflicts reads) and waits until every channel
+// of done is closed. They are cancelled together and share LoaderTimeout.
+func LoaderStep(cancel func(), done ...<-chan struct{}) Step {
 	return Step{Name: "cancel loader", Timeout: LoaderTimeout, Run: func(ctx context.Context) error {
 		cancel()
-		select {
-		case <-done:
-			return nil
-		case <-ctx.Done():
-			return ctx.Err()
+		for _, d := range done {
+			select {
+			case <-d:
+			case <-ctx.Done():
+				return ctx.Err()
+			}
 		}
+		return nil
 	}}
 }
 
@@ -67,8 +70,8 @@ type Step struct {
 
 // Shutdown runs the steps one after another, each under its own timeout. A
 // step that fails does not stop the later ones; their errors are joined. The
-// server's order is: stop accepting and drain, then cancel the poller, then
-// flush logs.
+// server's order is: stop accepting and drain, then cancel the poller and the
+// conflicts reads, then flush logs.
 //
 // Steps run on the calling goroutine, so none outlives Shutdown. ctx bounds
 // the whole sequence: pass one that is not already cancelled.

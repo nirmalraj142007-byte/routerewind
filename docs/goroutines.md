@@ -3,7 +3,7 @@
 Every goroutine that non-test code starts: what it does, who owns it, how it
 ends and how many there can be. The project's rule: who
 starts a goroutine owns it, stops it through a context or a closed channel, and
-waits for it. Line numbers are as of Phase 20; to list the places again:
+waits for it. Line numbers are as of 2026-12-23; to list the places again:
 
 ```sh
 grep -rnE '^\s*go func|\bgo [a-zA-Z_.]+\(|\.Go\(|DoChan' --include='*.go' cmd internal bench | grep -v _test.go
@@ -16,14 +16,17 @@ returns.
 
 | Where | What it does | Owner | How it exits | Waited | At most |
 | --- | --- | --- | --- | :---: | --- |
-| `cmd/server/main.go:71` | The poller: reads the manifest every `RR_POLL_INTERVAL` and on request, loads a newer generation, swaps it in | `run` | `pollCtx` cancelled by the shutdown step `LoaderStep` (after the HTTP drain), or by `run` when the listener failed; then closes `polled` | yes | 1 |
+| `cmd/server/main.go:71` | The poller: reads the manifest every `RR_POLL_INTERVAL` and on request, loads a newer generation, swaps it in | `run` | `pollCtx` cancelled by the shutdown step `LoaderStep` (after the HTTP drain); then closes `polled` | yes | 1 |
 | `internal/api/server.go:290` | `ListenAndServe`: the accept loop | `api.Run` | `Server.Shutdown` in `DrainStep`, or a listen error; its result goes to a channel of capacity 1, so it never blocks on the send | yes | 1 |
 | `internal/api/enrich.go:182` | A bulk worker of `POST /v1/enrich`: looks up its own range of the pairs | the request's handler (`lookupAll`, errgroup) | Range done, first error, or the request's context (client gone, 2 s deadline), checked every 1,024 pairs | yes | min(GOMAXPROCS, ⌈pairs/1,024⌉) ≤ 10 per request |
-| `internal/api/conflicts.go:132` | `singleflight.DoChan`: one read of the conflicts file, shared by the requests that miss the cache together | `Conflicts.get` | The read ends, or its own 10 s timeout. Detached from the request on purpose: one client leaving must not fail the others | **no** | 1 per (dataset, generation) being read |
+| `internal/api/conflicts.go:199` | One read of the conflicts files, shared by the requests that miss the cache together | `Conflicts` | The read ends, its own 10 s timeout, or `Conflicts.Stop`, called by the same shutdown step as the poller's cancel. Detached from the request on purpose: one client leaving must not fail the others | yes | 1 per (dataset, generation) being read |
 
-`internal/api/conflicts.go:132` is the one exception to the rule: neither the
-request nor the shutdown waits for it. It is bounded (10 s, one per key) and
-only reads, so at shutdown the process may end during it with nothing lost.
+The poller and the conflicts reads are cancelled together, once the HTTP drain
+is over, and share the 2 s of `LoaderStep`: drain 7 s + 2 s + log flush 0.5 s =
+9.5 s, under the 10 s Cloud Run allows. After `Conflicts.Stop` no read starts,
+and `Conflicts.Stopped` is closed when the last has ended. "Waited" is bounded
+here: if one ignored its cancel for 2 s, the step would report it by an error
+and the process would end anyway. The same steps run when the listener fails.
 
 Started by libraries for the server:
 
@@ -91,5 +94,8 @@ None of these run in the service.
   with its stack. It also reads the runtime's goroutine-leak profile (Go 1.27).
 - `testing/synctest` bubbles around the poller, the shutdown and the pipeline's
   cancellation fail if a goroutine is left blocked.
+- `cmd/server/shutdown_test.go` runs the server's own shutdown steps with a
+  conflicts read in progress: one that stops is waited for, one that hangs is
+  given up on after 2 s.
 - `make race-count` runs those packages 20 times under the race detector.
 - `rrtool racestress` prints the goroutine count before and after its run.

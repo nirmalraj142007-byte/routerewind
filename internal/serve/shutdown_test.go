@@ -5,6 +5,7 @@ import (
 	"errors"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -152,6 +153,50 @@ func TestShutdownFitsCloudRun(t *testing.T) {
 				}
 				if flushedAt != tc.total || took != tc.total || took >= ShutdownBudget {
 					t.Errorf("flushed at %v, took %v, want %v", flushedAt, took, tc.total)
+				}
+			})
+		})
+	}
+}
+
+// The goroutines of a LoaderStep share its timeout: two that both take 1.5 s
+// to stop take 1.5 s together, and one that hangs is given up on at 2 s.
+func TestLoaderStepSharesTimeout(t *testing.T) {
+	testutil.NoLeaks(t)
+	for _, tc := range []struct {
+		name          string
+		first, second time.Duration
+		took          time.Duration
+		ok            bool
+	}{
+		{"both stop", 1500 * time.Millisecond, 1500 * time.Millisecond, 1500 * time.Millisecond, true},
+		{"second hangs", time.Second, time.Hour, LoaderTimeout, false},
+		{"first hangs", time.Hour, 0, LoaderTimeout, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				ctx, cancel := context.WithCancel(t.Context())
+				release := make(chan struct{})
+				var wg sync.WaitGroup
+				worker := func(d time.Duration) <-chan struct{} {
+					done := make(chan struct{})
+					wg.Go(func() {
+						defer close(done)
+						<-ctx.Done()
+						select {
+						case <-time.After(d):
+						case <-release:
+						}
+					})
+					return done
+				}
+				start := time.Now()
+				err := Shutdown(t.Context(), LoaderStep(cancel, worker(tc.first), worker(tc.second)))
+				took := time.Since(start)
+				close(release)
+				wg.Wait()
+				if (err == nil) != tc.ok || took != tc.took {
+					t.Errorf("Shutdown = %v after %v, want ok %v after %v", err, took, tc.ok, tc.took)
 				}
 			})
 		})

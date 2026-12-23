@@ -5,9 +5,11 @@ import (
 	"testing"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/index"
+	"github.com/nirmalraj142007-byte/routerewind/internal/testutil"
 )
 
 func TestHolderReadiness(t *testing.T) {
+	testutil.NoLeaks(t)
 	var h Holder
 	ready, degraded, gen := h.Ready()
 	if ready || degraded || gen != 0 || h.Load() != nil {
@@ -29,6 +31,7 @@ func TestHolderReadiness(t *testing.T) {
 }
 
 func TestHolderConcurrent(t *testing.T) {
+	testutil.NoLeaks(t)
 	var h Holder
 	var wg sync.WaitGroup
 	for range 8 {
@@ -47,6 +50,7 @@ func TestHolderConcurrent(t *testing.T) {
 }
 
 func TestHolderSnapshot(t *testing.T) {
+	testutil.NoLeaks(t)
 	var h Holder
 	if h.Snapshot() != nil || h.Swaps() != 0 || h.Swapping() {
 		t.Fatal("empty holder has state")

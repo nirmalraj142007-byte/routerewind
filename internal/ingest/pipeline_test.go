@@ -17,6 +17,7 @@ import (
 	"pgregory.net/rapid"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/mrt"
+	"github.com/nirmalraj142007-byte/routerewind/internal/testutil"
 )
 
 // slowSource is a memSource whose files open late, decode late (the first
@@ -158,6 +159,7 @@ func pipelineGoroutines() int {
 // pipeline hands consume exactly the batches RunSequential does, in the same
 // order: records, decode stats and errors included.
 func TestPipelineMatchesSequential(t *testing.T) {
+	testutil.NoLeaks(t)
 	ctx := t.Context()
 	rapid.Check(t, func(rt *rapid.T) {
 		mem := pipeFiles(rt, rapid.IntRange(1, 60).Draw(rt, "files"))
@@ -221,6 +223,7 @@ func synthFiles(t *testing.T, n int) *memSource {
 // reorder buffer never holds more than 2 × 4 decoded files, nothing past the
 // window [3, 11) is even opened while file 3 is late, and order holds.
 func TestSlowFileBound(t *testing.T) {
+	testutil.NoLeaks(t)
 	mem := synthFiles(t, 40)
 	synctest.Test(t, func(t *testing.T) {
 		const decoders = 4
@@ -288,6 +291,7 @@ func seq(n int) []int {
 // context.Canceled; files were consumed in order; and no pipeline goroutine
 // is left (synctest.Test also fails if any goroutine of the bubble remains).
 func TestCancel(t *testing.T) {
+	testutil.NoLeaks(t)
 	mem := synthFiles(t, 40)
 	synctest.Test(t, func(t *testing.T) {
 		src := newSlowSource(mem)
@@ -322,6 +326,7 @@ func TestCancel(t *testing.T) {
 // TestErrorStops: file 7 fails to open; consume returns the error, Run
 // returns it, no later file is consumed and no goroutine is left.
 func TestErrorStops(t *testing.T) {
+	testutil.NoLeaks(t)
 	mem := synthFiles(t, 40)
 	errBoom := errors.New("boom")
 	src := newSlowSource(mem)
@@ -352,6 +357,7 @@ func TestErrorStops(t *testing.T) {
 // TestProp_WorkersSameSegment: Full publishes the same segment and state
 // bytes decoding sequentially and with 1, 2, 4 and 8 decoders.
 func TestProp_WorkersSameSegment(t *testing.T) {
+	testutil.NoLeaks(t)
 	ctx := t.Context()
 	clock := time.Date(2026, 12, 8, 0, 0, 0, 0, time.UTC)
 	rapid.Check(t, func(rt *rapid.T) {
@@ -382,6 +388,7 @@ func TestProp_WorkersSameSegment(t *testing.T) {
 // consume unopened (Deferred), in its place in file order, with the update
 // files around it decoded.
 func TestDumpsPassThrough(t *testing.T) {
+	testutil.NoLeaks(t)
 	var mem *memSource
 	rapid.Check(t, func(rt *rapid.T) {
 		if mem == nil {

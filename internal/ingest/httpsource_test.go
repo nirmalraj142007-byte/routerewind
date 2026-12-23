@@ -16,6 +16,7 @@ import (
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/fetch"
 	"github.com/nirmalraj142007-byte/routerewind/internal/mrt"
+	"github.com/nirmalraj142007-byte/routerewind/internal/testutil"
 )
 
 // TestHTTPSource: one file answers 503, 503, 200 and is read on the third
@@ -23,6 +24,7 @@ import (
 // breaks off mid-body and is re-requested whole; one is 503 every time and
 // is given up after 3 attempts. Bodies stream through bzip2.
 func TestHTTPSource(t *testing.T) {
+	testutil.NoLeaks(t)
 	bz, err := os.ReadFile("../mrt/testdata/updates-head.mrt.bz2")
 	if err != nil {
 		t.Fatal(err)
@@ -137,6 +139,7 @@ func TestHTTPSource(t *testing.T) {
 // TestHTTPSourceLatest: the newest listed update file complete by now, from
 // now's month or, early in a month, the month before.
 func TestHTTPSourceLatest(t *testing.T) {
+	testutil.NoLeaks(t)
 	pages := map[string]string{
 		"/bgpdata/2026.12/UPDATES/": `<a href="?C=N;O=D">Name</a><a href="/bgpdata/2026.12/">Parent</a>` +
 			`<a href="updates.20261212.0915.bz2">x</a><a href="updates.20261212.0930.bz2">x</a>` +

@@ -10,9 +10,11 @@ import (
 	"time"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/serve"
+	"github.com/nirmalraj142007-byte/routerewind/internal/testutil"
 )
 
 func TestMeta(t *testing.T) {
+	testutil.NoLeaks(t)
 	var holder serve.Holder
 	h := NewHandler(testCfg(t), discard(), &holder, fstest.MapFS{}, WithClock(freshClock))
 	if rec := request(h, "GET", "/v1/meta", "", ""); rec.Code != 503 || errorOf(t, rec).Code != "not_ready" {
@@ -46,6 +48,7 @@ func TestMeta(t *testing.T) {
 // Every data answer says whether the data is older than the pipeline's worst
 // case: lookup, enrich (answer and each result), meta and metrics.
 func TestStale(t *testing.T) {
+	testutil.NoLeaks(t)
 	cfg := testCfg(t)
 	cfg.AdminToken = testToken
 	end := time.Unix(1_700_001_000, 0)
@@ -81,6 +84,7 @@ func TestStale(t *testing.T) {
 }
 
 func TestNoCORSAndNoStore(t *testing.T) {
+	testutil.NoLeaks(t)
 	cfg := testCfg(t)
 	cfg.AdminToken = testToken
 	var holder serve.Holder
@@ -120,6 +124,7 @@ func TestNoCORSAndNoStore(t *testing.T) {
 }
 
 func TestRequestLogFields(t *testing.T) {
+	testutil.NoLeaks(t)
 	var logs syncBuffer
 	cfg := testCfg(t)
 	cfg.AdminToken = testToken

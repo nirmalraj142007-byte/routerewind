@@ -30,6 +30,7 @@ import (
 	"github.com/nirmalraj142007-byte/routerewind/internal/segment"
 	"github.com/nirmalraj142007-byte/routerewind/internal/serve"
 	"github.com/nirmalraj142007-byte/routerewind/internal/store"
+	"github.com/nirmalraj142007-byte/routerewind/internal/testutil"
 )
 
 const env = "test"
@@ -220,6 +221,7 @@ func metaSwapping(t *testing.T, h http.Handler) bool {
 // a swap runs, Trigger and Swap say ErrBusy and /v1/meta says swapping, and
 // only then.
 func TestPoller_SwapOnTick(t *testing.T) {
+	testutil.NoLeaks(t)
 	a, b := buildGens(t)
 	synctest.Test(t, func(t *testing.T) {
 		st := &gatedStore{Store: newDir(t)}
@@ -357,6 +359,7 @@ func corrupt(t *testing.T, b []byte) []byte {
 // degraded, does not count a swap, and tries again at every tick; the next
 // good generation clears degraded.
 func TestPoller_CorruptGenerationKeepsOld(t *testing.T) {
+	testutil.NoLeaks(t)
 	a, b := buildGens(t)
 	synctest.Test(t, func(t *testing.T) {
 		st := newDir(t)
@@ -422,6 +425,7 @@ func TestPoller_CorruptGenerationKeepsOld(t *testing.T) {
 // held generation stays; nothing is left running (synctest fails a test that
 // leaves a goroutine of its bubble blocked).
 func TestPoller_CancelMidLoad(t *testing.T) {
+	testutil.NoLeaks(t)
 	a, _ := buildGens(t)
 	synctest.Test(t, func(t *testing.T) {
 		st := &gatedStore{Store: newDir(t)}
@@ -461,6 +465,7 @@ func TestPoller_CancelMidLoad(t *testing.T) {
 // of it from that snapshot: zero mismatches means no reader ever saw a mix of
 // two generations or a half-loaded one.
 func TestPoller_SwapStress(t *testing.T) {
+	testutil.NoLeaks(t)
 	if testing.Short() {
 		t.Skip("stress")
 	}
@@ -488,7 +493,12 @@ func TestPoller_SwapStress(t *testing.T) {
 	done := make(chan error, 1)
 	go func() { done <- p.Run(ctx) }()
 	for h.Snapshot() == nil {
-		time.Sleep(time.Millisecond)
+		select {
+		case err := <-done:
+			t.Fatalf("poller stopped before the first generation: %v", err)
+		default:
+			runtime.Gosched()
+		}
 	}
 
 	var lookups, mismatches atomic.Int64
@@ -560,6 +570,7 @@ func TestPoller_SwapStress(t *testing.T) {
 // TestPoller_PeersTotal: a generation's peer count is its manifest's peer
 // list; with none listed, the most peers any event of its index was seen by.
 func TestPoller_PeersTotal(t *testing.T) {
+	testutil.NoLeaks(t)
 	a, _ := buildGens(t)
 	fromIndex := serve.IndexPeers(a.ix)
 	if fromIndex == 0 {

@@ -23,6 +23,7 @@ import (
 	"github.com/nirmalraj142007-byte/routerewind/internal/mrt"
 	"github.com/nirmalraj142007-byte/routerewind/internal/segment"
 	"github.com/nirmalraj142007-byte/routerewind/internal/store"
+	"github.com/nirmalraj142007-byte/routerewind/internal/testutil"
 )
 
 const testEnv = "test"
@@ -130,6 +131,7 @@ const segmentCodeOffset = 50
 // state bytes as one Full over days 1..k+1 with the same cutoff. The window is
 // 1 or 2 days, so the retention cut is exercised.
 func TestProp_IncrementalEqualsFull(t *testing.T) {
+	testutil.NoLeaks(t)
 	if f := flag.Lookup("rapid.checks"); f != nil && f.Value.String() == f.DefValue {
 		if err := f.Value.Set("200"); err != nil {
 			t.Fatal(err)
@@ -186,6 +188,7 @@ func TestProp_IncrementalEqualsFull(t *testing.T) {
 // fixed); and a rerun after a crash that left the new objects behind, before
 // the commit, publishes the same generation.
 func TestIncrementalDeterministic(t *testing.T) {
+	testutil.NoLeaks(t)
 	ctx := t.Context()
 	clock := time.Date(2026, 12, 8, 0, 0, 0, 0, time.UTC)
 	rapid.Check(t, func(rt *rapid.T) {
@@ -237,6 +240,7 @@ func TestIncrementalDeterministic(t *testing.T) {
 // after the winner's commit, ErrUpToDate: nothing new); either way it
 // publishes nothing and the store holds the winner's generation.
 func TestIncrementalLostRace(t *testing.T) {
+	testutil.NoLeaks(t)
 	ctx := t.Context()
 	rapid.Check(t, func(rt *rapid.T) {
 		src := synthSource(rt, 2)
@@ -280,6 +284,7 @@ func TestIncrementalLostRace(t *testing.T) {
 // manifest's object generation, keeps the old ones as previous, and the next
 // Incremental continues from the backfill.
 func TestFullReplacesLineage(t *testing.T) {
+	testutil.NoLeaks(t)
 	ctx := t.Context()
 	rapid.Check(t, func(rt *rapid.T) {
 		src := synthSource(rt, 2)
@@ -338,6 +343,7 @@ func TestFullReplacesLineage(t *testing.T) {
 }
 
 func TestIncrementalRejectsCorruptState(t *testing.T) {
+	testutil.NoLeaks(t)
 	ctx := t.Context()
 	rapid.Check(t, func(rt *rapid.T) {
 		src := synthSource(rt, 2)
@@ -467,6 +473,7 @@ func checkGaps(rt *rapid.T, ix *index.Index, src *memSource, dropped, damaged []
 // N-2 and orphans at or below N are deleted, while later generations' objects
 // and names that are not generations stay.
 func TestCatchUpAndGarbage(t *testing.T) {
+	testutil.NoLeaks(t)
 	ctx := t.Context()
 	rapid.Check(t, func(rt *rapid.T) {
 		src := synthSource(rt, 3)
@@ -531,6 +538,7 @@ func TestCatchUpAndGarbage(t *testing.T) {
 }
 
 func TestObjectGen(t *testing.T) {
+	testutil.NoLeaks(t)
 	for name, want := range map[string]uint64{
 		manifest.SegmentName("prod", 12, [32]byte{1}): 12,
 		manifest.StateName("prod", 3, [32]byte{1}):    3,
@@ -549,6 +557,7 @@ func TestObjectGen(t *testing.T) {
 // window stops there, and the next call carries on; once caught up, a further
 // call finds nothing new.
 func TestCatchUp(t *testing.T) {
+	testutil.NoLeaks(t)
 	ctx := t.Context()
 	rapid.Check(t, func(rt *rapid.T) {
 		src := synthSource(rt, 3)

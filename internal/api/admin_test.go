@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/serve"
+	"github.com/nirmalraj142007-byte/routerewind/internal/testutil"
 )
 
 const testToken = "s3cret-token-value"
@@ -88,6 +89,7 @@ var adminEndpoints = []struct{ method, path string }{
 }
 
 func TestAdminAuth(t *testing.T) {
+	testutil.NoLeaks(t)
 	var logs syncBuffer
 	holder := &serve.Holder{}
 	holder.Store(buildTestIndex(t))
@@ -132,6 +134,7 @@ func TestAdminAuth(t *testing.T) {
 }
 
 func TestPprofNotOnDefaultServeMux(t *testing.T) {
+	testutil.NoLeaks(t)
 	for _, path := range []string{"/debug/pprof/", "/debug/pprof/profile", "/debug/pprof/heap", "/debug/pprof/cmdline", "/debug/pprof/symbol", "/debug/pprof/trace"} {
 		_, pattern := http.DefaultServeMux.Handler(httptest.NewRequest(http.MethodGet, path, nil))
 		if pattern != "" {
@@ -141,6 +144,7 @@ func TestPprofNotOnDefaultServeMux(t *testing.T) {
 }
 
 func TestMetrics(t *testing.T) {
+	testutil.NoLeaks(t)
 	cfg := testCfg(t)
 	cfg.AdminToken = testToken
 	holder := &serve.Holder{}
@@ -188,6 +192,7 @@ func TestMetrics(t *testing.T) {
 }
 
 func TestCrash(t *testing.T) {
+	testutil.NoLeaks(t)
 	cfg := testCfg(t)
 	cfg.AdminToken = testToken
 	exited := make(chan int, 1)
@@ -238,6 +243,7 @@ type swapFunc func(context.Context) error
 func (f swapFunc) Swap(ctx context.Context) error { return f(ctx) }
 
 func TestAdminSwap(t *testing.T) {
+	testutil.NoLeaks(t)
 	cfg := testCfg(t)
 	cfg.AdminToken = testToken
 	holder := &serve.Holder{}

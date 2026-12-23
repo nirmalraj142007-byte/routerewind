@@ -8,6 +8,8 @@ import (
 	"testing"
 	"testing/synctest"
 	"time"
+
+	"github.com/nirmalraj142007-byte/routerewind/internal/testutil"
 )
 
 // sleepStep works for d on a goroutine of its own, as srv.Shutdown or a
@@ -31,6 +33,7 @@ func sleepStep(order *[]string, name string, d, timeout time.Duration) Step {
 // synctest.Test fails if a goroutine of the bubble is still blocked when the
 // function returns, so passing also shows that none is left behind.
 func TestShutdownSynctest(t *testing.T) {
+	testutil.NoLeaks(t)
 	synctest.Test(t, func(t *testing.T) {
 		var order []string
 		start := time.Now()
@@ -52,6 +55,7 @@ func TestShutdownSynctest(t *testing.T) {
 }
 
 func TestShutdownBoundsEachStep(t *testing.T) {
+	testutil.NoLeaks(t)
 	synctest.Test(t, func(t *testing.T) {
 		var order []string
 		start := time.Now()
@@ -96,6 +100,7 @@ func (s *slowServer) Close() error {
 // later steps still run, and all of it fits in what Cloud Run allows, even
 // with a loader that never stops.
 func TestShutdownFitsCloudRun(t *testing.T) {
+	testutil.NoLeaks(t)
 	if sum := DrainTimeout + LoaderTimeout + FlushTimeout; DrainTimeout != 7*time.Second || sum >= ShutdownBudget {
 		t.Fatalf("drain %v, all steps %v, budget %v", DrainTimeout, sum, ShutdownBudget)
 	}

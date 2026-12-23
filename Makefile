@@ -1,4 +1,4 @@
-.PHONY: bench-ingest web build test test-real up down check vuln fuzz-short bench latency-pinned fetch fetch-incident fetch-day2 fetch-pinned fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
+.PHONY: bench-ingest web build test test-real race-count up down check vuln fuzz-short bench latency-pinned fetch fetch-incident fetch-day2 fetch-pinned fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
 
 web:
 	cd web && npm ci && npm run build
@@ -14,6 +14,12 @@ test:
 # adds hours and memory and finds nothing go test -race ./... does not.
 test-real:
 	RR_REAL_DATA=1 go test -count=1 -timeout 2h -run 'TestIncrementalEqualsFull_Real' -v ./internal/ingest
+
+# The concurrent packages 20 times under the race detector: a test that depends
+# on scheduling fails here. The timeout is per package; go test's default of 10
+# minutes is for one pass, not 20.
+race-count:
+	go test -race -count=20 -timeout 40m ./internal/serve ./internal/ingest ./internal/api
 
 up:
 	mkdir -p data/store

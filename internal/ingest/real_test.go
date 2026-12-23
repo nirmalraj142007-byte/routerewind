@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/mrt"
+	"github.com/nirmalraj142007-byte/routerewind/internal/testutil"
 )
 
 // Real data: the first two days of the pinned window (data/lock.json).
@@ -43,6 +44,7 @@ func realPeers(t testing.TB) []mrt.PeerKey {
 // updates (well over go test's default 10-minute timeout under -race), so it
 // is run on purpose, with -timeout 0.
 func TestIncrementalEqualsFull_Real(t *testing.T) {
+	testutil.NoLeaks(t)
 	if os.Getenv("RR_REAL_DATA") != "1" {
 		t.Skip("set RR_REAL_DATA=1 (and -timeout 0) to run on data/raw")
 	}

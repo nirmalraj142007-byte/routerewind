@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -13,6 +14,7 @@ import (
 	"time"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/config"
+	"github.com/nirmalraj142007-byte/routerewind/internal/testutil"
 )
 
 type fakeReady struct {
@@ -50,6 +52,7 @@ func body(t *testing.T, resp *http.Response) string {
 }
 
 func TestHandler(t *testing.T) {
+	testutil.NoLeaks(t)
 	built := fstest.MapFS{"index.html": {Data: []byte("<html>console</html>")}}
 	tests := []struct {
 		name       string
@@ -101,6 +104,7 @@ func TestHandler(t *testing.T) {
 }
 
 func TestHeaders(t *testing.T) {
+	testutil.NoLeaks(t)
 	h := NewHandler(testCfg(t), discard(), NotReady{}, fstest.MapFS{})
 	idRE := regexp.MustCompile(`^[0-9a-f]{16}$`)
 	for _, path := range []string{"/healthz", "/readyz", "/", "/missing"} {
@@ -125,6 +129,7 @@ func TestHeaders(t *testing.T) {
 }
 
 func TestRequestIDUnique(t *testing.T) {
+	testutil.NoLeaks(t)
 	h := NewHandler(testCfg(t), discard(), NotReady{}, fstest.MapFS{})
 	ra := do(t, h, "/healthz")
 	defer func() { _ = ra.Body.Close() }()
@@ -137,6 +142,7 @@ func TestRequestIDUnique(t *testing.T) {
 }
 
 func TestNewHTTPServer(t *testing.T) {
+	testutil.NoLeaks(t)
 	srv := NewHTTPServer(testCfg(t), http.NotFoundHandler())
 	if srv.Addr != ":8080" || srv.ReadHeaderTimeout != 5*time.Second || srv.ReadTimeout != 10*time.Second ||
 		srv.WriteTimeout != 30*time.Second || srv.IdleTimeout != 60*time.Second || srv.MaxHeaderBytes != 1<<16 {
@@ -145,15 +151,35 @@ func TestNewHTTPServer(t *testing.T) {
 }
 
 func TestRun(t *testing.T) {
+	testutil.NoLeaks(t)
 	cfg := testCfg(t)
 	cfg.Addr = "127.0.0.1:0"
 	srv := NewHTTPServer(cfg, NewHandler(cfg, discard(), NotReady{}, fstest.MapFS{}))
+	listening := make(chan net.Addr, 1)
+	srv.BaseContext = func(l net.Listener) context.Context { // called once, by Serve
+		listening <- l.Addr()
+		return context.Background()
+	}
 
 	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
 	done := make(chan error, 1)
 	go func() { done <- Run(ctx, srv, discard()) }()
 
-	time.Sleep(100 * time.Millisecond) // let the listener start
+	select {
+	case addr := <-listening:
+		client := &http.Client{Transport: &http.Transport{DisableKeepAlives: true}}
+		resp, err := client.Get("http://" + addr.String() + "/healthz")
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("GET /healthz = %d", resp.StatusCode)
+		}
+	case err := <-done:
+		t.Fatalf("Run returned %v before serving", err)
+	}
 	cancel()
 	select {
 	case err := <-done:
@@ -166,6 +192,7 @@ func TestRun(t *testing.T) {
 }
 
 func TestRunListenError(t *testing.T) {
+	testutil.NoLeaks(t)
 	cfg := testCfg(t)
 	cfg.Addr = "127.0.0.1:-1"
 	srv := NewHTTPServer(cfg, http.NotFoundHandler())

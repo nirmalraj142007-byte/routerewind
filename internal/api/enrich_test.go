@@ -21,6 +21,7 @@ import (
 	"github.com/nirmalraj142007-byte/routerewind/internal/config"
 	"github.com/nirmalraj142007-byte/routerewind/internal/index"
 	"github.com/nirmalraj142007-byte/routerewind/internal/serve"
+	"github.com/nirmalraj142007-byte/routerewind/internal/testutil"
 )
 
 // freshClock is one minute after the end of buildTestIndex's window.
@@ -31,18 +32,10 @@ func withLookup(of func(*index.Index) lookupFunc) Option {
 }
 
 // slowLookup is the real index, each lookup delayed by d. It waits in a loop,
-// time.Sleep being far coarser than the delays used here, and yields so that
-// the goroutines that cancel and that notice the disconnect get to run.
-func slowLookup(d time.Duration, calls *atomic.Int64, first chan<- struct{}) Option {
-	var once sync.Once
+// time.Sleep being far coarser than the delays used here.
+func slowLookup(d time.Duration) Option {
 	return withLookup(func(ix *index.Index) lookupFunc {
 		return func(ip netip.Addr, t int64) (index.Result, error) {
-			if calls != nil {
-				calls.Add(1)
-			}
-			if first != nil {
-				once.Do(func() { close(first) })
-			}
 			for began := time.Now(); time.Since(began) < d; {
 				runtime.Gosched()
 			}
@@ -94,6 +87,7 @@ func errorOf(t *testing.T, rec *httptest.ResponseRecorder) apiError {
 }
 
 func TestEnrichInOrderAndSameAsLookup(t *testing.T) {
+	testutil.NoLeaks(t)
 	cfg := testCfg(t)
 	cfg.RequestTimeout = time.Minute // the race detector is slow
 	h := testHandler(t, cfg)
@@ -152,6 +146,7 @@ func TestEnrichInOrderAndSameAsLookup(t *testing.T) {
 }
 
 func TestEnrichErrors(t *testing.T) {
+	testutil.NoLeaks(t)
 	h := testHandler(t, testCfg(t))
 	at := func(n int, bad string) func(int) string {
 		return func(i int) string {
@@ -237,6 +232,7 @@ func (c *countingReader) Read(p []byte) (int, error) {
 }
 
 func TestEnrichBodyCap(t *testing.T) {
+	testutil.NoLeaks(t)
 	h := testHandler(t, testCfg(t))
 	big := `{"dataset":"` + strings.Repeat("a", 2<<20) + `","pairs":[]}`
 
@@ -264,6 +260,7 @@ func TestEnrichBodyCap(t *testing.T) {
 }
 
 func TestParseEnrichStopsAtCap(t *testing.T) {
+	testutil.NoLeaks(t)
 	req, err := parseEnrich(strings.NewReader(pairsBody(20_000, goodPair)))
 	if !errors.Is(err, errTooManyPairs) || len(req.Pairs) != maxEnrichPairs {
 		t.Fatalf("err = %v with %d pairs decoded", err, len(req.Pairs))
@@ -271,54 +268,63 @@ func TestParseEnrichStopsAtCap(t *testing.T) {
 }
 
 func TestEnrichDeadline(t *testing.T) {
+	testutil.NoLeaks(t)
 	cfg := testCfg(t)
 	cfg.RequestTimeout = time.Millisecond
-	h := testHandler(t, cfg, slowLookup(10*time.Microsecond, nil, nil))
+	h := testHandler(t, cfg, slowLookup(10*time.Microsecond))
 	rec := post(h, "/v1/enrich", "application/json", strings.NewReader(pairsBody(10_000, goodPair)))
 	if rec.Code != http.StatusServiceUnavailable || errorOf(t, rec).Code != "timeout" {
 		t.Errorf("%d %.200s, want 503 timeout", rec.Code, rec.Body.String())
 	}
 }
 
-// A client that goes away stops the workers: the handler returns at once,
-// writes nothing, logs 499 and leaves no goroutine.
+// A client that goes away stops the workers: the handler returns, writes
+// nothing, logs 499 and leaves no goroutine (NoLeaks).
+//
+// Nothing here depends on speed: every lookup waits until the server has seen
+// the disconnect and the cancel has reached the workers' contexts. A worker
+// looks at its context every enrichStride pairs, so from then on each can
+// finish at most the stride it is in.
 func TestEnrichClientCancel(t *testing.T) {
-	defer runtime.GOMAXPROCS(runtime.GOMAXPROCS(2)) // two workers of 5,000 pairs
+	testutil.NoLeaks(t)
+	const workers = 2 // of 5,000 pairs each
+	defer runtime.GOMAXPROCS(runtime.GOMAXPROCS(workers))
 
 	var logs syncBuffer
 	var calls atomic.Int64
-	first := make(chan struct{})
+	var once sync.Once
+	first := make(chan struct{})     // closed by the first lookup
+	cancelled := make(chan struct{}) // closed when the workers' contexts are cancelled
 	holder := &serve.Holder{}
 	holder.Store(buildTestIndex(t))
 	cfg := testCfg(t)
 	cfg.RequestTimeout = time.Minute
-	h := NewHandler(cfg, jsonLogger(&logs), holder, fstest.MapFS{}, slowLookup(10*time.Microsecond, &calls, first))
+	h := NewHandler(cfg, jsonLogger(&logs), holder, fstest.MapFS{}, withLookup(func(ix *index.Index) lookupFunc {
+		return func(ip netip.Addr, t int64) (index.Result, error) {
+			calls.Add(1)
+			once.Do(func() { close(first) })
+			<-cancelled
+			return ix.Lookup(ip, t)
+		}
+	}))
 
-	// The lookups that had run when the server saw the cancel. A worker
-	// looks at the context every enrichStride pairs, so after that at most
-	// one stride per worker runs: a count that does not depend on how fast
-	// this machine is (a wall-clock bound flaked under -race).
-	var atCancel atomic.Int64
-	atCancel.Store(-1)
-	returned := make(chan struct{}, 1)
+	returned := make(chan struct{})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		stop := make(chan struct{})
+		defer close(returned)
+		// The handler gets a context cancelled by hand when the server
+		// cancels the request's: cancel returns only once every context
+		// derived from it is cancelled, the workers' included.
+		ctx, cancel := context.WithCancel(context.WithoutCancel(r.Context()))
 		var watch sync.WaitGroup
 		watch.Go(func() {
-			select {
-			case <-r.Context().Done():
-				atCancel.Store(calls.Load())
-			case <-stop:
-			}
+			<-r.Context().Done()
+			cancel()
+			close(cancelled)
 		})
-		h.ServeHTTP(w, r)
-		close(stop)
+		h.ServeHTTP(w, r.WithContext(ctx))
 		watch.Wait()
-		returned <- struct{}{}
 	}))
 	defer srv.Close()
-	client := srv.Client()
-	baseline := runtime.NumGoroutine()
 
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
@@ -330,49 +336,28 @@ func TestEnrichClientCancel(t *testing.T) {
 
 	var wg sync.WaitGroup
 	wg.Go(func() {
-		<-first // the workers are running
-		time.Sleep(10 * time.Millisecond)
+		<-first // a worker is running
 		cancel()
 	})
-	resp, err := client.Do(req)
+	resp, err := srv.Client().Do(req)
 	if err == nil {
 		_ = resp.Body.Close()
 		t.Fatalf("request succeeded with %d, want it cancelled", resp.StatusCode)
 	}
 	wg.Wait()
+	<-returned
 
-	select {
-	case <-returned:
-	case <-time.After(5 * time.Second): // a hang, not a timing bound
-		t.Fatal("handler did not return")
-	}
-	const workers = 2 // GOMAXPROCS above
-	seen, n := atCancel.Load(), calls.Load()
-	if seen < 0 {
-		t.Fatal("the handler returned before its context was cancelled")
-	}
-	if extra := n - seen; extra > workers*enrichStride {
-		t.Errorf("%d lookups ran after the server saw the cancel, want at most %d (one stride per worker)", extra, workers*enrichStride)
-	}
-	if n >= 10_000 {
-		t.Errorf("all %d lookups ran: the workers did not stop", n)
+	if n := calls.Load(); n < 1 || n > workers*enrichStride {
+		t.Errorf("%d lookups ran, want 1 to %d (one stride per worker) of 10,000", n, workers*enrichStride)
 	}
 	if line := logs.requestLine(t, "/v1/enrich"); line["status"] != float64(499) {
 		t.Errorf("logged status %v, want 499", line["status"])
-	}
-
-	client.CloseIdleConnections()
-	deadline := time.Now().Add(time.Second)
-	for runtime.NumGoroutine() > baseline+2 {
-		if time.Now().After(deadline) {
-			t.Fatalf("%d goroutines, baseline %d", runtime.NumGoroutine(), baseline)
-		}
-		time.Sleep(5 * time.Millisecond)
 	}
 }
 
 // A request already cancelled gets no body at all.
 func TestEnrichCancelledWritesNothing(t *testing.T) {
+	testutil.NoLeaks(t)
 	h := testHandler(t, testCfg(t))
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()

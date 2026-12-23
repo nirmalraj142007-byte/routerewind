@@ -13,6 +13,7 @@ import (
 	"github.com/nirmalraj142007-byte/routerewind/internal/index/indextest"
 	"github.com/nirmalraj142007-byte/routerewind/internal/reduce"
 	"github.com/nirmalraj142007-byte/routerewind/internal/serve"
+	"github.com/nirmalraj142007-byte/routerewind/internal/testutil"
 )
 
 // incidentTestIndex is a 32-peer index like the incident-2018 dataset: the
@@ -35,6 +36,7 @@ func incidentTestIndex(t *testing.T) *index.Index {
 // each dataset's own peer count (current 17, from its manifest; incident-2018
 // 32, from its index), not from RR_PEERS_TOTAL, which is set to 5 here.
 func TestPeersTotalPerDataset(t *testing.T) {
+	testutil.NoLeaks(t)
 	cfg := testCfg(t)
 	cfg.PeersTotal = 5
 	var cur serve.Holder
@@ -111,6 +113,7 @@ func TestPeersTotalPerDataset(t *testing.T) {
 // TestPeersTotalFallback: a segment without peers_seen and no manifest peer
 // list falls back to RR_PEERS_TOTAL.
 func TestPeersTotalFallback(t *testing.T) {
+	testutil.NoLeaks(t)
 	cfg := testCfg(t)
 	cfg.PeersTotal = 5
 	ix := buildTestIndex(t)

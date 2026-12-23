@@ -20,6 +20,7 @@ import (
 	"github.com/nirmalraj142007-byte/routerewind/internal/index/indextest"
 	"github.com/nirmalraj142007-byte/routerewind/internal/reduce"
 	"github.com/nirmalraj142007-byte/routerewind/internal/serve"
+	"github.com/nirmalraj142007-byte/routerewind/internal/testutil"
 )
 
 func buildTestIndex(t testing.TB) *index.Index {
@@ -40,6 +41,7 @@ func buildTestIndex(t testing.TB) *index.Index {
 }
 
 func TestLookup(t *testing.T) {
+	testutil.NoLeaks(t)
 	cfg := testCfg(t)
 	var holder serve.Holder
 	h := NewHandler(cfg, discard(), &holder, fstest.MapFS{}, WithClock(freshClock))
@@ -246,6 +248,7 @@ func TestLookup(t *testing.T) {
 }
 
 func TestProp_LookupMatchesIndex(t *testing.T) {
+	testutil.NoLeaks(t)
 	cfg := testCfg(t)
 	rapid.Check(t, func(rt *rapid.T) {
 		c := indextest.Cases().Draw(rt, "case")
@@ -313,6 +316,7 @@ func TestProp_LookupMatchesIndex(t *testing.T) {
 }
 
 func TestLookupCancelledContext(t *testing.T) {
+	testutil.NoLeaks(t)
 	cfg := testCfg(t)
 	var holder serve.Holder
 	holder.Store(buildTestIndex(t))

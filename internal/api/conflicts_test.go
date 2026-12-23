@@ -9,14 +9,17 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"testing/fstest"
 	"time"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/serve"
 	"github.com/nirmalraj142007-byte/routerewind/internal/store"
+	"github.com/nirmalraj142007-byte/routerewind/internal/testutil"
 )
 
 // conflictsDoc is a conflicts file of n items; nRanked > 0 adds n_ranked and
@@ -74,6 +77,7 @@ func getConflicts(t *testing.T, h http.Handler, q string) (int, conflictsRespons
 }
 
 func TestConflicts(t *testing.T) {
+	testutil.NoLeaks(t)
 	st, _ := newDirStore(t)
 	// The incident index is generation 1: gen-1.json is revision 0 (an older
 	// ranking), gen-1.r1.json revision 1; gen-2.json names a generation the
@@ -135,6 +139,7 @@ func TestConflicts(t *testing.T) {
 // A legacy file (no n_ranked) answers its own total; without the incident
 // segment the incident dataset is unknown here too, as on /v1/lookup.
 func TestConflictsLegacyFile(t *testing.T) {
+	testutil.NoLeaks(t)
 	st, _ := newDirStore(t)
 	putConflicts(t, st, "conflicts/incident-2018/gen-1.json", conflictsDoc(1, "DDR-13@b3bf394", 3, 0))
 	h := NewHandler(testCfg(t), discard(), holderAt(t, 7), fstest.MapFS{}, WithConflicts(NewConflicts(st)))
@@ -149,6 +154,7 @@ func TestConflictsLegacyFile(t *testing.T) {
 }
 
 func TestConflictsCurrentFollowsGeneration(t *testing.T) {
+	testutil.NoLeaks(t)
 	st, _ := newDirStore(t)
 	putConflicts(t, st, "conflicts/current/gen-7.json", conflictsDoc(7, "v2.3", 2, 2))
 	holder := holderAt(t, 7)
@@ -167,6 +173,7 @@ func TestConflictsCurrentFollowsGeneration(t *testing.T) {
 // The highest generation at or below the serving one is served, with the
 // file's own window; a file of a generation not yet serving is not.
 func TestConflictsCurrentOlderFile(t *testing.T) {
+	testutil.NoLeaks(t)
 	st, _ := newDirStore(t)
 	doc := bytes.Replace(conflictsDoc(1, "v2.3", 3, 3), []byte(`"ranking":"v2.3",`), []byte(`"ranking":"v2.3","from":"2026-11-07T00:00:00Z","to":"2026-12-05T00:00:00Z",`), 1)
 	putConflicts(t, st, "conflicts/current/gen-1.json", doc)
@@ -185,6 +192,7 @@ func TestConflictsCurrentOlderFile(t *testing.T) {
 
 // "No file" is remembered for a short time, then the store is read again.
 func TestConflictsNegativeCache(t *testing.T) {
+	testutil.NoLeaks(t)
 	st, _ := newDirStore(t)
 	var mu sync.Mutex
 	now := time.Unix(1_800_000_000, 0)
@@ -208,6 +216,7 @@ func TestConflictsNegativeCache(t *testing.T) {
 // A store that cannot read the chosen file, a file over the cap and a file
 // that is not JSON are internal errors, and are not cached.
 func TestConflictsErrors(t *testing.T) {
+	testutil.NoLeaks(t)
 	t.Run("store error", func(t *testing.T) {
 		st, root := newDirStore(t)
 		putConflicts(t, st, "conflicts/current/gen-7.json", conflictsDoc(7, "v2.3", 2, 2))
@@ -250,6 +259,7 @@ func TestConflictsErrors(t *testing.T) {
 // Requests race generation swaps (run with -race): every answer is a whole
 // file of a generation at or below one that was serving.
 func TestConflictsConcurrentSwap(t *testing.T) {
+	testutil.NoLeaks(t)
 	st, _ := newDirStore(t)
 	const gens = 12
 	for g := uint64(1); g <= gens; g += 2 { // odd generations only: even ones fall back
@@ -263,6 +273,7 @@ func TestConflictsConcurrentSwap(t *testing.T) {
 	}
 
 	var wg sync.WaitGroup
+	var answers atomic.Int64
 	done := make(chan struct{})
 	errs := make(chan string, 64)
 	for range 8 {
@@ -274,6 +285,7 @@ func TestConflictsConcurrentSwap(t *testing.T) {
 				default:
 				}
 				code, r, body := getConflicts(t, h, "?limit=100")
+				answers.Add(1)
 				var msg string
 				switch {
 				case code != 200:
@@ -292,7 +304,11 @@ func TestConflictsConcurrentSwap(t *testing.T) {
 	}
 	for g := 1; g <= gens; g++ {
 		holder.Store(ixs[g].Load())
-		time.Sleep(2 * time.Millisecond)
+		// 16 more answers before the next swap, so that every generation
+		// is read, however slow the machine.
+		for seen := answers.Load(); answers.Load() < seen+16; {
+			runtime.Gosched()
+		}
 	}
 	close(done)
 	wg.Wait()

@@ -11,6 +11,7 @@ import (
 	"github.com/nirmalraj142007-byte/routerewind/internal/index"
 	"github.com/nirmalraj142007-byte/routerewind/internal/reduce"
 	"github.com/nirmalraj142007-byte/routerewind/internal/segment"
+	"github.com/nirmalraj142007-byte/routerewind/internal/testutil"
 )
 
 // windowOf checks the published generation against the window invariant and
@@ -59,6 +60,7 @@ func hasEvent(ix *index.Index, c reduce.Change) bool {
 // become events of that run's segment. They change only the reducer state, are
 // carried in it as pending Changes, and are events of the next generation.
 func TestLateRecordsWaitForNextGeneration(t *testing.T) {
+	testutil.NoLeaks(t)
 	ctx := t.Context()
 	carried := 0
 	rapid.Check(t, func(rt *rapid.T) {

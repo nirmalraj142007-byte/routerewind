@@ -8,6 +8,7 @@
 //	rrtool latency -size 7d -n 1000000
 //	rrtool gcstudy -size 28d -struct rr,b0p -dur 60s
 //	rrtool fulltable -size 28d
+//	rrtool racestress -dur 5m -readers 64 -swap 10ms -size 1d   (go run -race)
 //	rrtool machine -out results/raw/machine.txt
 //	rrtool bench-ingest -day 2026-11-07 -workers 1,2,4,8 -reps 3 -out results/raw/concurrency/<date>-speedup-local.txt
 //	rrtool build  -root data/raw -collector route-views2 -from 2026-11-28T00:00:00Z -to 2026-11-29T00:00:00Z -peers data/peers.json -out data/store/segments/local/sample.rrwd
@@ -42,7 +43,7 @@ func main() {
 	}
 }
 
-var errUsage = errors.New("usage: rrtool <day2|cut|reduce|oracle|build|benchprep|bench-ingest|latency|gcstudy|fulltable|machine|verify|ribcheck|publish|detect|rank2|incident|staleness|triage|conflicts-rev> [flags]")
+var errUsage = errors.New("usage: rrtool <day2|cut|reduce|oracle|build|benchprep|bench-ingest|racestress|latency|gcstudy|fulltable|machine|verify|ribcheck|publish|detect|rank2|incident|staleness|triage|conflicts-rev> [flags]")
 
 func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger) error {
 	if len(args) == 0 {
@@ -63,6 +64,8 @@ func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger)
 		return runBenchprep(ctx, args[1:], stdout, log)
 	case "bench-ingest":
 		return runBenchIngest(ctx, args[1:], stdout, log)
+	case "racestress":
+		return runRaceStress(ctx, args[1:], stdout, log)
 	case "latency":
 		return runLatency(ctx, args[1:], stdout, log)
 	case "gcstudy":

@@ -9,6 +9,7 @@ Raw files:
 
 - `results/raw/concurrency/2026-12-10-speedup-local.txt` (decode speed-up, `make bench-ingest`)
 - `results/raw/concurrency/2026-12-10-ingest-day-local.txt` (whole-day ingest, wall and peak RSS)
+- `results/raw/concurrency/2026-12-23-racestress-local.txt` (swap stress on real data, `rrtool racestress`)
 
 ## 1. Decode speed-up of the ingest pipeline (Phase 14)
 
@@ -89,7 +90,30 @@ Zero mismatches: no reader saw a mix of two generations or a half-loaded one.
 `testing/synctest` tests for the poller and the swap (fake 5-minute clock):
 `TestPoller_SwapOnTick`, `TestPoller_CorruptGenerationKeepsOld`,
 `TestPoller_CancelMidLoad`; for shutdown, `internal/serve/shutdown_test.go`; for
-pipeline cancellation, `internal/ingest/pipeline_test.go`.
+pipeline cancellation, `internal/ingest/pipeline_test.go`. Every goroutine of
+the code is listed in `docs/goroutines.md`.
+
+### Five minutes on real data (Phase 20, R26, R53)
+
+`go run -race ./cmd/rrtool racestress -dur 5m -readers 64 -swap 10ms -size 1d`
+(raw: `results/raw/concurrency/2026-12-23-racestress-local.txt`). Two
+consecutive generations of route-views2 on 2026-11-07, about 1.16M prefixes and
+1.19M events each: the first built over 00:00–18:00, the second merged from it
+over 06:00–24:00, as the ingest job does. They are swapped through the server's
+`Holder` every 10 ms while 64 readers check every lookup against the oracle's
+answer for the generation they hold.
+
+| run (local) | swaps | lookups | requests with a swap during them | oracle mismatches | data races | goroutines before / after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 min, `-race` | 30,000 | 1,452,989,168 | 439,938 | 0 | 0 | 3 / 3 |
+
+The lookups repeat a **sample of 4,096 queries**, answered by the oracle for both
+generations beforehand; the two answers differ for 3,989 of them, so a stale or
+mixed answer would show. The sample is small because of time, not memory: the
+oracle scans all 1.2M intervals for every query, about 70 ms of CPU under
+`-race`. Peak RSS was 2.6 GiB on a 7.6 GiB laptop. The generations are built in
+memory, so loading segments is not part of this run; `TestPoller_SwapStress`
+covers that.
 
 ## 4. Ingest job on Cloud Run: catch-up and memory (Phase 15)
 

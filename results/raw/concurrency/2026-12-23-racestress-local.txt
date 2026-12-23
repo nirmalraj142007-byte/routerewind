@@ -1,0 +1,11 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+local · rrtool racestress · size=1d from=2026-11-07 changes=1202840 · built with -race
+generation 1: window [2026-11-07T00:00:00Z, 2026-11-07T18:00:00Z) prefixes=1164786 events=1195497 · 1018 of the queries are outside it
+generation 2: window [2026-11-07T06:00:00Z, 2026-11-08T00:00:00Z) prefixes=1165084 events=1191350 · 1032 of the queries are outside it
+queries: 4096 sampled (querygen.Differential, seed 1), each answered by the oracle for both generations beforehand; the answers differ for 3989
+readers=64 swap_every=10ms duration=5m0.001s
+lookups=1452989168 (4843278/s) requests=90811823 of 16 lookups each, 439938 of them with a swap during the request
+swaps=30000 (one every 10.00 ms)
+mismatches=0
+data_races=0
+goroutines before=3 after=3 (7 the moment the last reader was done) · peak_rss=2593 MiB

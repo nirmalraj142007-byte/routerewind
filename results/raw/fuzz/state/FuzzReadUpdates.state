@@ -1,0 +1,13 @@
+s_commit=5086264
+s_done=1
+s_runs=1
+s_wall=901.51
+s_user=4782.45
+s_sys=3261.7
+s_execs=25860646
+s_new=134
+s_corpus=1287
+s_workers=8
+s_result=no\ failure
+s_input=''
+s_logs=results/raw/fuzz/FuzzReadUpdates-20261223T172901Z.log

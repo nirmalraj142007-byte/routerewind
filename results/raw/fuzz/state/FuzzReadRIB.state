@@ -1,0 +1,13 @@
+s_commit=5086264
+s_done=1
+s_runs=1
+s_wall=901.5
+s_user=4654.92
+s_sys=3362.71
+s_execs=12593448
+s_new=63
+s_corpus=464
+s_workers=8
+s_result=no\ failure
+s_input=''
+s_logs=results/raw/fuzz/FuzzReadRIB-20261223T171357Z.log

@@ -1,0 +1,13 @@
+s_commit=5086264
+s_done=1
+s_runs=1
+s_wall=900.69
+s_user=6291.45
+s_sys=1599.99
+s_execs=55917127
+s_new=11
+s_corpus=314
+s_workers=8
+s_result=no\ failure
+s_input=''
+s_logs=results/raw/fuzz/FuzzParseHrefs-20261223T165855Z.log

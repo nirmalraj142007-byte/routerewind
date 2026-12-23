@@ -8,6 +8,33 @@ each in CI, >= 1 CPU-hour each locally before v1.0. Raw logs:
 between the fuzz-long markers.
 
 <!-- fuzz-long:begin -->
+## Long run of every target
+
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · nproc=16 · go1.27.5 linux/amd64 · code commit 5086264
+
+`scripts/fuzz-long.sh`: FUZZTIME=15m per target, -parallel=8, GOMAXPROCS=8,
+-fuzzminimizetime=60s; 7 of 7 targets finished.
+
+CPU-hours are measured: user + sys of `go test` and the fuzz workers it ran
+(/usr/bin/time), summed over a target's runs; a target under 1.000 CPU-h is run
+again. Workers is the number the engine reported it fuzzed with. Corpus entries
+is the engine's total at the end (seeds and inputs found by this and earlier runs).
+
+| Target | Package | Workers | Runs | Wall | CPU-hours | of which user | Executions | Corpus entries | New this campaign | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `FuzzEnrichRequest` | internal/api | 8 | 1 | 903 s | **2.095** | 1.909 | 16033610 | 804 | 217 | no failure |
+| `FuzzParseHrefs` | internal/fetch | 8 | 1 | 901 s | **2.192** | 1.748 | 55917127 | 314 | 11 | no failure |
+| `FuzzReadRIB` | internal/mrt | 8 | 1 | 902 s | **2.227** | 1.293 | 12593448 | 464 | 63 | no failure |
+| `FuzzReadUpdates` | internal/mrt | 8 | 1 | 902 s | **2.234** | 1.328 | 25860646 | 1287 | 134 | no failure |
+| `FuzzLoad` | internal/segment | 8 | 1 | 902 s | **2.170** | 1.161 | 22866351 | 248 | 12 | no failure |
+| `FuzzLoadState` | internal/segment | 8 | 1 | 901 s | **2.164** | 1.153 | 22694887 | 181 | 3 | no failure |
+| `FuzzValidate` | internal/segment | 8 | 1 | 901 s | **2.235** | 1.793 | 55614417 | 121 | 1 | no failure |
+
+Raw logs: `results/raw/fuzz/<target>-<UTC start>.log`; totals: `results/raw/fuzz/state/`.
+
+### Findings
+
+No crash, hang or failed check in the 7 finished targets.
 <!-- fuzz-long:end -->
 
 ## Earlier runs, MRT wrapper (2026-11-29)

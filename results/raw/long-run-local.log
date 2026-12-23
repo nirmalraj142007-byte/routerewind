@@ -1,0 +1,593 @@
+long-run: started 2026-12-23T14:06:00Z · pid 90848
+release-oracle: local · started 2026-12-23T14:06:00Z · code commit 55ff80e8608dee338fe51a7b3a7b194efbd50a32
+release-oracle: decoders=3 GOGC=50 GOMEMLIMIT=4800MiB
+time=2026-12-23T14:06:03.973Z level=INFO msg="oracle release: window" run=1 of=1 from=2026-11-07 days=28 align=ingest
+time=2026-12-23T14:06:43.251Z level=INFO msg=initialised dump=rib.20261107.0000.bz2 prefixes=1162959
+time=2026-12-23T14:06:44.452Z level=INFO msg=resync dump=rib.20261107.0200.bz2 agreement=0.9999909299554677
+time=2026-12-23T14:06:45.556Z level=INFO msg=resync dump=rib.20261107.0400.bz2 agreement=1
+time=2026-12-23T14:07:27.089Z level=INFO msg=resync dump=rib.20261107.0600.bz2 agreement=0.9999980457005331
+time=2026-12-23T14:07:28.822Z level=INFO msg=resync dump=rib.20261107.0800.bz2 agreement=0.9999978826885686
+time=2026-12-23T14:07:31.480Z level=INFO msg=resync dump=rib.20261107.1000.bz2 agreement=0.9999902294754254
+time=2026-12-23T14:08:05.065Z level=INFO msg=resync dump=rib.20261107.1200.bz2 agreement=0.9999969061066887
+time=2026-12-23T14:08:06.911Z level=INFO msg=resync dump=rib.20261107.1400.bz2 agreement=0.9999994030021826
+time=2026-12-23T14:08:09.392Z level=INFO msg=resync dump=rib.20261107.1600.bz2 agreement=0.9999964723380833
+time=2026-12-23T14:08:42.947Z level=INFO msg=resync dump=rib.20261107.1800.bz2 agreement=0.9999987518009342
+time=2026-12-23T14:08:44.607Z level=INFO msg=resync dump=rib.20261107.2000.bz2 agreement=0.9999979377934303
+time=2026-12-23T14:08:47.356Z level=INFO msg=resync dump=rib.20261107.2200.bz2 agreement=0.9999986974441792
+time=2026-12-23T14:09:21.034Z level=INFO msg=resync dump=rib.20261108.0000.bz2 agreement=0.9999642808345017
+time=2026-12-23T14:09:22.966Z level=INFO msg=resync dump=rib.20261108.0200.bz2 agreement=0.9999990773556426
+time=2026-12-23T14:09:25.505Z level=INFO msg=resync dump=rib.20261108.0400.bz2 agreement=0.9999989143694226
+time=2026-12-23T14:09:59.518Z level=INFO msg=resync dump=rib.20261108.0600.bz2 agreement=0.9999990229073403
+time=2026-12-23T14:10:01.613Z level=INFO msg=resync dump=rib.20261108.0800.bz2 agreement=1
+time=2026-12-23T14:10:04.518Z level=INFO msg=resync dump=rib.20261108.1000.bz2 agreement=0.99999989144168
+time=2026-12-23T14:10:38.282Z level=INFO msg=resync dump=rib.20261108.1200.bz2 agreement=0.9999991315644567
+time=2026-12-23T14:10:40.081Z level=INFO msg=resync dump=rib.20261108.1400.bz2 agreement=0.9999996200736786
+time=2026-12-23T14:10:43.818Z level=INFO msg=resync dump=rib.20261108.1600.bz2 agreement=1
+time=2026-12-23T14:11:17.575Z level=INFO msg=resync dump=rib.20261108.1800.bz2 agreement=0.9999995115800835
+time=2026-12-23T14:11:18.909Z level=INFO msg=resync dump=rib.20261108.2000.bz2 agreement=0.9999997829339526
+time=2026-12-23T14:11:22.944Z level=INFO msg=resync dump=rib.20261108.2200.bz2 agreement=0.9999994573875598
+time=2026-12-23T14:11:58.808Z level=INFO msg=resync dump=rib.20261109.0000.bz2 agreement=0.9999981006652827
+time=2026-12-23T14:12:00.063Z level=INFO msg=resync dump=rib.20261109.0200.bz2 agreement=0.9999997829476983
+time=2026-12-23T14:12:03.828Z level=INFO msg=resync dump=rib.20261109.0400.bz2 agreement=0.9999976125319501
+time=2026-12-23T14:12:40.821Z level=INFO msg=resync dump=rib.20261109.0600.bz2 agreement=0.9999961473107741
+time=2026-12-23T14:12:43.607Z level=INFO msg=resync dump=rib.20261109.0800.bz2 agreement=0.9999976668541142
+time=2026-12-23T14:12:48.056Z level=INFO msg=resync dump=rib.20261109.1000.bz2 agreement=0.9999932173397137
+time=2026-12-23T14:13:23.367Z level=INFO msg=resync dump=rib.20261109.1200.bz2 agreement=0.9999998371809731
+time=2026-12-23T14:13:25.979Z level=INFO msg=resync dump=rib.20261109.1400.bz2 agreement=0.9999971780726258
+time=2026-12-23T14:13:30.014Z level=INFO msg=resync dump=rib.20261109.1600.bz2 agreement=0.9999965801077462
+time=2026-12-23T14:14:04.320Z level=INFO msg=resync dump=rib.20261109.1800.bz2 agreement=0.9999992944135847
+time=2026-12-23T14:14:06.526Z level=INFO msg=resync dump=rib.20261109.2000.bz2 agreement=0.9999999457331495
+time=2026-12-23T14:14:09.447Z level=INFO msg=resync dump=rib.20261109.2200.bz2 agreement=1
+time=2026-12-23T14:14:40.450Z level=INFO msg=resync dump=rib.20261110.0000.bz2 agreement=0.9415750591754186
+time=2026-12-23T14:14:42.604Z level=INFO msg=resync dump=rib.20261110.0200.bz2 agreement=0.9999982137315183
+time=2026-12-23T14:14:45.324Z level=INFO msg=resync dump=rib.20261110.0400.bz2 agreement=0.9999993661494657
+time=2026-12-23T14:15:18.661Z level=INFO msg=resync dump=rib.20261110.0600.bz2 agreement=0.9999980408063165
+time=2026-12-23T14:15:21.930Z level=INFO msg=resync dump=rib.20261110.0800.bz2 agreement=0.9999971758138311
+time=2026-12-23T14:15:24.513Z level=INFO msg=resync dump=rib.20261110.1000.bz2 agreement=0.9999989051364084
+time=2026-12-23T14:15:58.932Z level=INFO msg=resync dump=rib.20261110.1200.bz2 agreement=0.9999964855246538
+time=2026-12-23T14:16:02.777Z level=INFO msg=resync dump=rib.20261110.1400.bz2 agreement=0.9999985013446973
+time=2026-12-23T14:16:04.884Z level=INFO msg=resync dump=rib.20261110.1600.bz2 agreement=0.9999975793508948
+time=2026-12-23T14:16:37.311Z level=INFO msg=resync dump=rib.20261110.1800.bz2 agreement=0.9999987317108379
+time=2026-12-23T14:16:41.262Z level=INFO msg=resync dump=rib.20261110.2000.bz2 agreement=0.9999960810155518
+time=2026-12-23T14:16:43.861Z level=INFO msg=resync dump=rib.20261110.2200.bz2 agreement=0.9999990783338996
+time=2026-12-23T14:17:14.935Z level=INFO msg=resync dump=rib.20261111.0000.bz2 agreement=0.9999999423989081
+time=2026-12-23T14:17:18.558Z level=INFO msg=resync dump=rib.20261111.0200.bz2 agreement=0.9999993087716474
+time=2026-12-23T14:17:20.968Z level=INFO msg=resync dump=rib.20261111.0400.bz2 agreement=0.999999942393141
+time=2026-12-23T14:17:50.697Z level=INFO msg=resync dump=rib.20261111.0600.bz2 agreement=0.9999997695498496
+time=2026-12-23T14:17:54.650Z level=INFO msg=resync dump=rib.20261111.0800.bz2 agreement=0.999999135764834
+time=2026-12-23T14:17:57.118Z level=INFO msg=resync dump=rib.20261111.1000.bz2 agreement=0.9999997119988038
+time=2026-12-23T14:18:27.199Z level=INFO msg=resync dump=rib.20261111.1200.bz2 agreement=0.9999998272256745
+time=2026-12-23T14:18:30.820Z level=INFO msg=resync dump=rib.20261111.1400.bz2 agreement=0.9999991362427862
+time=2026-12-23T14:18:33.018Z level=INFO msg=resync dump=rib.20261111.1600.bz2 agreement=0.9999975238221268
+time=2026-12-23T14:19:03.006Z level=INFO msg=resync dump=rib.20261111.1800.bz2 agreement=0.9999986753801313
+time=2026-12-23T14:19:06.619Z level=INFO msg=resync dump=rib.20261111.2000.bz2 agreement=0.9999964298960277
+time=2026-12-23T14:19:08.981Z level=INFO msg=resync dump=rib.20261111.2200.bz2 agreement=0.9999985026761496
+time=2026-12-23T14:19:42.364Z level=INFO msg=resync dump=rib.20261112.0000.bz2 agreement=0.999994468119747
+time=2026-12-23T14:19:45.615Z level=INFO msg=resync dump=rib.20261112.0200.bz2 agreement=0.9999853606310934
+time=2026-12-23T14:19:48.179Z level=INFO msg=resync dump=rib.20261112.0400.bz2 agreement=0.9999998915444824
+time=2026-12-23T14:20:22.345Z level=INFO msg=resync dump=rib.20261112.0600.bz2 agreement=0.9999991868813828
+time=2026-12-23T14:20:25.667Z level=INFO msg=resync dump=rib.20261112.0800.bz2 agreement=0.9999977771940654
+time=2026-12-23T14:20:28.735Z level=INFO msg=resync dump=rib.20261112.1000.bz2 agreement=0.9999977776173326
+time=2026-12-23T14:21:02.285Z level=INFO msg=resync dump=rib.20261112.1200.bz2 agreement=0.9999993496887691
+time=2026-12-23T14:21:05.974Z level=INFO msg=resync dump=rib.20261112.1400.bz2 agreement=0.9999996206871794
+time=2026-12-23T14:21:08.721Z level=INFO msg=resync dump=rib.20261112.1600.bz2 agreement=1
+time=2026-12-23T14:21:44.155Z level=INFO msg=resync dump=rib.20261112.1800.bz2 agreement=0.9999988619071153
+time=2026-12-23T14:21:47.856Z level=INFO msg=resync dump=rib.20261112.2000.bz2 agreement=0.9999992956563288
+time=2026-12-23T14:21:49.955Z level=INFO msg=resync dump=rib.20261112.2200.bz2 agreement=0.9999997290550622
+time=2026-12-23T14:22:24.493Z level=INFO msg=resync dump=rib.20261113.0000.bz2 agreement=0.9999998915956374
+time=2026-12-23T14:22:28.538Z level=INFO msg=resync dump=rib.20261113.0200.bz2 agreement=0.9999958809079432
+time=2026-12-23T14:22:31.143Z level=INFO msg=resync dump=rib.20261113.0400.bz2 agreement=0.9999998916258714
+time=2026-12-23T14:23:04.403Z level=INFO msg=resync dump=rib.20261113.0600.bz2 agreement=1
+time=2026-12-23T14:23:07.905Z level=INFO msg=resync dump=rib.20261113.0800.bz2 agreement=0.9999998374720445
+time=2026-12-23T14:23:11.187Z level=INFO msg=resync dump=rib.20261113.1000.bz2 agreement=0.9999979413497031
+time=2026-12-23T14:23:43.612Z level=INFO msg=resync dump=rib.20261113.1200.bz2 agreement=0.9999311469818543
+time=2026-12-23T14:23:46.545Z level=INFO msg=resync dump=rib.20261113.1400.bz2 agreement=0.9999995124577341
+time=2026-12-23T14:23:50.122Z level=INFO msg=resync dump=rib.20261113.1600.bz2 agreement=0.9999999458270201
+time=2026-12-23T14:24:21.586Z level=INFO msg=resync dump=rib.20261113.1800.bz2 agreement=0.9999994582884254
+time=2026-12-23T14:24:24.705Z level=INFO msg=resync dump=rib.20261113.2000.bz2 agreement=0.999999729154131
+time=2026-12-23T14:24:27.887Z level=INFO msg=resync dump=rib.20261113.2200.bz2 agreement=1
+time=2026-12-23T14:24:58.976Z level=INFO msg=resync dump=rib.20261114.0000.bz2 agreement=0.9999998916382669
+time=2026-12-23T14:25:02.734Z level=INFO msg=resync dump=rib.20261114.0200.bz2 agreement=0.9999988083884901
+time=2026-12-23T14:25:06.074Z level=INFO msg=resync dump=rib.20261114.0400.bz2 agreement=0.9999967503780123
+time=2026-12-23T14:25:37.612Z level=INFO msg=resync dump=rib.20261114.0600.bz2 agreement=0.9999964792966393
+time=2026-12-23T14:25:41.188Z level=INFO msg=resync dump=rib.20261114.0800.bz2 agreement=0.9999971832406502
+time=2026-12-23T14:25:44.938Z level=INFO msg=resync dump=rib.20261114.1000.bz2 agreement=0.9999969129223122
+time=2026-12-23T14:26:16.459Z level=INFO msg=resync dump=rib.20261114.1200.bz2 agreement=0.9999958834239838
+time=2026-12-23T14:26:20.031Z level=INFO msg=resync dump=rib.20261114.1400.bz2 agreement=0.9999985373243143
+time=2026-12-23T14:26:23.715Z level=INFO msg=resync dump=rib.20261114.1600.bz2 agreement=0.999997670639977
+time=2026-12-23T14:26:54.873Z level=INFO msg=resync dump=rib.20261114.1800.bz2 agreement=0.9999985918141506
+time=2026-12-23T14:26:58.700Z level=INFO msg=resync dump=rib.20261114.2000.bz2 agreement=0.9999975089590828
+time=2026-12-23T14:27:01.552Z level=INFO msg=resync dump=rib.20261114.2200.bz2 agreement=0.9999986460141581
+time=2026-12-23T14:27:33.446Z level=INFO msg=resync dump=rib.20261115.0000.bz2 agreement=0.999996750357596
+time=2026-12-23T14:27:37.466Z level=INFO msg=resync dump=rib.20261115.0200.bz2 agreement=0.999997995812874
+time=2026-12-23T14:27:39.877Z level=INFO msg=resync dump=rib.20261115.0400.bz2 agreement=0.9999996208778249
+time=2026-12-23T14:28:11.313Z level=INFO msg=resync dump=rib.20261115.0600.bz2 agreement=0.9999998375047401
+time=2026-12-23T14:28:15.906Z level=INFO msg=resync dump=rib.20261115.0800.bz2 agreement=0.9999961007072504
+time=2026-12-23T14:28:18.500Z level=INFO msg=resync dump=rib.20261115.1000.bz2 agreement=0.9999981585873332
+time=2026-12-23T14:28:49.679Z level=INFO msg=resync dump=rib.20261115.1200.bz2 agreement=0.999997941931823
+time=2026-12-23T14:28:54.572Z level=INFO msg=resync dump=rib.20261115.1400.bz2 agreement=0.9999982652709687
+time=2026-12-23T14:28:56.659Z level=INFO msg=resync dump=rib.20261115.1600.bz2 agreement=0.9999970184278506
+time=2026-12-23T14:29:27.592Z level=INFO msg=resync dump=rib.20261115.1800.bz2 agreement=0.9999990784948894
+time=2026-12-23T14:29:32.569Z level=INFO msg=resync dump=rib.20261115.2000.bz2 agreement=0.9999969647263807
+time=2026-12-23T14:29:34.876Z level=INFO msg=resync dump=rib.20261115.2200.bz2 agreement=0.9999986445317619
+time=2026-12-23T14:30:05.588Z level=INFO msg=resync dump=rib.20261116.0000.bz2 agreement=0.9999959887765969
+time=2026-12-23T14:30:12.683Z level=INFO msg=resync dump=rib.20261116.0200.bz2 agreement=0.9999979944880945
+time=2026-12-23T14:30:15.262Z level=INFO msg=resync dump=rib.20261116.0400.bz2 agreement=0.9999983193592573
+time=2026-12-23T14:30:52.694Z level=INFO msg=resync dump=rib.20261116.0600.bz2 agreement=0.9999988614746441
+time=2026-12-23T14:30:59.437Z level=INFO msg=resync dump=rib.20261116.0800.bz2 agreement=0.9999965303655092
+time=2026-12-23T14:31:03.291Z level=INFO msg=resync dump=rib.20261116.1000.bz2 agreement=0.9999986988283763
+time=2026-12-23T14:31:36.787Z level=INFO msg=resync dump=rib.20261116.1200.bz2 agreement=0.999996476505665
+time=2026-12-23T14:31:42.758Z level=INFO msg=resync dump=rib.20261116.1400.bz2 agreement=0.9999988613600078
+time=2026-12-23T14:31:45.705Z level=INFO msg=resync dump=rib.20261116.1600.bz2 agreement=1
+time=2026-12-23T14:32:23.480Z level=INFO msg=resync dump=rib.20261116.1800.bz2 agreement=0.9999998916075521
+time=2026-12-23T14:32:33.827Z level=INFO msg=resync dump=rib.20261116.2000.bz2 agreement=0.9999998916133088
+time=2026-12-23T14:32:48.128Z level=INFO msg=resync dump=rib.20261116.2200.bz2 agreement=0.9999990249896771
+time=2026-12-23T14:33:46.920Z level=INFO msg=resync dump=rib.20261117.0000.bz2 agreement=0.9999997832710734
+time=2026-12-23T14:33:54.893Z level=INFO msg=resync dump=rib.20261117.0200.bz2 agreement=1
+time=2026-12-23T14:34:02.645Z level=INFO msg=resync dump=rib.20261117.0400.bz2 agreement=0.9999974538630504
+time=2026-12-23T14:34:55.631Z level=INFO msg=resync dump=rib.20261117.0600.bz2 agreement=0.9999988078963429
+time=2026-12-23T14:35:04.235Z level=INFO msg=resync dump=rib.20261117.0800.bz2 agreement=0.9999970740761029
+time=2026-12-23T14:35:19.610Z level=INFO msg=resync dump=rib.20261117.1000.bz2 agreement=0.999998103915712
+time=2026-12-23T14:36:33.889Z level=INFO msg=resync dump=rib.20261117.1200.bz2 agreement=0.9999998374985172
+time=2026-12-23T14:36:42.903Z level=INFO msg=resync dump=rib.20261117.1400.bz2 agreement=1
+time=2026-12-23T14:36:59.248Z level=INFO msg=resync dump=rib.20261117.1600.bz2 agreement=0.9999998917158511
+time=2026-12-23T14:37:51.105Z level=INFO msg=resync dump=rib.20261117.1800.bz2 agreement=1
+time=2026-12-23T14:37:59.139Z level=INFO msg=resync dump=rib.20261117.2000.bz2 agreement=0.9999989709841356
+time=2026-12-23T14:38:04.877Z level=INFO msg=resync dump=rib.20261117.2200.bz2 agreement=0.9999998375262835
+time=2026-12-23T14:38:53.632Z level=INFO msg=resync dump=rib.20261118.0000.bz2 agreement=0.9999989708955169
+time=2026-12-23T14:39:02.959Z level=INFO msg=resync dump=rib.20261118.0200.bz2 agreement=0.9999999458371723
+time=2026-12-23T14:39:10.262Z level=INFO msg=resync dump=rib.20261118.0400.bz2 agreement=0.9999995666835317
+time=2026-12-23T14:40:00.274Z level=INFO msg=resync dump=rib.20261118.0600.bz2 agreement=0.9999999458373366
+time=2026-12-23T14:40:09.636Z level=INFO msg=resync dump=rib.20261118.0800.bz2 agreement=0.9999994584486025
+time=2026-12-23T14:40:14.721Z level=INFO msg=resync dump=rib.20261118.1000.bz2 agreement=0.9999998915671737
+time=2026-12-23T14:40:58.882Z level=INFO msg=resync dump=rib.20261118.1200.bz2 agreement=0.999998264803275
+time=2026-12-23T14:41:07.416Z level=INFO msg=resync dump=rib.20261118.1400.bz2 agreement=1
+time=2026-12-23T14:41:12.438Z level=INFO msg=resync dump=rib.20261118.1600.bz2 agreement=0.9999997290089374
+time=2026-12-23T14:41:54.218Z level=INFO msg=resync dump=rib.20261118.1800.bz2 agreement=1
+time=2026-12-23T14:42:02.248Z level=INFO msg=resync dump=rib.20261118.2000.bz2 agreement=0.9999998916180253
+time=2026-12-23T14:42:07.296Z level=INFO msg=resync dump=rib.20261118.2200.bz2 agreement=0.9999999457993346
+time=2026-12-23T14:42:48.898Z level=INFO msg=resync dump=rib.20261119.0000.bz2 agreement=0.999999566423582
+time=2026-12-23T14:42:55.609Z level=INFO msg=resync dump=rib.20261119.0200.bz2 agreement=1
+time=2026-12-23T14:43:01.306Z level=INFO msg=resync dump=rib.20261119.0400.bz2 agreement=0.9999997831544981
+time=2026-12-23T14:43:43.073Z level=INFO msg=resync dump=rib.20261119.0600.bz2 agreement=0.9999997832542916
+time=2026-12-23T14:43:48.804Z level=INFO msg=resync dump=rib.20261119.0800.bz2 agreement=0.9824041737077565
+time=2026-12-23T14:43:53.430Z level=INFO msg=resync dump=rib.20261119.1000.bz2 agreement=0.9999986746932621
+time=2026-12-23T14:45:02.133Z level=INFO msg=resync dump=rib.20261119.1200.bz2 agreement=0.9999999423626075
+time=2026-12-23T14:45:07.737Z level=INFO msg=resync dump=rib.20261119.1400.bz2 agreement=0.9999983860679855
+time=2026-12-23T14:45:12.014Z level=INFO msg=resync dump=rib.20261119.1600.bz2 agreement=0.9999999423811984
+time=2026-12-23T14:46:42.826Z level=INFO msg=resync dump=rib.20261119.1800.bz2 agreement=0.9999990206722267
+time=2026-12-23T14:46:50.220Z level=INFO msg=resync dump=rib.20261119.2000.bz2 agreement=0.9999998271687499
+time=2026-12-23T14:46:55.849Z level=INFO msg=resync dump=rib.20261119.2200.bz2 agreement=1
+time=2026-12-23T14:47:36.511Z level=INFO msg=resync dump=rib.20261120.0000.bz2 agreement=0.9415773685205683
+time=2026-12-23T14:47:45.416Z level=INFO msg=resync dump=rib.20261120.0200.bz2 agreement=0.9999999458181793
+time=2026-12-23T14:47:49.256Z level=INFO msg=resync dump=rib.20261120.0400.bz2 agreement=0.9999992956396518
+time=2026-12-23T14:48:30.073Z level=INFO msg=resync dump=rib.20261120.0600.bz2 agreement=1
+time=2026-12-23T14:49:02.277Z level=INFO msg=resync dump=rib.20261120.0800.bz2 agreement=0.9999977255000204
+time=2026-12-23T14:49:14.574Z level=INFO msg=resync dump=rib.20261120.1000.bz2 agreement=0.9999985916751752
+time=2026-12-23T14:50:24.619Z level=INFO msg=resync dump=rib.20261120.1200.bz2 agreement=0.9999979416214595
+time=2026-12-23T14:50:34.345Z level=INFO msg=resync dump=rib.20261120.1400.bz2 agreement=0.9999956133360434
+time=2026-12-23T14:50:38.350Z level=INFO msg=resync dump=rib.20261120.1600.bz2 agreement=0.99999994585086
+time=2026-12-23T14:51:20.452Z level=INFO msg=resync dump=rib.20261120.1800.bz2 agreement=0.9999992959048254
+time=2026-12-23T14:51:29.943Z level=INFO msg=resync dump=rib.20261120.2000.bz2 agreement=0.9999999458535546
+time=2026-12-23T14:51:33.329Z level=INFO msg=resync dump=rib.20261120.2200.bz2 agreement=0.9999999458594088
+time=2026-12-23T14:53:12.563Z level=INFO msg=resync dump=rib.20261121.0000.bz2 agreement=0.9999999458551905
+time=2026-12-23T14:53:22.158Z level=INFO msg=resync dump=rib.20261121.0200.bz2 agreement=1
+time=2026-12-23T14:53:24.660Z level=INFO msg=resync dump=rib.20261121.0400.bz2 agreement=0.9999985380720159
+time=2026-12-23T14:54:06.353Z level=INFO msg=resync dump=rib.20261121.0600.bz2 agreement=0.999999133770238
+time=2026-12-23T14:54:16.327Z level=INFO msg=resync dump=rib.20261121.0800.bz2 agreement=0.9999953974860961
+time=2026-12-23T14:54:18.771Z level=INFO msg=resync dump=rib.20261121.1000.bz2 agreement=1
+time=2026-12-23T14:55:02.770Z level=INFO msg=resync dump=rib.20261121.1200.bz2 agreement=0.9999976177930932
+time=2026-12-23T14:55:16.820Z level=INFO msg=resync dump=rib.20261121.1400.bz2 agreement=0.9999999458665043
+time=2026-12-23T14:55:18.672Z level=INFO msg=resync dump=rib.20261121.1600.bz2 agreement=0.9999988089458776
+time=2026-12-23T14:57:30.263Z level=INFO msg=resync dump=rib.20261121.1800.bz2 agreement=0.9999998917315785
+time=2026-12-23T14:57:47.476Z level=INFO msg=resync dump=rib.20261121.2000.bz2 agreement=0.9999981591848177
+time=2026-12-23T14:57:51.369Z level=INFO msg=resync dump=rib.20261121.2200.bz2 agreement=0.9999985918355818
+time=2026-12-23T14:59:00.577Z level=INFO msg=resync dump=rib.20261122.0000.bz2 agreement=0.9999967524624589
+time=2026-12-23T14:59:17.928Z level=INFO msg=resync dump=rib.20261122.0200.bz2 agreement=0.9999986468088207
+time=2026-12-23T14:59:22.403Z level=INFO msg=resync dump=rib.20261122.0400.bz2 agreement=0.9999945870972855
+time=2026-12-23T15:00:42.945Z level=INFO msg=resync dump=rib.20261122.0600.bz2 agreement=0.9999987009643121
+time=2026-12-23T15:00:59.612Z level=INFO msg=resync dump=rib.20261122.0800.bz2 agreement=0.9999962110724911
+time=2026-12-23T15:01:04.925Z level=INFO msg=resync dump=rib.20261122.1000.bz2 agreement=0.9999978351226135
+time=2026-12-23T15:02:16.145Z level=INFO msg=resync dump=rib.20261122.1200.bz2 agreement=0.9999978349152074
+time=2026-12-23T15:02:34.054Z level=INFO msg=resync dump=rib.20261122.1400.bz2 agreement=0.9999992962040549
+time=2026-12-23T15:02:37.067Z level=INFO msg=resync dump=rib.20261122.1600.bz2 agreement=0.9999969146170612
+time=2026-12-23T15:03:48.182Z level=INFO msg=resync dump=rib.20261122.1800.bz2 agreement=0.9999969146355993
+time=2026-12-23T15:04:06.103Z level=INFO msg=resync dump=rib.20261122.2000.bz2 agreement=0.9999972391872363
+time=2026-12-23T15:04:08.731Z level=INFO msg=resync dump=rib.20261122.2200.bz2 agreement=0.9999986468532057
+time=2026-12-23T15:05:17.312Z level=INFO msg=resync dump=rib.20261123.0000.bz2 agreement=0.9999946945348674
+time=2026-12-23T15:05:36.403Z level=INFO msg=resync dump=rib.20261123.0200.bz2 agreement=0.9999982678692562
+time=2026-12-23T15:05:40.061Z level=INFO msg=resync dump=rib.20261123.0400.bz2 agreement=0.999996373751285
+time=2026-12-23T15:07:17.292Z level=INFO msg=resync dump=rib.20261123.0600.bz2 agreement=0.9999984843468759
+time=2026-12-23T15:07:45.006Z level=INFO msg=resync dump=rib.20261123.0800.bz2 agreement=0.9999961570564482
+time=2026-12-23T15:07:54.381Z level=INFO msg=resync dump=rib.20261123.1000.bz2 agreement=0.9999994586912693
+time=2026-12-23T15:09:08.480Z level=INFO msg=resync dump=rib.20261123.1200.bz2 agreement=0.9999975093709916
+time=2026-12-23T15:09:22.590Z level=INFO msg=resync dump=rib.20261123.1400.bz2 agreement=0.9999984836754667
+time=2026-12-23T15:09:25.554Z level=INFO msg=resync dump=rib.20261123.1600.bz2 agreement=0.999997942101792
+time=2026-12-23T15:11:11.499Z level=INFO msg=resync dump=rib.20261123.1800.bz2 agreement=0.9999974555886534
+time=2026-12-23T15:11:41.127Z level=INFO msg=resync dump=rib.20261123.2000.bz2 agreement=0.9999970770239904
+time=2026-12-23T15:11:47.226Z level=INFO msg=resync dump=rib.20261123.2200.bz2 agreement=0.9999988091692023
+time=2026-12-23T15:12:53.993Z level=INFO msg=resync dump=rib.20261124.0000.bz2 agreement=0.9999998917281908
+time=2026-12-23T15:13:12.747Z level=INFO msg=resync dump=rib.20261124.0200.bz2 agreement=0.9999999458659153
+time=2026-12-23T15:13:15.965Z level=INFO msg=resync dump=rib.20261124.0400.bz2 agreement=0.9999932863638686
+time=2026-12-23T15:15:11.226Z level=INFO msg=resync dump=rib.20261124.0600.bz2 agreement=0.999998429846517
+time=2026-12-23T15:15:35.756Z level=INFO msg=resync dump=rib.20261124.0800.bz2 agreement=0.9999916007078381
+time=2026-12-23T15:15:40.910Z level=INFO msg=resync dump=rib.20261124.1000.bz2 agreement=0.9999968061662861
+time=2026-12-23T15:16:32.260Z level=INFO msg=resync dump=rib.20261124.1200.bz2 agreement=0.9999968061761408
+time=2026-12-23T15:16:45.340Z level=INFO msg=resync dump=rib.20261124.1400.bz2 agreement=0.9999978878199512
+time=2026-12-23T15:16:50.121Z level=INFO msg=resync dump=rib.20261124.1600.bz2 agreement=0.9999978874050829
+time=2026-12-23T15:17:35.141Z level=INFO msg=resync dump=rib.20261124.1800.bz2 agreement=0.9999989168682285
+time=2026-12-23T15:17:45.410Z level=INFO msg=resync dump=rib.20261124.2000.bz2 agreement=0.9999961546133564
+time=2026-12-23T15:17:46.833Z level=INFO msg=resync dump=rib.20261124.2200.bz2 agreement=0.9999982137393002
+time=2026-12-23T15:18:22.365Z level=INFO msg=resync dump=rib.20261125.0000.bz2 agreement=0.9999979421535017
+time=2026-12-23T15:18:31.582Z level=INFO msg=resync dump=rib.20261125.0200.bz2 agreement=0.9999978880339578
+time=2026-12-23T15:18:33.358Z level=INFO msg=resync dump=rib.20261125.0400.bz2 agreement=0.9999969677545605
+time=2026-12-23T15:19:03.972Z level=INFO msg=resync dump=rib.20261125.0600.bz2 agreement=0.9999984834001648
+time=2026-12-23T15:19:13.014Z level=INFO msg=resync dump=rib.20261125.0800.bz2 agreement=0.9999969119402377
+time=2026-12-23T15:19:14.528Z level=INFO msg=resync dump=rib.20261125.1000.bz2 agreement=0.9999986457042633
+time=2026-12-23T15:19:45.088Z level=INFO msg=resync dump=rib.20261125.1200.bz2 agreement=0.999997021471024
+time=2026-12-23T15:19:53.144Z level=INFO msg=resync dump=rib.20261125.1400.bz2 agreement=0.9999986458830294
+time=2026-12-23T15:19:54.402Z level=INFO msg=resync dump=rib.20261125.1600.bz2 agreement=0.9999998375289496
+time=2026-12-23T15:20:24.868Z level=INFO msg=resync dump=rib.20261125.1800.bz2 agreement=0.9999992418292754
+time=2026-12-23T15:20:34.275Z level=INFO msg=resync dump=rib.20261125.2000.bz2 agreement=0.9999973467961589
+time=2026-12-23T15:20:35.661Z level=INFO msg=resync dump=rib.20261125.2200.bz2 agreement=0.9999996209566566
+time=2026-12-23T15:21:06.509Z level=INFO msg=resync dump=rib.20261126.0000.bz2 agreement=0.9999996750178943
+time=2026-12-23T15:21:14.543Z level=INFO msg=resync dump=rib.20261126.0200.bz2 agreement=0.9999969134273222
+time=2026-12-23T15:21:16.138Z level=INFO msg=resync dump=rib.20261126.0400.bz2 agreement=1
+time=2026-12-23T15:21:47.798Z level=INFO msg=resync dump=rib.20261126.0600.bz2 agreement=1
+time=2026-12-23T15:21:55.533Z level=INFO msg=resync dump=rib.20261126.0800.bz2 agreement=0.9999999458450304
+time=2026-12-23T15:21:57.155Z level=INFO msg=resync dump=rib.20261126.1000.bz2 agreement=0.9999996750855256
+time=2026-12-23T15:22:28.780Z level=INFO msg=resync dump=rib.20261126.1200.bz2 agreement=0.999998267262519
+time=2026-12-23T15:22:38.609Z level=INFO msg=resync dump=rib.20261126.1400.bz2 agreement=0.9999989169318695
+time=2026-12-23T15:22:40.493Z level=INFO msg=resync dump=rib.20261126.1600.bz2 agreement=0.9999993501982518
+time=2026-12-23T15:23:22.396Z level=INFO msg=resync dump=rib.20261126.1800.bz2 agreement=0.9999968048704605
+time=2026-12-23T15:23:32.422Z level=INFO msg=resync dump=rib.20261126.2000.bz2 agreement=0.9999983749931818
+time=2026-12-23T15:23:34.480Z level=INFO msg=resync dump=rib.20261126.2200.bz2 agreement=0.9999983209877185
+time=2026-12-23T15:24:08.142Z level=INFO msg=resync dump=rib.20261127.0000.bz2 agreement=0.9999976711261892
+time=2026-12-23T15:24:16.590Z level=INFO msg=resync dump=rib.20261127.0200.bz2 agreement=0.9999984836137953
+time=2026-12-23T15:24:18.822Z level=INFO msg=resync dump=rib.20261127.0400.bz2 agreement=0.9999970212840626
+time=2026-12-23T15:24:50.369Z level=INFO msg=resync dump=rib.20261127.0600.bz2 agreement=0.9999992959121472
+time=2026-12-23T15:24:59.160Z level=INFO msg=resync dump=rib.20261127.0800.bz2 agreement=0.9999969124793522
+time=2026-12-23T15:25:00.783Z level=INFO msg=resync dump=rib.20261127.1000.bz2 agreement=0.9999979959061237
+time=2026-12-23T15:25:31.952Z level=INFO msg=resync dump=rib.20261127.1200.bz2 agreement=0.999995829044336
+time=2026-12-23T15:25:40.776Z level=INFO msg=resync dump=rib.20261127.1400.bz2 agreement=0.9999984291049371
+time=2026-12-23T15:25:42.174Z level=INFO msg=resync dump=rib.20261127.1600.bz2 agreement=1
+time=2026-12-23T15:26:13.200Z level=INFO msg=resync dump=rib.20261127.1800.bz2 agreement=0.999999241753966
+time=2026-12-23T15:26:21.829Z level=INFO msg=resync dump=rib.20261127.2000.bz2 agreement=0.9999974007510638
+time=2026-12-23T15:26:23.375Z level=INFO msg=resync dump=rib.20261127.2200.bz2 agreement=0.99998808738531
+time=2026-12-23T15:26:54.876Z level=INFO msg=resync dump=rib.20261128.0000.bz2 agreement=0.9999971299770057
+time=2026-12-23T15:27:02.874Z level=INFO msg=resync dump=rib.20261128.0200.bz2 agreement=0.9999995125496793
+time=2026-12-23T15:27:04.661Z level=INFO msg=resync dump=rib.20261128.0400.bz2 agreement=1
+time=2026-12-23T15:27:35.767Z level=INFO msg=resync dump=rib.20261128.0600.bz2 agreement=0.9999972921365486
+time=2026-12-23T15:27:44.161Z level=INFO msg=resync dump=rib.20261128.0800.bz2 agreement=0.9999975087951716
+time=2026-12-23T15:27:45.573Z level=INFO msg=resync dump=rib.20261128.1000.bz2 agreement=0.9999972923226353
+time=2026-12-23T15:28:16.625Z level=INFO msg=resync dump=rib.20261128.1200.bz2 agreement=0.999997454450506
+time=2026-12-23T15:28:25.096Z level=INFO msg=resync dump=rib.20261128.1400.bz2 agreement=0.9999967506287939
+time=2026-12-23T15:28:26.496Z level=INFO msg=resync dump=rib.20261128.1600.bz2 agreement=0.999998050286681
+time=2026-12-23T15:28:57.706Z level=INFO msg=resync dump=rib.20261128.1800.bz2 agreement=0.999998591920385
+time=2026-12-23T15:29:05.615Z level=INFO msg=resync dump=rib.20261128.2000.bz2 agreement=0.999997508937634
+time=2026-12-23T15:29:06.916Z level=INFO msg=resync dump=rib.20261128.2200.bz2 agreement=0.9999984836970628
+time=2026-12-23T15:29:36.283Z level=INFO msg=resync dump=rib.20261129.0000.bz2 agreement=0.9999964797460564
+time=2026-12-23T15:29:43.895Z level=INFO msg=resync dump=rib.20261129.0200.bz2 agreement=0.9999990793321107
+time=2026-12-23T15:29:45.304Z level=INFO msg=resync dump=rib.20261129.0400.bz2 agreement=0.9999965877888011
+time=2026-12-23T15:30:14.855Z level=INFO msg=resync dump=rib.20261129.0600.bz2 agreement=0.9999989709155271
+time=2026-12-23T15:30:22.846Z level=INFO msg=resync dump=rib.20261129.0800.bz2 agreement=0.9999971295797082
+time=2026-12-23T15:30:24.074Z level=INFO msg=resync dump=rib.20261129.1000.bz2 agreement=0.9999990792652428
+time=2026-12-23T15:30:53.744Z level=INFO msg=resync dump=rib.20261129.1200.bz2 agreement=0.9999965334740742
+time=2026-12-23T15:31:01.821Z level=INFO msg=resync dump=rib.20261129.1400.bz2 agreement=0.9999990250491944
+time=2026-12-23T15:31:02.989Z level=INFO msg=resync dump=rib.20261129.1600.bz2 agreement=0.9999970212063032
+time=2026-12-23T15:31:33.147Z level=INFO msg=resync dump=rib.20261129.1800.bz2 agreement=0.9999965338718975
+time=2026-12-23T15:31:40.574Z level=INFO msg=resync dump=rib.20261129.2000.bz2 agreement=0.999996479506585
+time=2026-12-23T15:31:41.743Z level=INFO msg=resync dump=rib.20261129.2200.bz2 agreement=0.9999979419942412
+time=2026-12-23T15:32:11.794Z level=INFO msg=resync dump=rib.20261130.0000.bz2 agreement=0.9999969134099396
+time=2026-12-23T15:32:19.331Z level=INFO msg=resync dump=rib.20261130.0200.bz2 agreement=0.999995613043818
+time=2026-12-23T15:32:20.453Z level=INFO msg=resync dump=rib.20261130.0400.bz2 agreement=0.9999998375173078
+time=2026-12-23T15:32:50.508Z level=INFO msg=resync dump=rib.20261130.0600.bz2 agreement=0.9999988627243892
+time=2026-12-23T15:32:59.008Z level=INFO msg=resync dump=rib.20261130.0800.bz2 agreement=0.9999984294337545
+time=2026-12-23T15:33:00.477Z level=INFO msg=resync dump=rib.20261130.1000.bz2 agreement=0.9999983209840809
+time=2026-12-23T15:33:30.156Z level=INFO msg=resync dump=rib.20261130.1200.bz2 agreement=0.9999976171068764
+time=2026-12-23T15:33:38.098Z level=INFO msg=resync dump=rib.20261130.1400.bz2 agreement=0.9999991334259232
+time=2026-12-23T15:33:39.700Z level=INFO msg=resync dump=rib.20261130.1600.bz2 agreement=0.9999974541737737
+time=2026-12-23T15:34:09.521Z level=INFO msg=resync dump=rib.20261130.1800.bz2 agreement=0.999999458298608
+time=2026-12-23T15:34:17.765Z level=INFO msg=resync dump=rib.20261130.2000.bz2 agreement=0.9999999458420417
+time=2026-12-23T15:34:19.516Z level=INFO msg=resync dump=rib.20261130.2200.bz2 agreement=0.9999997833755345
+time=2026-12-23T15:34:49.572Z level=INFO msg=resync dump=rib.20261201.0000.bz2 agreement=0.9999996750472522
+time=2026-12-23T15:34:57.034Z level=INFO msg=resync dump=rib.20261201.0200.bz2 agreement=0.999999945835195
+time=2026-12-23T15:34:59.064Z level=INFO msg=resync dump=rib.20261201.0400.bz2 agreement=0.9999999458322669
+time=2026-12-23T15:35:28.154Z level=INFO msg=resync dump=rib.20261201.0600.bz2 agreement=1
+time=2026-12-23T15:35:36.484Z level=INFO msg=resync dump=rib.20261201.0800.bz2 agreement=0.9999998374112665
+time=2026-12-23T15:35:38.468Z level=INFO msg=resync dump=rib.20261201.1000.bz2 agreement=0.9999991870621483
+time=2026-12-23T15:36:07.466Z level=INFO msg=resync dump=rib.20261201.1200.bz2 agreement=0.9999988618707852
+time=2026-12-23T15:36:15.603Z level=INFO msg=resync dump=rib.20261201.1400.bz2 agreement=1
+time=2026-12-23T15:36:17.730Z level=INFO msg=resync dump=rib.20261201.1600.bz2 agreement=0.9999994037002137
+time=2026-12-23T15:36:46.665Z level=INFO msg=resync dump=rib.20261201.1800.bz2 agreement=0.9999998916092675
+time=2026-12-23T15:36:54.667Z level=INFO msg=resync dump=rib.20261201.2000.bz2 agreement=0.9999986449581739
+time=2026-12-23T15:36:57.094Z level=INFO msg=resync dump=rib.20261201.2200.bz2 agreement=0.9999995121644505
+time=2026-12-23T15:37:25.444Z level=INFO msg=resync dump=rib.20261202.0000.bz2 agreement=0.9999980488963908
+time=2026-12-23T15:37:33.406Z level=INFO msg=resync dump=rib.20261202.0200.bz2 agreement=0.9999988619377072
+time=2026-12-23T15:37:35.538Z level=INFO msg=resync dump=rib.20261202.0400.bz2 agreement=0.9999977781386947
+time=2026-12-23T15:38:04.439Z level=INFO msg=resync dump=rib.20261202.0600.bz2 agreement=0.9999984823649177
+time=2026-12-23T15:38:12.455Z level=INFO msg=resync dump=rib.20261202.0800.bz2 agreement=0.9999963134565937
+time=2026-12-23T15:38:14.865Z level=INFO msg=resync dump=rib.20261202.1000.bz2 agreement=0.9999991328282238
+time=2026-12-23T15:38:44.148Z level=INFO msg=resync dump=rib.20261202.1200.bz2 agreement=0.9999964214868245
+time=2026-12-23T15:38:53.336Z level=INFO msg=resync dump=rib.20261202.1400.bz2 agreement=0.9999962058853548
+time=2026-12-23T15:38:55.853Z level=INFO msg=resync dump=rib.20261202.1600.bz2 agreement=0.9999945793352769
+time=2026-12-23T15:39:26.735Z level=INFO msg=resync dump=rib.20261202.1800.bz2 agreement=0.9999986982048245
+time=2026-12-23T15:39:37.364Z level=INFO msg=resync dump=rib.20261202.2000.bz2 agreement=0.9999973983078486
+time=2026-12-23T15:39:40.635Z level=INFO msg=resync dump=rib.20261202.2200.bz2 agreement=0.9999982113139596
+time=2026-12-23T15:40:10.729Z level=INFO msg=resync dump=rib.20261203.0000.bz2 agreement=0.9999941468322412
+time=2026-12-23T15:40:20.620Z level=INFO msg=resync dump=rib.20261203.0200.bz2 agreement=0.9999999457899293
+time=2026-12-23T15:40:24.990Z level=INFO msg=resync dump=rib.20261203.0400.bz2 agreement=0.999997397817441
+time=2026-12-23T15:40:55.360Z level=INFO msg=resync dump=rib.20261203.0600.bz2 agreement=0.9999654996223933
+time=2026-12-23T15:41:06.438Z level=INFO msg=resync dump=rib.20261203.0800.bz2 agreement=0.9999998915642577
+time=2026-12-23T15:41:10.263Z level=INFO msg=resync dump=rib.20261203.1000.bz2 agreement=0.999999132550981
+time=2026-12-23T15:41:38.991Z level=INFO msg=resync dump=rib.20261203.1200.bz2 agreement=1
+time=2026-12-23T15:41:49.249Z level=INFO msg=resync dump=rib.20261203.1400.bz2 agreement=0.9999976677073031
+time=2026-12-23T15:41:53.012Z level=INFO msg=resync dump=rib.20261203.1600.bz2 agreement=0.9999990782486637
+time=2026-12-23T15:42:21.732Z level=INFO msg=resync dump=rib.20261203.1800.bz2 agreement=0.9999998915449178
+time=2026-12-23T15:42:32.411Z level=INFO msg=resync dump=rib.20261203.2000.bz2 agreement=0.9999964231810385
+time=2026-12-23T15:42:35.546Z level=INFO msg=resync dump=rib.20261203.2200.bz2 agreement=0.9999984825406821
+time=2026-12-23T15:43:03.781Z level=INFO msg=resync dump=rib.20261204.0000.bz2 agreement=0.9999985371530614
+time=2026-12-23T15:43:15.097Z level=INFO msg=resync dump=rib.20261204.0200.bz2 agreement=0.9999989163110948
+time=2026-12-23T15:43:18.885Z level=INFO msg=resync dump=rib.20261204.0400.bz2 agreement=0.9999982120106721
+time=2026-12-23T15:43:47.412Z level=INFO msg=resync dump=rib.20261204.0600.bz2 agreement=0.999999620716035
+time=2026-12-23T15:43:58.966Z level=INFO msg=resync dump=rib.20261204.0800.bz2 agreement=0.9999998374391595
+time=2026-12-23T15:44:02.429Z level=INFO msg=resync dump=rib.20261204.1000.bz2 agreement=0.999998591136024
+time=2026-12-23T15:44:30.938Z level=INFO msg=resync dump=rib.20261204.1200.bz2 agreement=0.9999965870114875
+time=2026-12-23T15:44:42.149Z level=INFO msg=resync dump=rib.20261204.1400.bz2 agreement=0.9999911717584227
+time=2026-12-23T15:44:45.654Z level=INFO msg=resync dump=rib.20261204.1600.bz2 agreement=0.999997562615857
+time=2026-12-23T15:45:15.591Z level=INFO msg=resync dump=rib.20261204.1800.bz2 agreement=0.9999976713915396
+time=2026-12-23T15:45:25.881Z level=INFO msg=resync dump=rib.20261204.2000.bz2 agreement=0.9999979420109597
+time=2026-12-23T15:45:28.173Z level=INFO msg=resync dump=rib.20261204.2200.bz2 agreement=0.9999990794242937
+time=2026-12-23T15:45:31.254Z level=INFO msg="oracle release: built" events=4085434 prefixes=1207450 intervals=2695027 queries=100000 after=1h39m28s
+time=2026-12-23T15:46:15.700Z level=INFO msg="oracle release: progress" queries=100000 of=100000 mismatches=0 oracle_wall=44s
+local · cpu=13th Gen Intel(R) Core(TM) i5-13450HX · from=2026-11-07 · to=2026-12-05 · align=ingest · E=4085434 · P=1207450 · n=100000 · seed=1 · mismatches=0 · oracle_wall=44.379s · index_wall=66ms · total_wall=1h40m13s · workers=16 · GOMAXPROCS=16 · commit=55ff80e8608dee338fe51a7b3a7b194efbd50a32 · finished=2026-12-23T15:46:15Z
+release-oracle: -size 28d -n 100000: peak_rss_kb=4546112 wall_s=6011.84
+time=2026-12-23T15:46:16.165Z level=INFO msg="oracle release: window" run=1 of=4 from=2026-11-07 days=1 align=ingest
+time=2026-12-23T15:46:58.373Z level=INFO msg=initialised dump=rib.20261107.0000.bz2 prefixes=1162959
+time=2026-12-23T15:46:59.564Z level=INFO msg=resync dump=rib.20261107.0200.bz2 agreement=0.9999909299554677
+time=2026-12-23T15:47:00.653Z level=INFO msg=resync dump=rib.20261107.0400.bz2 agreement=1
+time=2026-12-23T15:47:45.455Z level=INFO msg=resync dump=rib.20261107.0600.bz2 agreement=0.9999980457005331
+time=2026-12-23T15:47:46.906Z level=INFO msg=resync dump=rib.20261107.0800.bz2 agreement=0.9999978826885686
+time=2026-12-23T15:47:50.047Z level=INFO msg=resync dump=rib.20261107.1000.bz2 agreement=0.9999902294754254
+time=2026-12-23T15:48:25.017Z level=INFO msg=resync dump=rib.20261107.1200.bz2 agreement=0.9999969061066887
+time=2026-12-23T15:48:27.321Z level=INFO msg=resync dump=rib.20261107.1400.bz2 agreement=0.9999994030021826
+time=2026-12-23T15:48:29.754Z level=INFO msg=resync dump=rib.20261107.1600.bz2 agreement=0.9999964723380833
+time=2026-12-23T15:49:04.193Z level=INFO msg=resync dump=rib.20261107.1800.bz2 agreement=0.9999987518009342
+time=2026-12-23T15:49:06.709Z level=INFO msg=resync dump=rib.20261107.2000.bz2 agreement=0.9999979377934303
+time=2026-12-23T15:49:08.465Z level=INFO msg=resync dump=rib.20261107.2200.bz2 agreement=0.9999986974441792
+time=2026-12-23T15:49:11.418Z level=INFO msg="oracle release: built" events=1202875 prefixes=1165084 intervals=1185125 queries=2500000 after=2m55s
+time=2026-12-23T15:49:54.225Z level=INFO msg="oracle release: progress" queries=250000 of=2500000 mismatches=0 oracle_wall=43s
+time=2026-12-23T15:50:37.850Z level=INFO msg="oracle release: progress" queries=500000 of=2500000 mismatches=0 oracle_wall=1m26s
+time=2026-12-23T15:51:24.129Z level=INFO msg="oracle release: progress" queries=750000 of=2500000 mismatches=0 oracle_wall=2m12s
+time=2026-12-23T15:52:14.996Z level=INFO msg="oracle release: progress" queries=1000000 of=2500000 mismatches=0 oracle_wall=3m3s
+time=2026-12-23T15:53:04.294Z level=INFO msg="oracle release: progress" queries=1250000 of=2500000 mismatches=0 oracle_wall=3m52s
+time=2026-12-23T15:53:53.196Z level=INFO msg="oracle release: progress" queries=1500000 of=2500000 mismatches=0 oracle_wall=4m41s
+time=2026-12-23T15:54:42.722Z level=INFO msg="oracle release: progress" queries=1750000 of=2500000 mismatches=0 oracle_wall=5m30s
+time=2026-12-23T15:55:32.674Z level=INFO msg="oracle release: progress" queries=2000000 of=2500000 mismatches=0 oracle_wall=6m20s
+time=2026-12-23T15:56:18.710Z level=INFO msg="oracle release: progress" queries=2250000 of=2500000 mismatches=0 oracle_wall=7m6s
+time=2026-12-23T15:57:04.506Z level=INFO msg="oracle release: progress" queries=2500000 of=2500000 mismatches=0 oracle_wall=7m51s
+local · cpu=13th Gen Intel(R) Core(TM) i5-13450HX · from=2026-11-07 · to=2026-11-08 · align=ingest · E=1202875 · P=1165084 · n=2500000 · seed=1 · mismatches=0 · oracle_wall=7m51.298s · index_wall=1.627s · total_wall=10m48s · workers=16 · GOMAXPROCS=16 · commit=55ff80e8608dee338fe51a7b3a7b194efbd50a32 · finished=2026-12-23T15:57:04Z
+time=2026-12-23T15:57:04.523Z level=INFO msg="oracle release: window" run=2 of=4 from=2026-11-16 days=1 align=ingest
+time=2026-12-23T15:57:57.147Z level=INFO msg=initialised dump=rib.20261116.0000.bz2 prefixes=1166511
+time=2026-12-23T15:57:58.594Z level=INFO msg=resync dump=rib.20261116.0200.bz2 agreement=0.9999979944880945
+time=2026-12-23T15:57:59.793Z level=INFO msg=resync dump=rib.20261116.0400.bz2 agreement=0.9999983193592573
+time=2026-12-23T15:58:36.546Z level=INFO msg=resync dump=rib.20261116.0600.bz2 agreement=0.9999988614746441
+time=2026-12-23T15:58:39.620Z level=INFO msg=resync dump=rib.20261116.0800.bz2 agreement=0.9999965303655092
+time=2026-12-23T15:58:41.156Z level=INFO msg=resync dump=rib.20261116.1000.bz2 agreement=0.9999986988283763
+time=2026-12-23T15:59:16.508Z level=INFO msg=resync dump=rib.20261116.1200.bz2 agreement=0.999996476505665
+time=2026-12-23T15:59:19.237Z level=INFO msg=resync dump=rib.20261116.1400.bz2 agreement=0.9999988613600078
+time=2026-12-23T15:59:20.848Z level=INFO msg=resync dump=rib.20261116.1600.bz2 agreement=1
+time=2026-12-23T15:59:55.575Z level=INFO msg=resync dump=rib.20261116.1800.bz2 agreement=0.9999998916075521
+time=2026-12-23T15:59:58.059Z level=INFO msg=resync dump=rib.20261116.2000.bz2 agreement=0.9999998916133088
+time=2026-12-23T15:59:59.076Z level=INFO msg=resync dump=rib.20261116.2200.bz2 agreement=0.9999990249896771
+time=2026-12-23T16:00:01.840Z level=INFO msg="oracle release: built" events=1274990 prefixes=1169855 intervals=1224265 queries=2500000 after=2m57s
+time=2026-12-23T16:00:45.939Z level=INFO msg="oracle release: progress" queries=250000 of=2500000 mismatches=0 oracle_wall=44s
+time=2026-12-23T16:01:31.068Z level=INFO msg="oracle release: progress" queries=500000 of=2500000 mismatches=0 oracle_wall=1m29s
+time=2026-12-23T16:02:19.663Z level=INFO msg="oracle release: progress" queries=750000 of=2500000 mismatches=0 oracle_wall=2m17s
+time=2026-12-23T16:03:09.649Z level=INFO msg="oracle release: progress" queries=1000000 of=2500000 mismatches=0 oracle_wall=3m7s
+time=2026-12-23T16:03:59.747Z level=INFO msg="oracle release: progress" queries=1250000 of=2500000 mismatches=0 oracle_wall=3m57s
+time=2026-12-23T16:04:49.534Z level=INFO msg="oracle release: progress" queries=1500000 of=2500000 mismatches=0 oracle_wall=4m47s
+time=2026-12-23T16:05:40.160Z level=INFO msg="oracle release: progress" queries=1750000 of=2500000 mismatches=0 oracle_wall=5m37s
+time=2026-12-23T16:06:37.894Z level=INFO msg="oracle release: progress" queries=2000000 of=2500000 mismatches=0 oracle_wall=6m35s
+time=2026-12-23T16:07:38.525Z level=INFO msg="oracle release: progress" queries=2250000 of=2500000 mismatches=0 oracle_wall=7m35s
+time=2026-12-23T16:08:39.371Z level=INFO msg="oracle release: progress" queries=2500000 of=2500000 mismatches=0 oracle_wall=8m36s
+local · cpu=13th Gen Intel(R) Core(TM) i5-13450HX · from=2026-11-16 · to=2026-11-17 · align=ingest · E=1274990 · P=1169855 · n=2500000 · seed=2 · mismatches=0 · oracle_wall=8m35.843s · index_wall=1.53s · total_wall=11m35s · workers=16 · GOMAXPROCS=16 · commit=55ff80e8608dee338fe51a7b3a7b194efbd50a32 · finished=2026-12-23T16:08:39Z
+time=2026-12-23T16:08:39.386Z level=INFO msg="oracle release: window" run=3 of=4 from=2026-11-25 days=1 align=ingest
+time=2026-12-23T16:09:46.246Z level=INFO msg=initialised dump=rib.20261125.0000.bz2 prefixes=1171373
+time=2026-12-23T16:09:48.456Z level=INFO msg=resync dump=rib.20261125.0200.bz2 agreement=0.9999978880339578
+time=2026-12-23T16:09:50.034Z level=INFO msg=resync dump=rib.20261125.0400.bz2 agreement=0.9999969677545605
+time=2026-12-23T16:10:38.735Z level=INFO msg=resync dump=rib.20261125.0600.bz2 agreement=0.9999984834001648
+time=2026-12-23T16:10:40.716Z level=INFO msg=resync dump=rib.20261125.0800.bz2 agreement=0.9999969119402377
+time=2026-12-23T16:10:42.202Z level=INFO msg=resync dump=rib.20261125.1000.bz2 agreement=0.9999986457042633
+time=2026-12-23T16:11:28.132Z level=INFO msg=resync dump=rib.20261125.1200.bz2 agreement=0.999997021471024
+time=2026-12-23T16:11:30.247Z level=INFO msg=resync dump=rib.20261125.1400.bz2 agreement=0.9999986458830294
+time=2026-12-23T16:11:32.300Z level=INFO msg=resync dump=rib.20261125.1600.bz2 agreement=0.9999998375289496
+time=2026-12-23T16:12:16.383Z level=INFO msg=resync dump=rib.20261125.1800.bz2 agreement=0.9999992418292754
+time=2026-12-23T16:12:17.891Z level=INFO msg=resync dump=rib.20261125.2000.bz2 agreement=0.9999973467961589
+time=2026-12-23T16:12:19.817Z level=INFO msg=resync dump=rib.20261125.2200.bz2 agreement=0.9999996209566566
+time=2026-12-23T16:12:23.547Z level=INFO msg="oracle release: built" events=1295540 prefixes=1173864 intervals=1236948 queries=2500000 after=3m44s
+time=2026-12-23T16:13:37.492Z level=INFO msg="oracle release: progress" queries=250000 of=2500000 mismatches=0 oracle_wall=1m14s
+time=2026-12-23T16:14:51.154Z level=INFO msg="oracle release: progress" queries=500000 of=2500000 mismatches=0 oracle_wall=2m27s
+time=2026-12-23T16:16:13.553Z level=INFO msg="oracle release: progress" queries=750000 of=2500000 mismatches=0 oracle_wall=3m50s
+time=2026-12-23T16:17:21.375Z level=INFO msg="oracle release: progress" queries=1000000 of=2500000 mismatches=0 oracle_wall=4m57s
+time=2026-12-23T16:18:32.446Z level=INFO msg="oracle release: progress" queries=1250000 of=2500000 mismatches=0 oracle_wall=6m8s
+time=2026-12-23T16:20:32.057Z level=INFO msg="oracle release: progress" queries=1500000 of=2500000 mismatches=0 oracle_wall=8m8s
+time=2026-12-23T16:22:43.383Z level=INFO msg="oracle release: progress" queries=1750000 of=2500000 mismatches=0 oracle_wall=10m19s
+time=2026-12-23T16:25:14.445Z level=INFO msg="oracle release: progress" queries=2000000 of=2500000 mismatches=0 oracle_wall=12m50s
+time=2026-12-23T16:27:49.384Z level=INFO msg="oracle release: progress" queries=2250000 of=2500000 mismatches=0 oracle_wall=15m25s
+time=2026-12-23T16:30:36.308Z level=INFO msg="oracle release: progress" queries=2500000 of=2500000 mismatches=0 oracle_wall=18m12s
+local · cpu=13th Gen Intel(R) Core(TM) i5-13450HX · from=2026-11-25 · to=2026-11-26 · align=ingest · E=1295540 · P=1173864 · n=2500000 · seed=3 · mismatches=0 · oracle_wall=18m11.611s · index_wall=1.319s · total_wall=21m57s · workers=16 · GOMAXPROCS=16 · commit=55ff80e8608dee338fe51a7b3a7b194efbd50a32 · finished=2026-12-23T16:30:36Z
+time=2026-12-23T16:30:36.324Z level=INFO msg="oracle release: window" run=4 of=4 from=2026-12-04 days=1 align=ingest
+time=2026-12-23T16:32:49.360Z level=INFO msg=initialised dump=rib.20261204.0000.bz2 prefixes=1174826
+time=2026-12-23T16:32:52.429Z level=INFO msg=resync dump=rib.20261204.0200.bz2 agreement=0.9999989163110948
+time=2026-12-23T16:32:55.049Z level=INFO msg=resync dump=rib.20261204.0400.bz2 agreement=0.9999982120106721
+time=2026-12-23T16:34:02.815Z level=INFO msg=resync dump=rib.20261204.0600.bz2 agreement=0.999999620716035
+time=2026-12-23T16:34:07.318Z level=INFO msg=resync dump=rib.20261204.0800.bz2 agreement=0.9999998374391595
+time=2026-12-23T16:34:16.562Z level=INFO msg=resync dump=rib.20261204.1000.bz2 agreement=0.999998591136024
+time=2026-12-23T16:35:28.064Z level=INFO msg=resync dump=rib.20261204.1200.bz2 agreement=0.9999965870114875
+time=2026-12-23T16:35:29.741Z level=INFO msg=resync dump=rib.20261204.1400.bz2 agreement=0.9999911717584227
+time=2026-12-23T16:35:32.537Z level=INFO msg=resync dump=rib.20261204.1600.bz2 agreement=0.999997562615857
+time=2026-12-23T16:36:09.496Z level=INFO msg=resync dump=rib.20261204.1800.bz2 agreement=0.9999976713915396
+time=2026-12-23T16:36:11.253Z level=INFO msg=resync dump=rib.20261204.2000.bz2 agreement=0.9999979420109597
+time=2026-12-23T16:36:12.766Z level=INFO msg=resync dump=rib.20261204.2200.bz2 agreement=0.9999990794242937
+time=2026-12-23T16:36:15.410Z level=INFO msg="oracle release: built" events=1295753 prefixes=1177070 intervals=1237367 queries=2500000 after=5m39s
+time=2026-12-23T16:36:58.704Z level=INFO msg="oracle release: progress" queries=250000 of=2500000 mismatches=0 oracle_wall=43s
+time=2026-12-23T16:37:42.342Z level=INFO msg="oracle release: progress" queries=500000 of=2500000 mismatches=0 oracle_wall=1m27s
+time=2026-12-23T16:38:28.569Z level=INFO msg="oracle release: progress" queries=750000 of=2500000 mismatches=0 oracle_wall=2m13s
+time=2026-12-23T16:39:13.616Z level=INFO msg="oracle release: progress" queries=1000000 of=2500000 mismatches=0 oracle_wall=2m58s
+time=2026-12-23T16:39:57.632Z level=INFO msg="oracle release: progress" queries=1250000 of=2500000 mismatches=0 oracle_wall=3m42s
+time=2026-12-23T16:40:42.593Z level=INFO msg="oracle release: progress" queries=1500000 of=2500000 mismatches=0 oracle_wall=4m26s
+time=2026-12-23T16:41:26.633Z level=INFO msg="oracle release: progress" queries=1750000 of=2500000 mismatches=0 oracle_wall=5m10s
+time=2026-12-23T16:42:10.557Z level=INFO msg="oracle release: progress" queries=2000000 of=2500000 mismatches=0 oracle_wall=5m54s
+time=2026-12-23T16:42:54.410Z level=INFO msg="oracle release: progress" queries=2250000 of=2500000 mismatches=0 oracle_wall=6m38s
+time=2026-12-23T16:43:39.651Z level=INFO msg="oracle release: progress" queries=2500000 of=2500000 mismatches=0 oracle_wall=7m23s
+local · cpu=13th Gen Intel(R) Core(TM) i5-13450HX · from=2026-12-04 · to=2026-12-05 · align=ingest · E=1295753 · P=1177070 · n=2500000 · seed=4 · mismatches=0 · oracle_wall=7m22.794s · index_wall=1.337s · total_wall=13m3s · workers=16 · GOMAXPROCS=16 · commit=55ff80e8608dee338fe51a7b3a7b194efbd50a32 · finished=2026-12-23T16:43:39Z
+release-oracle: -size 1d -days 4 -n 2500000: peak_rss_kb=3955064 wall_s=3443.87
+release-oracle: finished 2026-12-23T16:43:39Z · exit=0
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · full-size n=100000 mismatches=0 wall=44s · 1-day n=10000000 mismatches=0 wall=42m2s · seeds=full:1;1-day:1,2,3,4
+
+Dumps aligned as ingest applies them (-align ingest). wall = time in the batched brute-force oracle. Total wall, with reduction from the raw files, index build, lookups and comparison: full-size 1h40m13s, 1-day 57m23s (4 windows).
+Raw, one line per window: results/raw/oracle/release-full-local.txt, results/raw/oracle/release-1d-local.txt.
+fuzz-long: local · 7 targets, 15m each, -parallel=8 · code commit 5086264 · pid 103082 · 2026-12-23T16:43:41Z
+==> 16:43:42Z [1/7] ./internal/api FuzzEnrichRequest: run 1, 15m, 0.000 CPU-h so far
+fuzz: elapsed: 0s, gathering baseline coverage: 0/587 completed
+fuzz: elapsed: 57s, execs: 194259 (0/sec), new interesting: 9 (total: 596)
+fuzz: elapsed: 1m57s, execs: 843624 (5415/sec), new interesting: 31 (total: 618)
+fuzz: elapsed: 2m57s, execs: 1462744 (42094/sec), new interesting: 52 (total: 639)
+fuzz: elapsed: 3m57s, execs: 2607224 (15702/sec), new interesting: 84 (total: 671)
+fuzz: elapsed: 4m57s, execs: 3672207 (14857/sec), new interesting: 107 (total: 694)
+fuzz: elapsed: 5m57s, execs: 4805420 (17034/sec), new interesting: 132 (total: 719)
+fuzz: elapsed: 6m57s, execs: 6002700 (18631/sec), new interesting: 143 (total: 730)
+fuzz: elapsed: 7m57s, execs: 7182759 (15159/sec), new interesting: 156 (total: 743)
+fuzz: elapsed: 8m57s, execs: 8399300 (22921/sec), new interesting: 173 (total: 760)
+fuzz: elapsed: 9m57s, execs: 9692892 (23559/sec), new interesting: 179 (total: 766)
+fuzz: elapsed: 10m57s, execs: 10992378 (20538/sec), new interesting: 187 (total: 774)
+fuzz: elapsed: 11m57s, execs: 12260311 (21847/sec), new interesting: 196 (total: 783)
+fuzz: elapsed: 12m57s, execs: 13454745 (17779/sec), new interesting: 200 (total: 787)
+fuzz: elapsed: 13m57s, execs: 14812726 (16533/sec), new interesting: 206 (total: 793)
+fuzz: elapsed: 14m57s, execs: 15987057 (17990/sec), new interesting: 217 (total: 804)
+PASS
+ok  	github.com/nirmalraj142007-byte/routerewind/internal/api	901.108s
+==> FuzzEnrichRequest done: no failure, 2.095 CPU-h over 1 run(s), corpus 804
+==> 16:58:55Z [2/7] ./internal/fetch FuzzParseHrefs: run 1, 15m, 0.000 CPU-h so far
+fuzz: elapsed: 0s, gathering baseline coverage: 0/303 completed
+fuzz: elapsed: 57s, execs: 3569094 (62979/sec), new interesting: 0 (total: 303)
+fuzz: elapsed: 1m57s, execs: 7332183 (63666/sec), new interesting: 0 (total: 303)
+fuzz: elapsed: 2m57s, execs: 11036298 (62175/sec), new interesting: 1 (total: 304)
+fuzz: elapsed: 3m57s, execs: 14786015 (63382/sec), new interesting: 1 (total: 304)
+fuzz: elapsed: 4m57s, execs: 18551077 (63012/sec), new interesting: 2 (total: 305)
+fuzz: elapsed: 5m57s, execs: 22274417 (60680/sec), new interesting: 3 (total: 306)
+fuzz: elapsed: 6m57s, execs: 25869814 (59973/sec), new interesting: 3 (total: 306)
+fuzz: elapsed: 7m57s, execs: 29448500 (58876/sec), new interesting: 6 (total: 309)
+fuzz: elapsed: 8m57s, execs: 33168574 (62738/sec), new interesting: 9 (total: 312)
+fuzz: elapsed: 9m57s, execs: 36897605 (63377/sec), new interesting: 9 (total: 312)
+fuzz: elapsed: 10m57s, execs: 40653840 (62278/sec), new interesting: 10 (total: 313)
+fuzz: elapsed: 11m57s, execs: 44414088 (62816/sec), new interesting: 10 (total: 313)
+fuzz: elapsed: 12m57s, execs: 48174988 (62842/sec), new interesting: 10 (total: 313)
+fuzz: elapsed: 13m57s, execs: 51953863 (63810/sec), new interesting: 11 (total: 314)
+fuzz: elapsed: 14m57s, execs: 55730152 (63145/sec), new interesting: 11 (total: 314)
+PASS
+ok  	github.com/nirmalraj142007-byte/routerewind/internal/fetch	900.181s
+==> FuzzParseHrefs done: no failure, 2.192 CPU-h over 1 run(s), corpus 314
+==> 17:13:57Z [3/7] ./internal/mrt FuzzReadRIB: run 1, 15m, 0.000 CPU-h so far
+fuzz: elapsed: 0s, gathering baseline coverage: 0/401 completed
+fuzz: elapsed: 57s, execs: 1059578 (5061/sec), new interesting: 1 (total: 402)
+fuzz: elapsed: 1m57s, execs: 1853681 (15334/sec), new interesting: 8 (total: 409)
+fuzz: elapsed: 2m57s, execs: 2509335 (5065/sec), new interesting: 14 (total: 415)
+fuzz: elapsed: 3m57s, execs: 2921219 (13539/sec), new interesting: 18 (total: 419)
+fuzz: elapsed: 4m57s, execs: 3682853 (11185/sec), new interesting: 22 (total: 423)
+fuzz: elapsed: 5m57s, execs: 4146885 (14948/sec), new interesting: 25 (total: 426)
+fuzz: elapsed: 6m57s, execs: 5295337 (5002/sec), new interesting: 27 (total: 428)
+fuzz: elapsed: 7m57s, execs: 5856037 (19685/sec), new interesting: 33 (total: 434)
+fuzz: elapsed: 8m57s, execs: 6476037 (7881/sec), new interesting: 36 (total: 437)
+fuzz: elapsed: 9m57s, execs: 7495804 (13780/sec), new interesting: 41 (total: 442)
+fuzz: elapsed: 10m57s, execs: 8560974 (25357/sec), new interesting: 47 (total: 448)
+fuzz: elapsed: 11m57s, execs: 9633321 (10110/sec), new interesting: 49 (total: 450)
+fuzz: elapsed: 12m57s, execs: 10625539 (20162/sec), new interesting: 54 (total: 455)
+fuzz: elapsed: 13m57s, execs: 11618699 (14676/sec), new interesting: 58 (total: 459)
+fuzz: elapsed: 14m57s, execs: 12547178 (15082/sec), new interesting: 63 (total: 464)
+PASS
+ok  	github.com/nirmalraj142007-byte/routerewind/internal/mrt	901.097s
+==> FuzzReadRIB done: no failure, 2.227 CPU-h over 1 run(s), corpus 464
+==> 17:29:01Z [4/7] ./internal/mrt FuzzReadUpdates: run 1, 15m, 0.000 CPU-h so far
+fuzz: elapsed: 0s, gathering baseline coverage: 0/1153 completed
+fuzz: elapsed: 57s, execs: 913340 (7208/sec), new interesting: 5 (total: 1158)
+fuzz: elapsed: 1m57s, execs: 1799886 (9400/sec), new interesting: 17 (total: 1170)
+fuzz: elapsed: 2m57s, execs: 2760737 (0/sec), new interesting: 23 (total: 1176)
+fuzz: elapsed: 3m57s, execs: 3537755 (28088/sec), new interesting: 32 (total: 1185)
+fuzz: elapsed: 4m57s, execs: 5567583 (25862/sec), new interesting: 41 (total: 1194)
+fuzz: elapsed: 5m57s, execs: 7170446 (26254/sec), new interesting: 54 (total: 1207)
+fuzz: elapsed: 6m57s, execs: 9143471 (34723/sec), new interesting: 64 (total: 1217)
+fuzz: elapsed: 7m57s, execs: 11042100 (33995/sec), new interesting: 72 (total: 1225)
+fuzz: elapsed: 8m57s, execs: 13292274 (30269/sec), new interesting: 86 (total: 1239)
+fuzz: elapsed: 9m57s, execs: 15088776 (37851/sec), new interesting: 95 (total: 1248)
+fuzz: elapsed: 10m57s, execs: 17129037 (32845/sec), new interesting: 102 (total: 1255)
+fuzz: elapsed: 11m57s, execs: 19080867 (29517/sec), new interesting: 110 (total: 1263)
+fuzz: elapsed: 12m57s, execs: 21286596 (35632/sec), new interesting: 117 (total: 1270)
+fuzz: elapsed: 13m57s, execs: 23589522 (39615/sec), new interesting: 126 (total: 1279)
+fuzz: elapsed: 14m57s, execs: 25760163 (33371/sec), new interesting: 134 (total: 1287)
+PASS
+ok  	github.com/nirmalraj142007-byte/routerewind/internal/mrt	901.159s
+==> FuzzReadUpdates done: no failure, 2.234 CPU-h over 1 run(s), corpus 1287
+==> 17:44:04Z [5/7] ./internal/segment FuzzLoad: run 1, 15m, 0.000 CPU-h so far
+fuzz: elapsed: 0s, gathering baseline coverage: 0/236 completed
+fuzz: elapsed: 57s, execs: 1283588 (10265/sec), new interesting: 2 (total: 238)
+fuzz: elapsed: 1m57s, execs: 3023445 (125898/sec), new interesting: 5 (total: 241)
+fuzz: elapsed: 2m57s, execs: 4327585 (19290/sec), new interesting: 6 (total: 242)
+fuzz: elapsed: 3m57s, execs: 6054536 (23459/sec), new interesting: 8 (total: 244)
+fuzz: elapsed: 4m57s, execs: 7473786 (23603/sec), new interesting: 9 (total: 245)
+fuzz: elapsed: 5m57s, execs: 8997245 (26916/sec), new interesting: 10 (total: 246)
+fuzz: elapsed: 6m57s, execs: 10597837 (53992/sec), new interesting: 10 (total: 246)
+fuzz: elapsed: 7m57s, execs: 11986215 (22731/sec), new interesting: 10 (total: 246)
+fuzz: elapsed: 8m57s, execs: 13545953 (26930/sec), new interesting: 11 (total: 247)
+fuzz: elapsed: 9m57s, execs: 15139711 (26762/sec), new interesting: 11 (total: 247)
+fuzz: elapsed: 10m57s, execs: 16733907 (27417/sec), new interesting: 11 (total: 247)
+fuzz: elapsed: 11m57s, execs: 18326463 (26935/sec), new interesting: 11 (total: 247)
+fuzz: elapsed: 12m57s, execs: 19867193 (26747/sec), new interesting: 11 (total: 247)
+fuzz: elapsed: 13m57s, execs: 21268110 (20344/sec), new interesting: 11 (total: 247)
+fuzz: elapsed: 14m57s, execs: 22796106 (23837/sec), new interesting: 12 (total: 248)
+PASS
+ok  	github.com/nirmalraj142007-byte/routerewind/internal/segment	901.090s
+==> FuzzLoad done: no failure, 2.170 CPU-h over 1 run(s), corpus 248
+==> 17:59:09Z [6/7] ./internal/segment FuzzLoadState: run 1, 15m, 0.000 CPU-h so far
+fuzz: elapsed: 0s, gathering baseline coverage: 0/178 completed
+fuzz: elapsed: 57s, execs: 1136570 (16171/sec), new interesting: 0 (total: 178)
+fuzz: elapsed: 1m57s, execs: 2824199 (24684/sec), new interesting: 2 (total: 180)
+fuzz: elapsed: 2m57s, execs: 4335898 (26096/sec), new interesting: 2 (total: 180)
+fuzz: elapsed: 3m57s, execs: 5879422 (26260/sec), new interesting: 2 (total: 180)
+fuzz: elapsed: 4m57s, execs: 7359035 (22959/sec), new interesting: 2 (total: 180)
+fuzz: elapsed: 5m57s, execs: 8777243 (25573/sec), new interesting: 3 (total: 181)
+fuzz: elapsed: 6m57s, execs: 10301614 (25212/sec), new interesting: 3 (total: 181)
+fuzz: elapsed: 7m57s, execs: 11829638 (25279/sec), new interesting: 3 (total: 181)
+fuzz: elapsed: 8m57s, execs: 13380131 (26111/sec), new interesting: 3 (total: 181)
+fuzz: elapsed: 9m57s, execs: 14928472 (26400/sec), new interesting: 3 (total: 181)
+fuzz: elapsed: 10m57s, execs: 16471813 (26023/sec), new interesting: 3 (total: 181)
+fuzz: elapsed: 11m57s, execs: 18001546 (25320/sec), new interesting: 3 (total: 181)
+fuzz: elapsed: 12m57s, execs: 19524776 (25318/sec), new interesting: 3 (total: 181)
+fuzz: elapsed: 13m57s, execs: 21070762 (25547/sec), new interesting: 3 (total: 181)
+fuzz: elapsed: 14m57s, execs: 22619515 (25869/sec), new interesting: 3 (total: 181)
+PASS
+ok  	github.com/nirmalraj142007-byte/routerewind/internal/segment	900.135s
+==> FuzzLoadState done: no failure, 2.164 CPU-h over 1 run(s), corpus 181
+==> 18:14:11Z [7/7] ./internal/segment FuzzValidate: run 1, 15m, 0.000 CPU-h so far
+fuzz: elapsed: 0s, gathering baseline coverage: 0/120 completed
+fuzz: elapsed: 57s, execs: 3354157 (59810/sec), new interesting: 1 (total: 121)
+fuzz: elapsed: 1m57s, execs: 6936147 (62602/sec), new interesting: 1 (total: 121)
+fuzz: elapsed: 2m57s, execs: 10679933 (63663/sec), new interesting: 1 (total: 121)
+fuzz: elapsed: 3m57s, execs: 14408632 (63310/sec), new interesting: 1 (total: 121)
+fuzz: elapsed: 4m57s, execs: 18171531 (62911/sec), new interesting: 1 (total: 121)
+fuzz: elapsed: 5m57s, execs: 21890747 (62489/sec), new interesting: 1 (total: 121)
+fuzz: elapsed: 6m57s, execs: 25645753 (63148/sec), new interesting: 1 (total: 121)
+fuzz: elapsed: 7m57s, execs: 29233547 (61360/sec), new interesting: 1 (total: 121)
+fuzz: elapsed: 8m57s, execs: 32976668 (61709/sec), new interesting: 1 (total: 121)
+fuzz: elapsed: 9m57s, execs: 36708318 (60996/sec), new interesting: 1 (total: 121)
+fuzz: elapsed: 10m57s, execs: 40464415 (61501/sec), new interesting: 1 (total: 121)
+fuzz: elapsed: 11m57s, execs: 44190739 (62080/sec), new interesting: 1 (total: 121)
+fuzz: elapsed: 12m57s, execs: 47928150 (63330/sec), new interesting: 1 (total: 121)
+fuzz: elapsed: 13m57s, execs: 51655463 (62447/sec), new interesting: 1 (total: 121)
+fuzz: elapsed: 14m57s, execs: 55426645 (62908/sec), new interesting: 1 (total: 121)
+PASS
+ok  	github.com/nirmalraj142007-byte/routerewind/internal/segment	900.083s
+==> FuzzValidate done: no failure, 2.235 CPU-h over 1 run(s), corpus 121
+fuzz-long: finished 2026-12-23T18:29:15Z; report results/fuzz.md
+long-run: finished 2026-12-23T18:29:15Z · oracle exit=0 · fuzz exit=0

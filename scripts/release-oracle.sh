@@ -12,7 +12,9 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
 # The commit of the code, not of the latest results or docs: resuming compares it.
-rev="$(git log -1 --format=%H -- '*.go' go.mod go.sum)"
+# The replay report is left out: a change to it must not discard saved windows.
+# (The oracle takes only lockWindow from it, and resume compares the window.)
+rev="$(git log -1 --format=%H -- '*.go' go.mod go.sum ':(exclude)cmd/rrtool/replay.go' ':(exclude)cmd/rrtool/replay_test.go')"
 git diff --quiet HEAD -- '*.go' go.mod go.sum || { echo "release-oracle: uncommitted Go changes; commit first" >&2; exit 1; }
 
 bin="$(mktemp -d)"

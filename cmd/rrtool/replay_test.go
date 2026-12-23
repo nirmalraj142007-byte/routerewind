@@ -245,6 +245,31 @@ func TestReplayCommand(t *testing.T) {
 	if err != nil || len(raw) != 1 {
 		t.Fatalf("raw files %v, %v", raw, err)
 	}
+
+	// A hand-written investigation beside the report is linked from the next
+	// report, and left as it was.
+	link := "[replay-investigation.md](replay-investigation.md)"
+	if strings.Contains(string(md), link) {
+		t.Errorf("replay.md links to an investigation that is not there:\n%s", md)
+	}
+	note := filepath.Join(out, "replay-investigation.md")
+	if err := os.WriteFile(note, []byte("by hand\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	err = run(context.Background(), []string{"replay", "-window", "t", "-lock", lock, "-root", root, "-peers", peers, "-out", out, "-workers", "2"}, &stdout, log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err = os.ReadFile(filepath.Join(out, "replay.md")) //nolint:gosec // temp test file
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(md), link) {
+		t.Errorf("replay.md lacks the link:\n%s", md)
+	}
+	if got, err := os.ReadFile(note); err != nil || string(got) != "by hand\n" { //nolint:gosec // temp test file
+		t.Errorf("the investigation was changed: %q, %v", got, err)
+	}
 }
 
 func TestPct(t *testing.T) {

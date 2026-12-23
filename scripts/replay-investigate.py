@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Kept deliberately independent of the Go parser (internal/mrt): it reads the
+# MRT bytes itself, so a result that agrees with ours is a second opinion, and a
+# record missing here is missing from the file, not skipped by our code. Do not
+# share code with internal/mrt or generate this from it.
 """Read-only look at RouteViews MRT files, to explain replay disagreements.
 
 It shares no code with the Go parser (RFC 6396, 4271, 4760, 8050), so it can

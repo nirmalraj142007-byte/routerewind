@@ -132,6 +132,52 @@ peer at that second. Its routes return as it announces them again, or at the
 next resync. A reset that leaves no state-change record in the data is only
 repaired by a resync.
 
+## Known limitation: RouteViews records no session drops
+
+RouteViews update files carry no BGP state changes: "Route Views does not dump
+state messages in their Updates dumps" (Orsini, King, Dainotti,
+[BGPStream](https://www-old.caida.org/publications/papers/2015/bgpstream-tr/bgpstream-tr.pdf),
+CAIDA, 2015, footnote 6). A sample of 119 update files of the pinned window
+agrees: 12,119,808 records, all UPDATEs. So the rule under Session resets never
+applies to this data. A dropped peer's routes stay until the next table dump
+removes them.
+
+**Measured impact** (the three replay dumps below 99.9%, details in
+[replay-investigation.md](../results/replay-investigation.md)):
+
+| dump | peer | stale routes | prefixes that could answer with a wrong origin | stale for |
+| --- | --- | --- | --- | --- |
+| 2026-11-10 00:00 | AS3741 | 1,076,667 | 126 | 1 h 49 min |
+| 2026-11-19 08:00 | AS6939 | 310,768 | 28 | 48 min |
+| 2026-11-20 00:00 | AS3741 | 1,078,353 | 75 | 22 min |
+
+- Most stale routes change no answer: another peer has the same origin.
+- A wrong answer lasts at most about two hours (the dump interval), longer if a
+  dump cannot be used. It is part of the recorded history: later ingest runs do
+  not revise it.
+- `peers_seen` can be one too high for longer than that. It is taken at the
+  prefix's last origin-set change, so removing a stale route that leaves the set
+  as it was does not correct it, and a set that changes while a route is stale
+  counts the dropped peer.
+- **A drop that starts and ends between two dumps is never removed from the
+  history.** One measured case: AS3741, 2026-11-19 22:38 to 23:07. How many
+  there are in the window is not measured.
+- Replay agreement at every dump (R38) is FAIL: 3 of 336 dumps are below 99.9%.
+
+### Future work (not built)
+
+**Silence-based drop detection** in general: treating a peer as down after it
+sends nothing for some time.
+
+A narrower option: **when a dump lists a peer with zero routes, backdate the end
+of that peer's routes to its last message before the silence.** It uses the dump
+as the evidence that the peer was down, so a merely quiet peer is not affected.
+It would not catch a drop that starts and ends between two dumps. It changes
+history that may already be published (incremental ingest would have to hold
+back or rewrite it), and the reference oracle would need the same rule. It
+needs a full re-run of the correctness, benchmark and detector tests before its
+results can be quoted.
+
 ## Semantics
 
 - Times are **collector receive time**: when the collector received the

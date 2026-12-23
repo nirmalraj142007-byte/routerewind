@@ -89,6 +89,10 @@ func lockWindow(path, name string) (from, to time.Time, err error) {
 	return w.From.UTC(), w.To.UTC(), nil
 }
 
+// investigationFile is a note written by hand beside the report. The replay
+// never writes it; the report links to it when it is there.
+const investigationFile = "replay-investigation.md"
+
 // driftKinds counts disagreeing pairs by how they disagree.
 type driftKinds struct {
 	OnlyState, OnlyDump, Differ int
@@ -392,7 +396,7 @@ func verdict(pass bool) string {
 	return "FAIL"
 }
 
-func renderReplay(r *replayReport, rawPath string) string {
+func renderReplay(r *replayReport, rawPath string, investigation bool) string {
 	var sb strings.Builder
 	p := func(format string, a ...any) { fmt.Fprintf(&sb, format, a...) }
 	p("# Replay agreement (R38)\n\n")
@@ -403,6 +407,9 @@ func renderReplay(r *replayReport, rawPath string) string {
 		pct(r.Total.Agreement), r.Total.Equal, pairs(r.Total), r.DumpsCompared, 100*r.Target, verdict(r.OverallPass))
 	p("**At every dump (R38 as written): %s** (%d of %d dumps below the target).\n\n",
 		verdict(r.EveryDumpPass), r.DumpsBelowTarget, r.DumpsCompared)
+	if investigation {
+		p("Investigation of dumps below the target, written by hand: [%s](%s).\n\n", investigationFile, investigationFile)
+	}
 	p("| per dump | agreement | dump time |\n| --- | --- | --- |\n")
 	p("| min | %s | %s |\n| median | %s | |\n| max | %s | %s |\n\n", pct(r.Min), r.MinAt, pct(r.Median), pct(r.Max), r.MaxAt)
 
@@ -531,7 +538,8 @@ func runReplay(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 	if err := os.WriteFile(rawPath, append(b, '\n'), 0o644); err != nil { //nolint:gosec // committed evidence
 		return fmt.Errorf("replay: %w", err)
 	}
-	text := renderReplay(r, rawPath)
+	_, noNote := os.Stat(filepath.Join(o.reduce.out, investigationFile)) //nolint:gosec // under the operator-supplied out dir
+	text := renderReplay(r, rawPath, noNote == nil)
 	if err := os.WriteFile(filepath.Join(o.reduce.out, "replay.md"), []byte(text), 0o644); err != nil { //nolint:gosec // committed evidence
 		return fmt.Errorf("replay: %w", err)
 	}

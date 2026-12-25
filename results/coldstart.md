@@ -53,8 +53,11 @@ The forest is stored in the segment, so it is read with the download and not reb
 The first row is the time to first byte less the other two, so it holds instance scheduling, container start and the
 request itself. Medians of parts do not add up exactly to the median of the whole.
 
-About 30% of a cold start is a loaded server waiting for the next startup probe. A shorter probe period should cut
-most of it. This has not been changed or measured.
+About 30% of a cold start (medians) is a loaded server waiting for the next startup probe. The probe period stays at
+2 s, since the target is met.
+
+**Future work:** try a 1 s startup probe period and run the series again. Its effect on cold-start time has not been
+measured.
 
 ## The 10 iterations
 

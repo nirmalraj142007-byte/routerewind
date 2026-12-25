@@ -275,3 +275,57 @@ func TestAdminSwap(t *testing.T) {
 		t.Errorf("while swapping: %d %s", rec.Code, rec.Body.String())
 	}
 }
+
+// R32: /metrics splits each route's latencies into the steady state and the
+// swap window, within 5 s before or after a swap's Store, on the handler's
+// clock.
+func TestMetricsSwapWindows(t *testing.T) {
+	testutil.NoLeaks(t)
+	cfg := testCfg(t)
+	cfg.AdminToken = testToken
+	holder := &serve.Holder{}
+	ix := buildTestIndex(t)
+	holder.Store(ix)
+	now := time.Unix(ix.End, 0)
+	h := NewHandler(cfg, discard(), holder, fstest.MapFS{}, WithClock(func() time.Time { return now }))
+	// at makes n requests s seconds into the test.
+	start := now
+	at := func(s, n int) {
+		now = start.Add(time.Duration(s) * time.Second)
+		for range n {
+			request(h, "GET", "/readyz", "", "")
+		}
+	}
+
+	at(0, 3)  // steady
+	at(94, 2) // 6 s before the swap: steady
+	at(96, 4) // 4 s before: swap
+	now = start.Add(100 * time.Second)
+	holder.Store(ix) // the swap's Store
+	at(103, 5)       // 3 s after: swap
+	at(120, 1)       // steady, but too recent to be sure of
+
+	rec := request(h, "GET", "/metrics", "Bearer "+testToken, "")
+	var m metricsResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &m); err != nil {
+		t.Fatalf("%d %s: %v", rec.Code, rec.Body.String(), err)
+	}
+	r := m.Routes["/readyz"]
+	if r.Count != 15 || r.Windows["steady"].Count != 5 || r.Windows["swap"].Count != 9 || r.Undecided != 1 {
+		t.Errorf("count %d, steady %d, swap %d, undecided %d; want 15, 5, 9, 1",
+			r.Count, r.Windows["steady"].Count, r.Windows["swap"].Count, r.Undecided)
+	}
+	if r.Windows["swap"].P99Ms <= 0 {
+		t.Errorf("swap p99 = %v", r.Windows["swap"].P99Ms)
+	}
+
+	at(200, 0)
+	rec = request(h, "GET", "/metrics", "Bearer "+testToken, "")
+	m = metricsResponse{}
+	if err := json.Unmarshal(rec.Body.Bytes(), &m); err != nil {
+		t.Fatal(err)
+	}
+	if r = m.Routes["/readyz"]; r.Windows["steady"].Count != 6 || r.Undecided != 0 {
+		t.Errorf("later: steady %d, undecided %d; want 6, 0", r.Windows["steady"].Count, r.Undecided)
+	}
+}

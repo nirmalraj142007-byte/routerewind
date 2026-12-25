@@ -79,6 +79,18 @@ type routeReport struct {
 	// alerts watch Errors5xx only.
 	Errors4xx uint64 `json:"errors_4xx"`
 	Errors5xx uint64 `json:"errors_5xx"`
+	// The same latencies split by window: "steady" and "swap" (within
+	// metrics.SwapGuard of a swap's Store). Undecided requests ended too
+	// recently to be in either, so Count is the three together.
+	Windows   map[string]windowReport `json:"windows"`
+	Undecided uint64                  `json:"undecided"`
+}
+
+type windowReport struct {
+	Count uint64  `json:"count"`
+	P50Ms float64 `json:"p50_ms"`
+	P95Ms float64 `json:"p95_ms"`
+	P99Ms float64 `json:"p99_ms"`
 }
 
 type metricsResponse struct {
@@ -98,7 +110,18 @@ func (s *server) metricsJSON(w http.ResponseWriter, _ *http.Request) {
 		if n == 0 {
 			continue
 		}
+		undecided := s.windows.Undecided(&st.split) // settles, so read it first
+		window := func(h *metrics.Histogram) windowReport {
+			return windowReport{
+				Count: h.Count(),
+				P50Ms: ms(h.Quantile(0.50)),
+				P95Ms: ms(h.Quantile(0.95)),
+				P99Ms: ms(h.Quantile(0.99)),
+			}
+		}
 		resp.Routes[route] = routeReport{
+			Windows:   map[string]windowReport{"steady": window(&st.split.Steady), "swap": window(&st.split.Swap)},
+			Undecided: undecided,
 			Count:     n,
 			P50Ms:     ms(st.latency.Quantile(0.50)),
 			P95Ms:     ms(st.latency.Quantile(0.95)),

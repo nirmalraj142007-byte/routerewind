@@ -150,9 +150,14 @@ TOKEN="$(gcloud secrets versions access latest --secret=rr-admin-token)"
 | | |
 | --- | --- |
 | Auth | Bearer |
-| Response 200 | `{routes:{"/v1/lookup":{count,p50_ms,p95_ms,p99_ms,errors_4xx,errors_5xx}}, runtime:{goroutines,heap_bytes,gc_cycles,gc_pause_p99_ms,gc_cpu_fraction}, generation, freshness_lag_s\|null, stale, swaps}` |
+| Response 200 | `{routes:{"/v1/lookup":{count,p50_ms,p95_ms,p99_ms,errors_4xx,errors_5xx,windows:{steady:{count,p50_ms,p95_ms,p99_ms},swap:{…}},undecided}}, runtime:{goroutines,heap_bytes,gc_cycles,gc_pause_p99_ms,gc_cpu_fraction}, generation, freshness_lag_s\|null, stale, swaps}` |
 | Errors | 401, 404 |
 | Idempotent | yes |
+
+`windows` splits each route's latencies: `swap` holds the requests any part of
+which ran within 5 s before or after a swap's atomic Store, `steady` the rest.
+`undecided` are requests that ended less than 5 s ago, which a swap may still
+claim, so `count` is the three together.
 
 Counts are per instance, since it started. Percentiles come from log buckets
 about 19% wide. `errors_4xx` counts client errors (statuses 400 to 499,
@@ -192,10 +197,13 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -d '{"confirm":"F7"}' "$BASE/a
 
 ### POST /admin/swap
 
-Forces an immediate manifest poll and waits for it: if the manifest names a
-newer generation, it is loaded, checked (CRC, `Validate`) and swapped in before
-the answer. 409 while a poll is already running; 500 if the newer generation
-failed its checks (the previous one keeps serving, `degraded: true`).
+Forces a swap and waits for it: the generation the manifest names is loaded,
+checked (CRC, `Validate`) and swapped in before the answer. It does so even when
+that generation is the one already served, so a swap can be forced and measured
+at any time; the scheduled polls load only newer ones. An older generation than
+the one served is never loaded. 409 while a poll is already running; 500 if the
+load failed (the served generation stays; `degraded: true` if the one that
+failed was newer). It reaches one instance, whichever takes the request.
 
 | | |
 | --- | --- |
@@ -203,7 +211,7 @@ failed its checks (the previous one keeps serving, `degraded: true`).
 | Request | none |
 | Response 200 | `{generation, stale}` |
 | Errors | 401; 404; 409 `swap_running`; 500 `swap_failed`; 503 `no_poller` |
-| Idempotent | yes (nothing to do if current) |
+| Idempotent | yes (the same answers after it; each call reloads and counts in `swaps`) |
 
 The server always runs the poller (every `RR_POLL_INTERVAL`, default 5 min), so
 503 `no_poller` is only seen from a handler built without one (tests).

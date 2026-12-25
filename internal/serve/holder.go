@@ -9,9 +9,10 @@ import (
 	"github.com/nirmalraj142007-byte/routerewind/internal/index"
 )
 
-// Swapper forces an immediate poll for a newer generation and swaps to it. It
-// does nothing if the current one is the newest. One that is already swapping
-// returns ErrBusy. Poller is the Swapper of the server.
+// Swapper forces a swap: an immediate poll that loads the generation the
+// manifest names and publishes it, whether it is newer than the one held or
+// the same one again (never an older one). One that is already swapping returns
+// ErrBusy. Poller is the Swapper of the server.
 type Swapper interface {
 	Swap(ctx context.Context) error
 }
@@ -57,7 +58,12 @@ type Holder struct {
 	swaps    atomic.Uint64
 	swapping atomic.Bool
 	degraded atomic.Bool
+	onSwap   atomic.Pointer[func()]
 }
+
+// OnSwap sets what Publish calls after the Store of a swap (not of the first
+// generation). It runs on the publisher's goroutine, so it must be quick.
+func (h *Holder) OnSwap(f func()) { h.onSwap.Store(&f) }
 
 // Snapshot returns the serving generation, or nil before one has been stored.
 func (h *Holder) Snapshot() *Snapshot {
@@ -76,6 +82,9 @@ func (h *Holder) Load() *index.Index {
 func (h *Holder) Publish(s Snapshot) {
 	if old := h.p.Swap(&s); old != nil {
 		h.swaps.Add(1)
+		if f := h.onSwap.Load(); f != nil {
+			(*f)()
+		}
 	}
 }
 

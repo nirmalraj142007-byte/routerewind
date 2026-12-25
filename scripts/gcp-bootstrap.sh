@@ -372,6 +372,8 @@ ensure_bucket_iam "serviceAccount:${sa_ingest}" "roles/storage.objectUser"
 ensure_bucket_iam "serviceAccount:${sa_k6}" "roles/storage.objectCreator" \
   "results-prefix-only" \
   "resource.name.startsWith(\"projects/_/buckets/${BUCKET}/objects/results/\")"
+# The load test's swapper and scraper send the admin token.
+ensure_secret_iam "rr-admin-token" "serviceAccount:${sa_k6}" "roles/secretmanager.secretAccessor"
 ensure_project_iam "serviceAccount:${sa_ci}" "roles/run.developer"
 ensure_project_iam "serviceAccount:${sa_ci}" "roles/artifactregistry.writer"
 ensure_sa_iam "$sa_server" "serviceAccount:${sa_ci}" "roles/iam.serviceAccountUser"

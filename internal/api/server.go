@@ -96,10 +96,13 @@ type server struct {
 
 	// route -> stats. Filled while the handler is built, read-only after.
 	routes map[string]*routeStats
+	// windows files each request's latency under steady or swap.
+	windows *metrics.SwapWindows
 }
 
 type routeStats struct {
 	latency   metrics.Histogram
+	split     metrics.SplitHistogram
 	errors4xx atomic.Uint64
 	errors5xx atomic.Uint64
 }
@@ -141,6 +144,10 @@ func NewHandler(cfg config.Config, log *slog.Logger, ready Readiness, static fs.
 	}
 	for _, o := range opts {
 		o(s)
+	}
+	s.windows = metrics.NewSwapWindows(s.now)
+	if h, ok := ready.(interface{ OnSwap(func()) }); ok {
+		h.OnSwap(s.windows.Swapped)
 	}
 
 	mux := http.NewServeMux()
@@ -433,6 +440,7 @@ func (s *server) accessLog(next http.Handler) http.Handler {
 			st = s.routes[unmatchedRoute]
 		}
 		st.latency.Observe(took)
+		s.windows.Observe(&st.split, took)
 		switch {
 		case status >= http.StatusInternalServerError:
 			st.errors5xx.Add(1)

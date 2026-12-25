@@ -39,6 +39,10 @@ const emptyRetry = 5 * time.Second
 // Store. A load that fails leaves the held generation serving, marks the
 // server degraded and is retried on the next tick.
 //
+// Swap alone also reloads the generation already held: the whole load and
+// the Store, so that a swap can be forced and measured when nothing newer is
+// published.
+//
 // Readers Load the pointer once per request and keep it, so a request
 // answers wholly from the generation it started on.
 type Poller struct {
@@ -52,8 +56,10 @@ type Poller struct {
 	Started time.Time
 
 	once sync.Once
-	reqs chan chan<- error // requested polls; a nil reply channel is Trigger's
-	busy atomic.Bool       // a poll is running
+	// requested polls. A nil reply channel is Trigger's; one with a channel
+	// is Swap's, and reloads the generation even when it is the one held.
+	reqs chan chan<- error
+	busy atomic.Bool // a poll is running
 }
 
 func (p *Poller) init() {
@@ -97,7 +103,7 @@ func (p *Poller) Run(ctx context.Context) error {
 		case <-timer.C:
 		case reply = <-p.reqs:
 		}
-		err := p.poll(ctx, started)
+		err := p.poll(ctx, started, reply != nil)
 		if reply != nil {
 			reply <- err // buffered: never blocks
 		}
@@ -112,14 +118,16 @@ func (p *Poller) Run(ctx context.Context) error {
 	}
 }
 
-// Trigger asks Run for a poll now and returns at once. It returns ErrBusy
-// while a poll is running or one is already requested.
+// Trigger asks Run for a poll now, which loads only a newer generation, and
+// returns at once. It returns ErrBusy while a poll is running or one is already
+// requested.
 func (p *Poller) Trigger() error { return p.request(nil) }
 
-// Swap implements Swapper: it asks Run for a poll, like Trigger, and waits
-// for its outcome: nil when the newest generation is now served (whether or
-// not it had to be loaded). If ctx ends first, Swap returns its error and the
-// poll goes on.
+// Swap implements Swapper: it asks Run for a poll that loads the manifest's
+// generation even if it is the one held, and waits for its outcome: nil when
+// that generation has been loaded and published. If the manifest names an older
+// one than is held, nothing is loaded and it returns nil. If ctx ends first,
+// Swap returns its error and the poll goes on.
 func (p *Poller) Swap(ctx context.Context) error {
 	reply := make(chan error, 1)
 	if err := p.request(reply); err != nil {
@@ -149,9 +157,9 @@ func (p *Poller) request(reply chan<- error) error {
 // Busy reports whether a poll is running.
 func (p *Poller) Busy() bool { return p.busy.Load() }
 
-// poll reads the manifest and, if it names a newer generation, loads and
-// publishes it.
-func (p *Poller) poll(ctx context.Context, started time.Time) error {
+// poll reads the manifest and loads and publishes the generation it names if
+// that is newer than the one held, or, when reload is set, is the one held.
+func (p *Poller) poll(ctx context.Context, started time.Time, reload bool) error {
 	p.busy.Store(true)
 	defer p.busy.Store(false)
 
@@ -165,11 +173,12 @@ func (p *Poller) poll(ctx context.Context, started time.Time) error {
 		return fmt.Errorf("serve: poll %s: %w", p.Manifest, ErrNoGeneration)
 	}
 	held := p.Holder.Snapshot()
-	if held != nil && m.Current.Gen <= held.Index.Gen {
+	same := held != nil && m.Current.Gen == held.Index.Gen
+	if held != nil && (m.Current.Gen < held.Index.Gen || same && !reload) {
 		return nil
 	}
 
-	// /v1/meta reports swapping exactly while a newer generation loads.
+	// /v1/meta reports swapping exactly while a generation loads.
 	p.Holder.SetSwapping(true)
 	defer p.Holder.SetSwapping(false)
 	ref := m.Current
@@ -179,13 +188,17 @@ func (p *Poller) poll(ctx context.Context, started time.Time) error {
 		if ctx.Err() != nil { // shutting down: the generation is not at fault
 			return fmt.Errorf("serve: load generation %d: %w", ref.Gen, err)
 		}
-		p.Holder.SetDegraded(true)
+		// A failed reload of the held generation leaves the newest one
+		// serving, so the server is no worse off: not degraded.
+		if !same {
+			p.Holder.SetDegraded(true)
+		}
 		heldGen := uint64(0)
 		if held != nil {
 			heldGen = held.Index.Gen
 		}
 		p.log().Error("generation rejected", "event", "swap_failed", "gen", ref.Gen,
-			"serving_gen", heldGen, "segment", ref.Segment, "degraded", true, "err", err)
+			"serving_gen", heldGen, "segment", ref.Segment, "degraded", !same, "err", err)
 		return fmt.Errorf("serve: load generation %d: %w", ref.Gen, err)
 	}
 	loadDur := time.Since(began)
@@ -223,7 +236,7 @@ func (p *Poller) poll(ctx context.Context, started time.Time) error {
 			append(attrs, "since_start_ms", ms(time.Since(started)))...)...)
 	} else {
 		p.log().Info("generation swapped", append([]any{"event", "swap"},
-			append(attrs, "from_gen", held.Index.Gen, "swaps", p.Holder.Swaps())...)...)
+			append(attrs, "from_gen", held.Index.Gen, "reload", same, "swaps", p.Holder.Swaps())...)...)
 	}
 	return nil
 }

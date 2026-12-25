@@ -306,9 +306,28 @@ func TestPoller_SwapOnTick(t *testing.T) {
 			t.Fatalf("after the swap: gen %d, swapping %v, busy %v", g, h.Swapping(), p.Busy())
 		}
 
-		// Swap waits for its poll: nothing newer, so nil at once.
+		// Swap with nothing newer loads the held generation again and
+		// stores it: a real swap. Trigger and the ticks do not.
+		before, swaps := h.Snapshot(), h.Swaps()
+		if err := p.Trigger(); err != nil {
+			t.Fatalf("Trigger with nothing new: %v", err)
+		}
+		synctest.Wait()
+		time.Sleep(5 * time.Minute)
+		synctest.Wait()
+		if h.Snapshot() != before || h.Swaps() != swaps {
+			t.Fatal("a tick or Trigger swapped with nothing new")
+		}
 		if err := p.Swap(ctx); err != nil {
 			t.Errorf("Swap with nothing new: %v", err)
+		}
+		now = h.Snapshot()
+		if now == before || now.Index == before.Index || now.Index.Gen != 3 || h.Swaps() != swaps+1 {
+			t.Errorf("forced swap: gen %d, swaps %d -> %d, same index %v",
+				now.Index.Gen, swaps, h.Swaps(), now.Index == before.Index)
+		}
+		if n := a.mismatches(t, now.Index); n != 0 {
+			t.Errorf("reloaded gen 3: %d oracle mismatches", n)
 		}
 
 		cancel()
@@ -328,7 +347,7 @@ func TestPoller_SwapOnTick(t *testing.T) {
 				t.Errorf("since_start_ms on %s: %v", l["event"], ok)
 			}
 		}
-		if want := []string{"coldload", "swap", "swap"}; !slices.Equal(events, want) {
+		if want := []string{"coldload", "swap", "swap", "swap"}; !slices.Equal(events, want) {
 			t.Errorf("events %v, want %v", events, want)
 		}
 	})
@@ -610,4 +629,51 @@ func TestPoller_PeersTotal(t *testing.T) {
 			})
 		})
 	}
+}
+
+// A forced reload of the held generation that fails leaves it serving and does
+// not mark the server degraded: it is still the newest one.
+func TestPoller_FailedReloadNotDegraded(t *testing.T) {
+	testutil.NoLeaks(t)
+	a, _ := buildGens(t)
+	synctest.Test(t, func(t *testing.T) {
+		dir := newDir(t)
+		publish(t, dir, 1, segmentBytes(t, a.ix, 1))
+		st := &failingStore{Store: dir}
+		h := &serve.Holder{}
+		p := &serve.Poller{St: st, Manifest: manifest.Name(env), Holder: h, Interval: 5 * time.Minute,
+			Log: slog.New(slog.DiscardHandler)}
+		ctx, cancel := context.WithCancel(context.Background())
+		done := make(chan error, 1)
+		go func() { done <- p.Run(ctx) }()
+		synctest.Wait()
+		held := h.Snapshot()
+
+		st.fail.Store(true)
+		if err := p.Swap(ctx); !errors.Is(err, errUnreadable) {
+			t.Errorf("Swap: %v, want errUnreadable", err)
+		}
+		if ready, degraded, g := h.Ready(); !ready || degraded || g != 1 || h.Snapshot() != held || h.Swaps() != 0 {
+			t.Errorf("ready %v degraded %v gen %d swaps %d", ready, degraded, g, h.Swaps())
+		}
+		cancel()
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
+	})
+}
+
+var errUnreadable = errors.New("unreadable")
+
+// failingStore is a real Dir store whose segment opens fail while fail is set.
+type failingStore struct {
+	store.Store
+	fail atomic.Bool
+}
+
+func (f *failingStore) ReaderAt(ctx context.Context, name string) (store.ReaderAtCloser, store.Attrs, error) {
+	if f.fail.Load() && strings.HasPrefix(name, "segments/") {
+		return nil, store.Attrs{}, errUnreadable
+	}
+	return f.Store.ReaderAt(ctx, name)
 }

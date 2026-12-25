@@ -145,7 +145,7 @@ run_iteration() {
   object="$(gcloud storage ls "gs://${BUCKET}/results/load/*-cold-cloud.json" 2>/dev/null | sort | tail -n 1 || true)"
   if [[ -n "$object" ]]; then
     summary="$(gcloud storage cat "$object" 2>/dev/null)" || summary='null'
-    if [[ "$(jq -r --arg t "$started" '.start >= $t' <<<"$summary" 2>/dev/null)" != true ]]; then
+    if [[ "$(jq -r --arg t "$started" '.start[0:19] >= $t[0:19]' <<<"$summary" 2>/dev/null)" != true ]]; then
       summary='null'
       object=""
     fi
@@ -162,13 +162,21 @@ run_iteration() {
     fi
   fi
 
+  # The generation loaded and its segment's size, read now: the ingest job
+  # publishes every 6 hours and later deletes old segments.
+  local segment='' segment_bytes=''
+  segment="$(jq -r '[.[].jsonPayload.segment][-1] // empty' <<<"$load")"
+  if [[ -n "$segment" ]]; then
+    segment_bytes="$(gcloud storage objects describe "gs://${BUCKET}/${segment}" --format='value(size)' 2>/dev/null)" || segment_bytes=''
+  fi
+
   # Cold means: the request answered 200, the instance that served it logged
   # this cold load, and that process started after the request was sent.
   jq -nc \
     --arg series "$series" --argjson i "$i" --argjson trial "$trial" --argjson waited "$waited" \
     --arg started "$started" --arg finished "$(date -u +%FT%TZ)" --arg execution "${execution:-}" \
     --arg object "$object" --argjson run_ok "$run_ok" --argjson cold "$cold" \
-    --argjson load "$load" --argjson access "$access" '
+    --argjson load "$load" --argjson access "$access" --arg segment_bytes "$segment_bytes" '
     def epoch: (sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601)
       + ((capture("\\.(?<f>[0-9]+)Z$") | "0.\(.f)" | tonumber) // 0);
     ($access[0].labels.instanceId) as $served
@@ -185,7 +193,10 @@ run_iteration() {
        else "" end) as $why
     | {label: "cloud", series: $series, iteration: $i, trial: ($trial == 1),
        valid: ($why == ""), reason: $why, started_at: $started, finished_at: $finished,
-       zero_wait_s: $waited, execution: $execution, summary_object: $object, request: $cold,
+       zero_wait_s: $waited, execution: $execution, summary_object: $object,
+       generation: $l.jsonPayload.gen, segment: $l.jsonPayload.segment,
+       segment_bytes: (if $segment_bytes == "" then null else ($segment_bytes | tonumber) end),
+       served_by_instance: $served, request: $cold,
        coldload: (if $l then ($l.jsonPayload
          | {gen, read_ms, crc_ms, lpm_ms, forest_ms, validate_ms, load_ms, since_start_ms, bytes, prefixes, events, code_version})
          + {timestamp: $l.timestamp, instance_id: $l.labels.instanceId, revision: $l.resource.labels.revision_name}
@@ -195,7 +206,8 @@ run_iteration() {
 skipped() {
   jq -nc --arg series "$series" --argjson i "$1" --argjson trial "$trial" --arg why "$2" --arg now "$(date -u +%FT%TZ)" \
     '{label: "cloud", series: $series, iteration: $i, trial: ($trial == 1), valid: false, reason: $why,
-      started_at: $now, finished_at: $now, request: null, coldload: null}'
+      started_at: $now, finished_at: $now, generation: null, segment: null, segment_bytes: null,
+      request: null, coldload: null}'
 }
 
 done_so_far="$(wc -l <"$file")"

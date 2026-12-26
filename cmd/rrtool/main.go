@@ -21,6 +21,7 @@
 //	rrtool publish -from-dir data/store -prefix prod [-bucket NAME | -to-dir DIR] [-dry-run]
 //	rrtool loadreport [-dir results/raw/k6] [-out results/load.md]
 //	rrtool coldreport [-dir results/raw/coldstart] [-out results/coldstart.md]
+//	rrtool profilereport -in results/raw/pprof/<date>-profile-cloud.json [-out results/profile.md]
 //	rrtool detect -dataset incident -root data/raw -from 2018-04-24T08:00:00Z -to 2018-04-24T16:00:00Z -peers data/peers-2018.json -out results
 //
 // RouteViews data is licensed CC BY 4.0 (University of Oregon RouteViews).
@@ -48,7 +49,7 @@ func main() {
 	}
 }
 
-var errUsage = errors.New("usage: rrtool <day2|cut|reduce|replay|oracle|build|benchprep|bench-ingest|racestress|latency|gcstudy|fulltable|machine|verify|ribcheck|publish|detect|rank2|incident|staleness|triage|conflicts-rev|loadreport|coldreport> [flags]")
+var errUsage = errors.New("usage: rrtool <day2|cut|reduce|replay|oracle|build|benchprep|bench-ingest|racestress|latency|gcstudy|fulltable|machine|verify|ribcheck|publish|detect|rank2|incident|staleness|triage|conflicts-rev|loadreport|coldreport|profilereport> [flags]")
 
 func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger) error {
 	if len(args) == 0 {
@@ -101,6 +102,8 @@ func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger)
 		return runLoadReport(ctx, args[1:], stdout)
 	case "coldreport":
 		return runColdReport(ctx, args[1:], stdout)
+	case "profilereport":
+		return runProfileReport(ctx, args[1:], stdout)
 	case "rank2":
 		return runRank2(ctx, args[1:], stdout, log)
 	default:

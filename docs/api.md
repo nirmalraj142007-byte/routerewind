@@ -154,6 +154,9 @@ TOKEN="$(gcloud secrets versions access latest --secret=rr-admin-token)"
 | Errors | 401, 404 |
 | Idempotent | yes |
 
+The latencies are **handler time only**: from the handler's start to its return. Waiting before the handler and
+delivering the response are not in them; Cloud Run's request log has a fuller figure (`results/load.md`).
+
 `windows` splits each route's latencies: `swap` holds the requests any part of
 which ran within 5 s before or after a swap's atomic Store, `steady` the rest.
 `undecided` are requests that ended less than 5 s ago, which a swap may still

@@ -5,7 +5,13 @@ package main
 //
 //	rrtool loadreport [-dir results/raw/k6] [-out results/load.md] [-coldstart results/raw/coldstart]
 //
-// A run is the four files <run>-{mixed,metrics-before,metrics-after,monitoring}-cloud.json.
+// A run is the four files <run>-{mixed,metrics-before,metrics-after,monitoring}-cloud.json
+// and, for the "Cloud Run" latency columns, <run>-requestlog-cloud.csv.gz with
+// <run>-instances-cloud.jsonl (scripts/requestlog.sh).
+//
+// Every latency is shown three ways: as the client (k6) saw it, as Cloud Run's
+// request log has it, and as the server's own timer has it, which is handler
+// time only.
 // The report is of the first valid run; a run is invalid only for the technical
 // reasons written down before the first one (results/raw/k6/*-targets-cloud.md).
 // Text in <run>-notes-cloud.md, if any, is appended to the report.
@@ -217,6 +223,8 @@ type loadRun struct {
 	after      metricsSnapshot
 	monitoring monitoringFile
 	notes      string
+	log        *requestLog // nil without the request log
+	swapLoads  []float64   // load_ms of the swaps during the run, sorted
 
 	jobCPU       float64
 	jobCPUSample int
@@ -262,7 +270,44 @@ func readLoadRun(dir, name string) (*loadRun, error) {
 		return nil, fmt.Errorf("%s: job CPU: %w", name, err)
 	}
 	r.invalid = r.invalidity()
+	if err := r.readLogs(filepath.Join(dir, name)); err != nil {
+		return nil, fmt.Errorf("%s: %w", name, err)
+	}
 	return r, nil
+}
+
+// readLogs adds the request log of the run, if it was saved.
+func (r *loadRun) readLogs(prefix string) error {
+	if r.summary == nil {
+		return nil
+	}
+	requests, err := readRequestCSV(prefix + "-requestlog-cloud.csv.gz")
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	swaps, err := readSwaps(prefix + "-instances-cloud.jsonl")
+	if err != nil {
+		return err
+	}
+	from, err1 := time.Parse(time.RFC3339Nano, r.summary.Start)
+	to, err2 := time.Parse(time.RFC3339Nano, r.summary.End)
+	if err := errors.Join(err1, err2); err != nil {
+		return fmt.Errorf("run window: %w", err)
+	}
+	lo, hi := unixSeconds(from), unixSeconds(to)
+	var at []float64
+	for _, s := range swaps {
+		at = append(at, s.at)
+		if s.at >= lo && s.at <= hi {
+			r.swapLoads = append(r.swapLoads, s.loadMs)
+		}
+	}
+	slices.Sort(r.swapLoads)
+	r.log = summariseLog(requests, at, lo, hi)
+	return nil
 }
 
 // invalidity is why a run is invalid, empty for a valid one. These are the
@@ -486,6 +531,58 @@ func figures(r *loadRun) (loadFigures, error) {
 
 func ms(x float64) string { return num(x, 2) }
 
+const notCollected = "not collected"
+
+// logged formats a request-log figure, or says that there is none.
+func (r *loadRun) logged(pick func(*requestLog) float64) string {
+	if r.log == nil {
+		return notCollected
+	}
+	return ms(pick(r.log))
+}
+
+// latencyChecks are the latency targets on one measure.
+type latencyChecks struct{ p50p99, swap, bulk bool }
+
+func checksOf(steadyP50, steadyP99, swapP99, bulkP99 float64) latencyChecks {
+	return latencyChecks{
+		p50p99: steadyP50 <= targetP50Ms && steadyP99 <= targetP99Ms,
+		swap:   swapP99/steadyP99 <= targetSwapRatio,
+		bulk:   bulkP99 <= targetBulkMs,
+	}
+}
+
+// onBoth is a verdict over handler time and, if the request log was saved, over
+// Cloud Run request latency.
+func onBoth(handler bool, platform *bool) string {
+	switch {
+	case platform == nil:
+		return pick(handler, "**HIT**", "**MISS**") + " on handler time"
+	case handler == *platform:
+		return pick(handler, "**HIT**", "**MISS**")
+	case handler:
+		return "**HIT** on handler time, **MISS** on Cloud Run request latency"
+	default:
+		return "**MISS** on handler time, HIT on Cloud Run request latency"
+	}
+}
+
+// requirement is the same for a requirement of the blueprint.
+func requirement(handler bool, platform *bool) string {
+	switch {
+	case platform == nil:
+		return pick(handler, "met", "MISSED") + " on handler time; Cloud Run request latency not collected"
+	case handler && *platform:
+		return "met"
+	case handler:
+		return "met on handler time, missed on Cloud Run request latency"
+	case *platform:
+		return "missed on handler time, met on Cloud Run request latency"
+	default:
+		return "MISSED"
+	}
+}
+
 func loadMarkdown(r *loadRun, runs []*loadRun, cold *coldSeries, dir string) ([]byte, error) {
 	f, err := figures(r)
 	if err != nil {
@@ -504,71 +601,152 @@ func loadMarkdown(r *loadRun, runs []*loadRun, cold *coldSeries, dir string) ([]
 		}
 		return pick(ok, "**HIT**", "**MISS**")
 	}
-	latencyScore := func(ok bool) string { return score(ok && delivered) }
+	const unscored = "not scored (invalid run)"
+	handler := checksOf(f.steady.P50Ms, f.steady.P99Ms, f.swap.P99Ms, f.enrich.P99Ms)
+	var platform *latencyChecks
+	if l := r.log; l != nil {
+		c := checksOf(l.lookup.steady.p50, l.lookup.steady.p99, l.lookup.swap.p99, l.enrich.all.p99)
+		platform = &c
+	}
+	// latencyScore judges one check on both measures.
+	latencyScore := func(check func(latencyChecks) bool) string {
+		if !valid {
+			return unscored
+		}
+		if platform == nil {
+			return onBoth(check(handler) && delivered, nil)
+		}
+		p := check(*platform) && delivered
+		return onBoth(check(handler) && delivered, &p)
+	}
+	scenario := func(name, key string) string {
+		return ms(s.value("http_req_duration{scenario:"+name+"}", key))
+	}
+	for _, name := range []string{"point", "bulk", "warmup"} {
+		if s.count("http_req_duration{scenario:"+name+"}") == 0 {
+			return nil, fmt.Errorf("the summary has no http_req_duration{scenario:%s}", name)
+		}
+	}
+	logRatio := func(w func(*requestLog) logWindows) string {
+		if r.log == nil {
+			return notCollected
+		}
+		return num(w(r.log).swap.p99/w(r.log).steady.p99, 2) + " ×"
+	}
+	lookups := func(l *requestLog) logWindows { return l.lookup }
+	enriches := func(l *requestLog) logWindows { return l.enrich }
 
 	w("# Load test (R32, R33, R35, R39, R54, R73)\n\n")
-	w("`%s`. Server: Cloud Run service `rewind` (1 vCPU, 1 GiB, max 2 instances, concurrency 80,\n`GOMEMLIMIT` 850 MiB). Client: Cloud Run job `k6-load` (%s vCPU, %s, k6 2.4.0, `loadtest/mixed.js`), region measured\n`%s`. Run `%s`, execution `%s`, %s to %s. Raw files: `%s/%s-*-cloud.json`.\n",
+	w("`%s`. Server: Cloud Run service `rewind` (1 vCPU, 1 GiB, max 2 instances, concurrency 80,\n`GOMEMLIMIT` 850 MiB). Client: Cloud Run job `k6-load` (%s vCPU, %s, k6 2.4.0, `loadtest/mixed.js`), region measured\n`%s`. Run `%s`, execution `%s`, %s to %s. Raw files: `%s/%s-*-cloud.*`.\n",
 		s.Label, m.Execution.CPU, m.Execution.Memory, s.RegionMeasured, r.name, m.Execution.Name, s.Start, s.End, dir, r.name)
 	w("Targets and validity rules were committed before the run: `%s/*-targets-cloud.md`. This file is written by\n`go run ./cmd/rrtool loadreport`.\n\n", dir)
 	w("Load: 60 s at 10 req/s, then point lookups ramping 10 to 200 req/s over 5 min and holding 2 min, beside 5 bulk requests\nof 10,000 pairs a second, with a forced swap every 60 s.\n\n")
+	w("**Reloads were forced every 60 s in this test. In production a server reloads only when the ingest publishes, every\n6 hours.**\n\n")
 	if !valid {
 		w("**This run is INVALID: %s.**\n\n", strings.Join(r.invalid, "; "))
 	} else {
 		w("**The run is valid**: the job succeeded, the client was not saturated, swaps succeeded and no generation was published.\n\n")
 	}
 
+	w("## How latency is timed\n\n")
+	w("Every latency below is `cloud` (server and client in us-central1) and is named for where it was timed:\n\n")
+	w("- **Client**: k6 in the job. Excludes DNS, connect and TLS set-up.\n")
+	w("- **Cloud Run**: the `latency` of the platform's request log (`%s-requestlog-cloud.csv.gz`), exact percentiles.\n", r.name)
+	w("- **Handler time only**: the server's own timer, read from `/metrics`, from the handler's start to its return. It\n  leaves out any wait before the handler and the delivery of the response after it. Log-bucket histograms: a\n  percentile is off by at most one bucket (about 19%%).\n\n")
+
+	w("## Requirements\n\n")
+	if !valid {
+		w("Not scored: the run is invalid.\n\n")
+	} else {
+		both := func(c latencyChecks) bool { return c.p50p99 && c.swap && delivered }
+		bulk := func(c latencyChecks) bool { return c.bulk && delivered }
+		var p32, p33 *bool
+		if platform != nil {
+			a, b := both(*platform), bulk(*platform)
+			p32, p33 = &a, &b
+		}
+		w("- **R32** (warm and swap-window latency of point lookups): **%s**.\n", requirement(both(handler), p32))
+		w("- **R33** (bulk p99 ≤ 250 ms): **%s**.\n\n", requirement(bulk(handler), p33))
+	}
+
 	coldTTFB := spreadOf(cold.runs, func(c coldRun) float64 { return c.ttfb })
 	w("## Predictions vs results (P13)\n\n")
-	w("All `cloud`, server and client in us-central1.\n\n")
-	w("| P13 prediction | Measured | Verdict |\n| --- | --- | --- |\n")
-	w("| Cold start p99 ≤ 6 s | %s s over %d cold starts (`results/coldstart.md`) | %s |\n",
-		num(coldTTFB.p99, 2), len(cold.runs), pick(coldTTFB.p99 <= coldTargetS, "**HIT**", "**MISS**"))
-	w("| Warm p99 ≤ 25 ms | %s ms, point lookups, server, steady window | %s |\n", ms(f.steady.P99Ms), latencyScore(f.steady.P99Ms <= targetP99Ms))
-	w("| Swap-window p99 ≤ 1.5 × steady | %s ms / %s ms = %s × | %s |\n",
-		ms(f.swap.P99Ms), ms(f.steady.P99Ms), num(f.ratio, 2), latencyScore(f.ratio <= targetSwapRatio))
+	w("| P13 prediction | Client (k6) | Cloud Run | Handler time only | Verdict |\n| --- | --- | --- | --- | --- |\n")
+	w("| Cold start p99 ≤ 6 s, %d cold starts (`results/coldstart.md`) | %s s to first byte | %s | not timed by the handler | %s |\n",
+		len(cold.runs), num(coldTTFB.p99, 2), notCollected, pick(coldTTFB.p99 <= coldTargetS, "**HIT**", "**MISS**"))
+	w("| Warm p99 ≤ 25 ms, point lookups | %s ms (ramp and hold, reloads included) | %s ms, steady | %s ms, steady | %s |\n",
+		scenario("point", "p(99)"), r.logged(func(l *requestLog) float64 { return l.lookup.steady.p99 }), ms(f.steady.P99Ms),
+		latencyScore(func(c latencyChecks) bool { return c.p50p99 }))
+	w("| Swap-window p99 ≤ 1.5 × steady | not recorded by window | %s | %s × | %s |\n",
+		logRatio(lookups), num(f.ratio, 2), latencyScore(func(c latencyChecks) bool { return c.swap }))
+	w("\n| P13 prediction | Measured | Verdict |\n| --- | --- | --- |\n")
 	w("| 429s = 0 in the ramp | %.0f (whole run) | %s |\n", f.limited, score(f.limited == 0))
 	w("| Peak swap memory ≤ 850 MiB | %s MiB | %s |\n\n", num(f.peakMiB, 0), score(f.peakMiB <= targetPeakMiB))
 
 	w("## Targets written before the run\n\n")
-	w("| # | Target | Measured | Verdict |\n| --- | --- | --- | --- |\n")
-	w("| T1 | Server p50 ≤ 5 ms and p99 ≤ 25 ms (R32) | p50 %s ms, p99 %s ms | %s |\n",
-		ms(f.steady.P50Ms), ms(f.steady.P99Ms), latencyScore(f.steady.P50Ms <= targetP50Ms && f.steady.P99Ms <= targetP99Ms))
-	w("| T2 | Swap-window p99 ≤ 1.5 × steady (R32) | %s × | %s |\n", num(f.ratio, 2), latencyScore(f.ratio <= targetSwapRatio))
-	w("| T3 | Bulk server p99 ≤ 250 ms (R33) | %s ms | %s |\n", ms(f.enrich.P99Ms), latencyScore(f.enrich.P99Ms <= targetBulkMs))
+	w("The targets file names the server timer, which is handler time only, for T1 to T3. Cloud Run's column was added after\nthe run.\n\n")
+	w("| # | Target | Client (k6) | Cloud Run | Handler time only | Verdict |\n| --- | --- | --- | --- | --- | --- |\n")
+	w("| T1 | p50 ≤ 5 ms and p99 ≤ 25 ms, point lookups, steady (R32) | p50 %s, p99 %s ms (all windows) | p50 %s, p99 %s ms | p50 %s, p99 %s ms | %s |\n",
+		scenario("point", "med"), scenario("point", "p(99)"),
+		r.logged(func(l *requestLog) float64 { return l.lookup.steady.p50 }), r.logged(func(l *requestLog) float64 { return l.lookup.steady.p99 }),
+		ms(f.steady.P50Ms), ms(f.steady.P99Ms), latencyScore(func(c latencyChecks) bool { return c.p50p99 }))
+	w("| T2 | Swap-window p99 ≤ 1.5 × steady (R32) | not recorded by window | %s | %s × | %s |\n",
+		logRatio(lookups), num(f.ratio, 2), latencyScore(func(c latencyChecks) bool { return c.swap }))
+	w("| T3 | Bulk p99 ≤ 250 ms (R33) | %s ms | %s ms | %s ms | %s |\n",
+		scenario("bulk", "p(99)"), r.logged(func(l *requestLog) float64 { return l.enrich.all.p99 }), ms(f.enrich.P99Ms),
+		latencyScore(func(c latencyChecks) bool { return c.bulk }))
+	w("\n| # | Target | Measured | Verdict |\n| --- | --- | --- | --- |\n")
 	w("| T4 | 429 count = 0 | %.0f | %s |\n", f.limited, score(f.limited == 0))
 	w("| T5 | Error rate ≤ 0.1%% (R39) | %s%% | %s |\n", num(100*f.errorRate, 3), score(f.errorRate <= targetErrorRate))
 	w("| T6 | Peak memory ≤ 850 MiB (R35) | %s MiB | %s |\n\n", num(f.peakMiB, 0), score(f.peakMiB <= targetPeakMiB))
 
-	w("## Client latency\n\n")
-	w("`cloud`: timed by k6 in the job (us-central1) against the service (us-central1). Excludes DNS, connect and TLS set-up.\n\n")
-	w("| Traffic | Requests | p50 (ms) | p95 (ms) | p99 (ms) | max (ms) |\n| --- | --- | --- | --- | --- | --- |\n")
-	for _, row := range []struct{ name, scenario string }{
-		{"Point lookups, ramp and hold", "point"}, {"Bulk 10,000 pairs", "bulk"}, {"Point lookups, 60 s warm-up", "warmup"},
-	} {
-		name := "http_req_duration{scenario:" + row.scenario + "}"
-		if s.count(name) == 0 {
-			return nil, fmt.Errorf("the summary has no %s", name)
-		}
-		w("| %s | %.0f | %s | %s | %s | %s |\n", row.name, s.count(name),
-			ms(s.value(name, "med")), ms(s.value(name, "p(95)")), ms(s.value(name, "p(99)")), ms(s.value(name, "max")))
+	w("## Latency by traffic\n\n")
+	w("Cloud Run and handler rows are from the instance that served the run; for point lookups they include the warm-up.\n\n")
+	w("| Traffic | Timed by | Requests | p50 (ms) | p95 (ms) | p99 (ms) | max (ms) |\n| --- | --- | --- | --- | --- | --- | --- |\n")
+	client := func(label, name string) {
+		w("| %s | Client (k6) | %.0f | %s | %s | %s | %s |\n", label, s.count("http_req_duration{scenario:"+name+"}"),
+			scenario(name, "med"), scenario(name, "p(95)"), scenario(name, "p(99)"), scenario(name, "max"))
 	}
+	server := func(label string, win func(*requestLog) logWindows, h latencyReport) {
+		if r.log != nil {
+			l := win(r.log).all
+			w("| %s | Cloud Run | %d | %s | %s | %s | %s |\n", label, l.n, ms(l.p50), ms(l.p95), ms(l.p99), ms(l.max))
+		}
+		w("| %s | Handler time only | %d | %s | %s | %s | |\n", label, h.Count, ms(h.P50Ms), ms(h.P95Ms), ms(h.P99Ms))
+	}
+	client("Point lookups, ramp and hold", "point")
+	server("Point lookups, all", lookups, f.lookup.latencyReport)
+	client("Bulk 10,000 pairs", "bulk")
+	server("Bulk 10,000 pairs", enriches, f.enrich.latencyReport)
+	client("Point lookups, 60 s warm-up", "warmup")
 
-	w("\n## Server latency, steady and swap windows\n\n")
 	_, usedBy, other, otherBy := r.snapshots()
-	w("`cloud`: timed inside the service (us-central1), load from the k6 job; read from `/metrics`. A request is in the swap\nwindow when any part of it is within 5 s of a swap. Log-bucket histograms: a percentile is off by at most one bucket\n(about 19%%). Requests that ended in the last 5 s before the scrape are in \"all\" only.\n\nSource: %s, the one of the two after-load snapshots that counted the most queries.\n\n", usedBy)
-	w("| Route | Window | Requests | p50 (ms) | p95 (ms) | p99 (ms) |\n| --- | --- | --- | --- | --- | --- |\n")
+	w("\n## Steady and swap windows\n\n")
+	w("A request is in the swap window when any part of it is within 5 s of a swap. The client keeps no per-request record,\nso it has no figure by window. Handler figures: %s, the one of the two after-load snapshots that counted the most\nqueries; requests that ended in the last 5 s before it are in \"all\" only.\n\n", usedBy)
+	w("| Route | Window | Timed by | Requests | p50 (ms) | p95 (ms) | p99 (ms) |\n| --- | --- | --- | --- | --- | --- | --- |\n")
 	for _, row := range []struct {
 		name  string
 		route routeSnapshot
-	}{{routeLookup, f.lookup}, {routeEnrich, f.enrich}} {
+		win   func(*requestLog) logWindows
+	}{{routeLookup, f.lookup, lookups}, {routeEnrich, f.enrich, enriches}} {
+		var l logWindows
+		if r.log != nil {
+			l = row.win(r.log)
+		}
 		for _, win := range []struct {
 			name string
-			l    latencyReport
-		}{{"steady", row.route.Windows["steady"]}, {"swap", row.route.Windows["swap"]}, {"all", row.route.latencyReport}} {
-			w("| `%s` | %s | %d | %s | %s | %s |\n", row.name, win.name, win.l.Count, ms(win.l.P50Ms), ms(win.l.P95Ms), ms(win.l.P99Ms))
+			h    latencyReport
+			l    logStats
+		}{{"steady", row.route.Windows["steady"], l.steady}, {"swap", row.route.Windows["swap"], l.swap}, {"all", row.route.latencyReport, l.all}} {
+			if r.log != nil {
+				w("| `%s` | %s | Cloud Run | %d | %s | %s | %s |\n", row.name, win.name, win.l.n, ms(win.l.p50), ms(win.l.p95), ms(win.l.p99))
+			}
+			w("| `%s` | %s | Handler time only | %d | %s | %s | %s |\n", row.name, win.name, win.h.Count, ms(win.h.P50Ms), ms(win.h.P95Ms), ms(win.h.P99Ms))
 		}
 	}
-	w("\nSwap p99 / steady p99: **%s ×** for point lookups, %s × for bulk.\n\n", num(f.ratio, 2), num(f.bulkRatio, 2))
+	w("\n| Swap p99 / steady p99 | Client (k6) | Cloud Run | Handler time only |\n| --- | --- | --- | --- |\n")
+	w("| Point lookups | not recorded | %s | %s × |\n", logRatio(lookups), num(f.ratio, 2))
+	w("| Bulk | not recorded | %s | %s × |\n\n", logRatio(enriches), num(f.bulkRatio, 2))
 
 	sentLookups := s.count("http_req_duration{scenario:point}") + s.count("http_req_duration{scenario:warmup}")
 	sentBulk := s.count("http_req_duration{scenario:bulk}")
@@ -578,17 +756,22 @@ func loadMarkdown(r *loadRun, runs []*loadRun, cold *coldSeries, dir string) ([]
 	w("Coverage: this instance counts %d lookups and %d bulk requests; k6 sent %.0f and %.0f. Before the run the service\nhad counted %d of these two routes. ", f.lookup.Count, f.enrich.Count, sentLookups, sentBulk, earlier)
 	switch {
 	case f.instances > 1 || covered < 0.99 || covered > 1.01:
-		w("Up to %d instances ran and `/metrics` answers from one, so these server figures\nare **partial**: they hold %s%% of the requests.\n\n", f.instances, num(100*covered, 2))
+		w("Up to %d instances ran and `/metrics` answers from one, so the handler figures\nare **partial**: they hold %s%% of the requests.\n\n", f.instances, num(100*covered, 2))
 	default:
 		w("So these figures cover the whole run.\n\n")
 	}
 	if other != nil && queriesOf(other) != uint64(counted) {
 		o, e := other.Routes[routeLookup], other.Routes[routeEnrich]
-		w("The other snapshot, %s, counted %d lookups (p99 %s ms) and %d bulk\nrequests (p99 %s ms).", otherBy, o.Count, ms(o.P99Ms), e.Count, ms(e.P99Ms))
+		w("The other snapshot, %s, counted %d lookups (handler p99 %s ms) and %d\nbulk (%s ms).", otherBy, o.Count, ms(o.P99Ms), e.Count, ms(e.P99Ms))
 		if float64(queriesOf(other))+counted == sentLookups+sentBulk {
 			w(" The two snapshots add up to exactly the requests sent, so they are the two instances.")
 		}
-		w("\n\n")
+		w("\n")
+		if l := r.log; l != nil {
+			w("Cloud Run's log for the instances other than the main one: %d lookups (p99 %s ms) and %d bulk (%s ms).\n",
+				l.otherLookup.n, ms(l.otherLookup.p99), l.otherEnrich.n, ms(l.otherEnrich.p99))
+		}
+		w("\n")
 	}
 
 	w("## Responses\n\n")
@@ -600,8 +783,13 @@ func loadMarkdown(r *loadRun, runs []*loadRun, cold *coldSeries, dir string) ([]
 
 	w("## Swaps and generation skew (R73)\n\n")
 	w("`cloud`, seen by k6 from `X-Generation` on every query response.\n\n")
-	w("- Forced swaps: %.0f succeeded, %.0f refused because one was running (409), %.0f failed. A swap took %s ms at the median,\n  %s ms at most, as the client saw it.\n",
-		s.count("swap_ok"), s.count("swap_conflict"), s.count("swap_failed"), ms(s.value("swap_duration_ms", "med")), ms(s.value("swap_duration_ms", "max")))
+	w("- Forced swaps (every 60 s here, every 6 hours in production): %.0f succeeded, %.0f refused because one was running (409),\n  %.0f failed.\n",
+		s.count("swap_ok"), s.count("swap_conflict"), s.count("swap_failed"))
+	w("- One swap, client: %s ms at the median, %s ms at most.\n", ms(s.value("swap_duration_ms", "med")), ms(s.value("swap_duration_ms", "max")))
+	if n := len(r.swapLoads); n > 0 {
+		w("- The load itself, from the server's `swap` log lines: %s ms at the median, %s ms at most (%d swaps).\n",
+			ms(statsOf(r.swapLoads).p50), ms(r.swapLoads[n-1]), n)
+	}
 	w("- Generations that answered: %s. Seconds in which two answered in the same 5-second bucket: **%.0f**.\n", strings.Join(r.generations(), ", "), r.skewSeconds())
 	if len(r.generations()) == 1 {
 		w("- Zero skew is expected by design here: a forced swap reloads the generation already held. It shows nothing about how\n  two replicas behave while a new generation is being published, which this run did not test.\n\n")
@@ -656,28 +844,40 @@ func loadMarkdown(r *loadRun, runs []*loadRun, cold *coldSeries, dir string) ([]
 // other, so that no run is out of sight.
 func runsSection(w func(string, ...any), reported *loadRun, runs []*loadRun) error {
 	w("## Runs\n\n")
-	w("Every run that was made, all `cloud`, server and client in us-central1. Latencies are server p99 from `/metrics`.\n")
+	w("Every run that was made, all `cloud`, server and client in us-central1.\n")
 	w("An invalid run's figures are shown for the record and score nothing.\n\n")
-	w("| Run | k6 vCPU | k6 CPU max | Valid | Point steady (ms) | Point swap (ms) | Bulk (ms) | 429 | 5xx | Peak MiB | Instances |\n")
-	w("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
+	w("| Run | k6 vCPU | k6 CPU max | Valid | 429 | 5xx | Peak MiB | Instances |\n")
+	w("| --- | --- | --- | --- | --- | --- | --- | --- |\n")
 	var why []string
+	latency := new(strings.Builder)
 	for _, r := range runs {
 		state := pick(len(r.invalid) == 0, "yes", "**no**") + pick(r == reported, " (reported)", "")
 		if len(r.invalid) > 0 {
 			why = append(why, fmt.Sprintf("- `%s` is invalid: %s.", r.name, strings.Join(r.invalid, "; ")))
 		}
 		if r.summary == nil {
-			w("| `%s` | %s | n/a | %s | n/a | n/a | n/a | n/a | n/a | n/a | n/a |\n", r.name, r.monitoring.Execution.CPU, state)
+			w("| `%s` | %s | n/a | %s | n/a | n/a | n/a | n/a |\n", r.name, r.monitoring.Execution.CPU, state)
 			continue
 		}
 		f, err := figures(r)
 		if err != nil {
 			return fmt.Errorf("run %s: %w", r.name, err)
 		}
-		w("| `%s` | %s | %s%% | %s | %s | %s | %s | %.0f | %.0f | %s | %d |\n", r.name, r.monitoring.Execution.CPU,
-			num(100*r.jobCPU, 0), state, ms(f.steady.P99Ms), ms(f.swap.P99Ms), ms(f.enrich.P99Ms), f.limited, f.errors5xx,
-			num(f.peakMiB, 0), f.instances)
+		w("| `%s` | %s | %s%% | %s | %.0f | %.0f | %s | %d |\n", r.name, r.monitoring.Execution.CPU,
+			num(100*r.jobCPU, 0), state, f.limited, f.errors5xx, num(f.peakMiB, 0), f.instances)
+		client := func(scenario string) string {
+			return ms(r.summary.value("http_req_duration{scenario:"+scenario+"}", "p(99)"))
+		}
+		cloudRun := [3]string{
+			r.logged(func(l *requestLog) float64 { return l.lookup.steady.p99 }),
+			r.logged(func(l *requestLog) float64 { return l.lookup.swap.p99 }),
+			r.logged(func(l *requestLog) float64 { return l.enrich.all.p99 }),
+		}
+		fmt.Fprintf(latency, "| `%s` | Client (k6) | %s (all windows) | | %s |\n", r.name, client("point"), client("bulk"))
+		fmt.Fprintf(latency, "| `%s` | Cloud Run | %s | %s | %s |\n", r.name, cloudRun[0], cloudRun[1], cloudRun[2])
+		fmt.Fprintf(latency, "| `%s` | Handler time only | %s | %s | %s |\n", r.name, ms(f.steady.P99Ms), ms(f.swap.P99Ms), ms(f.enrich.P99Ms))
 	}
+	w("\np99 in ms:\n\n| Run | Timed by | Point steady | Point swap | Bulk |\n| --- | --- | --- | --- | --- |\n%s", latency.String())
 	w("\nThe first valid run is the one reported.\n")
 	if len(why) > 0 {
 		w("\n%s\n", strings.Join(why, "\n"))

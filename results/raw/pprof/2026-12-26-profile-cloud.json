@@ -1,0 +1,43 @@
+{
+  "label": "cloud",
+  "server": "Cloud Run service rewind, us-central1",
+  "profile_client": "operator laptop (curl)",
+  "traffic": "job k6-load in us-central1, mixed.js, execution segment 0:1/5",
+  "execution": "k6-load-5z92j",
+  "traffic_start": "2026-12-26T14:54:14.801993100Z",
+  "finished": "2026-12-26T15:02:33Z",
+  "captures": [
+    {
+      "name": "quiet1",
+      "reload": false,
+      "begin": "2026-12-26T14:59:59.898Z",
+      "end": "2026-12-26T15:00:27.399Z",
+      "seconds": 25,
+      "forced_swaps_ok": 0
+    },
+    {
+      "name": "reload1",
+      "reload": true,
+      "begin": "2026-12-26T15:00:30.645Z",
+      "end": "2026-12-26T15:00:56.659Z",
+      "seconds": 25,
+      "forced_swaps_ok": 4
+    },
+    {
+      "name": "quiet2",
+      "reload": false,
+      "begin": "2026-12-26T15:01:04.678Z",
+      "end": "2026-12-26T15:01:30.346Z",
+      "seconds": 25,
+      "forced_swaps_ok": 0
+    },
+    {
+      "name": "reload2",
+      "reload": true,
+      "begin": "2026-12-26T15:01:34.370Z",
+      "end": "2026-12-26T15:02:00.644Z",
+      "seconds": 25,
+      "forced_swaps_ok": 4
+    }
+  ]
+}

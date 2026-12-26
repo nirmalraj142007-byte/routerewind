@@ -1,4 +1,4 @@
-.PHONY: fuzz-long replay oracle long-run bench-ingest web build test test-real race-count up down check vuln fuzz-short bench latency-pinned fetch fetch-incident fetch-day2 fetch-pinned fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
+.PHONY: fail-F1 fail-F2 fail-F3 fuzz-long replay oracle long-run bench-ingest web build test test-real race-count up down check vuln fuzz-short bench latency-pinned fetch fetch-incident fetch-day2 fetch-pinned fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
 
 web:
 	cd web && npm ci && npm run build
@@ -91,6 +91,17 @@ deploy:
 smoke:
 	@test -n "$(URL)" || { echo "Usage: SMOKE_T=<RFC3339> make smoke URL=<service url>"; exit 2; }
 	scripts/smoke.sh "$(URL)"
+
+# Failure tests (blueprint §10, R56-R58); logs in results/raw/fail. F1 and F2
+# run on the live job and bucket (.env.gcp), F3 locally.
+fail-F1:
+	scripts/fail/F1.sh
+
+fail-F2:
+	scripts/fail/F2.sh
+
+fail-F3:
+	scripts/fail/F3.sh
 
 killswitch:
 	scripts/killswitch.sh

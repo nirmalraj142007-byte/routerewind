@@ -184,6 +184,7 @@ func run(ctx context.Context, args []string, sy sys) error {
 	icfg := ingest.Config{
 		Env: cfg.Prefix, Collector: cfg.Collector, Peers: peers, WindowDays: o.windowDays,
 		CodeVersion: codeVersion(log), Log: log, Pipeline: o.pipe, MaxSpan: o.maxSpan,
+		FailAt: sy.getenv("RR_FAIL_AT"),
 	}
 	var src ingest.Source = ingest.DirSource{Root: o.root, Collector: cfg.Collector}
 	if o.source == "http" {
@@ -214,14 +215,12 @@ func run(ctx context.Context, args []string, sy sys) error {
 		}
 	}
 	for _, res := range results {
-		switch {
-		case res.LostRace:
-			log.Info("lost manifest race, exiting cleanly", "gen", res.Gen)
-		default:
-			log.Info("published", "gen", res.Gen, "up_to", res.UpTo, "files", res.Files,
-				"changes_indexed", res.ChangesIndexed, "bytes_written", res.BytesWritten,
-				"decode_errors", res.DecodeErrors, "duration_s", res.Duration.Seconds(), "deleted", len(res.Deleted))
+		if res.LostRace {
+			continue // logged once, where the commit failed
 		}
+		log.Info("published", "gen", res.Gen, "up_to", res.UpTo, "files", res.Files,
+			"changes_indexed", res.ChangesIndexed, "bytes_written", res.BytesWritten,
+			"decode_errors", res.DecodeErrors, "duration_s", res.Duration.Seconds(), "deleted", len(res.Deleted))
 	}
 	if errors.Is(err, ingest.ErrUpToDate) {
 		// A retried or duplicate trigger whose work is already published.

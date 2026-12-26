@@ -48,6 +48,11 @@ type Config struct {
 	// Sequential decodes one file at a time (RunSequential): the reference
 	// the pipeline is tested against.
 	Sequential bool
+	// FailAt injects a failure for the failure tests (scripts/fail): with
+	// FailAfterSegmentUpload a run panics once its segment and state objects
+	// are written, before the manifest commit (F1). Any other value,
+	// including "", does nothing. cmd/ingest sets it from RR_FAIL_AT.
+	FailAt string
 	// MaxSpan, when > 0, bounds how far one Incremental run advances the
 	// window: upTo is cut to the current window's end + MaxSpan, so a job
 	// that has fallen days behind catches up over several runs, each inside
@@ -77,6 +82,9 @@ func (c *Config) updateEvery() time.Duration {
 	}
 	return DefaultUpdateEvery
 }
+
+// FailAfterSegmentUpload is the Config.FailAt value of failure test F1.
+const FailAfterSegmentUpload = "after_segment_upload"
 
 // Result is what a run did.
 type Result struct {
@@ -569,10 +577,14 @@ func publish(ctx context.Context, cfg *Config, st store.Store, ix *index.Index, 
 		name string
 		b    []byte
 	}{{res.Segment, seg.Bytes()}, {res.State, stb.Bytes()}} {
-		if err := createOnce(ctx, st, o.name, o.b); err != nil {
+		if err := createOnce(ctx, cfg.log(), st, o.name, o.b); err != nil {
 			return res, err
 		}
 		res.BytesWritten += int64(len(o.b))
+	}
+	if cfg.FailAt == FailAfterSegmentUpload {
+		cfg.log().Error("F1 hook: panicking before commit", "gen", ix.Gen, "segment", res.Segment, "state", res.State)
+		panic("ingest: F1 hook: " + FailAfterSegmentUpload)
 	}
 
 	now := cfg.now()
@@ -650,8 +662,11 @@ func checkEnd(ix *index.Index, pending []reduce.Change) error {
 	return nil
 }
 
-// createOnce creates name with b. If it exists, it must hold b already.
-func createOnce(ctx context.Context, st store.Store, name string, b []byte) error {
+// createOnce creates name with b. An object already there (a rerun after a
+// crash, or a concurrent run over the same input) counts as success when its
+// size and CRC-32C are b's and so are its bytes. Names carry a hash of the
+// content, so other bytes under one name should be impossible: it is an error.
+func createOnce(ctx context.Context, log *slog.Logger, st store.Store, name string, b []byte) error {
 	_, err := st.Create(ctx, name, bytes.NewReader(b))
 	if !errors.Is(err, store.ErrExists) {
 		if err != nil {
@@ -659,13 +674,16 @@ func createOnce(ctx context.Context, st store.Store, name string, b []byte) erro
 		}
 		return nil
 	}
-	have, _, err := st.Read(ctx, name)
+	have, attrs, err := st.Read(ctx, name)
 	if err != nil {
 		return fmt.Errorf("ingest: %s exists: %w", name, err)
 	}
-	if !bytes.Equal(have, b) {
-		return fmt.Errorf("ingest: %s exists with other bytes", name)
+	want, got := crc32.Checksum(b, castagnoli), crc32.Checksum(have, castagnoli)
+	if attrs.Size != int64(len(b)) || got != want || !bytes.Equal(have, b) {
+		return fmt.Errorf("ingest: %s exists with other bytes: %d bytes, crc32c %08x, want %d bytes, crc32c %08x",
+			name, attrs.Size, got, len(b), want)
 	}
+	log.Info("object already exists with the same bytes", "object", name, "bytes", attrs.Size, "crc32c", got)
 	return nil
 }
 

@@ -1,0 +1,100 @@
+# Client-server latency gap, analysis output. label: cloud (server and client us-central1); analysed on the operator's laptop.
+# Sources: Cloud Logging, read-only: run.googleapis.com/requests (platform latency) and the server's 'http request',
+# 'swap' and 'coldload' lines, 2026-12-26 00:32:20-00:40:40 (run 1, invalid) and 00:59:00-01:07:20 UTC (run 2).
+# 'before-timer'/'after-timer': our log line matched to the request-log entry that encloses it (first fit). Reliable
+# for bulk (5 of 2096 matches had a second candidate), NOT for lookups (more than half did).
+
+== run 1: Cloud Run request log, main instance, the report's windows (ms)
+  /v1/lookup  steady  n= 39666 p50=    1.66 p95=   14.20 p99=   39.21
+  /v1/lookup  swap    n=  7706 p50=    2.00 p95=   72.56 p99=  137.41
+  /v1/lookup  all     n= 47372 p50=    1.69 p95=   22.76 p99=   77.91
+  /v1/enrich  steady  n=  1581 p50=   64.33 p95=  654.61 p99= 1276.08
+  /v1/enrich  swap    n=   325 p50=   97.58 p95=  882.16 p99= 2296.76
+  /v1/enrich  all     n=  1906 p50=   68.59 p95=  663.89 p99= 1320.12
+  second instance /v1/lookup: n=  8728 p50=    2.16 p95=   13.65 p99=   52.25
+  second instance /v1/enrich: n=   195 p50=   70.78 p95=  259.43 p99= 1064.78
+
+== run 1: platform latency (request log), ms
+  /v1/lookup  all             n= 56100 p50=1.74 p95=21.32 p99=73.29
+  /v1/lookup  quiet           n= 53258 p50=1.72 p95=14.39 p99=42.27
+  /v1/lookup  reload loading  n=  2842 p50=14.61 p95=97.75 p99=192.8
+  /v1/enrich  all             n=  2101 p50=68.9 p95=654.61 p99=1299.55
+  /v1/enrich  quiet           n=  1999 p50=66.26 p95=645.55 p99=1244.69
+  /v1/enrich  reload loading  n=   102 p50=280.7 p95=1378.34 p99=2596.43
+  swaps read_ms      median 2395
+  swaps lpm_ms       median 190
+  swaps validate_ms  median 158
+  swaps load_ms      median 2968
+
+== run 2: Cloud Run request log, main instance, the report's windows (ms)
+  /v1/lookup  steady  n= 46745 p50=    1.56 p95=   13.73 p99=   40.75
+  /v1/lookup  swap    n=  9302 p50=    2.34 p95=   95.51 p99=  200.00
+  /v1/lookup  all     n= 56047 p50=    1.60 p95=   26.93 p99=   99.39
+  /v1/enrich  steady  n=  1747 p50=   63.57 p95=  644.96 p99= 1447.33
+  /v1/enrich  swap    n=   352 p50=  142.07 p95=  850.46 p99= 1142.86
+  /v1/enrich  all     n=  2099 p50=   65.73 p95=  651.68 p99= 1267.76
+  second instance /v1/lookup: n=    53 p50=    1.70 p95=    6.54 p99=    8.64
+  second instance /v1/enrich: n=     1 p50=  178.91 p95=  178.91 p99=  178.91
+  bulk time after our timer: n=2096 under 50 ms: 72%, over 300 ms: 8%
+
+== run 2: platform latency (request log), ms
+  /v1/lookup  all             n= 56100 p50=1.6 p95=26.92 p99=99.36
+  /v1/lookup  quiet           n= 53117 p50=1.57 p95=14.5 p99=42.11
+  /v1/lookup  reload loading  n=  2983 p50=36.15 p95=161.9 p99=249.77
+  /v1/enrich  all             n=  2100 p50=65.73 p95=651.65 p99=1266.23
+  /v1/enrich  quiet           n=  1994 p50=63.99 p95=647.93 p99=1445.87
+  /v1/enrich  reload loading  n=   106 p50=350.51 p95=1035.13 p99=1135.99
+  swaps read_ms      median 2401
+  swaps lpm_ms       median 285
+  swaps validate_ms  median 179
+  swaps load_ms      median 2916
+
+== run 2: split by reload phase
+/v1/enrich 4c6ec78752: matched 1/1, 0 had more than one candidate
+/v1/lookup 4c6ec78752: matched 44/53, 15 had more than one candidate
+/v1/enrich ffb8da201a: matched 2096/2099, 5 had more than one candidate
+/v1/lookup ffb8da201a: matched 54884/56047, 29612 had more than one candidate
+
+== /v1/lookup: by reload phase at arrival (ms)
+  all                      platform n= 54928 p50=1.59 p95=26.92 p99=100.09
+                           before-timer p50=3.13 p99=61.58 | timer p50=0.07 p99=0.38 | after-timer p50=-1.5 p99=69.48
+  0 no reload              platform n= 50262 p50=1.56 p95=14.01 p99=40.82
+                           before-timer p50=3.1 p99=23.91 | timer p50=0.07 p99=0.38 | after-timer p50=-1.54 p99=26.05
+  1 download+crc           platform n=  2376 p50=39.29 p95=167.35 p99=255.42
+                           before-timer p50=24.62 p99=155.1 | timer p50=0.06 p99=0.34 | after-timer p50=1.55 p99=201.5
+  2 bart build             platform n=   235 p50=36.78 p95=172.69 p99=218.35
+                           before-timer p50=20.61 p99=87.59 | timer p50=0.06 p99=0.39 | after-timer p50=4.17 p99=202.7
+  3 validate+publish       platform n=   208 p50=34.26 p95=127.97 p99=270.64
+                           before-timer p50=20.99 p99=91.42 | timer p50=0.04 p99=0.23 | after-timer p50=4.06 p99=201.7
+  4 after publish, 0-2 s   platform n=  1847 p50=1.6 p95=28.47 p99=85.0
+                           before-timer p50=2.92 p99=51.34 | timer p50=0.07 p99=0.42 | after-timer p50=-1.26 p99=64.59
+  slowest 1% (550): share before-timer 30%, timer 0%, after 70%; arrived during a load: 395
+
+== /v1/enrich: by reload phase at arrival (ms)
+  all                      platform n=  2097 p50=65.87 p95=651.68 p99=1267.76
+                           before-timer p50=4.5 p99=110.89 | timer p50=42.04 p99=300.21 | after-timer p50=8.36 p99=1220.7
+  0 no reload              platform n=  1922 p50=63.78 p95=647.73 p99=1445.87
+                           before-timer p50=4.43 p99=47.48 | timer p50=41.19 p99=144.84 | after-timer p50=8.29 p99=1403.42
+  1 download+crc           platform n=    88 p50=350.94 p95=1051.71 p99=1142.86
+                           before-timer p50=42.39 p99=223.02 | timer p50=207.18 p99=891.31 | after-timer p50=11.18 p99=879.94
+  2 bart build             platform n=    10 p50=291.02 p95=387.29 p99=387.29
+                           before-timer p50=40.64 p99=158.89 | timer p50=149.5 p99=300.21 | after-timer p50=4.67 p99=206.15
+  3 validate+publish       platform n=     7 p50=266.41 p95=962.25 p99=962.25
+                           before-timer p50=37.12 p99=48.88 | timer p50=136.73 p99=208.94 | after-timer p50=9.57 p99=802.09
+  4 after publish, 0-2 s   platform n=    70 p50=68.08 p95=650.9 p99=848.8
+                           before-timer p50=4.16 p99=75.72 | timer p50=40.37 p99=255.78 | after-timer p50=9.2 p99=808.42
+  slowest 1% (21): share before-timer 1%, timer 3%, after 96%; arrived during a load: 0
+
+bulk response p50 3.79 MB, request p50 0.38 MB
+sum of bulk timer time, s: 120.3
+
+== run 2: bulk contention and the other matching rule
+single lookups (platform latency, ms), split by whether a bulk request was in our handler on arrival
+  no reload, no bulk         n= 38819 p50=1.49 p95=9.06 p99=31.91  over 25 ms: 1.4%
+  no reload, bulk running    n= 12422 p50=2.7 p95=23.35 p99=59.89  over 25 ms: 4.5%
+  reload, no bulk            n=   671 p50=11.13 p95=72.18 p99=159.12  over 25 ms: 32.8%
+  reload, bulk running       n=  2259 p50=49.26 p95=178.59 p99=263.6  over 25 ms: 68.6%
+  over 25 ms overall: 2988
+latest-enclosing rule, matched 46954
+  no reload      before p50=-0.27 p99=20.83 | after p50=2.2 p99=34.05
+  during reload  before p50=10.38 p99=145.13 | after p50=5.21 p99=205.69

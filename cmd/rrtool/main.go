@@ -19,6 +19,8 @@
 //	rrtool ribcheck -rib data/raw/route-views2/2026.12/RIBS/rib.20261204.2200.bz2 -segment-dir data/store -prefix prod
 //	rrtool verify -from-dir data/store -prefix prod -n 100000 -seed 1 -workers 8
 //	rrtool publish -from-dir data/store -prefix prod [-bucket NAME | -to-dir DIR] [-dry-run]
+//	rrtool loadreport [-dir results/raw/k6] [-out results/load.md]
+//	rrtool coldreport [-dir results/raw/coldstart] [-out results/coldstart.md]
 //	rrtool detect -dataset incident -root data/raw -from 2018-04-24T08:00:00Z -to 2018-04-24T16:00:00Z -peers data/peers-2018.json -out results
 //
 // RouteViews data is licensed CC BY 4.0 (University of Oregon RouteViews).
@@ -46,7 +48,7 @@ func main() {
 	}
 }
 
-var errUsage = errors.New("usage: rrtool <day2|cut|reduce|replay|oracle|build|benchprep|bench-ingest|racestress|latency|gcstudy|fulltable|machine|verify|ribcheck|publish|detect|rank2|incident|staleness|triage|conflicts-rev> [flags]")
+var errUsage = errors.New("usage: rrtool <day2|cut|reduce|replay|oracle|build|benchprep|bench-ingest|racestress|latency|gcstudy|fulltable|machine|verify|ribcheck|publish|detect|rank2|incident|staleness|triage|conflicts-rev|loadreport|coldreport> [flags]")
 
 func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger) error {
 	if len(args) == 0 {
@@ -95,6 +97,10 @@ func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger)
 		return runConflictsRev(ctx, args[1:], stdout, log)
 	case "triage":
 		return runTriage(ctx, args[1:], stdout, log)
+	case "loadreport":
+		return runLoadReport(ctx, args[1:], stdout)
+	case "coldreport":
+		return runColdReport(ctx, args[1:], stdout)
 	case "rank2":
 		return runRank2(ctx, args[1:], stdout, log)
 	default:

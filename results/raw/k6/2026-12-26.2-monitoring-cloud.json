@@ -1,0 +1,1967 @@
+{
+  "label": "cloud",
+  "source": "Cloud Monitoring API v3",
+  "run": "2026-12-26.2",
+  "window": {
+    "start": "2026-12-26T00:58:28Z",
+    "job_returned": "2026-12-26T01:07:20Z",
+    "end": "2026-12-26T01:09:20Z"
+  },
+  "read_at": "2026-12-26T01:12:08Z",
+  "job_ok": true,
+  "execution": {
+    "name": "k6-load-z99nv",
+    "started_at": "2026-12-26T00:58:45.889212Z",
+    "completed_at": "2026-12-26T01:07:13.817490Z",
+    "succeeded": 1,
+    "cpu": "2",
+    "memory": "1Gi",
+    "image": "us-central1-docker.pkg.dev/routerewind/rr/k6@sha256:fe840439f66b4621c0181dbbd5fede8da220dcc02877bda0d94b39adf6041a73"
+  },
+  "summary_object": "gs://routerewind-rr/results/load/20261226T005910Z-mixed-cloud.json",
+  "service": {
+    "instance_count": [
+      {
+        "metric": {
+          "labels": {
+            "state": "active"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "location": "us-central1",
+            "revision_name": "rewind-00061-mmw",
+            "service_name": "rewind",
+            "project_id": "routerewind",
+            "configuration_name": "rewind"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:09:00Z",
+              "endTime": "2026-12-26T01:09:00Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:08:00Z",
+              "endTime": "2026-12-26T01:08:00Z"
+            },
+            "value": {
+              "int64Value": "2"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:07:00Z",
+              "endTime": "2026-12-26T01:07:00Z"
+            },
+            "value": {
+              "int64Value": "2"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:06:00Z",
+              "endTime": "2026-12-26T01:06:00Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:05:00Z",
+              "endTime": "2026-12-26T01:05:00Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:04:00Z",
+              "endTime": "2026-12-26T01:04:00Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:03:00Z",
+              "endTime": "2026-12-26T01:03:00Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:02:00Z",
+              "endTime": "2026-12-26T01:02:00Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:01:00Z",
+              "endTime": "2026-12-26T01:01:00Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:00:00Z",
+              "endTime": "2026-12-26T01:00:00Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T00:59:00Z",
+              "endTime": "2026-12-26T00:59:00Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          }
+        ]
+      },
+      {
+        "metric": {
+          "labels": {
+            "state": "idle"
+          },
+          "type": "run.googleapis.com/container/instance_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "revision_name": "rewind-00061-mmw",
+            "configuration_name": "rewind",
+            "service_name": "rewind",
+            "location": "us-central1",
+            "project_id": "routerewind"
+          }
+        },
+        "metricKind": "GAUGE",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:09:00Z",
+              "endTime": "2026-12-26T01:09:00Z"
+            },
+            "value": {
+              "int64Value": "2"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:08:00Z",
+              "endTime": "2026-12-26T01:08:00Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:07:00Z",
+              "endTime": "2026-12-26T01:07:00Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:06:00Z",
+              "endTime": "2026-12-26T01:06:00Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:05:00Z",
+              "endTime": "2026-12-26T01:05:00Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:04:00Z",
+              "endTime": "2026-12-26T01:04:00Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:03:00Z",
+              "endTime": "2026-12-26T01:03:00Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:02:00Z",
+              "endTime": "2026-12-26T01:02:00Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:01:00Z",
+              "endTime": "2026-12-26T01:01:00Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:00:00Z",
+              "endTime": "2026-12-26T01:00:00Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T00:59:00Z",
+              "endTime": "2026-12-26T00:59:00Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          }
+        ]
+      }
+    ],
+    "memory_utilizations": [
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/memory/utilizations"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "configuration_name": "rewind",
+            "project_id": "routerewind",
+            "location": "us-central1",
+            "service_name": "rewind",
+            "revision_name": "rewind-00061-mmw"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "DISTRIBUTION",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:08:00.001Z",
+              "endTime": "2026-12-26T01:09:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "2",
+                "mean": 0.32864190881360489,
+                "sumOfSquaredDeviation": 0.014764613499431416,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:07:00.001Z",
+              "endTime": "2026-12-26T01:08:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "2",
+                "mean": 0.33075140630272076,
+                "sumOfSquaredDeviation": 0.015520007632053103,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:06:00.001Z",
+              "endTime": "2026-12-26T01:07:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "2",
+                "mean": 0.32878684997558594,
+                "sumOfSquaredDeviation": 0.014856522968329955,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:05:00.001Z",
+              "endTime": "2026-12-26T01:06:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.42245101928710938,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:04:00.001Z",
+              "endTime": "2026-12-26T01:05:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.44083764220705,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:03:00.001Z",
+              "endTime": "2026-12-26T01:04:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.42730322425046868,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:02:00.001Z",
+              "endTime": "2026-12-26T01:03:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.41205578181449259,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:01:00.001Z",
+              "endTime": "2026-12-26T01:02:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.40062713623046875,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:00:00.001Z",
+              "endTime": "2026-12-26T01:01:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.40018463134765625,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T00:59:00.001Z",
+              "endTime": "2026-12-26T01:00:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.21915054321288885,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T00:58:00.001Z",
+              "endTime": "2026-12-26T00:59:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.21867752075195312,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "billable_instance_time": [
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/billable_instance_time"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "project_id": "routerewind",
+            "service_name": "rewind",
+            "revision_name": "rewind-00061-mmw",
+            "configuration_name": "rewind",
+            "location": "us-central1"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "DOUBLE",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:08:00.001Z",
+              "endTime": "2026-12-26T01:09:00Z"
+            },
+            "value": {
+              "doubleValue": 0
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:07:00.001Z",
+              "endTime": "2026-12-26T01:08:00Z"
+            },
+            "value": {
+              "doubleValue": 16.499999999999979
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:06:00.001Z",
+              "endTime": "2026-12-26T01:07:00Z"
+            },
+            "value": {
+              "doubleValue": 64.270965997858738
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:05:00.001Z",
+              "endTime": "2026-12-26T01:06:00Z"
+            },
+            "value": {
+              "doubleValue": 59.900000000000091
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:04:00.001Z",
+              "endTime": "2026-12-26T01:05:00Z"
+            },
+            "value": {
+              "doubleValue": 59.799999999999955
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:03:00.001Z",
+              "endTime": "2026-12-26T01:04:00Z"
+            },
+            "value": {
+              "doubleValue": 59.799999999999955
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:02:00.001Z",
+              "endTime": "2026-12-26T01:03:00Z"
+            },
+            "value": {
+              "doubleValue": 59.300000000000068
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:01:00.001Z",
+              "endTime": "2026-12-26T01:02:00Z"
+            },
+            "value": {
+              "doubleValue": 59
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:00:00.001Z",
+              "endTime": "2026-12-26T01:01:00Z"
+            },
+            "value": {
+              "doubleValue": 55.399999999999977
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T00:59:00.001Z",
+              "endTime": "2026-12-26T01:00:00Z"
+            },
+            "value": {
+              "doubleValue": 38.5
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T00:58:00.001Z",
+              "endTime": "2026-12-26T00:59:00Z"
+            },
+            "value": {
+              "doubleValue": 4.1999999999999886
+            }
+          }
+        ]
+      }
+    ],
+    "request_count": [
+      {
+        "metric": {
+          "labels": {
+            "route": "",
+            "response_code_class": "2xx",
+            "response_code": "200"
+          },
+          "type": "run.googleapis.com/request_count"
+        },
+        "resource": {
+          "type": "cloud_run_revision",
+          "labels": {
+            "location": "us-central1",
+            "project_id": "routerewind",
+            "revision_name": "rewind-00061-mmw",
+            "configuration_name": "rewind",
+            "service_name": "rewind"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "INT64",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:08:00.001Z",
+              "endTime": "2026-12-26T01:09:00Z"
+            },
+            "value": {
+              "int64Value": "0"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:07:00.001Z",
+              "endTime": "2026-12-26T01:08:00Z"
+            },
+            "value": {
+              "int64Value": "2106"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:06:00.001Z",
+              "endTime": "2026-12-26T01:07:00Z"
+            },
+            "value": {
+              "int64Value": "12313"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:05:00.001Z",
+              "endTime": "2026-12-26T01:06:00Z"
+            },
+            "value": {
+              "int64Value": "12277"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:04:00.001Z",
+              "endTime": "2026-12-26T01:05:00Z"
+            },
+            "value": {
+              "int64Value": "10781"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:03:00.001Z",
+              "endTime": "2026-12-26T01:04:00Z"
+            },
+            "value": {
+              "int64Value": "8505"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:02:00.001Z",
+              "endTime": "2026-12-26T01:03:00Z"
+            },
+            "value": {
+              "int64Value": "6221"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:01:00.001Z",
+              "endTime": "2026-12-26T01:02:00Z"
+            },
+            "value": {
+              "int64Value": "3943"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:00:00.001Z",
+              "endTime": "2026-12-26T01:01:00Z"
+            },
+            "value": {
+              "int64Value": "1650"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T00:59:00.001Z",
+              "endTime": "2026-12-26T01:00:00Z"
+            },
+            "value": {
+              "int64Value": "510"
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T00:58:00.001Z",
+              "endTime": "2026-12-26T00:59:00Z"
+            },
+            "value": {
+              "int64Value": "1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "job": {
+    "cpu_utilizations": [
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/cpu/utilizations"
+        },
+        "resource": {
+          "type": "cloud_run_job",
+          "labels": {
+            "location": "us-central1",
+            "job_name": "k6-load",
+            "project_id": "routerewind"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "DISTRIBUTION",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:08:00.001Z",
+              "endTime": "2026-12-26T01:09:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:07:00.001Z",
+              "endTime": "2026-12-26T01:08:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:06:00.001Z",
+              "endTime": "2026-12-26T01:07:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.48339301460662654,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:05:00.001Z",
+              "endTime": "2026-12-26T01:06:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.47548534528800657,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:04:00.001Z",
+              "endTime": "2026-12-26T01:05:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.45219651935493865,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:03:00.001Z",
+              "endTime": "2026-12-26T01:04:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.4333581488520668,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:02:00.001Z",
+              "endTime": "2026-12-26T01:03:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.40746578982528647,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:01:00.001Z",
+              "endTime": "2026-12-26T01:02:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.37085540405432316,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:00:00.001Z",
+              "endTime": "2026-12-26T01:01:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.07901480852669962,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T00:59:00.001Z",
+              "endTime": "2026-12-26T01:00:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.068037640101966473,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "memory_utilizations": [
+      {
+        "metric": {
+          "type": "run.googleapis.com/container/memory/utilizations"
+        },
+        "resource": {
+          "type": "cloud_run_job",
+          "labels": {
+            "project_id": "routerewind",
+            "location": "us-central1",
+            "job_name": "k6-load"
+          }
+        },
+        "metricKind": "DELTA",
+        "valueType": "DISTRIBUTION",
+        "points": [
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:08:00.001Z",
+              "endTime": "2026-12-26T01:09:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:07:00.001Z",
+              "endTime": "2026-12-26T01:08:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                }
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:06:00.001Z",
+              "endTime": "2026-12-26T01:07:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.06707763671875,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:05:00.001Z",
+              "endTime": "2026-12-26T01:06:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.06500244140625,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:04:00.001Z",
+              "endTime": "2026-12-26T01:05:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.063709259033203125,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:03:00.001Z",
+              "endTime": "2026-12-26T01:04:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.059688568115234375,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:02:00.001Z",
+              "endTime": "2026-12-26T01:03:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.0610198974609375,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:01:00.001Z",
+              "endTime": "2026-12-26T01:02:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.060718536376953125,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T01:00:00.001Z",
+              "endTime": "2026-12-26T01:01:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.06006622314453125,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "interval": {
+              "startTime": "2026-12-26T00:59:00.001Z",
+              "endTime": "2026-12-26T01:00:00Z"
+            },
+            "value": {
+              "distributionValue": {
+                "count": "1",
+                "mean": 0.043811798095703125,
+                "bucketOptions": {
+                  "linearBuckets": {
+                    "numFiniteBuckets": 100,
+                    "width": 0.01
+                  }
+                },
+                "bucketCounts": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

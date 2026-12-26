@@ -1,0 +1,88 @@
+{
+  "label": "cloud",
+  "server": "Cloud Run service rewind, us-central1",
+  "client": "operator laptop (curl)",
+  "read_at": "2026-12-26T01:07:31Z",
+  "routes": {
+    "/readyz": {
+      "count": 2,
+      "p50_ms": 0.076,
+      "p95_ms": 0.299,
+      "p99_ms": 0.303,
+      "errors_4xx": 0,
+      "errors_5xx": 1,
+      "windows": {
+        "steady": {
+          "count": 2,
+          "p50_ms": 0.076,
+          "p95_ms": 0.299,
+          "p99_ms": 0.303
+        },
+        "swap": {
+          "count": 0,
+          "p50_ms": 0,
+          "p95_ms": 0,
+          "p99_ms": 0
+        }
+      },
+      "undecided": 0
+    },
+    "/v1/enrich": {
+      "count": 1,
+      "p50_ms": 170.617,
+      "p95_ms": 183.889,
+      "p99_ms": 185.068,
+      "errors_4xx": 0,
+      "errors_5xx": 0,
+      "windows": {
+        "steady": {
+          "count": 1,
+          "p50_ms": 170.617,
+          "p95_ms": 183.889,
+          "p99_ms": 185.068
+        },
+        "swap": {
+          "count": 0,
+          "p50_ms": 0,
+          "p95_ms": 0,
+          "p99_ms": 0
+        }
+      },
+      "undecided": 0
+    },
+    "/v1/lookup": {
+      "count": 53,
+      "p50_ms": 0.105,
+      "p95_ms": 0.207,
+      "p99_ms": 0.663,
+      "errors_4xx": 0,
+      "errors_5xx": 0,
+      "windows": {
+        "steady": {
+          "count": 53,
+          "p50_ms": 0.105,
+          "p95_ms": 0.207,
+          "p99_ms": 0.663
+        },
+        "swap": {
+          "count": 0,
+          "p50_ms": 0,
+          "p95_ms": 0,
+          "p99_ms": 0
+        }
+      },
+      "undecided": 0
+    }
+  },
+  "runtime": {
+    "goroutines": 16,
+    "heap_bytes": 191162640,
+    "gc_cycles": 6,
+    "gc_pause_p99_ms": 0.26214400000000004,
+    "gc_cpu_fraction": 0.0006652335418290826
+  },
+  "generation": 76,
+  "freshness_lag_s": 4051,
+  "stale": false,
+  "swaps": 0
+}

@@ -7,13 +7,13 @@ times: `results/raw/coldstart/2026-12-25-probes-cloud.jsonl`.
 
 ## Result
 
-**Cold start p99 = 4.54 s over 10 cold starts. The target (R34: at most 6 s) is met.** With 10 samples the p99 is the
+**Cold start p99 = 4.54 s over 10 cold starts (p50 4.37 s). The target (R34: at most 6 s) is met.** With 10 samples the p99 is the
 largest one.
 
-| Seconds | min | median | max |
-| --- | --- | --- | --- |
-| Time to first byte | 4.24 | 4.37 | 4.54 |
-| Whole request, DNS, connect and TLS included | 4.26 | 4.39 | 4.56 |
+| Seconds | min | p50 | p99 | max |
+| --- | --- | --- | --- | --- |
+| Time to first byte | 4.24 | 4.37 | 4.54 | 4.54 |
+| Whole request, DNS, connect and TLS included | 4.26 | 4.39 | 4.56 | 4.56 |
 
 All 10 are valid, none left out.
 
@@ -31,11 +31,11 @@ One trial iteration before the series (4.23 s) is in `results/raw/coldstart/tria
 
 ## The four parts of the load
 
-| | min | median | max |
+| | min | p50 | max |
 | --- | --- | --- | --- |
-| Download from Cloud Storage into the arrays (s) | 1.41 | 1.56 | 1.97 |
+| Download from Cloud Storage into the arrays (read, s) | 1.41 | 1.56 | 1.97 |
 | CRC verify (ms) | 11 | 12 | 17 |
-| bart rebuild (ms) | 151 | 164 | 199 |
+| bart rebuild (lpm, ms) | 151 | 164 | 199 |
 | Forest load and validation (ms) | 104 | 116 | 129 |
 | Load, start to finish (s) | 1.70 | 1.88 | 2.34 |
 
@@ -44,7 +44,7 @@ The forest is stored in the segment, so it is read with the download and not reb
 
 ## Where the whole time goes
 
-| Seconds | min | median | max |
+| Seconds | min | p50 | max |
 | --- | --- | --- | --- |
 | Request sent to server process start (derived) | 0.75 | 1.04 | 1.31 |
 | Process start to index loaded | 1.81 | 2.00 | 2.47 |
@@ -52,6 +52,9 @@ The forest is stored in the segment, so it is read with the download and not reb
 
 The first row is the time to first byte less the other two, so it holds instance scheduling, container start and the
 request itself. Medians of parts do not add up exactly to the median of the whole.
+
+**The dominant phase is the download of the segment** (p50 1.56 s, 36% of the p50 time to first byte), then the wait for the startup probe
+(1.30 s) and the time before the server process starts (1.04 s). Inside the load itself the download is 83% (medians).
 
 About 30% of a cold start (medians) is a loaded server waiting for the next startup probe. The probe period stays at
 2 s, since the target is met.
@@ -61,8 +64,8 @@ measured.
 
 ## The 10 iterations
 
-Generation 74: 81,471,368 bytes, 1,223,190 prefixes, 5,567,428 events. Generation 75, published by the 18:00 UTC
-ingest during the series: 81,612,576 bytes, 1,223,302 prefixes, 5,582,771 events.
+Generation 74: 81,471,368 bytes, 1,223,190 prefixes, 5,567,428 events.
+Generation 75, published by the 18:00 UTC ingest during the series: 81,612,576 bytes, 1,223,302 prefixes, 5,582,771 events.
 
 | # | Sent (UTC) | Gen | TTFB (s) | Download (s) | CRC (ms) | bart (ms) | Forest + validate (ms) | Loaded after start (s) | Probe wait (s) | Valid |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -71,7 +74,7 @@ ingest during the series: 81,612,576 bytes, 1,223,302 prefixes, 5,582,771 events
 | 3 | 16:46 | 74 | 4.45 | 1.59 | 12 | 166 | 120 | 2.02 | 1.21 | yes |
 | 4 | 17:09 | 74 | 4.24 | 1.52 | 11 | 152 | 105 | 1.93 | 1.42 | yes |
 | 5 | 17:32 | 74 | 4.53 | 1.62 | 13 | 166 | 128 | 2.08 | 1.70 | yes |
-| 6 | 17:54 | 74 | 4.30 | 1.41 | 12 | 151 | 104 | 1.81 | 1.53 | yes |
+| 6 | 17:54 | 74 | 4.29 | 1.41 | 12 | 151 | 104 | 1.81 | 1.53 | yes |
 | 7 | 18:17 | 75 | 4.38 | 1.52 | 15 | 152 | 108 | 1.97 | 1.40 | yes |
 | 8 | 18:40 | 75 | 4.51 | 1.60 | 12 | 159 | 112 | 2.03 | 1.17 | yes |
 | 9 | 19:03 | 75 | 4.36 | 1.77 | 13 | 177 | 121 | 2.23 | 1.06 | yes |
@@ -82,4 +85,4 @@ ingest during the series: 81,612,576 bytes, 1,223,302 prefixes, 5,582,771 events
 - Ten samples from one evening in one region. They say little about the tail beyond the largest.
 - One request type, a single point lookup, on a service with no other traffic. A second instance starting under load
   is not measured.
-- Memory is not measured here (R35 needs the load test).
+- Memory is not measured here; the load test measures it (`results/load.md`, R35).

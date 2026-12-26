@@ -6,6 +6,9 @@
 # A second run on the same day is written as <date>.2-..., so no run is lost.
 # Then: go run ./cmd/rrtool loadreport
 #
+# /metrics is cumulative since its instance started, so the run first waits for
+# the service to have no instance: the figures then hold this run only.
+#
 # It refuses to run within 30 minutes of the 6-hourly ingest (00, 06, 12 and
 # 18 UTC). The admin token is read from Secret Manager and never printed.
 set -euo pipefail
@@ -29,12 +32,15 @@ lag=240        # seconds Cloud Monitoring may lag behind
 
 log() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*"; }
 
-# minutes since the last ingest started
-since=$(((10#$(date -u +%H) % 6) * 60 + 10#$(date -u +%M)))
-if ((since < 30 || since + run_minutes > 330)); then
-  echo "ERROR: within 30 minutes of the 6-hourly ingest; run between :30 after and $((30 + run_minutes)) minutes before 00/06/12/18 UTC" >&2
-  exit 1
-fi
+# clear_of_ingest fails near the start of a 6-hourly ingest.
+clear_of_ingest() {
+  local since=$(((10#$(date -u +%H) % 6) * 60 + 10#$(date -u +%M))) # minutes since the last one
+  if ((since < 30 || since + run_minutes > 330)); then
+    echo "ERROR: within 30 minutes of the 6-hourly ingest; run between :30 after and $((30 + run_minutes)) minutes before 00/06/12/18 UTC" >&2
+    return 1
+  fi
+}
+clear_of_ingest
 
 running="$(gcloud run jobs executions list --project="$PROJECT_ID" --region="$region" --format=json |
   jq -r '.[] | select(.status.completionTime == null) | .metadata.name')"
@@ -43,6 +49,37 @@ if [[ -n "$running" ]]; then
   exit 1
 fi
 
+# instances prints the service's instance count from the newest points of the
+# last 5 minutes (a service with none reports nothing).
+instances() {
+  local token
+  token="$(gcloud auth print-access-token)"
+  curl -fsS -G --max-time 30 -H @<(printf 'Authorization: Bearer %s' "$token") \
+    "https://monitoring.googleapis.com/v3/projects/${PROJECT_ID}/timeSeries" \
+    --data-urlencode "filter=metric.type=\"run.googleapis.com/container/instance_count\" AND resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"${service}\" AND resource.labels.location=\"${region}\"" \
+    --data-urlencode "interval.startTime=$(date -u -d '5 minutes ago' +%FT%TZ)" \
+    --data-urlencode "interval.endTime=$(date -u +%FT%TZ)" |
+    jq -r '[.timeSeries[]? | .points[0].value.int64Value | tonumber] | add // 0'
+}
+
+log "waiting for no instance of $service (two readings a minute apart)"
+zeros=0
+waited=0
+while ((zeros < 2)); do
+  n="$(instances)"
+  log "  instances: $n"
+  if [[ "$n" == 0 ]]; then zeros=$((zeros + 1)); else zeros=0; fi
+  if ((zeros < 2)); then
+    if ((waited >= 1500)); then
+      echo "ERROR: $service still has instances after ${waited} s" >&2
+      exit 1
+    fi
+    sleep 60
+    waited=$((waited + 60))
+  fi
+done
+
+clear_of_ingest
 dir=results/raw/k6
 mkdir -p "$dir"
 day="$(date -u +%F)"

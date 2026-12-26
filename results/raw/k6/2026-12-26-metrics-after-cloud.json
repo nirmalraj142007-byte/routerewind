@@ -1,0 +1,157 @@
+{
+  "label": "cloud",
+  "server": "Cloud Run service rewind, us-central1",
+  "client": "operator laptop (curl)",
+  "read_at": "2026-12-26T00:40:52Z",
+  "routes": {
+    "/admin/swap": {
+      "count": 7,
+      "p50_ms": 3106.109,
+      "p95_ms": 4077.521,
+      "p99_ms": 4170.947,
+      "errors_4xx": 0,
+      "errors_5xx": 0,
+      "windows": {
+        "steady": {
+          "count": 0,
+          "p50_ms": 0,
+          "p95_ms": 0,
+          "p99_ms": 0
+        },
+        "swap": {
+          "count": 7,
+          "p50_ms": 3106.109,
+          "p95_ms": 4077.521,
+          "p99_ms": 4170.947
+        }
+      },
+      "undecided": 0
+    },
+    "/metrics": {
+      "count": 92,
+      "p50_ms": 0.153,
+      "p95_ms": 0.487,
+      "p99_ms": 0.874,
+      "errors_4xx": 0,
+      "errors_5xx": 0,
+      "windows": {
+        "steady": {
+          "count": 79,
+          "p50_ms": 0.158,
+          "p95_ms": 0.614,
+          "p99_ms": 0.895
+        },
+        "swap": {
+          "count": 13,
+          "p50_ms": 0.142,
+          "p95_ms": 0.174,
+          "p99_ms": 0.179
+        }
+      },
+      "undecided": 0
+    },
+    "/readyz": {
+      "count": 2,
+      "p50_ms": 0.053,
+      "p95_ms": 0.178,
+      "p99_ms": 0.18,
+      "errors_4xx": 0,
+      "errors_5xx": 1,
+      "windows": {
+        "steady": {
+          "count": 2,
+          "p50_ms": 0.053,
+          "p95_ms": 0.178,
+          "p99_ms": 0.18
+        },
+        "swap": {
+          "count": 0,
+          "p50_ms": 0,
+          "p95_ms": 0,
+          "p99_ms": 0
+        }
+      },
+      "undecided": 0
+    },
+    "/v1/enrich": {
+      "count": 1906,
+      "p50_ms": 44.611,
+      "p95_ms": 108.496,
+      "p99_ms": 295.011,
+      "errors_4xx": 0,
+      "errors_5xx": 0,
+      "windows": {
+        "steady": {
+          "count": 1583,
+          "p50_ms": 43.831,
+          "p95_ms": 90.423,
+          "p99_ms": 121.719
+        },
+        "swap": {
+          "count": 323,
+          "p50_ms": 56.412,
+          "p95_ms": 298.723,
+          "p99_ms": 426.492
+        }
+      },
+      "undecided": 0
+    },
+    "/v1/lookup": {
+      "count": 47372,
+      "p50_ms": 0.081,
+      "p95_ms": 0.176,
+      "p99_ms": 0.436,
+      "errors_4xx": 0,
+      "errors_5xx": 0,
+      "windows": {
+        "steady": {
+          "count": 39673,
+          "p50_ms": 0.081,
+          "p95_ms": 0.177,
+          "p99_ms": 0.439
+        },
+        "swap": {
+          "count": 7699,
+          "p50_ms": 0.08,
+          "p95_ms": 0.171,
+          "p99_ms": 0.422
+        }
+      },
+      "undecided": 0
+    },
+    "/v1/meta": {
+      "count": 1,
+      "p50_ms": 0.166,
+      "p95_ms": 0.179,
+      "p99_ms": 0.18,
+      "errors_4xx": 0,
+      "errors_5xx": 0,
+      "windows": {
+        "steady": {
+          "count": 1,
+          "p50_ms": 0.166,
+          "p95_ms": 0.179,
+          "p99_ms": 0.18
+        },
+        "swap": {
+          "count": 0,
+          "p50_ms": 0,
+          "p95_ms": 0,
+          "p99_ms": 0
+        }
+      },
+      "undecided": 0
+    }
+  },
+  "runtime": {
+    "goroutines": 17,
+    "heap_bytes": 185587800,
+    "gc_cycles": 438,
+    "gc_pause_p99_ms": 0.917504,
+    "gc_cpu_fraction": 0.021803888773764102
+  },
+  "generation": 76,
+  "freshness_lag_s": 2452,
+  "stale": false,
+  "swaps": 7
+}

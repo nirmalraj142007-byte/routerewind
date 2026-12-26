@@ -32,3 +32,15 @@ was not saturated, the stated load was not delivered and T1 to T3 are scored MIS
   replicas behave when a new generation is published.
 - `/metrics` answers from one instance. With two instances its numbers are partial.
 - Heap is sampled every 5 s and Monitoring memory is sampled by the platform: a shorter peak can be missed.
+
+## Addendum, written after run 1 and before run 2
+
+Run 1 (`2026-12-26`, 00:32 to 00:40 UTC) is invalid under the rule above: the `k6-load` job's CPU utilisation reached
+91% (per-minute means rose from 66% to 90% over the load). It is kept and reported.
+
+For run 2 the `k6-load` job has **2 vCPU** instead of 1, so that the client is not the limit. Memory stays at 1 GiB.
+The service, the load (`mixed.js`), the targets T1 to T6 and the validity rules are unchanged. Run 2 starts from zero
+service instances, so its `/metrics` histograms hold none of run 1.
+
+What run 1 showed, so that it is on record before run 2: `/v1/lookup` steady p99 0.44 ms and swap p99 0.42 ms;
+`/v1/enrich` p99 295 ms (steady 122 ms, swap 426 ms), over the 250 ms of T3; no 429 or 5xx; peak memory 451 MiB.

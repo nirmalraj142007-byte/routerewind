@@ -42,7 +42,7 @@ gcloud run jobs deploy k6-load \
   --image="$image" \
   --service-account="rr-k6-load@${PROJECT_ID}.iam.gserviceaccount.com" \
   --tasks=1 \
-  --cpu=1 \
+  --cpu=2 \
   --memory=1Gi \
   --max-retries=0 \
   --task-timeout=20m \

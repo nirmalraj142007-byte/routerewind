@@ -1,0 +1,42 @@
+{
+  "label": "cloud",
+  "server": "Cloud Run service rewind, us-central1",
+  "client": "operator laptop (curl)",
+  "read_at": "2026-12-26T00:30:53Z",
+  "routes": {
+    "/readyz": {
+      "count": 2,
+      "p50_ms": 0.053,
+      "p95_ms": 0.178,
+      "p99_ms": 0.18,
+      "errors_4xx": 0,
+      "errors_5xx": 1,
+      "windows": {
+        "steady": {
+          "count": 0,
+          "p50_ms": 0,
+          "p95_ms": 0,
+          "p99_ms": 0
+        },
+        "swap": {
+          "count": 0,
+          "p50_ms": 0,
+          "p95_ms": 0,
+          "p99_ms": 0
+        }
+      },
+      "undecided": 2
+    }
+  },
+  "runtime": {
+    "goroutines": 21,
+    "heap_bytes": 189994472,
+    "gc_cycles": 5,
+    "gc_pause_p99_ms": 0.229376,
+    "gc_cpu_fraction": 0.005361657016942729
+  },
+  "generation": 76,
+  "freshness_lag_s": 1853,
+  "stale": false,
+  "swaps": 0
+}

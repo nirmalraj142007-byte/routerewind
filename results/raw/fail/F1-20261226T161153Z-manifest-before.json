@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "collector": "route-views2",
+  "peers": [
+    "198.129.33.85 AS293",
+    "198.58.198.252 AS1403",
+    "137.164.16.84 AS2152",
+    "202.232.0.3 AS2497",
+    "129.250.1.71 AS2914",
+    "147.28.0.3 AS3130",
+    "217.192.89.50 AS3303",
+    "208.51.134.255 AS3549",
+    "168.209.255.146 AS3741",
+    "64.71.137.241 AS6939",
+    "12.0.1.63 AS7018",
+    "140.192.8.16 AS20130",
+    "45.61.0.85 AS22652",
+    "105.16.0.247 AS37100",
+    "185.209.108.3 AS42013",
+    "91.218.184.60 AS49788",
+    "37.139.139.17 AS57866"
+  ],
+  "window_days": 28,
+  "current": {
+    "gen": 78,
+    "segment": "segments/prod/gen-00000078-723d297501fa.rrwd",
+    "segment_crc": 4271864079,
+    "state": "state/prod/state-gen-00000078-1a392469e104.bin",
+    "state_crc": 2329030129,
+    "sha256": "723d297501faf98399c2164c868086d950c0336d11a791b20ca580dd173b629d",
+    "changes_indexed": 5618834,
+    "updates_processed": 3229208,
+    "created_at": "2026-12-26T12:07:43.940295518Z"
+  },
+  "previous": [
+    {
+      "gen": 77,
+      "segment": "segments/prod/gen-00000077-e278cd025c02.rrwd",
+      "segment_crc": 3660535539,
+      "state": "state/prod/state-gen-00000077-1a82e717072b.bin",
+      "state_crc": 635326090,
+      "sha256": "e278cd025c02894d7fddb783e04a5560b5324554ffcac8e85cf8455f0a99ebab",
+      "changes_indexed": 5604564,
+      "updates_processed": 5038653,
+      "created_at": "2026-12-26T06:07:15.948646165Z"
+    },
+    {
+      "gen": 76,
+      "segment": "segments/prod/gen-00000076-4fd64e0364c9.rrwd",
+      "segment_crc": 907060227,
+      "state": "state/prod/state-gen-00000076-1fe8f4854a83.bin",
+      "state_crc": 2836129709,
+      "sha256": "4fd64e0364c943ed23264c4425943f013d7da9c8c93ad575d880ec1a5e350733",
+      "changes_indexed": 5591060,
+      "updates_processed": 3004026,
+      "created_at": "2026-12-26T00:08:26.773094584Z"
+    }
+  ],
+  "input_cursor": {
+    "file": "2026.12/UPDATES/updates.20261226.1145.bz2",
+    "time": "2026-12-26T11:45:00Z"
+  },
+  "gaps_total": 6,
+  "updated_at": "2026-12-26T12:07:43.940295518Z",
+  "code_version": "655059218110cd1f5022b44bdedc7102d62580b8"
+}

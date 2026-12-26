@@ -1,0 +1,31 @@
+=== F2 · cloud · 2026-12-26T16:36:31Z · tree 45e36b6 ===
+before: manifest gen 79, object generation 1798302851705125, window ends 2026-12-26T15:30:00Z
+Execution [[1mrr-ingest-n9z74[m] is being started asynchronously.
+
+View details about this execution by running:
+gcloud run jobs executions describe rr-ingest-n9z74
+
+Or visit https://console.cloud.google.com/run/jobs/executions/details/us-central1/rr-ingest-n9z74?project=133337354934
+Execution [[1mrr-ingest-92rvt[m] is being started asynchronously.
+
+View details about this execution by running:
+gcloud run jobs executions describe rr-ingest-92rvt
+
+Or visit https://console.cloud.google.com/run/jobs/executions/details/us-central1/rr-ingest-92rvt?project=133337354934
+executions rr-ingest-n9z74 rr-ingest-92rvt
+rr-ingest-n9z74: started 2026-12-26T16:36:59.912867Z, completed 2026-12-26T16:42:27.727808Z, succeeded 1, failed 0
+rr-ingest-92rvt: started 2026-12-26T16:37:09.855696Z, completed 2026-12-26T16:42:33.687348Z, succeeded 1, failed 0
+--- rr-ingest-n9z74
+{"bytes_written":194125825,"changes_indexed":5625526,"decode_errors":0,"deleted":2,"duration_s":253.754817714,"files":5,"gen":80,"level":"INFO","msg":"published","up_to":"2026-12-26T16:30:00Z"}
+--- rr-ingest-92rvt
+{"bytes":82001968,"crc32c":1515354823,"level":"INFO","msg":"object already exists with the same bytes","object":"segments/prod/gen-00000080-fca6357135bb.rrwd"}
+{"bytes":112121752,"crc32c":3995716132,"level":"INFO","msg":"object already exists with the same bytes","object":"state/prod/state-gen-00000080-c935ff2e3177.bin"}
+{"expected_object_generation":1798302851705125,"gen":80,"level":"INFO","msg":"lost manifest race, exiting cleanly"}
+PASS: rr-ingest-n9z74 succeeded
+PASS: rr-ingest-92rvt succeeded
+PASS: exactly one 'lost manifest race, exiting cleanly' line across the two (1)
+PASS: exactly one 'published' line across the two (1)
+PASS: manifest gen advanced by exactly 1 (79 -> 80)
+PASS: the job's saved config has no RR_FAIL_AT
+PASS: the live service answers and /readyz is ready
+RESULT: PASS

@@ -83,6 +83,7 @@ type Result struct {
 	Gen              uint64        `json:"gen"`
 	ChangesIndexed   int64         `json:"changes_indexed"`   // events in the published index
 	UpdatesProcessed int64         `json:"updates_processed"` // listed peers' announcements and withdrawals this run applied
+	DecodeErrors     int           `json:"decode_errors"`     // update records that failed to decode, plus one per update file cut off
 	BytesWritten     int64         `json:"bytes_written"`     // segment + state + manifest
 	Duration         time.Duration `json:"duration_ns"`
 	LostRace         bool          `json:"lost_race"` // another run committed first; nothing published
@@ -360,6 +361,7 @@ type run struct {
 	pipe    Stats
 	changes []reduce.Change
 	updates int64
+	errs    int // Result.DecodeErrors
 	cursor  manifest.Cursor
 	updated []time.Time // starts of the update files applied
 	bad     []time.Time // starts of those with records that failed to decode
@@ -483,6 +485,10 @@ func (r *run) updateFile(ctx context.Context, b *Batch) error {
 		}
 		return b.Err
 	}
+	if b.Retried != nil {
+		r.cfg.log().Warn("damaged update file downloaded again", "file", f.Name,
+			"first_err", b.Retried, "still_damaged", b.Err != nil)
+	}
 	r.updated = append(r.updated, f.Start)
 	for i := range b.Records {
 		rec := &b.Records[i]
@@ -497,12 +503,19 @@ func (r *run) updateFile(ctx context.Context, b *Batch) error {
 	switch {
 	case ctx.Err() != nil:
 		return fmt.Errorf("ingest: %w", ctx.Err())
+	case corrupt(err):
+		// b.Records is empty: the file's whole span is a gap.
+		r.cfg.log().Warn("corrupt update file: its records are dropped", "file", f.Name, "err", err)
+		r.bad = append(r.bad, f.Start)
+		r.errs++
 	case errors.Is(err, mrt.ErrTruncated):
 		r.cfg.log().Warn("truncated update file", "file", f.Name, "err", err)
 		r.bad = append(r.bad, f.Start)
+		r.errs++
 	case err != nil:
 		return fmt.Errorf("ingest: %s: %w", f.Name, err)
 	}
+	r.errs += b.Stats.Errors
 	if b.Stats.Errors > 0 {
 		r.cfg.log().Warn("update records failed to decode", "file", f.Name, "errors", b.Stats.Errors)
 		if !slices.Contains(r.bad, f.Start) {
@@ -530,7 +543,8 @@ func (r *run) finish(files []FileRef) *reduce.State {
 // that they hold the same bytes and goes on: rebuilds are deterministic, so
 // they do.
 func publish(ctx context.Context, cfg *Config, st store.Store, ix *index.Index, state *reduce.State, r *run, prev manifest.Manifest, objGen int64) (Result, error) {
-	res := Result{Gen: ix.Gen, ChangesIndexed: int64(len(ix.Ev)), UpdatesProcessed: r.updates, UpTo: time.Unix(ix.End, 0).UTC()}
+	res := Result{Gen: ix.Gen, ChangesIndexed: int64(len(ix.Ev)), UpdatesProcessed: r.updates, DecodeErrors: r.errs,
+		UpTo: time.Unix(ix.End, 0).UTC()}
 	if err := checkEnd(ix, state.Pending); err != nil {
 		return res, err
 	}

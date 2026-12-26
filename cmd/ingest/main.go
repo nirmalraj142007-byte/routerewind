@@ -220,7 +220,7 @@ func run(ctx context.Context, args []string, sy sys) error {
 		default:
 			log.Info("published", "gen", res.Gen, "up_to", res.UpTo, "files", res.Files,
 				"changes_indexed", res.ChangesIndexed, "bytes_written", res.BytesWritten,
-				"duration_s", res.Duration.Seconds(), "deleted", len(res.Deleted))
+				"decode_errors", res.DecodeErrors, "duration_s", res.Duration.Seconds(), "deleted", len(res.Deleted))
 		}
 	}
 	if errors.Is(err, ingest.ErrUpToDate) {

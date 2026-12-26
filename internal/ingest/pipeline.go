@@ -1,6 +1,7 @@
 package ingest
 
 import (
+	"compress/bzip2"
 	"context"
 	"errors"
 	"fmt"
@@ -13,6 +14,7 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
+	"github.com/nirmalraj142007-byte/routerewind/internal/fetch"
 	"github.com/nirmalraj142007-byte/routerewind/internal/mrt"
 )
 
@@ -149,9 +151,14 @@ type Batch struct {
 	Deferred bool
 	buf      *[]Record // the pooled slice Records came from
 	// Err is the file's open or decode error. Records decoded before it are
-	// kept (a truncated file keeps what it had); consume decides whether the
-	// error is fatal, as the sequential run did.
+	// kept (a truncated file keeps what it had), except from a corrupt file,
+	// which keeps none (decodeUpdates); consume decides whether the error is
+	// fatal, as the sequential run did.
 	Err error
+	// Retried is the first decode's error when the file was damaged and was
+	// therefore downloaded and decoded again; Records and Err are the second
+	// attempt's.
+	Retried error
 }
 
 // Stats is what a pipeline run did.
@@ -274,8 +281,7 @@ func Run(ctx context.Context, src Source, files []FileRef, pc PipelineConfig, co
 					b.Opened = true
 					t := time.Now()
 					b.buf = pool.get()
-					b.Records, b.Stats, b.Err = decodeFile(gctx, o.rc, slots, *b.buf)
-					_ = o.rc.Close() // read-only
+					decodeUpdates(gctx, src, o.rc, slots, b)
 					decodeBusy.Add(int64(time.Since(t)))
 				} else if o.rc != nil {
 					_ = o.rc.Close()
@@ -352,8 +358,7 @@ func RunSequential(ctx context.Context, src Source, files []FileRef, pc Pipeline
 				b.Opened = true
 				t = time.Now()
 				b.buf = pool.get()
-				b.Records, b.Stats, b.Err = decodeFile(ctx, rc, slots, *b.buf)
-				_ = rc.Close() // read-only
+				decodeUpdates(ctx, src, rc, slots, b)
 				st.DecodeBusy += time.Since(t)
 			}
 		}
@@ -419,6 +424,46 @@ func peerSlots(peers []mrt.PeerKey) (map[mrt.PeerKey]uint16, error) {
 		}
 	}
 	return slots, nil
+}
+
+// corrupt reports whether err says a bzip2 stream failed its own checks (a
+// bad block or file checksum, or data that cannot be unpacked).
+func corrupt(err error) bool {
+	var bad bzip2.StructuralError
+	return errors.As(err, &bad)
+}
+
+// decodeUpdates decodes the update file of b, opened as rc, into b, and closes
+// rc. A damaged file (cut off, or corrupt) is downloaded and decoded once
+// more, since a bad download need not be a bad file.
+//
+// A file that is still corrupt keeps no records at all: compress/bzip2 hands
+// out a block's bytes before it verifies the block's checksum, so records of
+// the damaged block can look valid and be wrong, and the reader does not say
+// where blocks begin. A file that is only cut off keeps what it had: every
+// block it handed out was complete and verified.
+func decodeUpdates(ctx context.Context, src Source, rc io.ReadCloser, slots map[mrt.PeerKey]uint16, b *Batch) {
+	b.Records, b.Stats, b.Err = decodeFile(ctx, rc, slots, *b.buf)
+	_ = rc.Close() // read-only
+	if (corrupt(b.Err) || errors.Is(b.Err, mrt.ErrTruncated)) && ctx.Err() == nil {
+		again, err := src.Open(ctx, b.File)
+		switch {
+		case err == nil:
+			b.Retried = b.Err
+			b.Records, b.Stats, b.Err = decodeFile(ctx, again, slots, b.Records)
+			_ = again.Close() // read-only
+		case !errors.Is(err, fetch.ErrMissing):
+			// Not known to be damaged upstream: fail the run, so that the
+			// next one reads the file again, rather than record a gap.
+			b.Records = b.Records[:0]
+			// The first error is only named: it must not make this one a gap.
+			b.Err = fmt.Errorf("download again (first read: %s): %w", b.Err.Error(), err)
+		}
+	}
+	if corrupt(b.Err) {
+		b.Records = b.Records[:0]
+		b.Stats.Errors = 0 // of records that are all dropped; the file counts
+	}
 }
 
 // decodeFile decodes one whole update file into the listed peers' records,

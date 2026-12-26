@@ -279,6 +279,49 @@ func TestIncrementalLostRace(t *testing.T) {
 	})
 }
 
+// TestIncrementalLostRaceForced is TestIncrementalLostRace with the one
+// interleaving that once let both runs win: run b has read the manifest's
+// content but not yet its number when run a runs from start to commit. Run b
+// must not get a's number with the content from before it.
+func TestIncrementalLostRaceForced(t *testing.T) {
+	testutil.NoLeaks(t)
+	ctx := t.Context()
+	rapid.Check(t, func(rt *rapid.T) {
+		src := synthSource(rt, 2)
+		st := newStore(t)
+		base := testConfig(synthPeers, 28, time.Date(2026, 12, 8, 0, 0, 0, 0, time.UTC))
+		if _, err := Full(ctx, base, src, st, day(0), day(1)); err != nil {
+			rt.Fatal(err)
+		}
+		run := func(i int) (Result, error) {
+			cfg := base
+			clock := base.now().Add(time.Duration(i) * time.Minute) // manifests differ
+			cfg.Now = func() time.Time { return clock }
+			return Incremental(ctx, cfg, src, st, day(2))
+		}
+		var a Result
+		var aErr error
+		ran := false
+		st.Between = func(op, name string) {
+			if op == "read" && name == manifest.Name(testEnv) && !ran {
+				ran = true
+				a, aErr = run(1)
+			}
+		}
+		b, bErr := run(2)
+		if !ran || aErr != nil || a.LostRace || a.Gen != 2 {
+			rt.Fatalf("run a: ran %v, %+v, %v", ran, a, aErr)
+		}
+		if !errors.Is(bErr, ErrUpToDate) && (bErr != nil || !b.LostRace) {
+			rt.Fatalf("both runs published generation 2:\na %+v\nb %+v, %v", a, b, bErr)
+		}
+		p := current(rt, st)
+		if p.m.Current.Gen != 2 || len(p.m.Previous) != 1 || !p.m.UpdatedAt.Equal(base.now().Add(time.Minute)) {
+			rt.Fatalf("the manifest is not run a's: %+v", p.m)
+		}
+	})
+}
+
 // TestFullReplacesLineage: two Full runs on an empty store are settled by the
 // commit; a later Full (a backfill) commits the next generation at the
 // manifest's object generation, keeps the old ones as previous, and the next

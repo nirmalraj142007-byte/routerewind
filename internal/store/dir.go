@@ -19,11 +19,30 @@ const (
 	dirLockBackoff = 2 * time.Millisecond
 )
 
+// ErrIncomplete is returned (wrapped) by Dir's reads when an object's content
+// and number stay in doubt for dirLockTimeout: its lock file is there all that
+// time. Unless a writer is really that slow, one crashed and left the lock.
+var ErrIncomplete = errors.New("store: object may be half written")
+
 // Dir is a local-filesystem Store rooted at a directory. Object generations
 // are stored in <name>.gen sidecar files, and Create/WriteIfGeneration
-// serialize per-object via exclusive <name>.lock files.
+// serialize per-object via exclusive <name>.lock files. Reads take no lock:
+// see settled.
 type Dir struct {
 	root string
+
+	// Between, when set, is called between an object's two files: by reads
+	// (op "read") after the content and before its number, by writes (op
+	// "write") after the content is in place and before its number is. Tests
+	// use it to force another writer, or a crash, into that gap. Set it before
+	// the Dir is used.
+	Between func(op, name string)
+}
+
+func (d *Dir) between(op, name string) {
+	if d.Between != nil {
+		d.Between(op, name)
+	}
 }
 
 // NewDir returns a Dir store rooted at root.
@@ -43,30 +62,77 @@ func (d *Dir) paths(name string) (objPath, genPath, lockPath string, err error) 
 	return obj, obj + ".gen", obj + ".lock", nil
 }
 
+// settled runs read, which reads the content of name, until that content is
+// known to belong to the number returned with it, and returns that number.
+// The number and the content are two files, so a writer can change both while
+// a reader is between them. Writers replace the content first, then the
+// number, then remove the lock. So once the content is read,
+//   - no lock means that the writer of this content has written its number,
+//   - and the same number as before the content means that no writer finished
+//     in between.
+//
+// Otherwise it tries again, for dirLockTimeout, then fails with ErrIncomplete:
+// a writer that crashed leaves its lock, and what it wrote is in doubt.
+// Readers take no lock themselves, so they never hold up a writer and work on
+// a read-only directory.
+func (d *Dir) settled(ctx context.Context, name string, read func(objPath string) error) (int64, error) {
+	objPath, genPath, lockPath, err := d.paths(name)
+	if err != nil {
+		return 0, err
+	}
+	deadline := time.Now().Add(dirLockTimeout)
+	for {
+		before, err := readGenFile(genPath)
+		if err != nil {
+			return 0, err
+		}
+		if err := read(objPath); err != nil {
+			return 0, err
+		}
+		d.between("read", name)
+		_, lockErr := os.Stat(lockPath)
+		if lockErr != nil && !errors.Is(lockErr, os.ErrNotExist) {
+			return 0, lockErr
+		}
+		after, err := readGenFile(genPath)
+		if err != nil {
+			return 0, err
+		}
+		if lockErr != nil && after == before {
+			return after, nil
+		}
+		more, err := waitDir(ctx, deadline)
+		if err != nil {
+			return 0, err
+		}
+		if !more {
+			return 0, fmt.Errorf("%w: being written for %v, or its writer crashed and left %s (see docs/design.md)",
+				ErrIncomplete, dirLockTimeout, lockPath)
+		}
+	}
+}
+
 // Attrs returns the size and generation of name.
 func (d *Dir) Attrs(ctx context.Context, name string) (Attrs, error) {
 	if err := ctx.Err(); err != nil {
 		return Attrs{}, fmt.Errorf("store: attrs %s: %w", name, err)
 	}
-	objPath, genPath, _, err := d.paths(name)
-	if err != nil {
-		return Attrs{}, err
-	}
-	fi, err := os.Stat(objPath)
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return Attrs{}, fmt.Errorf("store: attrs %s: %w", name, ErrNotFound)
+	var size int64
+	gen, err := d.settled(ctx, name, func(objPath string) error {
+		fi, err := os.Stat(objPath)
+		if err != nil {
+			return notFound(err)
 		}
-		return Attrs{}, fmt.Errorf("store: attrs %s: %w", name, err)
-	}
-	if fi.IsDir() {
-		return Attrs{}, fmt.Errorf("store: attrs %s: %w", name, ErrNotFound)
-	}
-	gen, err := readGenFile(genPath)
+		if fi.IsDir() {
+			return ErrNotFound
+		}
+		size = fi.Size()
+		return nil
+	})
 	if err != nil {
 		return Attrs{}, fmt.Errorf("store: attrs %s: %w", name, err)
 	}
-	return Attrs{Size: fi.Size(), Generation: gen}, nil
+	return Attrs{Size: size, Generation: gen}, nil
 }
 
 // ReaderAt opens name for random-access reads.
@@ -74,32 +140,38 @@ func (d *Dir) ReaderAt(ctx context.Context, name string) (ReaderAtCloser, Attrs,
 	if err := ctx.Err(); err != nil {
 		return nil, Attrs{}, fmt.Errorf("store: open %s: %w", name, err)
 	}
-	objPath, genPath, _, err := d.paths(name)
-	if err != nil {
-		return nil, Attrs{}, err
-	}
-	f, err := os.Open(objPath) //nolint:gosec // validated under d.root by cleanName
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return nil, Attrs{}, fmt.Errorf("store: open %s: %w", name, ErrNotFound)
+	// f stays open on the content it was opened on: a later write renames a
+	// new file into place.
+	var f *os.File
+	var size int64
+	closeFile := func() {
+		if f != nil {
+			_ = f.Close() // read-only
+			f = nil
 		}
+	}
+	gen, err := d.settled(ctx, name, func(objPath string) error {
+		closeFile() // of the try before
+		var err error
+		if f, err = os.Open(objPath); err != nil { //nolint:gosec // validated under d.root by cleanName
+			f = nil
+			return notFound(err)
+		}
+		fi, err := f.Stat()
+		if err != nil {
+			return err
+		}
+		if fi.IsDir() {
+			return ErrNotFound
+		}
+		size = fi.Size()
+		return nil
+	})
+	if err != nil {
+		closeFile()
 		return nil, Attrs{}, fmt.Errorf("store: open %s: %w", name, err)
 	}
-	fi, err := f.Stat()
-	if err != nil {
-		_ = f.Close()
-		return nil, Attrs{}, fmt.Errorf("store: stat %s: %w", name, err)
-	}
-	if fi.IsDir() {
-		_ = f.Close()
-		return nil, Attrs{}, fmt.Errorf("store: open %s: %w", name, ErrNotFound)
-	}
-	gen, err := readGenFile(genPath)
-	if err != nil {
-		_ = f.Close()
-		return nil, Attrs{}, fmt.Errorf("store: open %s: %w", name, err)
-	}
-	return f, Attrs{Size: fi.Size(), Generation: gen}, nil
+	return f, Attrs{Size: size, Generation: gen}, nil
 }
 
 // Read reads the entire contents of name.
@@ -107,22 +179,24 @@ func (d *Dir) Read(ctx context.Context, name string) ([]byte, Attrs, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, Attrs{}, fmt.Errorf("store: read %s: %w", name, err)
 	}
-	objPath, genPath, _, err := d.paths(name)
-	if err != nil {
-		return nil, Attrs{}, err
-	}
-	data, err := os.ReadFile(objPath) //nolint:gosec // validated under d.root by cleanName
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return nil, Attrs{}, fmt.Errorf("store: read %s: %w", name, ErrNotFound)
-		}
-		return nil, Attrs{}, fmt.Errorf("store: read %s: %w", name, err)
-	}
-	gen, err := readGenFile(genPath)
+	var data []byte
+	gen, err := d.settled(ctx, name, func(objPath string) error {
+		var err error
+		data, err = os.ReadFile(objPath) //nolint:gosec // validated under d.root by cleanName
+		return notFound(err)
+	})
 	if err != nil {
 		return nil, Attrs{}, fmt.Errorf("store: read %s: %w", name, err)
 	}
 	return data, Attrs{Size: int64(len(data)), Generation: gen}, nil
+}
+
+// notFound maps a missing file to ErrNotFound and returns any other err.
+func notFound(err error) error {
+	if errors.Is(err, os.ErrNotExist) {
+		return ErrNotFound
+	}
+	return err
 }
 
 // Create writes a new object from r, failing with ErrExists if it already exists.
@@ -141,7 +215,15 @@ func (d *Dir) Create(ctx context.Context, name string, r io.Reader) (Attrs, erro
 	if err != nil {
 		return Attrs{}, err
 	}
-	defer unlock()
+	// From the moment the content is in place until its number is, the lock is
+	// what tells readers and writers that the two do not match. An error (or a
+	// panic) in between leaves it there.
+	matched := true
+	defer func() {
+		if matched {
+			unlock()
+		}
+	}()
 
 	exists, _, err := currentState(objPath, genPath)
 	if err != nil {
@@ -159,9 +241,12 @@ func (d *Dir) Create(ctx context.Context, name string, r io.Reader) (Attrs, erro
 	}); err != nil {
 		return Attrs{}, fmt.Errorf("store: create %s: %w", name, err)
 	}
+	matched = false
+	d.between("write", name)
 	if err := writeGenFile(genPath, 1); err != nil {
 		return Attrs{}, fmt.Errorf("store: create %s: %w", name, err)
 	}
+	matched = true
 	return Attrs{Size: written, Generation: 1}, nil
 }
 
@@ -185,7 +270,15 @@ func (d *Dir) WriteIfGeneration(ctx context.Context, name string, gen int64, dat
 	if err != nil {
 		return Attrs{}, err
 	}
-	defer unlock()
+	// From the moment the content is in place until its number is, the lock is
+	// what tells readers and writers that the two do not match. An error (or a
+	// panic) in between leaves it there.
+	matched := true
+	defer func() {
+		if matched {
+			unlock()
+		}
+	}()
 
 	_, curGen, err := currentState(objPath, genPath)
 	if err != nil {
@@ -201,10 +294,13 @@ func (d *Dir) WriteIfGeneration(ctx context.Context, name string, gen int64, dat
 	}); err != nil {
 		return Attrs{}, fmt.Errorf("store: write %s: %w", name, err)
 	}
+	matched = false
+	d.between("write", name)
 	nextGen := curGen + 1
 	if err := writeGenFile(genPath, nextGen); err != nil {
 		return Attrs{}, fmt.Errorf("store: write %s: %w", name, err)
 	}
+	matched = true
 	return Attrs{Size: int64(len(data)), Generation: nextGen}, nil
 }
 
@@ -290,21 +386,33 @@ func acquireLock(ctx context.Context, name, lockPath string) (func(), error) {
 		if !errors.Is(err, os.ErrExist) {
 			return nil, fmt.Errorf("store: lock %s: %w", name, err)
 		}
-		if err := ctx.Err(); err != nil {
+		more, err := waitDir(ctx, deadline)
+		if err != nil {
 			return nil, fmt.Errorf("store: lock %s: %w", name, err)
 		}
-		rem := time.Until(deadline)
-		if rem <= 0 {
+		if !more {
 			return nil, fmt.Errorf("store: lock %s: %w", name, context.DeadlineExceeded)
 		}
-		wait := min(dirLockBackoff, rem)
-		t := time.NewTimer(wait)
-		select {
-		case <-ctx.Done():
-			t.Stop()
-			return nil, fmt.Errorf("store: lock %s: %w", name, ctx.Err())
-		case <-t.C:
-		}
+	}
+}
+
+// waitDir sleeps for dirLockBackoff, or until deadline if that is sooner. It
+// returns false at the deadline and an error when ctx ends.
+func waitDir(ctx context.Context, deadline time.Time) (bool, error) {
+	if err := ctx.Err(); err != nil {
+		return false, err
+	}
+	rem := time.Until(deadline)
+	if rem <= 0 {
+		return false, nil
+	}
+	t := time.NewTimer(min(dirLockBackoff, rem))
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return false, ctx.Err()
+	case <-t.C:
+		return true, nil
 	}
 }
 

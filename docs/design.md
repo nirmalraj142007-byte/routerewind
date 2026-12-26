@@ -438,3 +438,39 @@ result:
 - The first 2021 run was cut off at 17:06 UTC on 2026-12-18 during index
   build (the machine stopped; it had written no ranking or result) and was
   run to completion once at 01:17 UTC on 2026-12-19 with the same binary.
+
+## Directory store: a content and its number are two files (2026-12-26)
+
+The manifest commit is a compare-and-swap: write only if the manifest still
+has the number it was read with. The directory store (`internal/store/dir.go`,
+local runs and tests) keeps an object's content in `NAME` and its number in
+`NAME.gen`.
+
+- **Bug.** Two concurrent `Incremental` runs could both publish the same
+  generation, the second over the first. Seen once, as a failure of
+  `TestIncrementalLostRace`.
+- **Cause.** `Read`, `Attrs` and `ReaderAt` read the content, then the number,
+  and did not notice a write in between. A run could so hold the old manifest
+  with the new number, and its commit passed. The commit protocol was right;
+  the number it was given was not.
+- **Fix.** A read takes the number, the content, then checks that the object
+  has no lock file and that the number is the same; if not, it tries again
+  (`Dir.settled`). After 2 s it fails with `store.ErrIncomplete`. A writer that
+  never pauses can cause that too: 1 of 8 ten-second runs against about 40,000
+  writes a second did. No run returned an unmatched pair. The manifest is
+  written once per ingest run.
+- **Crash.** Writers replace the content, then the number, then remove
+  `NAME.lock`. A writer that dies, or fails to write the number, in between
+  leaves the lock, so reads and writes of that object fail with an error and do
+  not return the unmatched pair. A lock left at any other moment does the same,
+  as a reader cannot tell the two apart. A loss of power, which can undo a
+  rename, is not covered.
+- **Repair.** With no writer running, raise the number in `NAME.gen` by one (no
+  file counts as 1), then delete `NAME.lock`. Raising it is always safe: at
+  worst a run that read the old number loses its commit.
+- **Cloud Storage is not affected.** It returns the content and its number in
+  one response, and the client resumes a broken download at that number.
+  Production uses only Cloud Storage.
+- **Tests.** `TestIncrementalLostRaceForced`, `TestDirReadsWriterBetween`,
+  `TestDirReadsDuringWrite`, `TestDirCrashMidWrite`, `TestDirLeftoverLock`,
+  `TestDirNumberWriteFails`.

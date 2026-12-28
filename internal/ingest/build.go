@@ -442,15 +442,28 @@ func (r *run) apply(ctx context.Context, src Source, files []FileRef, init bool)
 // dump initialises or resyncs the reducer from table dump f, streamed: each
 // entry goes to the reducer as it is decoded, so a dump (about 18M entries
 // for 17 peers) is never held whole.
+//
+// A resync dump that cannot be downloaded fails the run before anything is
+// published, so the next run tries it again. One missing upstream (404) is
+// skipped, so that a dump never published blocks nothing; so is one that
+// downloads and does not decode.
 func (r *run) dump(ctx context.Context, src Source, f FileRef, isInit bool) error {
 	t := uint32(f.Start.Unix()) //nolint:gosec // MRT time range
+	var download error          // why the file could not be fetched whole
 	dump := func(yield func(mrt.RIBEntry) error) error {
 		rc, err := src.Open(ctx, f)
 		if err != nil {
+			if !errors.Is(err, fetch.ErrMissing) {
+				download = err
+			}
 			return err
 		}
 		defer func() { _ = rc.Close() }() // read-only
 		s, err := mrt.ReadRIB(ctx, rc, yield)
+		if d, ok := rc.(interface{ DownloadErr() error }); ok && d.DownloadErr() != nil {
+			download = d.DownloadErr()
+			return download
+		}
 		switch {
 		case err != nil:
 			return err
@@ -471,6 +484,9 @@ func (r *run) dump(ctx context.Context, src Source, f FileRef, isInit bool) erro
 	if err != nil {
 		if ctx.Err() != nil {
 			return fmt.Errorf("ingest: %w", ctx.Err())
+		}
+		if download != nil {
+			return fmt.Errorf("ingest: dump %s: %w", f.Name, download)
 		}
 		r.cfg.log().Warn("dump skipped", "file", f.Name, "err", err)
 		return nil

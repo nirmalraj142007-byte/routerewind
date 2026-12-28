@@ -159,6 +159,11 @@ type httpFile struct {
 func (h *httpFile) Read(p []byte) (int, error) { return h.r.Read(p) }
 func (h *httpFile) Close() error               { return h.body.close() }
 
+// DownloadErr is why the download was given up part way, or nil. The
+// decompressor over the body can report such a failure as a truncated or
+// damaged stream; this tells the two apart.
+func (h *httpFile) DownloadErr() error { return h.body.failed }
+
 // CompressedBytes is the number of body bytes delivered so far.
 func (h *httpFile) CompressedBytes() int64 { return h.body.off }
 
@@ -173,6 +178,7 @@ type retryBody struct {
 	attempts int
 	off      int64 // bytes delivered
 	resp     *http.Response
+	failed   error // a read gave up: the file is not whole
 }
 
 // get requests the file, retrying transient failures while attempts remain.
@@ -212,6 +218,9 @@ func (b *retryBody) get() error {
 			return err
 		}
 	}
+	if err == nil { // the attempts were used up before this call
+		return fmt.Errorf("gave up after %d attempts", b.attempts)
+	}
 	return fmt.Errorf("gave up after %d attempts: %w", b.attempts, err)
 }
 
@@ -236,7 +245,8 @@ func (b *retryBody) Read(p []byte) (int, error) {
 		b.s.log().Warn("body broke off", "file", b.f.Name, "at", b.off, "err", err)
 		last := fetch.MarkRetryable(err)
 		if gerr := b.get(); gerr != nil {
-			return 0, fmt.Errorf("ingest: read %s: %w (after: %w)", b.f.Name, gerr, last)
+			b.failed = fmt.Errorf("ingest: read %s: %w (after: %w)", b.f.Name, gerr, last)
+			return 0, b.failed
 		}
 	}
 }

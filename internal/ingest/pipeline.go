@@ -435,7 +435,9 @@ func corrupt(err error) bool {
 
 // decodeUpdates decodes the update file of b, opened as rc, into b, and closes
 // rc. A damaged file (cut off, or corrupt) is downloaded and decoded once
-// more, since a bad download need not be a bad file.
+// more, since a bad download need not be a bad file. A download that did not
+// deliver the whole file is not a damaged file: its source has already used
+// its attempts, and b.Err is its error, which fails the run.
 //
 // A file that is still corrupt keeps no records at all: compress/bzip2 hands
 // out a block's bytes before it verifies the block's checksum, so records of
@@ -443,27 +445,47 @@ func corrupt(err error) bool {
 // where blocks begin. A file that is only cut off keeps what it had: every
 // block it handed out was complete and verified.
 func decodeUpdates(ctx context.Context, src Source, rc io.ReadCloser, slots map[mrt.PeerKey]uint16, b *Batch) {
-	b.Records, b.Stats, b.Err = decodeFile(ctx, rc, slots, *b.buf)
-	_ = rc.Close() // read-only
-	if (corrupt(b.Err) || errors.Is(b.Err, mrt.ErrTruncated)) && ctx.Err() == nil {
+	var broken error
+	read := func(rc io.ReadCloser, buf []Record) {
+		b.Records, b.Stats, b.Err = decodeFile(ctx, rc, slots, buf)
+		broken = downloadErr(rc)
+		_ = rc.Close() // read-only
+	}
+	read(rc, *b.buf)
+	if broken == nil && (corrupt(b.Err) || errors.Is(b.Err, mrt.ErrTruncated)) && ctx.Err() == nil {
+		first := b.Err
 		again, err := src.Open(ctx, b.File)
 		switch {
 		case err == nil:
-			b.Retried = b.Err
-			b.Records, b.Stats, b.Err = decodeFile(ctx, again, slots, b.Records)
-			_ = again.Close() // read-only
+			b.Retried = first
+			read(again, b.Records)
 		case !errors.Is(err, fetch.ErrMissing):
-			// Not known to be damaged upstream: fail the run, so that the
-			// next one reads the file again, rather than record a gap.
-			b.Records = b.Records[:0]
-			// The first error is only named: it must not make this one a gap.
-			b.Err = fmt.Errorf("download again (first read: %s): %w", b.Err.Error(), err)
+			broken = err
 		}
+		if broken != nil {
+			// Not known to be damaged upstream: fail the run, so that the
+			// next one reads the file again, rather than record a gap. The
+			// first error is only named: it must not make this one a gap.
+			broken = fmt.Errorf("download again (first read: %s): %w", first.Error(), broken)
+		}
+	}
+	if broken != nil {
+		b.Records, b.Err = b.Records[:0], broken
+		return
 	}
 	if corrupt(b.Err) {
 		b.Records = b.Records[:0]
 		b.Stats.Errors = 0 // of records that are all dropped; the file counts
 	}
+}
+
+// downloadErr is why rc did not deliver the whole file its source announced,
+// or nil; a source that cannot tell is taken to have delivered it.
+func downloadErr(rc io.ReadCloser) error {
+	if d, ok := rc.(interface{ DownloadErr() error }); ok {
+		return d.DownloadErr()
+	}
+	return nil
 }
 
 // decodeFile decodes one whole update file into the listed peers' records,

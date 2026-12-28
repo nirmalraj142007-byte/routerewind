@@ -68,6 +68,18 @@ published blocks nothing; it is not recorded in the published data, and once
 the input cursor has passed it, it is not looked for again. (Until 2026-12-28
 a failed download was skipped the same way.)
 
+A download is told from a damaged file by its size. Fewer bytes than the
+server announced (`Content-Length`, which the RouteViews archive sends) is a
+broken download: retried, then the run fails, however the body ended. All of
+the announced bytes of a file that is itself cut short or corrupt is a damaged
+file: downloaded once more, then a coverage gap (a cut-off update file keeps its
+verified blocks). With no size announced, a chunked body without its last chunk
+or a reset connection is still a broken download; a body delimited only by the
+connection's close that stops short cannot be told from a whole one, so it is
+treated as a damaged file and recorded as a gap. (Until 2026-12-28 an update
+file whose download kept breaking in its first or last few bytes was recorded
+as a gap.)
+
 Two properties of the files limit how exact this can be:
 
 - A dump is not instantaneous: the entries of a route-views2 dump are stamped

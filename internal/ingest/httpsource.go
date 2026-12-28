@@ -137,7 +137,7 @@ func parseName(name string) (FileRef, bool) {
 // Open starts streaming the file and returns its decompressed MRT bytes.
 func (s *HTTPSource) Open(ctx context.Context, f FileRef) (io.ReadCloser, error) {
 	s.init()
-	b := &retryBody{s: s, ctx: ctx, f: f, url: fetch.ArchiveURL(s.Base, s.Collector, f.Name)}
+	b := &retryBody{s: s, ctx: ctx, f: f, url: fetch.ArchiveURL(s.Base, s.Collector, f.Name), size: -1}
 	if err := b.get(); err != nil {
 		return nil, fmt.Errorf("ingest: open %s: %w", f.Name, err)
 	}
@@ -159,17 +159,30 @@ type httpFile struct {
 func (h *httpFile) Read(p []byte) (int, error) { return h.r.Read(p) }
 func (h *httpFile) Close() error               { return h.body.close() }
 
-// DownloadErr is why the download was given up part way, or nil. The
-// decompressor over the body can report such a failure as a truncated or
-// damaged stream; this tells the two apart.
-func (h *httpFile) DownloadErr() error { return h.body.failed }
+// DownloadErr reports whether the bytes received are all the server
+// announced: it reads whatever the decompressor left of the body, and returns
+// why the download was given up, or nil. The decompressor over a body that
+// stopped short can report a truncated or damaged stream; this tells a broken
+// download from a damaged file.
+func (h *httpFile) DownloadErr() error {
+	if h.body.failed == nil {
+		// Its error is the one kept in failed; a cancelled ctx is the
+		// caller's to check.
+		_, _ = io.Copy(io.Discard, h.body)
+	}
+	return h.body.failed
+}
 
 // CompressedBytes is the number of body bytes delivered so far.
 func (h *httpFile) CompressedBytes() int64 { return h.body.off }
 
 // retryBody is one file's body. A read that fails mid-stream with a
 // transient error re-requests the whole file, skips the bytes already
-// delivered and goes on, within the file's attempt budget.
+// delivered and goes on, within the file's attempt budget. A body that ends
+// before the Content-Length announced has failed, however it ends. With none
+// announced, only an error the transport reports (a chunked body without its
+// last chunk, a reset) can tell: a body delimited by the connection's close
+// that stops short looks whole.
 type retryBody struct {
 	s        *HTTPSource
 	ctx      context.Context //nolint:containedctx // the stream's lifetime is the Open call's ctx
@@ -177,6 +190,7 @@ type retryBody struct {
 	url      string
 	attempts int
 	off      int64 // bytes delivered
+	size     int64 // bytes announced; -1: none
 	resp     *http.Response
 	failed   error // a read gave up: the file is not whole
 }
@@ -207,6 +221,9 @@ func (b *retryBody) get() error {
 				}
 			}
 			b.resp = resp
+			if resp.ContentLength >= 0 {
+				b.size = resp.ContentLength
+			}
 			return nil
 		case errors.Is(err, fetch.ErrMissing):
 			s.mu.Lock()
@@ -231,6 +248,9 @@ func (b *retryBody) Read(p []byte) (int, error) {
 		}
 		n, err := b.resp.Body.Read(p)
 		b.off += int64(n)
+		if errors.Is(err, io.EOF) && b.off < b.size {
+			err = io.ErrUnexpectedEOF
+		}
 		if err == nil || errors.Is(err, io.EOF) || n > 0 {
 			if err != nil && !errors.Is(err, io.EOF) {
 				err = nil // report the error on the next Read, with no bytes

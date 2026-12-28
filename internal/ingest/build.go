@@ -460,8 +460,7 @@ func (r *run) dump(ctx context.Context, src Source, f FileRef, isInit bool) erro
 		}
 		defer func() { _ = rc.Close() }() // read-only
 		s, err := mrt.ReadRIB(ctx, rc, yield)
-		if d, ok := rc.(interface{ DownloadErr() error }); ok && d.DownloadErr() != nil {
-			download = d.DownloadErr()
+		if download = downloadErr(rc); download != nil {
 			return download
 		}
 		switch {

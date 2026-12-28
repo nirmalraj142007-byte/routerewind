@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -113,5 +114,23 @@ func TestRunNoData(t *testing.T) {
 	}
 	if out.Len() != 0 && !json.Valid(out.Bytes()) {
 		t.Fatalf("output %q", out.String())
+	}
+}
+
+func TestParseArchiveBase(t *testing.T) {
+	upto := []string{"incremental", "-upto", "2026-11-09T00:00:00Z"}
+	with := func(more ...string) []string { return append(slices.Clone(upto), more...) }
+	o, err := parse(with("-source", "http", "-archive-base", "http://127.0.0.1:9099/"), false)
+	if err != nil || o.archiveBase != "http://127.0.0.1:9099" {
+		t.Fatalf("%+v, %v", o, err)
+	}
+	for _, args := range [][]string{
+		with("-archive-base", "http://127.0.0.1:9099"), // -source dir
+		with("-source", "http", "-archive-base", "127.0.0.1:9099"),
+		with("-source", "http", "-archive-base", "ftp://x"),
+	} {
+		if _, err := parse(args, false); err == nil {
+			t.Errorf("%q: no error", args)
+		}
 	}
 }

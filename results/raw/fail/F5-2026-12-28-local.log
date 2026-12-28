@@ -1,0 +1,32 @@
+=== F5 · local · 2026-12-28T12:59:49Z · tree 9ea7073-dirty ===
+local generation 1, window ends 2026-12-05T00:00:00Z, -upto 2026-12-05T00:45:00Z, seed 1, always failing: rib.20261205.0000.bz2
+faultproxy listening on 127.0.0.1:9099 -> https://archive.routeviews.org (latency 10s, fail 0.5, seed 1, fail-match "rib.20261205.0000.bz2")
+go run ./cmd/ingest incremental -source http -archive-base http://127.0.0.1:9099 -upto 2026-12-05T00:45:00Z
+--- ingest log
+{"time":"2026-12-28T12:59:55.386792016Z","level":"INFO","msg":"ingest","mode":"incremental","job":false,"source":"http","env":"prod","store":"dir","peers":17,"window_days":28,"upto":"2026-12-05T00:45:00Z","max_span":"0s","decoders":0}
+{"time":"2026-12-28T13:00:06.277488335Z","level":"WARN","msg":"retrying","file":"2026.12/UPDATES/updates.20261205.0015.bz2","attempt":2,"of":3,"sleep":145285586,"err":"GET http://127.0.0.1:9099/bgpdata/2026.12/UPDATES/updates.20261205.0015.bz2: fetch: unexpected HTTP status: 503 Service Unavailable"}
+{"time":"2026-12-28T13:00:06.277518724Z","level":"WARN","msg":"retrying","file":"2026.12/RIBS/rib.20261205.0000.bz2","attempt":2,"of":3,"sleep":188743936,"err":"GET http://127.0.0.1:9099/bgpdata/2026.12/RIBS/rib.20261205.0000.bz2: fetch: unexpected HTTP status: 503 Service Unavailable"}
+{"time":"2026-12-28T13:00:06.277531117Z","level":"WARN","msg":"retrying","file":"2026.12/UPDATES/updates.20261205.0030.bz2","attempt":2,"of":3,"sleep":220468841,"err":"GET http://127.0.0.1:9099/bgpdata/2026.12/UPDATES/updates.20261205.0030.bz2: fetch: unexpected HTTP status: 503 Service Unavailable"}
+{"time":"2026-12-28T13:00:16.46913249Z","level":"WARN","msg":"retrying","file":"2026.12/RIBS/rib.20261205.0000.bz2","attempt":3,"of":3,"sleep":962416980,"err":"GET http://127.0.0.1:9099/bgpdata/2026.12/RIBS/rib.20261205.0000.bz2: fetch: unexpected HTTP status: 503 Service Unavailable"}
+{"time":"2026-12-28T13:00:29.168900009Z","level":"INFO","msg":"published","gen":2,"up_to":"2026-12-05T00:45:00Z","files":4,"changes_indexed":4088455,"bytes_written":178361535,"decode_errors":0,"duration_s":33.784791631,"deleted":0}
+--- proxy log
+time=2026-12-28T12:59:56.266Z level=INFO msg="fault proxy request" path=/bgpdata/2026.12/UPDATES/updates.20261205.0000.bz2 request=1 answer=forward delay=10s
+time=2026-12-28T12:59:56.266Z level=INFO msg="fault proxy request" path=/bgpdata/2026.12/UPDATES/updates.20261205.0030.bz2 request=1 answer=503 delay=10s
+time=2026-12-28T12:59:56.266Z level=INFO msg="fault proxy request" path=/bgpdata/2026.12/UPDATES/updates.20261205.0015.bz2 request=1 answer=503 delay=10s
+time=2026-12-28T12:59:56.268Z level=INFO msg="fault proxy request" path=/bgpdata/2026.12/RIBS/rib.20261205.0000.bz2 request=1 answer=503 delay=10s
+time=2026-12-28T13:00:06.423Z level=INFO msg="fault proxy request" path=/bgpdata/2026.12/UPDATES/updates.20261205.0015.bz2 request=2 answer=forward delay=10s
+time=2026-12-28T13:00:06.467Z level=INFO msg="fault proxy request" path=/bgpdata/2026.12/RIBS/rib.20261205.0000.bz2 request=2 answer=503 delay=10s
+time=2026-12-28T13:00:06.499Z level=INFO msg="fault proxy request" path=/bgpdata/2026.12/UPDATES/updates.20261205.0030.bz2 request=2 answer=forward delay=10s
+time=2026-12-28T13:00:17.429Z level=INFO msg="fault proxy request" path=/bgpdata/2026.12/RIBS/rib.20261205.0000.bz2 request=3 answer=503 delay=10s
+FAIL: the ingest exited 1 (got 0)
+sleeps before attempt 2: 188743936 ns, before attempt 3: 962416980 ns
+PASS: a log line for attempt 2 of rib.20261205.0000.bz2, after a sleep under 500 ms
+PASS: a log line for attempt 3 of rib.20261205.0000.bz2, after a sleep under 1 s (the ceiling doubled)
+FAIL: the run gave up after 3 attempts
+PASS: the proxy was asked for rib.20261205.0000.bz2 exactly 3 times, answering 503 (3)
+gaps between the 3 requests: 10199 ms, 10962 ms
+PASS: each attempt waited out the 10 s latency
+FAIL: nothing was published
+FAIL: the manifest is unchanged
+FAIL: the store holds the same files with the same bytes: no new object
+RESULT: FAIL (5 assertion(s))

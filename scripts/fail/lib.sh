@@ -44,7 +44,8 @@ finish() {
 start_log() {
   mkdir -p results/raw/fail
   log_file="results/raw/fail/$1-$(date -u +%Y-%m-%d)-$2.log"
-  exec > >(tee -a "$log_file") 2>&1
+  # -i: an interrupt must not kill the log before a script's cleanup is over.
+  exec > >(tee -ia "$log_file") 2>&1
   tee_pid=$!
   printf '=== %s · %s · %s · tree %s ===\n' "$1" "$2" "$(date -u +%FT%TZ)" \
     "$(git rev-parse --short HEAD)$([[ -z "$(git status --porcelain --untracked-files=no)" ]] || printf -- '-dirty')"
@@ -56,7 +57,7 @@ end_log() {
   wait "$tee_pid" 2>/dev/null || true
 }
 
-# ---- Cloud (F1, F2) ----
+# ---- Cloud (F1, F2, F4, F6, F7) ----
 
 job=rr-ingest
 
@@ -160,4 +161,41 @@ service_ready() {
   url="$(gcloud run services describe rewind "${gc[@]}" --format='value(status.url)')"
   curl -fsS --max-time 60 -o /dev/null "$url/" && curl -fsS --max-time 60 "$url/readyz"
   printf '\n'
+}
+
+# ---- The live service (F4, F6, F7) ----
+
+# load_service: service_url, and the admin token in admin, which is never
+# printed. After load_cloud.
+load_service() {
+  service_url="$(gcloud run services describe rewind "${gc[@]}" --format='value(status.url)')"
+  admin="$(gcloud secrets versions access latest --secret=rr-admin-token --project="$PROJECT_ID")"
+  [[ -n "$service_url" && -n "$admin" ]] || die "no service URL or admin token"
+}
+
+# admin_curl ARGS...: curl with the token, which goes through a file
+# descriptor so that it is on no command line.
+admin_curl() { curl -sS --max-time 60 -H @<(printf 'Authorization: Bearer %s' "$admin") "$@"; }
+
+# service_log FILTER: the service's log entries since $since (RFC 3339), which
+# the script sets first.
+since=""
+service_log() {
+  : "${since:?}"
+  gcloud logging read \
+    "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"rewind\" AND timestamp>=\"$since\" AND $1" \
+    --project="$PROJECT_ID" --order=asc --limit=5000 --format=json
+}
+
+# wait_service_log FILTER MIN FILE: FILE gets the entries once there are MIN of
+# them (Cloud Logging lags by some seconds); 1 if they do not come.
+wait_service_log() {
+  local i
+  for i in $(seq 1 30); do
+    service_log "$1" >"$3"
+    (($(jq length "$3") >= $2)) && return 0
+    sleep 10
+  done
+  printf 'only %s log entries match %s after %d reads\n' "$(jq length "$3")" "$1" "$i"
+  return 1
 }

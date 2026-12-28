@@ -1,0 +1,282 @@
+{
+  "url": "http://localhost:18080",
+  "started": "2026-12-28T13:03:18.080471772Z",
+  "checks": [
+    {
+      "what": "2 MiB body: want 413, got 413",
+      "pass": true
+    },
+    {
+      "what": "10,001 pairs: want 422, got 422",
+      "pass": true
+    },
+    {
+      "what": "Content-Type text/plain: want 415, got 415",
+      "pass": true
+    },
+    {
+      "what": "bad IP: want 400, got 400",
+      "pass": true
+    },
+    {
+      "what": "control, a valid body of 10000 pairs (350211 bytes): want 200, got 200",
+      "pass": true
+    },
+    {
+      "what": "the flood reached the server: its /v1/enrich count rose by 200 (peak 105 goroutines)",
+      "pass": true
+    },
+    {
+      "what": "goroutines back to 31 +/- 2 within 1 s of the last request ending (first such reading at 379 ms; -1: never)",
+      "pass": true
+    },
+    {
+      "what": "a full request after the flood: want 200, got 200",
+      "pass": true
+    }
+  ],
+  "flood_outcomes": {
+    "cancelled_after_body_sent": 200
+  },
+  "baseline_goroutines": 31,
+  "peak_goroutines": 105,
+  "back_within_2_after_ms": 379,
+  "readings": [
+    {
+      "phase": "baseline",
+      "at": "2026-12-28T13:03:18.33769069Z",
+      "goroutines": 32,
+      "request_id": "319b8970ceb942ed",
+      "enrich_count": 5
+    },
+    {
+      "phase": "baseline",
+      "at": "2026-12-28T13:03:18.539282692Z",
+      "goroutines": 32,
+      "request_id": "6690e215240ab982",
+      "enrich_count": 5
+    },
+    {
+      "phase": "baseline",
+      "at": "2026-12-28T13:03:18.740497704Z",
+      "goroutines": 31,
+      "request_id": "ffecce4bd9cc7a9f",
+      "enrich_count": 5
+    },
+    {
+      "phase": "baseline",
+      "at": "2026-12-28T13:03:18.941861968Z",
+      "goroutines": 31,
+      "request_id": "ccc6f3f807371f17",
+      "enrich_count": 5
+    },
+    {
+      "phase": "baseline",
+      "at": "2026-12-28T13:03:19.143625057Z",
+      "goroutines": 31,
+      "request_id": "a390761490c2b806",
+      "enrich_count": 5
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:19.443941779Z",
+      "ms_after_end": 177,
+      "goroutines": 105,
+      "request_id": "ca6bad1dae49affa",
+      "enrich_count": 160
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:19.645349584Z",
+      "ms_after_end": 379,
+      "goroutines": 31,
+      "request_id": "47a0e1fd56c88674",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:19.846470213Z",
+      "ms_after_end": 580,
+      "goroutines": 31,
+      "request_id": "ce14479eaf87881b",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:20.048428576Z",
+      "ms_after_end": 782,
+      "goroutines": 31,
+      "request_id": "b342a09e6b11128e",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:20.250985237Z",
+      "ms_after_end": 984,
+      "goroutines": 31,
+      "request_id": "c0e4de7f194de606",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:20.452455114Z",
+      "ms_after_end": 1186,
+      "goroutines": 31,
+      "request_id": "ee9d3e76481175a2",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:20.653858954Z",
+      "ms_after_end": 1387,
+      "goroutines": 31,
+      "request_id": "d6470d6b6d7f895c",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:20.855151779Z",
+      "ms_after_end": 1588,
+      "goroutines": 31,
+      "request_id": "35d3dc86dea96f8f",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:21.056587459Z",
+      "ms_after_end": 1790,
+      "goroutines": 31,
+      "request_id": "eed4a3c8d5644214",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:21.257831267Z",
+      "ms_after_end": 1991,
+      "goroutines": 31,
+      "request_id": "49a86a16a5f85675",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:21.459135025Z",
+      "ms_after_end": 2192,
+      "goroutines": 31,
+      "request_id": "ebd63cd7a5101175",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:21.660380784Z",
+      "ms_after_end": 2394,
+      "goroutines": 31,
+      "request_id": "8f7e034b0783769a",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:21.86144696Z",
+      "ms_after_end": 2595,
+      "goroutines": 31,
+      "request_id": "b9fa4a2633236a81",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:22.06258239Z",
+      "ms_after_end": 2796,
+      "goroutines": 31,
+      "request_id": "95f2576cc7bfe739",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:22.263972247Z",
+      "ms_after_end": 2997,
+      "goroutines": 31,
+      "request_id": "fb62aab3f7af5788",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:22.465320784Z",
+      "ms_after_end": 3199,
+      "goroutines": 31,
+      "request_id": "96afb2a85cd4e5c8",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:22.666536298Z",
+      "ms_after_end": 3400,
+      "goroutines": 31,
+      "request_id": "b2f8c3accab137ca",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:22.867891767Z",
+      "ms_after_end": 3601,
+      "goroutines": 31,
+      "request_id": "6daaec2318724f51",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:23.070019347Z",
+      "ms_after_end": 3803,
+      "goroutines": 31,
+      "request_id": "f881be1ee7a9f708",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:23.272463467Z",
+      "ms_after_end": 4006,
+      "goroutines": 31,
+      "request_id": "4100dc6cb782d8e8",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:23.474888764Z",
+      "ms_after_end": 4208,
+      "goroutines": 31,
+      "request_id": "9230f99668106dc4",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:23.675873662Z",
+      "ms_after_end": 4409,
+      "goroutines": 31,
+      "request_id": "cb11c5c66a395cf2",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:23.878312562Z",
+      "ms_after_end": 4612,
+      "goroutines": 31,
+      "request_id": "d02ae371deac9152",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:24.080908938Z",
+      "ms_after_end": 4814,
+      "goroutines": 31,
+      "request_id": "d241a612f283c7cf",
+      "enrich_count": 205
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:03:24.282811808Z",
+      "ms_after_end": 5016,
+      "goroutines": 31,
+      "request_id": "0aa25a1f2c258478",
+      "enrich_count": 205
+    }
+  ],
+  "notes": {}
+}

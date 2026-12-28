@@ -60,6 +60,14 @@ not decode completely is not applied, because the missing part would look like
 withdrawals. Changes a resync causes are stamped at the dump's nominal time,
 although what caused them happened earlier.
 
+In an ingest run, a resync dump that cannot be downloaded (5xx, 429, a
+timeout, a network error or a body that keeps breaking off, after 3 attempts)
+fails the run before anything is published, and the next run tries it again.
+A dump missing upstream (404) is skipped with a warning, so that one never
+published blocks nothing; it is not recorded in the published data, and once
+the input cursor has passed it, it is not looked for again. (Until 2026-12-28
+a failed download was skipped the same way.)
+
 Two properties of the files limit how exact this can be:
 
 - A dump is not instantaneous: the entries of a route-views2 dump are stamped
@@ -474,3 +482,25 @@ local runs and tests) keeps an object's content in `NAME` and its number in
 - **Tests.** `TestIncrementalLostRaceForced`, `TestDirReadsWriterBetween`,
   `TestDirReadsDuringWrite`, `TestDirCrashMidWrite`, `TestDirLeftoverLock`,
   `TestDirNumberWriteFails`.
+
+## Failure tests F4-F7 (2026-12-28)
+
+`scripts/fail/F*.sh` (`make fail-all`); logs in `results/raw/fail/`.
+
+- **A corrupt current generation at cold start** was found to leave the server
+  not ready. It now serves the newest previous generation the manifest names
+  that loads, reports degraded, and switches when a newer one loads.
+  `/v1/meta` then has no `code_version`, which the manifest records for the
+  current generation only.
+- **F6 on Cloud Run is FAIL.** 200 bulk requests cancelled by the client did
+  not return the goroutine count to its baseline (+/-2) within 1 s: it took
+  5.4 s, and the server logged no request as cancelled (93 answered 200 and 35
+  answered 503 at the 2 s request deadline, by the server itself). Run
+  locally, the same tool passes (0.4 s, 195 logged as cancelled). The likely
+  cause, not confirmed, is that Cloud Run, which by default speaks HTTP/1 to
+  the container, does not pass the client's cancel on to it.
+
+### Future work (not built)
+
+**End-to-end HTTP/2** to the container (h2c and Cloud Run's HTTP/2 setting),
+then F6 again, to see whether a client's cancel then reaches the handler.

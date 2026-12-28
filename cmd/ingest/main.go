@@ -20,6 +20,9 @@
 // fallen behind catches up over its runs. It reads the peers from
 // /etc/routerewind/peers.json.
 //
+// -archive-base replaces the archive root for -source http: failure test F5
+// points it at a fault-injecting proxy (rrtool faultproxy).
+//
 // Exit status 0: published; or lost the manifest race (another run
 // published); or nothing new (the window already ends there: a retried or
 // duplicate trigger). 1: failed; the window that failed published nothing
@@ -27,6 +30,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -35,12 +39,15 @@ import (
 	"io"
 	"log/slog"
 	"net/netip"
+	"net/url"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
 	"github.com/nirmalraj142007-byte/routerewind/internal/config"
+	"github.com/nirmalraj142007-byte/routerewind/internal/fetch"
 	"github.com/nirmalraj142007-byte/routerewind/internal/ingest"
 	"github.com/nirmalraj142007-byte/routerewind/internal/mrt"
 	"github.com/nirmalraj142007-byte/routerewind/internal/store"
@@ -60,7 +67,7 @@ func main() {
 	}
 }
 
-const usage = "usage: ingest full -from RFC3339 -to RFC3339 | ingest incremental -upto RFC3339 [-source dir|http] [-root data/raw] [-peers data/peers.json] [-window-days 28] [-max-span 0] [-downloaders 4] [-decoders GOMAXPROCS]; with RR_JOB=1: ingest incremental [-upto RFC3339]"
+const usage = "usage: ingest full -from RFC3339 -to RFC3339 | ingest incremental -upto RFC3339 [-source dir|http] [-root data/raw] [-peers data/peers.json] [-window-days 28] [-max-span 0] [-archive-base URL] [-downloaders 4] [-decoders GOMAXPROCS]; with RR_JOB=1: ingest incremental [-upto RFC3339]"
 
 // Job-mode defaults (RR_JOB=1): the image's peers file, the catch-up window
 // (one Scheduler period) and the time budget for windows, which leaves the
@@ -89,6 +96,7 @@ type opts struct {
 	windowDays      int
 	maxSpan, budget time.Duration
 	source          string
+	archiveBase     string // -archive-base; "" is sys.archive
 	pipe            ingest.PipelineConfig
 }
 
@@ -112,6 +120,7 @@ func parse(args []string, job bool) (opts, error) {
 	fs.DurationVar(&o.maxSpan, "max-span", spanDefault, "incremental: advance the window at most this far per generation (0: no bound)")
 	fs.DurationVar(&o.budget, "budget", budgetDefault, "incremental: publish windows of -max-span until this much time is spent (0: one window)")
 	fs.StringVar(&o.source, "source", sourceDefault, "input: dir (files under -root) or http (stream the RouteViews archive)")
+	fs.StringVar(&o.archiveBase, "archive-base", "", "with -source http: archive root instead of "+fetch.ArchiveBase)
 	fs.IntVar(&o.pipe.Downloaders, "downloaders", ingest.DefaultDownloaders, "files opened (downloaded) at once")
 	fs.IntVar(&o.pipe.Decoders, "decoders", 0, "files decoded at once (0: GOMAXPROCS)")
 	times := map[string]*time.Time{}
@@ -158,6 +167,16 @@ func parse(args []string, job bool) (opts, error) {
 	if o.source != "dir" && o.source != "http" {
 		return o, fmt.Errorf("-source %q: want dir or http", o.source)
 	}
+	if o.archiveBase != "" {
+		u, err := url.Parse(o.archiveBase)
+		if err != nil || u.Host == "" || u.Scheme != "http" && u.Scheme != "https" {
+			return o, fmt.Errorf("-archive-base %q: want an http or https URL", o.archiveBase)
+		}
+		if o.source != "http" {
+			return o, fmt.Errorf("-archive-base needs -source http, not %q", o.source)
+		}
+		o.archiveBase = strings.TrimRight(o.archiveBase, "/")
+	}
 	return o, nil
 }
 
@@ -188,7 +207,7 @@ func run(ctx context.Context, args []string, sy sys) error {
 	}
 	var src ingest.Source = ingest.DirSource{Root: o.root, Collector: cfg.Collector}
 	if o.source == "http" {
-		hs := &ingest.HTTPSource{Collector: cfg.Collector, Base: sy.archive, Log: log}
+		hs := &ingest.HTTPSource{Collector: cfg.Collector, Base: cmp.Or(o.archiveBase, sy.archive), Log: log}
 		src = hs
 		if o.mode == "incremental" && o.upTo.IsZero() {
 			if o.upTo, err = hs.Latest(ctx, sy.now(), ingest.DefaultUpdateEvery); err != nil {

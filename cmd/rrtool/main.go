@@ -19,6 +19,9 @@
 //	rrtool ribcheck -rib data/raw/route-views2/2026.12/RIBS/rib.20261204.2200.bz2 -segment-dir data/store -prefix prod
 //	rrtool verify -from-dir data/store -prefix prod -n 100000 -seed 1 -workers 8
 //	rrtool publish -from-dir data/store -prefix prod [-bucket NAME | -to-dir DIR] [-dry-run]
+//	rrtool corrupt-publish -prefix prod (-bucket NAME | -to-dir DIR) [-from-dir DIR] [-dry-run]   (failure test F4)
+//	rrtool faultproxy -listen 127.0.0.1:9099 -upstream https://archive.routeviews.org -latency 10s -fail 0.5   (F5)
+//	rrtool abuse -url https://service   (F6; RR_ADMIN_TOKEN in the environment)
 //	rrtool loadreport [-dir results/raw/k6] [-out results/load.md]
 //	rrtool coldreport [-dir results/raw/coldstart] [-out results/coldstart.md]
 //	rrtool profilereport -in results/raw/pprof/<date>-profile-cloud.json [-out results/profile.md]
@@ -49,7 +52,7 @@ func main() {
 	}
 }
 
-var errUsage = errors.New("usage: rrtool <day2|cut|reduce|replay|oracle|build|benchprep|bench-ingest|racestress|latency|gcstudy|fulltable|machine|verify|ribcheck|publish|detect|rank2|incident|staleness|triage|conflicts-rev|loadreport|coldreport|profilereport> [flags]")
+var errUsage = errors.New("usage: rrtool <day2|cut|reduce|replay|oracle|build|benchprep|bench-ingest|racestress|latency|gcstudy|fulltable|machine|verify|ribcheck|publish|corrupt-publish|faultproxy|abuse|detect|rank2|incident|staleness|triage|conflicts-rev|loadreport|coldreport|profilereport> [flags]")
 
 func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger) error {
 	if len(args) == 0 {
@@ -88,6 +91,12 @@ func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger)
 		return runVerify(ctx, args[1:], stdout, log)
 	case "publish":
 		return runPublish(ctx, args[1:], stdout, log)
+	case "corrupt-publish":
+		return runCorruptPublish(ctx, args[1:], stdout, log)
+	case "faultproxy":
+		return runFaultProxy(ctx, args[1:], stdout, log)
+	case "abuse":
+		return runAbuse(ctx, args[1:], stdout)
 	case "detect":
 		return runDetect(ctx, args[1:], stdout, log)
 	case "incident":

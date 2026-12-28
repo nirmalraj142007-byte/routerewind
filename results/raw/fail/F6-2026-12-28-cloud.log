@@ -1,0 +1,31 @@
+=== F6 · cloud · 2026-12-28T13:01:25Z · tree 9ea7073-dirty ===
+PASS: 2 MiB body: want 413, got 413
+PASS: 10,001 pairs: want 422, got 422
+PASS: Content-Type text/plain: want 415, got 415
+PASS: bad IP: want 400, got 400
+PASS: control, a valid body of 10000 pairs (350211 bytes): want 200, got 200
+baseline goroutines 17 (readings [17 17 17 17 17])
+200 requests, outcomes map[cancelled_after_body_sent:200]
+  +4943 ms: 63 goroutines
+  +5441 ms: 19 goroutines
+429 answers: 0
+PASS: the flood reached the server: its /v1/enrich count rose by 83 (peak 73 goroutines)
+FAIL: goroutines back to 17 +/- 2 within 1 s of the last request ending (first such reading at 5441 ms; -1: never)
+PASS: a full request after the flood: want 200, got 200
+time=2026-12-28T13:01:55.446Z level=ERROR msg="rrtool failed" err="abuse: assertions failed"
+report: results/raw/fail/F6-20261228T130130Z-cloud.json
+FAIL: rrtool abuse: every assertion held (exit 1)
+7 of 7 baseline and after readings found in the log, from 1 instance(s):
+      7 00589257eb4be794
+/v1/enrich in the server's log, by instance and status (499: the client went away):
+     41 00589257eb1f94cb 200
+      2 00589257eb1f94cb 503
+     52 00589257eb4be794 200
+      1 00589257eb4be794 400
+      1 00589257eb4be794 413
+      1 00589257eb4be794 415
+      1 00589257eb4be794 422
+     33 00589257eb4be794 503
+429 answers in Cloud Run's request log: 0 (no rate limiter of our own: 429 is Cloud Run at capacity, 2 instances x 80)
+PASS: the live service answers and /readyz is ready
+RESULT: FAIL (1 assertion(s))

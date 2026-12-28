@@ -1,0 +1,61 @@
+=== F4 · cloud · 2026-12-28T13:32:33Z · tree 1b1e44e ===
+IST 19:02: 92 min after the last scheduled ingest, 268 before the next
+before: generation 89 (segments/prod/gen-00000089-93b488a3a571.rrwd), manifest object generation 1798459680727545, saved to results/raw/fail/F4-20261228T133239Z-manifest-before.json
+readyz before: {"ready":true,"degraded":false,"generation":89}
+Copying gs://routerewind-rr/segments/prod/gen-00000089-93b488a3a571.rrwd to file:///var/tmp/rr-f4.RyXuLQ/good/segments/prod/gen-00000089-93b488a3a571.rrwd
+  
+..............................
+
+Average throughput: 27.7MiB/s
+Copying gs://routerewind-rr/state/prod/state-gen-00000089-e6c9ce9050b7.bin to file:///var/tmp/rr-f4.RyXuLQ/good/state/prod/state-gen-00000089-e6c9ce9050b7.bin
+  
+................................
+
+Average throughput: 24.6MiB/s
+rehearsing the restore (rrtool publish -dry-run) ...
+time=2026-12-28T13:33:24.913Z level=INFO msg="local generation verified" gen=89 prefixes=1224289 events=5725073 window=2026-11-30T12:00:00Z..2026-12-28T12:00:00Z
+published generation 90 (from local generation 89): segments/prod/gen-00000090-454ebc7aa17c.rrwd, state/prod/state-gen-00000090-4318ad60c0c3.bin; window ends 2026-12-28T11:45:00Z; 5725073 changes; manifest object generation 1798459680727545 -> committed
+dry run: nothing written
+PASS: the good restore is prepared and verified (checksums, Validate, re-stamp round trip)
+plan: {"good_gen":89,"good_segment":"segments/prod/gen-00000089-93b488a3a571.rrwd","gen":90,"segment":"segments/prod/gen-00000090-236f8dc9920e.rrwd","state":"state/prod/state-gen-00000090-e6c9ce9050b7.bin","flipped_byte":53507804,"flipped_bit":0,"section":"ev","committed":false}
+IST 19:03: 93 min after the last scheduled ingest, 267 before the next
+time=2026-12-28T13:33:51.330Z level=INFO msg=uploaded object=segments/prod/gen-00000090-236f8dc9920e.rrwd bytes=82920792
+time=2026-12-28T13:34:08.631Z level=INFO msg=uploaded object=state/prod/state-gen-00000090-e6c9ce9050b7.bin bytes=112198640
+time=2026-12-28T13:34:09.032Z level=WARN msg="corrupt generation committed" gen=90 segment=segments/prod/gen-00000090-236f8dc9920e.rrwd good_gen=89
+PASS: corrupt generation 90 committed
+POST /admin/swap: 500 {"error":{"code":"swap_failed","message":"swap failed; see the server log"}}
+PASS: the swap to the corrupt generation failed (500)
+readyz: {"ready":true,"degraded":true,"generation":89}
+PASS: /readyz says degraded:true within 60 s
+PASS: /readyz is still ready, on generation 89
+meta: {"collector":"route-views2","peers_total":17,"window_start":"2026-11-30T12:00:00Z","window_end":"2026-12-28T12:00:00Z","generation":89,"changes_indexed":5725073,"updates_processed":4344942,"freshness_lag_s":5651,"stale":false,"swapping":false,"degraded":true,"code_version":"9ea70737a0394dcb79dae8bdd19862c8325801d4","server_version":"1b1e44ebcc18f056ff5dc8607cdb090cd2510d32"}
+PASS: /v1/meta: generation 89, degraded
+lookup: {"ip":"8.8.8.8","t":"2026-12-28T11:00:00Z","dataset":"current","prefix":"8.8.8.0/24","origins":[15169],"since":"2026-11-30T12:00:00Z","until":"2026-12-28T12:00:00Z","gap":false,"stale":false,"peers_seen":17,"peers_total":17,"collector":"route-views2","generation":89,"time_basis":"collector receive time","semantics":"announced as seen by 17 of 17 peers; whole-second resolution; collector receive time"}
+PASS: a lookup still answers, from generation 89
+PASS: a bulk request still answers, from generation 89
+POST /admin/crash: 202 {"status":"crashing","stale":false}
+PASS: the process was ended (202)
+PASS: 10 lookups after the crash all answer from generation 89
+readyz after the crash: {"ready":true,"degraded":true,"generation":89}
+PASS: /readyz after the crash: ready, degraded, generation 89
+2026-12-28T13:34:20.858651281Z instance 00589257eb82c913 {"degraded":true,"event":"fallback","level":"WARN","msg":"serving a previous generation","refused_gen":90,"serving_gen":89}
+PASS: a fresh instance fell back from generation 90 to 89
+lookups answered by instance 00589257eb82c913: 10
+PASS: lookups after the crash were answered by the instance that fell back
+restoring: publishing the good generation over the corrupt one (try 1)
+time=2026-12-28T13:34:51.728Z level=INFO msg="local generation verified" gen=89 prefixes=1224289 events=5725073 window=2026-11-30T12:00:00Z..2026-12-28T12:00:00Z
+time=2026-12-28T13:35:04.145Z level=INFO msg=uploaded object=segments/prod/gen-00000091-b606ebeb37d3.rrwd bytes=82920792
+time=2026-12-28T13:35:21.761Z level=INFO msg=uploaded object=state/prod/state-gen-00000091-151d912b7a17.bin bytes=112198640
+published generation 91 (from local generation 89): segments/prod/gen-00000091-b606ebeb37d3.rrwd, state/prod/state-gen-00000091-151d912b7a17.bin; window ends 2026-12-28T11:45:00Z; 5725073 changes; manifest object generation 1798464848836791 -> committed
+corrupt generation was current for 85 s
+POST /admin/swap: 200 {"generation":91,"stale":false}
+PASS: the swap to the restored generation succeeded, generation 91
+readyz: {"ready":true,"degraded":false,"generation":91}
+PASS: /readyz: ready, not degraded, generation 91
+PASS: /v1/meta: generation 91, not degraded
+PASS: the manifest's current generation is 91, and it loads
+PASS: the restored window is generation 89's
+2026-12-28T13:34:10.979558207Z instance 00589257eb4a8964 {"degraded":true,"err":"segments/prod/gen-00000090-236f8dc9920e.rrwd: segment: checksum mismatch: section ev: crc32c 44fbcbf8, want cc0d347d","event":"swap_failed","gen":90,"level":"ERROR","msg":"generation rejected","segment":"segments/prod/gen-00000090-236f8dc9920e.rrwd","serving_gen":89}
+2026-12-28T13:34:19.100601334Z instance 00589257eb82c913 {"degraded":true,"err":"segments/prod/gen-00000090-236f8dc9920e.rrwd: segment: checksum mismatch: section ev: crc32c 44fbcbf8, want cc0d347d","event":"swap_failed","gen":90,"level":"ERROR","msg":"generation rejected","segment":"segments/prod/gen-00000090-236f8dc9920e.rrwd","serving_gen":0}
+PASS: the server logged a checksum mismatch in section ev for generation 90, still serving 89
+RESULT: PASS

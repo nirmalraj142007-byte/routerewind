@@ -95,5 +95,17 @@ jq -r '.[] | "\(.timestamp) instance \(.labels.instanceId // "?" | .[0:16]) \(.t
 check "the server logged the crash request" jq -e 'any(.[]; .jsonPayload.msg == "crash requested")' "$tmp/server.json"
 check "an instance loaded the generation again after the crash" \
   jq -e --arg t "$asked" 'any(.[]; .jsonPayload.event == "coldload" and .timestamp > $t)' "$tmp/server.json"
+# Who answered in the 10 s after the crash. An instance already running takes
+# over at once; a replacement has to load first, so with a single instance the
+# recovery includes a cold start.
+until_ts="$(date -u -d "@$(($(date -u -d "$asked" +%s) + 11))" +%FT%TZ)"
+wait_service_log "logName:\"run.googleapis.com%2Frequests\" AND timestamp>=\"$asked\" AND timestamp<=\"$until_ts\"" 500 "$tmp/after.json" || true
+echo "requests in the 10 s from the crash, by who answered (status, count, slowest):"
+jq -r --slurpfile s "$tmp/server.json" --arg t "$asked" '
+  ([$s[0][] | select(.jsonPayload.msg == "crash requested") | .labels.instanceId]) as $crashed |
+  ([$s[0][] | select(.jsonPayload.event == "coldload" and .timestamp > $t) | .labels.instanceId]) as $new |
+  group_by([.labels.instanceId, .httpRequest.status])[] |
+  .[0].labels.instanceId as $i |
+  "  instance \($i[0:16]) (\(if any($crashed[]; . == $i) then "crashed" elif any($new[]; . == $i) then "replacement" else "already running" end)): \(.[0].httpRequest.status) x \(length), slowest \([.[].httpRequest.latency | rtrimstr("s") | tonumber] | max) s"' "$tmp/after.json"
 check "the live service answers and /readyz is ready" service_ready
 finish

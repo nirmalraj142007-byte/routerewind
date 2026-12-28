@@ -1,0 +1,148 @@
+{
+  "url": "https://rewind-xeuolvcmiq-uc.a.run.app",
+  "started": "2026-12-28T13:36:42.466797283Z",
+  "checks": [
+    {
+      "what": "2 MiB body: want 413, got 413",
+      "pass": true
+    },
+    {
+      "what": "10,001 pairs: want 422, got 422",
+      "pass": true
+    },
+    {
+      "what": "Content-Type text/plain: want 415, got 415",
+      "pass": true
+    },
+    {
+      "what": "bad IP: want 400, got 400",
+      "pass": true
+    },
+    {
+      "what": "control, a valid body of 10000 pairs (350211 bytes): want 200, got 200",
+      "pass": true
+    },
+    {
+      "what": "the flood reached the server: its /v1/enrich count rose by 81 (peak 147 goroutines)",
+      "pass": true
+    },
+    {
+      "what": "goroutines back to 17 +/- 2 within 1 s of the last request ending (first such reading at -1 ms; -1: never)",
+      "pass": false
+    },
+    {
+      "what": "a full request after the flood: want 200, got 200",
+      "pass": true
+    }
+  ],
+  "flood_outcomes": {
+    "cancelled_after_body_sent": 200
+  },
+  "baseline_goroutines": 17,
+  "peak_goroutines": 147,
+  "back_within_2_after_ms": -1,
+  "readings": [
+    {
+      "phase": "baseline",
+      "at": "2026-12-28T13:36:50.724574205Z",
+      "goroutines": 17,
+      "request_id": "a6bafed7faa44ed0",
+      "enrich_count": 5
+    },
+    {
+      "phase": "baseline",
+      "at": "2026-12-28T13:36:51.22484081Z",
+      "goroutines": 17,
+      "request_id": "1c4c6f3614504149",
+      "enrich_count": 5
+    },
+    {
+      "phase": "baseline",
+      "at": "2026-12-28T13:36:51.721111467Z",
+      "goroutines": 17,
+      "request_id": "139e7f62d2d4e5d4",
+      "enrich_count": 5
+    },
+    {
+      "phase": "baseline",
+      "at": "2026-12-28T13:36:52.216470734Z",
+      "goroutines": 17,
+      "request_id": "cf3b29e873e3d423",
+      "enrich_count": 5
+    },
+    {
+      "phase": "baseline",
+      "at": "2026-12-28T13:36:52.709918635Z",
+      "goroutines": 17,
+      "request_id": "d9c2e4a9894f73ae",
+      "enrich_count": 5
+    },
+    {
+      "phase": "flood",
+      "at": "2026-12-28T13:36:53.22160124Z",
+      "goroutines": 17,
+      "request_id": "fe9601720c25f87c",
+      "enrich_count": 5
+    },
+    {
+      "phase": "flood",
+      "at": "2026-12-28T13:36:53.725224317Z",
+      "goroutines": 17,
+      "request_id": "f209eaa483350047",
+      "enrich_count": 5
+    },
+    {
+      "phase": "flood",
+      "at": "2026-12-28T13:36:54.225251232Z",
+      "goroutines": 17,
+      "request_id": "ca633198047e9958",
+      "enrich_count": 5
+    },
+    {
+      "phase": "flood",
+      "at": "2026-12-28T13:36:54.721259125Z",
+      "goroutines": 20,
+      "request_id": "3a7d5155eb75c651",
+      "enrich_count": 6
+    },
+    {
+      "phase": "flood",
+      "at": "2026-12-28T13:36:55.376386504Z",
+      "goroutines": 37,
+      "request_id": "8e23999eb408aab6",
+      "enrich_count": 8
+    },
+    {
+      "phase": "flood",
+      "at": "2026-12-28T13:36:57.0077986Z",
+      "goroutines": 147,
+      "request_id": "ce40688885afc9c5",
+      "enrich_count": 9
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:37:00.408023066Z",
+      "ms_after_end": 4313,
+      "goroutines": 58,
+      "request_id": "7e84eea78aa31c49",
+      "enrich_count": 1
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:37:00.897460142Z",
+      "ms_after_end": 4802,
+      "goroutines": 23,
+      "request_id": "a56ef394a9e2b047",
+      "enrich_count": 86
+    },
+    {
+      "phase": "after",
+      "at": "2026-12-28T13:37:01.392438073Z",
+      "ms_after_end": 5297,
+      "goroutines": 22,
+      "request_id": "38d92e14bc06821d",
+      "enrich_count": 86
+    }
+  ],
+  "notes": {}
+}

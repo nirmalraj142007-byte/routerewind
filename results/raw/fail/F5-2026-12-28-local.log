@@ -30,3 +30,36 @@ FAIL: nothing was published
 FAIL: the manifest is unchanged
 FAIL: the store holds the same files with the same bytes: no new object
 RESULT: FAIL (5 assertion(s))
+=== F5 · local · 2026-12-28T13:35:57Z · tree 1b1e44e ===
+local generation 1, window ends 2026-12-05T00:00:00Z, -upto 2026-12-05T00:45:00Z, seed 1, always failing: rib.20261205.0000.bz2
+faultproxy listening on 127.0.0.1:9099 -> https://archive.routeviews.org (latency 10s, fail 0.5, seed 1, fail-match "rib.20261205.0000.bz2")
+go run ./cmd/ingest incremental -source http -archive-base http://127.0.0.1:9099 -upto 2026-12-05T00:45:00Z
+--- ingest log
+{"time":"2026-12-28T13:36:01.37131335Z","level":"INFO","msg":"ingest","mode":"incremental","job":false,"source":"http","env":"prod","store":"dir","peers":17,"window_days":28,"upto":"2026-12-05T00:45:00Z","max_span":"0s","decoders":0}
+{"time":"2026-12-28T13:36:12.136277898Z","level":"WARN","msg":"retrying","file":"2026.12/UPDATES/updates.20261205.0030.bz2","attempt":2,"of":3,"sleep":432615994,"err":"GET http://127.0.0.1:9099/bgpdata/2026.12/UPDATES/updates.20261205.0030.bz2: fetch: unexpected HTTP status: 503 Service Unavailable"}
+{"time":"2026-12-28T13:36:12.136334678Z","level":"WARN","msg":"retrying","file":"2026.12/RIBS/rib.20261205.0000.bz2","attempt":2,"of":3,"sleep":183877238,"err":"GET http://127.0.0.1:9099/bgpdata/2026.12/RIBS/rib.20261205.0000.bz2: fetch: unexpected HTTP status: 503 Service Unavailable"}
+{"time":"2026-12-28T13:36:12.136251151Z","level":"WARN","msg":"retrying","file":"2026.12/UPDATES/updates.20261205.0015.bz2","attempt":2,"of":3,"sleep":453981064,"err":"GET http://127.0.0.1:9099/bgpdata/2026.12/UPDATES/updates.20261205.0015.bz2: fetch: unexpected HTTP status: 503 Service Unavailable"}
+{"time":"2026-12-28T13:36:22.320484856Z","level":"WARN","msg":"retrying","file":"2026.12/RIBS/rib.20261205.0000.bz2","attempt":3,"of":3,"sleep":748918301,"err":"GET http://127.0.0.1:9099/bgpdata/2026.12/RIBS/rib.20261205.0000.bz2: fetch: unexpected HTTP status: 503 Service Unavailable"}
+{"time":"2026-12-28T13:36:33.071161651Z","level":"ERROR","msg":"ingest","err":"ingest: dump 2026.12/RIBS/rib.20261205.0000.bz2: ingest: open 2026.12/RIBS/rib.20261205.0000.bz2: gave up after 3 attempts: GET http://127.0.0.1:9099/bgpdata/2026.12/RIBS/rib.20261205.0000.bz2: fetch: unexpected HTTP status: 503 Service Unavailable"}
+exit status 1
+--- proxy log
+time=2026-12-28T13:36:02.130Z level=INFO msg="fault proxy request" path=/bgpdata/2026.12/UPDATES/updates.20261205.0000.bz2 request=1 answer=forward delay=10s
+time=2026-12-28T13:36:02.130Z level=INFO msg="fault proxy request" path=/bgpdata/2026.12/UPDATES/updates.20261205.0015.bz2 request=1 answer=503 delay=10s
+time=2026-12-28T13:36:02.130Z level=INFO msg="fault proxy request" path=/bgpdata/2026.12/UPDATES/updates.20261205.0030.bz2 request=1 answer=503 delay=10s
+time=2026-12-28T13:36:02.132Z level=INFO msg="fault proxy request" path=/bgpdata/2026.12/RIBS/rib.20261205.0000.bz2 request=1 answer=503 delay=10s
+time=2026-12-28T13:36:12.321Z level=INFO msg="fault proxy request" path=/bgpdata/2026.12/RIBS/rib.20261205.0000.bz2 request=2 answer=503 delay=10s
+time=2026-12-28T13:36:12.570Z level=INFO msg="fault proxy request" path=/bgpdata/2026.12/UPDATES/updates.20261205.0030.bz2 request=2 answer=forward delay=10s
+time=2026-12-28T13:36:12.592Z level=INFO msg="fault proxy request" path=/bgpdata/2026.12/UPDATES/updates.20261205.0015.bz2 request=2 answer=forward delay=10s
+time=2026-12-28T13:36:23.070Z level=INFO msg="fault proxy request" path=/bgpdata/2026.12/RIBS/rib.20261205.0000.bz2 request=3 answer=503 delay=10s
+PASS: the ingest exited 1 (got 1)
+sleeps before attempt 2: 183877238 ns, before attempt 3: 748918301 ns
+PASS: a log line for attempt 2 of rib.20261205.0000.bz2, after a sleep under 500 ms
+PASS: a log line for attempt 3 of rib.20261205.0000.bz2, after a sleep under 1 s (the ceiling doubled)
+PASS: the run gave up after 3 attempts
+PASS: the proxy was asked for rib.20261205.0000.bz2 exactly 3 times, answering 503 (3)
+gaps between the 3 requests: 10189 ms, 11379 ms
+PASS: each attempt waited out the 10 s latency
+PASS: nothing was published
+PASS: the manifest is unchanged
+PASS: the store holds the same files with the same bytes: no new object
+RESULT: PASS

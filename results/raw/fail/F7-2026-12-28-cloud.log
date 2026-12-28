@@ -1,0 +1,100 @@
+=== F7 · cloud · 2026-12-28T13:38:31Z · tree 1b1e44e-dirty ===
+k6-load: rr-k6-load@routerewind.iam.gserviceaccount.com, cpu 2, us-central1-docker.pkg.dev/routerewind/rr/k6:1b1e44e
+PASS: k6-load runs as rr-k6-load with 2 vCPU
+PASS: /admin/crash without a token: 401 (401)
+PASS: /admin/crash with a wrong token: 401 (401)
+PASS: /admin/crash with the token and a wrong confirm: 400 (400)
+Execution [[1mk6-load-4dmqv[m] is being started asynchronously.
+
+View details about this execution by running:
+gcloud run jobs executions describe k6-load-4dmqv
+
+Or visit https://console.cloud.google.com/run/jobs/executions/details/us-central1/k6-load-4dmqv?project=133337354934
+execution k6-load-4dmqv
+2026-12-28T13:39:48.742Z load is arriving; crashing in 40 s
+2026-12-28T13:40:28.746Z POST /admin/crash: 202 {"status":"crashing","stale":false}
+PASS: the crash was accepted (202)
+Copying gs://routerewind-rr/results/load/20261228T133946Z-f7-cloud.json to file://results/raw/fail/F7-2026-12-28-cloud.json
+  
+........
+summary: results/raw/fail/F7-2026-12-28-cloud.json
+{
+  "bucket_ms": 100,
+  "errors": 1,
+  "load_start": "2026-12-28T13:39:46.349Z",
+  "first_error": "2026-12-28T13:40:29.052Z",
+  "last_error": "2026-12-28T13:40:29.052Z",
+  "first_success_after_first_error": "2026-12-28T13:40:29.699Z",
+  "recovery_seconds": 0.647
+}
+status_2xx=12000
+status_4xx_other=0
+http_reqs=12003
+status_5xx=1
+status_429=0
+status_0=0
+PASS: errors > 0: the crash was visible (1)
+PASS: recovery under 30 s (0.647 s from the first error to the first later success)
+2026-12-28T13:40:28.942473993Z instance 00589257eb82c913 {"msg":"crash requested"}
+2026-12-28T13:40:29.051089Z instance 00589257ebabf505 Starting new instance. Reason: AUTOSCALING - Instance started due to configured scaling factors (e.g. CPU utilization, request throughput, etc.) or no existing capacity for current traffic.
+2026-12-28T13:40:31.261976618Z instance 00589257ebabf505 {"msg":"generation loaded","event":"coldload","gen":91,"load_ms":1858.454,"read_ms":1506.727,"since_start_ms":1989.271}
+2026-12-28T13:40:33.239728Z instance 00589257ebabf505 STARTUP HTTP probe succeeded after 3 attempts for container "server-1" on port 8080 path "/readyz".
+PASS: the server logged the crash request
+PASS: an instance loaded the generation again after the crash
+PASS: the live service answers and /readyz is ready
+RESULT: PASS
+=== F7 · cloud · 2026-12-28T13:59:00Z · tree 1b1e44e-dirty ===
+k6-load: rr-k6-load@routerewind.iam.gserviceaccount.com, cpu 2, us-central1-docker.pkg.dev/routerewind/rr/k6:1b1e44e
+PASS: k6-load runs as rr-k6-load with 2 vCPU
+PASS: /admin/crash without a token: 401 (401)
+PASS: /admin/crash with a wrong token: 401 (401)
+PASS: /admin/crash with the token and a wrong confirm: 400 (400)
+Execution [[1mk6-load-x6tpf[m] is being started asynchronously.
+
+View details about this execution by running:
+gcloud run jobs executions describe k6-load-x6tpf
+
+Or visit https://console.cloud.google.com/run/jobs/executions/details/us-central1/k6-load-x6tpf?project=133337354934
+execution k6-load-x6tpf
+2026-12-28T13:59:55.720Z load is arriving; crashing in 40 s
+2026-12-28T14:00:35.737Z POST /admin/crash: 202 {"status":"crashing","stale":false}
+PASS: the crash was accepted (202)
+Copying gs://routerewind-rr/results/load/20261228T135953Z-f7-cloud.json to file://results/raw/fail/F7-2026-12-28.2-cloud.json
+  
+........
+summary: results/raw/fail/F7-2026-12-28.2-cloud.json
+{
+  "bucket_ms": 100,
+  "errors": 1,
+  "load_start": "2026-12-28T13:59:53.839Z",
+  "first_error": "2026-12-28T14:00:36.265Z",
+  "last_error": "2026-12-28T14:00:36.265Z",
+  "first_success_after_first_error": "2026-12-28T14:00:40.477Z",
+  "recovery_seconds": 4.212
+}
+status_2xx=11834
+status_0=0
+http_reqs=11837
+status_4xx_other=0
+dropped_iterations=166
+status_429=0
+status_5xx=1
+PASS: errors > 0: the crash was visible (1)
+PASS: recovery under 30 s (4.212 s from the first error to the first later success)
+2026-12-28T14:00:36.154640436Z instance 00589257eb797fe0 {"msg":"crash requested"}
+2026-12-28T14:00:36.271837Z instance 00589257ebac427f Starting new instance. Reason: AUTOSCALING - Instance started due to configured scaling factors (e.g. CPU utilization, request throughput, etc.) or no existing capacity for current traffic.
+2026-12-28T14:00:38.707851459Z instance 00589257ebac427f {"msg":"generation loaded","event":"coldload","gen":91,"load_ms":2098.021,"read_ms":1714.014,"since_start_ms":2220.585}
+2026-12-28T14:00:40.456910Z instance 00589257ebac427f STARTUP HTTP probe succeeded after 3 attempts for container "server-1" on port 8080 path "/readyz".
+2026-12-28T14:00:40.535652Z instance 00589257ebe9840e Starting new instance. Reason: AUTOSCALING - Instance started due to configured scaling factors (e.g. CPU utilization, request throughput, etc.) or no existing capacity for current traffic.
+2026-12-28T14:00:47.138115556Z instance 00589257ebe9840e {"msg":"generation loaded","event":"coldload","gen":91,"load_ms":2083.138,"read_ms":1702.654,"since_start_ms":2207.06}
+2026-12-28T14:00:48.850680Z instance 00589257ebe9840e STARTUP HTTP probe succeeded after 5 attempts for container "server-1" on port 8080 path "/readyz".
+PASS: the server logged the crash request
+PASS: an instance loaded the generation again after the crash
+requests in the 10 s from the crash, by who answered (status, count, slowest):
+  instance 00589257eb797fe0 (crashed): 200 x 52, slowest 0.004289831 s
+  instance 00589257eb797fe0 (crashed): 202 x 1, slowest 0.001970032 s
+  instance 00589257eb797fe0 (crashed): 503 x 1, slowest 0.001064644 s
+  instance 00589257ebac427f (replacement): 200 x 806, slowest 4.010376111 s
+  instance 00589257ebe9840e (replacement): 200 x 2, slowest 8.073689500 s
+PASS: the live service answers and /readyz is ready
+RESULT: PASS

@@ -492,13 +492,25 @@ local runs and tests) keeps an object's content in `NAME` and its number in
   that loads, reports degraded, and switches when a newer one loads.
   `/v1/meta` then has no `code_version`, which the manifest records for the
   current generation only.
-- **F6 on Cloud Run is FAIL.** 200 bulk requests cancelled by the client did
-  not return the goroutine count to its baseline (+/-2) within 1 s: it took
-  5.4 s, and the server logged no request as cancelled (93 answered 200 and 35
-  answered 503 at the 2 s request deadline, by the server itself). Run
-  locally, the same tool passes (0.4 s, 195 logged as cancelled). The likely
-  cause, not confirmed, is that Cloud Run, which by default speaks HTTP/1 to
-  the container, does not pass the client's cancel on to it.
+- **F6 on Cloud Run is FAIL.** After 200 bulk requests cancelled by the client,
+  the goroutine count did not return to its baseline (+/-2) within 1 s, in two
+  runs: it took 5.4 s in the first; in the second it was 22 against 17 at
+  5.3 s, the last reading. The server logged no request as cancelled. It
+  answered 93 with 200 and 35 with 503 in the first run, 84 and 62 in the
+  second; the 503s are the server's own 2 s request deadline. In the second run
+  Cloud Run started another instance during the flood, so not every reading is
+  from one instance. Run locally, the same tool passes (0.4 s, 195 logged as
+  cancelled). The likely cause, not confirmed, is that Cloud Run, which by
+  default speaks HTTP/1 to the container, does not pass the client's cancel on
+  to it.
+
+- **F7: one failed request in each of two runs**, the one in flight on the
+  process that was ended. Recovery was 0.65 s in the first run, where a second
+  instance left over from F6 took over, and 4.2 s in the second, with one
+  instance serving: the replacement started, loaded the generation in 2.1 s and
+  was sent traffic when its startup probe next passed. Requests waited up to
+  4.0 s in the second run (two waited 8.1 s), and k6 dropped 166 iterations it
+  could not start.
 
 ### Future work (not built)
 

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"runtime/debug"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -37,7 +38,9 @@ const emptyRetry = 5 * time.Second
 // that segment (segment.Load streams each section into its array, checks its
 // CRC and runs index.Validate) and only then publishes it with one atomic
 // Store. A load that fails leaves the held generation serving, marks the
-// server degraded and is retried on the next tick.
+// server degraded and is retried on the next tick. While none is held (a cold
+// start), the newest previous generation the manifest names that loads is
+// served instead, degraded, until a newer one loads (blueprint §5, "Segment").
 //
 // Swap alone also reloads the generation already held: the whole load and
 // the Store, so that a swap can be forced and measured when nothing newer is
@@ -125,7 +128,8 @@ func (p *Poller) Trigger() error { return p.request(nil) }
 
 // Swap implements Swapper: it asks Run for a poll that loads the manifest's
 // generation even if it is the one held, and waits for its outcome: nil when
-// that generation has been loaded and published. If the manifest names an older
+// that generation has been loaded and published; an error when it was refused,
+// even if a previous one is served instead. If the manifest names an older
 // one than is held, nothing is loaded and it returns nil. If ctx ends first,
 // Swap returns its error and the poll goes on.
 func (p *Poller) Swap(ctx context.Context) error {
@@ -159,6 +163,7 @@ func (p *Poller) Busy() bool { return p.busy.Load() }
 
 // poll reads the manifest and loads and publishes the generation it names if
 // that is newer than the one held, or, when reload is set, is the one held.
+// With none held it falls back to the previous generations.
 func (p *Poller) poll(ctx context.Context, started time.Time, reload bool) error {
 	p.busy.Store(true)
 	defer p.busy.Store(false)
@@ -184,6 +189,10 @@ func (p *Poller) poll(ctx context.Context, started time.Time, reload bool) error
 	ref := m.Current
 	began := time.Now()
 	ix, stats, err := p.load(ctx, ref)
+	codeVersion := m.CodeVersion
+	// refused is why the current generation is not the one published below;
+	// nil when it is.
+	var refused error
 	if err != nil {
 		if ctx.Err() != nil { // shutting down: the generation is not at fault
 			return fmt.Errorf("serve: load generation %d: %w", ref.Gen, err)
@@ -197,9 +206,25 @@ func (p *Poller) poll(ctx context.Context, started time.Time, reload bool) error
 		if held != nil {
 			heldGen = held.Index.Gen
 		}
-		p.log().Error("generation rejected", "event", "swap_failed", "gen", ref.Gen,
-			"serving_gen", heldGen, "segment", ref.Segment, "degraded", !same, "err", err)
-		return fmt.Errorf("serve: load generation %d: %w", ref.Gen, err)
+		p.rejected(ref, heldGen, !same, err)
+		refused = fmt.Errorf("serve: load generation %d: %w", ref.Gen, err)
+		if held != nil {
+			return refused
+		}
+		var ok bool
+		began = time.Now()
+		if ref, ix, stats, ok = p.loadPrevious(ctx, m.Previous); !ok {
+			if ctx.Err() == nil {
+				p.log().Error("no generation the manifest names loads: not ready", "event", "no_generation_loads",
+					"current", m.Current.Gen, "previous_tried", len(m.Previous), "err", err)
+			}
+			return refused
+		}
+		p.log().Warn("serving a previous generation", "event", "fallback",
+			"serving_gen", ref.Gen, "refused_gen", m.Current.Gen, "degraded", true)
+		// The manifest records the code version of the current generation
+		// only.
+		codeVersion = ""
 	}
 	loadDur := time.Since(began)
 
@@ -212,9 +237,9 @@ func (p *Poller) poll(ctx context.Context, started time.Time, reload bool) error
 	// happens before this Store, so a reader whose Load returns it sees all
 	// of it (Go memory model, sync/atomic).
 	p.Holder.Publish(Snapshot{Index: ix, Meta: Meta{
-		ChangesIndexed: ref.ChangesIndexed, UpdatesProcessed: &updates, CodeVersion: m.CodeVersion, PeersTotal: peers,
+		ChangesIndexed: ref.ChangesIndexed, UpdatesProcessed: &updates, CodeVersion: codeVersion, PeersTotal: peers,
 	}})
-	p.Holder.SetDegraded(false)
+	p.Holder.SetDegraded(refused != nil)
 
 	ms := func(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }
 	attrs := []any{
@@ -229,7 +254,7 @@ func (p *Poller) poll(ctx context.Context, started time.Time, reload bool) error
 		"bytes", stats.Bytes,
 		"prefixes", len(ix.Prefixes),
 		"events", len(ix.Ev),
-		"code_version", m.CodeVersion,
+		"code_version", codeVersion,
 	}
 	if held == nil {
 		p.log().Info("generation loaded", append([]any{"event", "coldload"},
@@ -238,7 +263,33 @@ func (p *Poller) poll(ctx context.Context, started time.Time, reload bool) error
 		p.log().Info("generation swapped", append([]any{"event", "swap"},
 			append(attrs, "from_gen", held.Index.Gen, "reload", same, "swaps", p.Holder.Swaps())...)...)
 	}
-	return nil
+	return refused
+}
+
+// rejected logs that ref's segment did not load, and why.
+func (p *Poller) rejected(ref manifest.GenRef, servingGen uint64, degraded bool, err error) {
+	p.log().Error("generation rejected", "event", "swap_failed", "gen", ref.Gen,
+		"serving_gen", servingGen, "segment", ref.Segment, "degraded", degraded, "err", err)
+}
+
+// loadPrevious loads the first of refs, newest first, that passes its checks.
+// The memory of each failed load is freed before the next one starts: two
+// segments' arrays do not fit the server's memory limit beside each other.
+func (p *Poller) loadPrevious(ctx context.Context, refs []manifest.GenRef) (manifest.GenRef, *index.Index, segment.LoadStats, bool) {
+	for _, ref := range refs {
+		debug.FreeOSMemory()
+		if ctx.Err() != nil {
+			break
+		}
+		ix, stats, err := p.load(ctx, ref)
+		if err == nil {
+			return ref, ix, stats, true
+		}
+		if ctx.Err() == nil {
+			p.rejected(ref, 0, true, err)
+		}
+	}
+	return manifest.GenRef{}, nil, segment.LoadStats{}, false
 }
 
 // load opens ref's segment and loads it. It never returns an index that

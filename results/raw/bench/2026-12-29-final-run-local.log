@@ -1,0 +1,458 @@
+final-run: 2026-12-29T12:12:02Z run started, pid 46301, commit 5ae2a4413782876319660f7b0af7bbf046361cb8
+final-run: 2026-12-29T12:12:08Z inputs against results/raw/bench/queries-sha256.txt (the Phase 19 record):
+queries-14d.bin: OK
+queries-1d.bin: OK
+queries-28d.bin: OK
+queries-3d.bin: OK
+queries-7d.bin: OK
+queries-miss-14d.bin: OK
+queries-miss-1d.bin: OK
+queries-miss-28d.bin: OK
+queries-miss-3d.bin: OK
+queries-miss-7d.bin: OK
+input-14d.gob: OK
+input-1d.gob: OK
+input-28d.gob: OK
+input-3d.gob: OK
+input-7d.gob: OK
+final-run: 2026-12-29T12:12:09Z sizes are the first N days from 2026-11-07, not suffixes of the window as blueprint §10 says
+final-run: 2026-12-29T12:12:39Z START bench (label final)
+--- machine at the start of bench · 2026-12-29T12:12:39Z · commit 5ae2a4413782876319660f7b0af7bbf046361cb8
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+recorded:    2026-12-29T12:12:39Z
+cpu:         13th Gen Intel(R) Core(TM) i5-13450HX
+cpus:        16 logical (runtime.NumCPU)
+ram:         8161742848 bytes (7.6 GiB, /proc/meminfo MemTotal)
+os:          Ubuntu 26.04.1 LTS
+kernel:      6.18.33.2-microsoft-standard-WSL2
+go:          go1.27.5 linux/amd64
+gomaxprocs:  16
+gomemlimit:  unset
+governor:    unavailable (no cpufreq in this kernel; under WSL2 the Windows power plan governs)
+power:       mains online=1, battery status=Charging
+virtualised: yes: WSL2 (Hyper-V guest); timings include the VM
+bench flags: go test -v -run=^$ -bench=. -benchmem -count=N -timeout 0 ./bench (no -race, no debug flags)
+mains=1 battery=Charging 99%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)overlay on mains ded574b5-45a0-4f42-8737-46345c09c238
+G-Mode: on, as the operator said before the run (WSL cannot read it)
+load average: 0.13 0.41 0.97 1/769 46872
+               total        used        free      shared  buff/cache   available
+Mem:            7783        2655        2805         145        2660        5128
+Swap:           2048           5        2042
+boot: 51c034c5-1623-4306-8bcb-7b72436eed4d, up 6521.26 s
+mkdir -p results/raw/bench data/bench
+go run ./cmd/rrtool benchprep -sizes 1,3,7,14,28 -from 2026-11-07 -out data/bench
+size=1d: inputs present in data/bench, kept (-force rebuilds)
+size=3d: inputs present in data/bench, kept (-force rebuilds)
+size=7d: inputs present in data/bench, kept (-force rebuilds)
+size=14d: inputs present in data/bench, kept (-force rebuilds)
+size=28d: inputs present in data/bench, kept (-force rebuilds)
+go run ./cmd/rrtool machine -out results/raw/bench/2026-12-29-final-machine-local.txt > results/raw/bench/2026-12-29-final-local.txt
+GOMEMLIMIT=5GiB RR_BENCH_DIR=/home/nirmalraj/code/routerewind/data/bench RR_BENCH_SIZES=1,3,7,14,28 go test -v -run='^$' -bench='.' -benchmem -count=20 -timeout 0 ./bench >> results/raw/bench/2026-12-29-final-local.txt
+go run ./cmd/rrtool machine | sed "s/^/# GOMEMLIMIT=5GiB; machine at the end: /" >> results/raw/bench/2026-12-29-final-local.txt
+scripts/benchstat.sh results/raw/bench/2026-12-29-final-local.txt 1,3,7,14,28 > results/raw/bench/2026-12-29-final-benchstat.txt
+scripts/query-sums.sh data/bench 2026-11-07 > results/raw/bench/2026-12-29-final-queries-sha256.txt
+--- machine at the end of bench · 2026-12-29T14:08:29Z · commit 5ae2a4413782876319660f7b0af7bbf046361cb8
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+recorded:    2026-12-29T14:08:29Z
+cpu:         13th Gen Intel(R) Core(TM) i5-13450HX
+cpus:        16 logical (runtime.NumCPU)
+ram:         8161742848 bytes (7.6 GiB, /proc/meminfo MemTotal)
+os:          Ubuntu 26.04.1 LTS
+kernel:      6.18.33.2-microsoft-standard-WSL2
+go:          go1.27.5 linux/amd64
+gomaxprocs:  16
+gomemlimit:  unset
+governor:    unavailable (no cpufreq in this kernel; under WSL2 the Windows power plan governs)
+power:       mains online=1, battery status=Full
+virtualised: yes: WSL2 (Hyper-V guest); timings include the VM
+bench flags: go test -v -run=^$ -bench=. -benchmem -count=N -timeout 0 ./bench (no -race, no debug flags)
+mains=1 battery=Full 100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)overlay on mains ded574b5-45a0-4f42-8737-46345c09c238
+G-Mode: on, as the operator said before the run (WSL cannot read it)
+load average: 1.54 2.04 2.29 1/774 49135
+               total        used        free      shared  buff/cache   available
+Mem:            7783        2871        2812         145        2436        4912
+Swap:           2048          11        2036
+boot: 51c034c5-1623-4306-8bcb-7b72436eed4d, up 13472.41 s
+final-run: 2026-12-29T14:08:32Z bench: Windows logged no sleep, power change or restart
+final-run: 2026-12-29T14:08:32Z END bench exit=0 after 6953 s
+final-run: 2026-12-29T14:08:32Z VALID bench: results/raw/bench/2026-12-29-final-local.txt results/raw/bench/2026-12-29-final-benchstat.txt results/raw/bench/2026-12-29-final-machine-local.txt results/raw/bench/2026-12-29-final-queries-sha256.txt
+final-run: 2026-12-29T14:09:02Z START latency (label final)
+--- machine at the start of latency · 2026-12-29T14:09:02Z · commit 5ae2a4413782876319660f7b0af7bbf046361cb8
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+recorded:    2026-12-29T14:09:02Z
+cpu:         13th Gen Intel(R) Core(TM) i5-13450HX
+cpus:        16 logical (runtime.NumCPU)
+ram:         8161742848 bytes (7.6 GiB, /proc/meminfo MemTotal)
+os:          Ubuntu 26.04.1 LTS
+kernel:      6.18.33.2-microsoft-standard-WSL2
+go:          go1.27.5 linux/amd64
+gomaxprocs:  16
+gomemlimit:  unset
+governor:    unavailable (no cpufreq in this kernel; under WSL2 the Windows power plan governs)
+power:       mains online=1, battery status=Full
+virtualised: yes: WSL2 (Hyper-V guest); timings include the VM
+bench flags: go test -v -run=^$ -bench=. -benchmem -count=N -timeout 0 ./bench (no -race, no debug flags)
+mains=1 battery=Full 100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)overlay on mains ded574b5-45a0-4f42-8737-46345c09c238
+G-Mode: on, as the operator said before the run (WSL cannot read it)
+load average: 0.93 1.84 2.22 1/774 49208
+               total        used        free      shared  buff/cache   available
+Mem:            7783        2804        2879         145        2437        4979
+Swap:           2048          11        2036
+boot: 51c034c5-1623-4306-8bcb-7b72436eed4d, up 13504.59 s
+time=2026-12-29T14:09:06.781Z level=INFO msg=latency struct=rr MB=95.525952 p50=321.796875 p99=617.78125
+time=2026-12-29T14:09:09.698Z level=INFO msg=latency struct=b0p MB=168.2474 p50=1513.5625 p99=2150.84375
+time=2026-12-29T14:09:30.900Z level=INFO msg=latency struct=b2b-k1000 MB=1123.151344 p50=3594.828125 p99=6194.234375
+time=2026-12-29T14:10:07.216Z level=INFO msg=latency struct=b2b-k10000 MB=489.47384 p50=18623.109375 p99=26880.4375
+time=2026-12-29T14:11:40.035Z level=INFO msg=latency struct=b2b-k100000 MB=248.325488 p50=164003.0625 p99=210706.0625
+time=2026-12-29T14:15:54.803Z level=INFO msg=latency struct=b2b-k1000000 MB=153.194232 p50=1.634555328125e+06 p99=1.9815384375e+06
+time=2026-12-29T14:16:01.690Z level=INFO msg=latency struct=b3daily MB=755.593456 p50=558.015625 p99=807.5
+--- machine at the end of latency · 2026-12-29T14:16:01Z · commit 5ae2a4413782876319660f7b0af7bbf046361cb8
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+recorded:    2026-12-29T14:16:01Z
+cpu:         13th Gen Intel(R) Core(TM) i5-13450HX
+cpus:        16 logical (runtime.NumCPU)
+ram:         8161742848 bytes (7.6 GiB, /proc/meminfo MemTotal)
+os:          Ubuntu 26.04.1 LTS
+kernel:      6.18.33.2-microsoft-standard-WSL2
+go:          go1.27.5 linux/amd64
+gomaxprocs:  16
+gomemlimit:  unset
+governor:    unavailable (no cpufreq in this kernel; under WSL2 the Windows power plan governs)
+power:       mains online=1, battery status=Full
+virtualised: yes: WSL2 (Hyper-V guest); timings include the VM
+bench flags: go test -v -run=^$ -bench=. -benchmem -count=N -timeout 0 ./bench (no -race, no debug flags)
+mains=1 battery=Full 100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)overlay on mains ded574b5-45a0-4f42-8737-46345c09c238
+G-Mode: on, as the operator said before the run (WSL cannot read it)
+load average: 1.00 1.32 1.85 1/766 49285
+               total        used        free      shared  buff/cache   available
+Mem:            7783        2696        2982         145        2442        5087
+Swap:           2048          12        2035
+boot: 51c034c5-1623-4306-8bcb-7b72436eed4d, up 13924.50 s
+final-run: 2026-12-29T14:16:03Z latency: Windows logged no sleep, power change or restart
+final-run: 2026-12-29T14:16:04Z END latency exit=0 after 421 s
+final-run: 2026-12-29T14:16:04Z VALID latency: results/raw/bench/2026-12-29-latency-28d-final-local.txt
+final-run: 2026-12-29T14:16:34Z START gc1 (label final)
+--- machine at the start of gc1 · 2026-12-29T14:16:34Z · commit 5ae2a4413782876319660f7b0af7bbf046361cb8
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+recorded:    2026-12-29T14:16:34Z
+cpu:         13th Gen Intel(R) Core(TM) i5-13450HX
+cpus:        16 logical (runtime.NumCPU)
+ram:         8161742848 bytes (7.6 GiB, /proc/meminfo MemTotal)
+os:          Ubuntu 26.04.1 LTS
+kernel:      6.18.33.2-microsoft-standard-WSL2
+go:          go1.27.5 linux/amd64
+gomaxprocs:  16
+gomemlimit:  unset
+governor:    unavailable (no cpufreq in this kernel; under WSL2 the Windows power plan governs)
+power:       mains online=1, battery status=Full
+virtualised: yes: WSL2 (Hyper-V guest); timings include the VM
+bench flags: go test -v -run=^$ -bench=. -benchmem -count=N -timeout 0 ./bench (no -race, no debug flags)
+mains=1 battery=Full 100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)overlay on mains ded574b5-45a0-4f42-8737-46345c09c238
+G-Mode: on, as the operator said before the run (WSL cannot read it)
+load average: 0.56 1.18 1.78 1/768 49352
+               total        used        free      shared  buff/cache   available
+Mem:            7783        2689        2988         145        2442        5094
+Swap:           2048          12        2035
+boot: 51c034c5-1623-4306-8bcb-7b72436eed4d, up 13956.52 s
+time=2026-12-29T14:16:37.835Z level=INFO msg="gcstudy: forced" struct=rr median_ms=3.286321 p90_ms=3.961462
+time=2026-12-29T14:18:37.849Z level=INFO msg="gcstudy: load done" struct=rr
+time=2026-12-29T14:18:41.209Z level=INFO msg="gcstudy: forced" struct=b0p median_ms=7.4725515 p90_ms=8.378179
+time=2026-12-29T14:20:41.247Z level=INFO msg="gcstudy: load done" struct=b0p
+--- machine at the end of gc1 · 2026-12-29T14:20:41Z · commit 5ae2a4413782876319660f7b0af7bbf046361cb8
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+recorded:    2026-12-29T14:20:41Z
+cpu:         13th Gen Intel(R) Core(TM) i5-13450HX
+cpus:        16 logical (runtime.NumCPU)
+ram:         8161742848 bytes (7.6 GiB, /proc/meminfo MemTotal)
+os:          Ubuntu 26.04.1 LTS
+kernel:      6.18.33.2-microsoft-standard-WSL2
+go:          go1.27.5 linux/amd64
+gomaxprocs:  16
+gomemlimit:  unset
+governor:    unavailable (no cpufreq in this kernel; under WSL2 the Windows power plan governs)
+power:       mains online=1, battery status=Full
+virtualised: yes: WSL2 (Hyper-V guest); timings include the VM
+bench flags: go test -v -run=^$ -bench=. -benchmem -count=N -timeout 0 ./bench (no -race, no debug flags)
+mains=1 battery=Full 100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)overlay on mains ded574b5-45a0-4f42-8737-46345c09c238
+G-Mode: on, as the operator said before the run (WSL cannot read it)
+load average: 9.11 6.13 3.73 1/769 49431
+               total        used        free      shared  buff/cache   available
+Mem:            7783        2779        2886         145        2454        5003
+Swap:           2048          12        2035
+boot: 51c034c5-1623-4306-8bcb-7b72436eed4d, up 14203.96 s
+final-run: 2026-12-29T14:20:44Z gc1: Windows logged no sleep, power change or restart
+final-run: 2026-12-29T14:20:44Z END gc1 exit=0 after 250 s
+final-run: 2026-12-29T14:20:44Z VALID gc1: results/raw/gc/2026-12-29-final-run1-rr-first-local.txt
+final-run: 2026-12-29T14:21:14Z START gc2 (label final)
+--- machine at the start of gc2 · 2026-12-29T14:21:14Z · commit 5ae2a4413782876319660f7b0af7bbf046361cb8
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+recorded:    2026-12-29T14:21:14Z
+cpu:         13th Gen Intel(R) Core(TM) i5-13450HX
+cpus:        16 logical (runtime.NumCPU)
+ram:         8161742848 bytes (7.6 GiB, /proc/meminfo MemTotal)
+os:          Ubuntu 26.04.1 LTS
+kernel:      6.18.33.2-microsoft-standard-WSL2
+go:          go1.27.5 linux/amd64
+gomaxprocs:  16
+gomemlimit:  unset
+governor:    unavailable (no cpufreq in this kernel; under WSL2 the Windows power plan governs)
+power:       mains online=1, battery status=Full
+virtualised: yes: WSL2 (Hyper-V guest); timings include the VM
+bench flags: go test -v -run=^$ -bench=. -benchmem -count=N -timeout 0 ./bench (no -race, no debug flags)
+mains=1 battery=Full 100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)overlay on mains ded574b5-45a0-4f42-8737-46345c09c238
+G-Mode: on, as the operator said before the run (WSL cannot read it)
+load average: 5.08 5.45 3.59 2/768 49489
+               total        used        free      shared  buff/cache   available
+Mem:            7783        2778        2888         145        2454        5005
+Swap:           2048          12        2035
+boot: 51c034c5-1623-4306-8bcb-7b72436eed4d, up 14236.78 s
+time=2026-12-29T14:21:18.392Z level=INFO msg="gcstudy: forced" struct=b0p median_ms=7.261725 p90_ms=7.644587
+time=2026-12-29T14:23:18.417Z level=INFO msg="gcstudy: load done" struct=b0p
+time=2026-12-29T14:23:21.251Z level=INFO msg="gcstudy: forced" struct=rr median_ms=3.3696155 p90_ms=3.867612
+time=2026-12-29T14:25:21.267Z level=INFO msg="gcstudy: load done" struct=rr
+--- machine at the end of gc2 · 2026-12-29T14:25:21Z · commit 5ae2a4413782876319660f7b0af7bbf046361cb8
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+recorded:    2026-12-29T14:25:21Z
+cpu:         13th Gen Intel(R) Core(TM) i5-13450HX
+cpus:        16 logical (runtime.NumCPU)
+ram:         8161742848 bytes (7.6 GiB, /proc/meminfo MemTotal)
+os:          Ubuntu 26.04.1 LTS
+kernel:      6.18.33.2-microsoft-standard-WSL2
+go:          go1.27.5 linux/amd64
+gomaxprocs:  16
+gomemlimit:  unset
+governor:    unavailable (no cpufreq in this kernel; under WSL2 the Windows power plan governs)
+power:       mains online=1, battery status=Full
+virtualised: yes: WSL2 (Hyper-V guest); timings include the VM
+bench flags: go test -v -run=^$ -bench=. -benchmem -count=N -timeout 0 ./bench (no -race, no debug flags)
+mains=1 battery=Full 100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)overlay on mains ded574b5-45a0-4f42-8737-46345c09c238
+G-Mode: on, as the operator said before the run (WSL cannot read it)
+load average: 6.67 7.85 5.15 1/768 49575
+               total        used        free      shared  buff/cache   available
+Mem:            7783        2780        2879         145        2460        5003
+Swap:           2048          12        2035
+boot: 51c034c5-1623-4306-8bcb-7b72436eed4d, up 14483.88 s
+final-run: 2026-12-29T14:25:23Z gc2: Windows logged no sleep, power change or restart
+final-run: 2026-12-29T14:25:23Z END gc2 exit=0 after 249 s
+final-run: 2026-12-29T14:25:23Z VALID gc2: results/raw/gc/2026-12-29-final-run2-b0p-first-local.txt
+final-run: 2026-12-29T14:25:53Z START gc3 (label final)
+--- machine at the start of gc3 · 2026-12-29T14:25:53Z · commit 5ae2a4413782876319660f7b0af7bbf046361cb8
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+recorded:    2026-12-29T14:25:53Z
+cpu:         13th Gen Intel(R) Core(TM) i5-13450HX
+cpus:        16 logical (runtime.NumCPU)
+ram:         8161742848 bytes (7.6 GiB, /proc/meminfo MemTotal)
+os:          Ubuntu 26.04.1 LTS
+kernel:      6.18.33.2-microsoft-standard-WSL2
+go:          go1.27.5 linux/amd64
+gomaxprocs:  16
+gomemlimit:  unset
+governor:    unavailable (no cpufreq in this kernel; under WSL2 the Windows power plan governs)
+power:       mains online=1, battery status=Full
+virtualised: yes: WSL2 (Hyper-V guest); timings include the VM
+bench flags: go test -v -run=^$ -bench=. -benchmem -count=N -timeout 0 ./bench (no -race, no debug flags)
+mains=1 battery=Full 100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)overlay on mains ded574b5-45a0-4f42-8737-46345c09c238
+G-Mode: on, as the operator said before the run (WSL cannot read it)
+load average: 4.10 7.11 4.99 1/766 49633
+               total        used        free      shared  buff/cache   available
+Mem:            7783        2782        2877         145        2460        5001
+Swap:           2048          12        2035
+boot: 51c034c5-1623-4306-8bcb-7b72436eed4d, up 14515.84 s
+time=2026-12-29T14:25:56.724Z level=INFO msg="gcstudy: forced" struct=rr median_ms=3.2806085 p90_ms=3.919387
+time=2026-12-29T14:27:56.734Z level=INFO msg="gcstudy: load done" struct=rr
+time=2026-12-29T14:28:00.407Z level=INFO msg="gcstudy: forced" struct=b0p median_ms=6.7186845 p90_ms=7.814024
+time=2026-12-29T14:30:00.432Z level=INFO msg="gcstudy: load done" struct=b0p
+--- machine at the end of gc3 · 2026-12-29T14:30:00Z · commit 5ae2a4413782876319660f7b0af7bbf046361cb8
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+recorded:    2026-12-29T14:30:00Z
+cpu:         13th Gen Intel(R) Core(TM) i5-13450HX
+cpus:        16 logical (runtime.NumCPU)
+ram:         8161742848 bytes (7.6 GiB, /proc/meminfo MemTotal)
+os:          Ubuntu 26.04.1 LTS
+kernel:      6.18.33.2-microsoft-standard-WSL2
+go:          go1.27.5 linux/amd64
+gomaxprocs:  16
+gomemlimit:  unset
+governor:    unavailable (no cpufreq in this kernel; under WSL2 the Windows power plan governs)
+power:       mains online=1, battery status=Full
+virtualised: yes: WSL2 (Hyper-V guest); timings include the VM
+bench flags: go test -v -run=^$ -bench=. -benchmem -count=N -timeout 0 ./bench (no -race, no debug flags)
+mains=1 battery=Full 100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)overlay on mains ded574b5-45a0-4f42-8737-46345c09c238
+G-Mode: on, as the operator said before the run (WSL cannot read it)
+load average: 8.37 8.67 6.20 1/766 49933
+               total        used        free      shared  buff/cache   available
+Mem:            7783        2798        2797         145        2525        4985
+Swap:           2048          12        2035
+boot: 51c034c5-1623-4306-8bcb-7b72436eed4d, up 14763.16 s
+final-run: 2026-12-29T14:30:02Z gc3: Windows logged no sleep, power change or restart
+final-run: 2026-12-29T14:30:02Z END gc3 exit=0 after 249 s
+final-run: 2026-12-29T14:30:02Z VALID gc3: results/raw/gc/2026-12-29-final-run3-rr-first-local.txt
+final-run: 2026-12-29T14:30:32Z START gc4 (label final)
+--- machine at the start of gc4 · 2026-12-29T14:30:32Z · commit 5ae2a4413782876319660f7b0af7bbf046361cb8
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+recorded:    2026-12-29T14:30:32Z
+cpu:         13th Gen Intel(R) Core(TM) i5-13450HX
+cpus:        16 logical (runtime.NumCPU)
+ram:         8161742848 bytes (7.6 GiB, /proc/meminfo MemTotal)
+os:          Ubuntu 26.04.1 LTS
+kernel:      6.18.33.2-microsoft-standard-WSL2
+go:          go1.27.5 linux/amd64
+gomaxprocs:  16
+gomemlimit:  unset
+governor:    unavailable (no cpufreq in this kernel; under WSL2 the Windows power plan governs)
+power:       mains online=1, battery status=Full
+virtualised: yes: WSL2 (Hyper-V guest); timings include the VM
+bench flags: go test -v -run=^$ -bench=. -benchmem -count=N -timeout 0 ./bench (no -race, no debug flags)
+mains=1 battery=Full 100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)overlay on mains ded574b5-45a0-4f42-8737-46345c09c238
+G-Mode: on, as the operator said before the run (WSL cannot read it)
+load average: 5.07 7.84 6.00 1/767 49995
+               total        used        free      shared  buff/cache   available
+Mem:            7783        2786        2809         145        2525        4997
+Swap:           2048          12        2035
+boot: 51c034c5-1623-4306-8bcb-7b72436eed4d, up 14795.19 s
+time=2026-12-29T14:30:36.788Z level=INFO msg="gcstudy: forced" struct=b0p median_ms=6.989466999999999 p90_ms=8.55317
+time=2026-12-29T14:32:36.821Z level=INFO msg="gcstudy: load done" struct=b0p
+time=2026-12-29T14:32:39.811Z level=INFO msg="gcstudy: forced" struct=rr median_ms=3.550879 p90_ms=3.759959
+time=2026-12-29T14:34:39.823Z level=INFO msg="gcstudy: load done" struct=rr
+--- machine at the end of gc4 · 2026-12-29T14:34:39Z · commit 5ae2a4413782876319660f7b0af7bbf046361cb8
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+recorded:    2026-12-29T14:34:39Z
+cpu:         13th Gen Intel(R) Core(TM) i5-13450HX
+cpus:        16 logical (runtime.NumCPU)
+ram:         8161742848 bytes (7.6 GiB, /proc/meminfo MemTotal)
+os:          Ubuntu 26.04.1 LTS
+kernel:      6.18.33.2-microsoft-standard-WSL2
+go:          go1.27.5 linux/amd64
+gomaxprocs:  16
+gomemlimit:  unset
+governor:    unavailable (no cpufreq in this kernel; under WSL2 the Windows power plan governs)
+power:       mains online=1, battery status=Full
+virtualised: yes: WSL2 (Hyper-V guest); timings include the VM
+bench flags: go test -v -run=^$ -bench=. -benchmem -count=N -timeout 0 ./bench (no -race, no debug flags)
+mains=1 battery=Full 100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)overlay on mains ded574b5-45a0-4f42-8737-46345c09c238
+G-Mode: on, as the operator said before the run (WSL cannot read it)
+load average: 6.82 8.66 6.88 1/643 50104
+               total        used        free      shared  buff/cache   available
+Mem:            7783        1635        3935         145        2549        6147
+Swap:           2048          10        2037
+boot: 51c034c5-1623-4306-8bcb-7b72436eed4d, up 15042.45 s
+final-run: 2026-12-29T14:34:41Z gc4: Windows logged no sleep, power change or restart
+final-run: 2026-12-29T14:34:41Z END gc4 exit=0 after 249 s
+final-run: 2026-12-29T14:34:41Z VALID gc4: results/raw/gc/2026-12-29-final-run4-b0p-first-local.txt
+final-run: 2026-12-29T14:35:11Z START gc5 (label final)
+--- machine at the start of gc5 · 2026-12-29T14:35:11Z · commit 5ae2a4413782876319660f7b0af7bbf046361cb8
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+recorded:    2026-12-29T14:35:11Z
+cpu:         13th Gen Intel(R) Core(TM) i5-13450HX
+cpus:        16 logical (runtime.NumCPU)
+ram:         8161742848 bytes (7.6 GiB, /proc/meminfo MemTotal)
+os:          Ubuntu 26.04.1 LTS
+kernel:      6.18.33.2-microsoft-standard-WSL2
+go:          go1.27.5 linux/amd64
+gomaxprocs:  16
+gomemlimit:  unset
+governor:    unavailable (no cpufreq in this kernel; under WSL2 the Windows power plan governs)
+power:       mains online=1, battery status=Full
+virtualised: yes: WSL2 (Hyper-V guest); timings include the VM
+bench flags: go test -v -run=^$ -bench=. -benchmem -count=N -timeout 0 ./bench (no -race, no debug flags)
+mains=1 battery=Full 100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)overlay on mains ded574b5-45a0-4f42-8737-46345c09c238
+G-Mode: on, as the operator said before the run (WSL cannot read it)
+load average: 4.20 7.85 6.66 1/644 50165
+               total        used        free      shared  buff/cache   available
+Mem:            7783        1574        3995         145        2550        6209
+Swap:           2048          10        2037
+boot: 51c034c5-1623-4306-8bcb-7b72436eed4d, up 15074.44 s
+time=2026-12-29T14:35:15.792Z level=INFO msg="gcstudy: forced" struct=rr median_ms=3.281879 p90_ms=3.598269
+time=2026-12-29T14:37:15.801Z level=INFO msg="gcstudy: load done" struct=rr
+time=2026-12-29T14:37:19.475Z level=INFO msg="gcstudy: forced" struct=b0p median_ms=7.844711 p90_ms=8.800232
+time=2026-12-29T14:39:19.498Z level=INFO msg="gcstudy: load done" struct=b0p
+--- machine at the end of gc5 · 2026-12-29T14:39:19Z · commit 5ae2a4413782876319660f7b0af7bbf046361cb8
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+recorded:    2026-12-29T14:39:19Z
+cpu:         13th Gen Intel(R) Core(TM) i5-13450HX
+cpus:        16 logical (runtime.NumCPU)
+ram:         8161742848 bytes (7.6 GiB, /proc/meminfo MemTotal)
+os:          Ubuntu 26.04.1 LTS
+kernel:      6.18.33.2-microsoft-standard-WSL2
+go:          go1.27.5 linux/amd64
+gomaxprocs:  16
+gomemlimit:  unset
+governor:    unavailable (no cpufreq in this kernel; under WSL2 the Windows power plan governs)
+power:       mains online=1, battery status=Full
+virtualised: yes: WSL2 (Hyper-V guest); timings include the VM
+bench flags: go test -v -run=^$ -bench=. -benchmem -count=N -timeout 0 ./bench (no -race, no debug flags)
+mains=1 battery=Full 100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)overlay on mains ded574b5-45a0-4f42-8737-46345c09c238
+G-Mode: on, as the operator said before the run (WSL cannot read it)
+load average: 8.44 8.92 7.44 1/644 50254
+               total        used        free      shared  buff/cache   available
+Mem:            7783        1535        4033         145        2550        6247
+Swap:           2048          10        2037
+boot: 51c034c5-1623-4306-8bcb-7b72436eed4d, up 15322.40 s
+final-run: 2026-12-29T14:39:22Z gc5: Windows logged no sleep, power change or restart
+final-run: 2026-12-29T14:39:22Z END gc5 exit=0 after 251 s
+final-run: 2026-12-29T14:39:22Z VALID gc5: results/raw/gc/2026-12-29-final-run5-rr-first-local.txt
+final-run: 2026-12-29T14:39:52Z START enrich (label final)
+--- machine at the start of enrich · 2026-12-29T14:39:52Z · commit 5ae2a4413782876319660f7b0af7bbf046361cb8
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+recorded:    2026-12-29T14:39:52Z
+cpu:         13th Gen Intel(R) Core(TM) i5-13450HX
+cpus:        16 logical (runtime.NumCPU)
+ram:         8161742848 bytes (7.6 GiB, /proc/meminfo MemTotal)
+os:          Ubuntu 26.04.1 LTS
+kernel:      6.18.33.2-microsoft-standard-WSL2
+go:          go1.27.5 linux/amd64
+gomaxprocs:  16
+gomemlimit:  unset
+governor:    unavailable (no cpufreq in this kernel; under WSL2 the Windows power plan governs)
+power:       mains online=1, battery status=Full
+virtualised: yes: WSL2 (Hyper-V guest); timings include the VM
+bench flags: go test -v -run=^$ -bench=. -benchmem -count=N -timeout 0 ./bench (no -race, no debug flags)
+mains=1 battery=Full 100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)overlay on mains ded574b5-45a0-4f42-8737-46345c09c238
+G-Mode: on, as the operator said before the run (WSL cannot read it)
+load average: 5.17 8.08 7.20 1/645 50318
+               total        used        free      shared  buff/cache   available
+Mem:            7783        1520        4049         145        2550        6263
+Swap:           2048          10        2037
+boot: 51c034c5-1623-4306-8bcb-7b72436eed4d, up 15354.79 s
+--- machine at the end of enrich · 2026-12-29T14:40:26Z · commit 5ae2a4413782876319660f7b0af7bbf046361cb8
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+recorded:    2026-12-29T14:40:26Z
+cpu:         13th Gen Intel(R) Core(TM) i5-13450HX
+cpus:        16 logical (runtime.NumCPU)
+ram:         8161742848 bytes (7.6 GiB, /proc/meminfo MemTotal)
+os:          Ubuntu 26.04.1 LTS
+kernel:      6.18.33.2-microsoft-standard-WSL2
+go:          go1.27.5 linux/amd64
+gomaxprocs:  16
+gomemlimit:  unset
+governor:    unavailable (no cpufreq in this kernel; under WSL2 the Windows power plan governs)
+power:       mains online=1, battery status=Full
+virtualised: yes: WSL2 (Hyper-V guest); timings include the VM
+bench flags: go test -v -run=^$ -bench=. -benchmem -count=N -timeout 0 ./bench (no -race, no debug flags)
+mains=1 battery=Full 100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)overlay on mains ded574b5-45a0-4f42-8737-46345c09c238
+G-Mode: on, as the operator said before the run (WSL cannot read it)
+load average: 4.04 7.46 7.03 1/645 50452
+               total        used        free      shared  buff/cache   available
+Mem:            7783        1583        3960         145        2576        6200
+Swap:           2048          10        2037
+boot: 51c034c5-1623-4306-8bcb-7b72436eed4d, up 15389.05 s
+final-run: 2026-12-29T14:40:28Z enrich: Windows logged no sleep, power change or restart
+final-run: 2026-12-29T14:40:28Z END enrich exit=0 after 36 s
+final-run: 2026-12-29T14:40:28Z VALID enrich: results/raw/bench/2026-12-29-enrich-28d-final-local.txt
+final-run: 2026-12-29T14:40:28Z FINISHED, failed=0

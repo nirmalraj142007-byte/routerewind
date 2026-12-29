@@ -1,0 +1,30 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=8 · power=mains
+# BenchmarkEnrich: lookupAll, the function POST /v1/enrich calls, 10,000 pairs per op, no HTTP and no JSON; GOMAXPROCS=8; GOMEMLIMIT=5GiB
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/internal/api
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkEnrich
+BenchmarkEnrich/size=28d/workers=8
+BenchmarkEnrich/size=28d/workers=8-8         	     507	   2334500 ns/op	   4283572 pairs/s	 6063845 B/op	  109326 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     517	   2379149 ns/op	   4203183 pairs/s	 6063722 B/op	  109326 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     496	   2373095 ns/op	   4213906 pairs/s	 6063719 B/op	  109326 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     517	   2327835 ns/op	   4295836 pairs/s	 6063713 B/op	  109326 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     512	   2345074 ns/op	   4264257 pairs/s	 6063717 B/op	  109326 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     496	   2322510 ns/op	   4305687 pairs/s	 6063714 B/op	  109326 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     501	   2405339 ns/op	   4157418 pairs/s	 6063699 B/op	  109326 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     508	   2346190 ns/op	   4262230 pairs/s	 6063702 B/op	  109325 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     518	   2310942 ns/op	   4327240 pairs/s	 6063708 B/op	  109326 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     498	   2321342 ns/op	   4307852 pairs/s	 6063711 B/op	  109326 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     523	   2298403 ns/op	   4350846 pairs/s	 6063700 B/op	  109326 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     492	   2319319 ns/op	   4311610 pairs/s	 6063711 B/op	  109326 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     512	   2314925 ns/op	   4319794 pairs/s	 6063706 B/op	  109326 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     531	   2313975 ns/op	   4321568 pairs/s	 6063727 B/op	  109326 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     507	   2324908 ns/op	   4301245 pairs/s	 6063705 B/op	  109326 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     514	   2340397 ns/op	   4272779 pairs/s	 6063714 B/op	  109326 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     498	   2323232 ns/op	   4304348 pairs/s	 6063710 B/op	  109326 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     520	   2280768 ns/op	   4384489 pairs/s	 6063715 B/op	  109326 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     514	   2314069 ns/op	   4321392 pairs/s	 6063703 B/op	  109326 allocs/op
+BenchmarkEnrich/size=28d/workers=8-8         	     518	   2304883 ns/op	   4338616 pairs/s	 6063700 B/op	  109326 allocs/op
+PASS
+ok  	github.com/nirmalraj142007-byte/routerewind/internal/api	31.280s

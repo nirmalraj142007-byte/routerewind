@@ -1,0 +1,108 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+gcstudy · size=28d · window [2026-11-07T00:00:00Z, 2026-12-05T00:00:00Z) · collector route-views2 · 17 peers · E=4085727 events
+summary of 5 runs of rrtool gcstudy, one process each; every run is listed, none is left out
+run1: 2026-12-29-final-run1-rr-first-local.txt (order: rr then b0p)
+run2: 2026-12-29-final-run2-b0p-first-local.txt (order: b0p then rr)
+run3: 2026-12-29-final-run3-rr-first-local.txt (order: rr then b0p)
+run4: 2026-12-29-final-run4-b0p-first-local.txt (order: b0p then rr)
+run5: 2026-12-29-final-run5-rr-first-local.txt (order: rr then b0p)
+median: the middle run (the mean of the middle two if the count is even). The last line of a row pair is the ratio of the medians, b0p / rr.
+
+(1) forced collections, idle                   struct       run1       run2       run3       run4       run5     median
+structure, MB (metrics.MeasureBytes)           rr           95.5       95.5       95.5       95.5       95.5       95.5
+                                               b0p         168.2      168.2      168.2      168.3      168.2      168.2
+                                               ratio                                                              1.76x
+live heap, MB (queries included)               rr          131.1      131.5      131.1      131.5      131.1      131.1
+                                               b0p         204.3      203.8      204.3      203.8      204.3      204.3
+                                               ratio                                                              1.56x
+live heap objects                              rr         291824     292780     291819     292733     291817     291824
+                                               b0p        655723     654502     655738     654503     655686     655686
+                                               ratio                                                              2.25x
+scannable heap, MB (/gc/scan/heap)             rr          24.61      24.71      24.61      24.71      24.61      24.61
+                                               b0p        137.43     137.30     137.43     137.30     137.43     137.43
+                                               ratio                                                              5.58x
+runtime.GC() median, ms                        rr           3.29       3.37       3.28       3.55       3.28       3.29
+                                               b0p          7.47       7.26       6.72       6.99       7.84       7.26
+                                               ratio                                                              2.21x
+runtime.GC() p90, ms                           rr           3.96       3.87       3.92       3.76       3.60       3.87
+                                               b0p          8.38       7.64       7.81       8.55       8.80       8.38
+                                               ratio                                                              2.17x
+mark CPU per collection, ms                    rr          16.63      18.10      21.32      19.53      19.26      19.26
+                                               b0p         58.54      66.90      62.04      67.18      68.28       66.9
+                                               ratio                                                              3.47x
+
+(2) as fast as possible                        struct       run1       run2       run3       run4       run5     median
+lookups, millions/s                            rr          16.98      16.83      15.27      16.61      17.12      16.83
+                                               b0p          7.27       6.77       7.17       7.43       7.35       7.27
+                                               ratio                                                              0.43x
+GC cycles                                      rr           1849       1839       1617       1797       1860       1839
+                                               b0p           529        488        522        542        534        529
+                                               ratio                                                              0.29x
+GC share of CPU, % (gc/total / total)          rr           4.29       4.27       4.22       4.18       4.29       4.27
+                                               b0p          3.57       3.37       3.54       3.53       3.61       3.54
+                                               ratio                                                              0.83x
+GC CPU, s                                      rr          41.20      40.94      40.47      40.12      41.19      40.94
+                                               b0p         34.28      32.25      34.00      33.86      34.66         34
+                                               ratio                                                              0.83x
+mark CPU, s (assist + dedicated + idle)        rr          34.61      34.46      32.24      33.97      34.61      34.46
+                                               b0p         32.39      30.47      32.12      31.97      32.74      32.12
+                                               ratio                                                              0.93x
+mark assist CPU, s                             rr          0.256      0.240      0.297      0.262      0.258      0.258
+                                               b0p         0.205      0.234      0.182      0.222      0.173      0.205
+                                               ratio                                                              0.79x
+idle mark CPU, s (on otherwise idle Ps)        rr           2.87       3.48       3.28       3.48       3.63       3.48
+                                               b0p          0.83       0.70       0.59       0.69       0.95        0.7
+                                               ratio                                                              0.20x
+mark CPU per cycle, ms                         rr          18.72      18.74      19.94      18.90      18.61      18.74
+                                               b0p         61.23      62.43      61.53      58.98      61.32      61.32
+                                               ratio                                                              3.27x
+mark CPU per million lookups, ms               rr          33.97      34.12      35.19      34.07      33.70      34.07
+                                               b0p         74.21      74.96      74.67      71.73      74.28      74.28
+                                               ratio                                                              2.18x
+GC pause p50, us                               rr            197        229        229        197        197        197
+                                               b0p           262        328        262        262        262        262
+                                               ratio                                                              1.33x
+GC pause p99, us                               rr            459        459       1573        459        459        459
+                                               b0p           655        655        524        655        524        655
+                                               ratio                                                              1.43x
+GC pause p100, us                              rr           3670       2621      12583       3146       3670       3670
+                                               b0p           786       1835       1835       3146       1835       1835
+                                               ratio                                                              0.50x
+
+(3) equal load, 2.0M lookups/s                 struct       run1       run2       run3       run4       run5     median
+lookups, millions/s                            rr           2.00       2.00       2.00       2.00       2.00          2
+                                               b0p          2.00       2.00       2.00       2.00       2.00          2
+                                               ratio                                                              1.00x
+GC cycles                                      rr            243        243        245        243        242        243
+                                               b0p           158        157        156        156        157        157
+                                               ratio                                                              0.65x
+GC share of CPU, % (gc/total / total)          rr           2.02       2.03       1.80       2.04       2.04       2.03
+                                               b0p          2.05       2.24       2.13       2.18       2.15       2.15
+                                               ratio                                                              1.06x
+GC CPU, s                                      rr          19.35      19.45      17.29      19.61      19.49      19.45
+                                               b0p         19.58      21.48      20.33      20.78      20.54      20.54
+                                               ratio                                                              1.06x
+mark CPU, s (assist + dedicated + idle)        rr          17.80      17.97      15.81      18.03      17.94      17.94
+                                               b0p         18.95      20.80      19.70      20.13      19.91      19.91
+                                               ratio                                                              1.11x
+mark assist CPU, s                             rr          0.102      0.110      0.150      0.118      0.108       0.11
+                                               b0p         0.415      0.285      0.273      0.207      0.281      0.281
+                                               ratio                                                              2.55x
+idle mark CPU, s (on otherwise idle Ps)        rr           8.26       8.22       7.44       8.61       8.19       8.22
+                                               b0p          8.76       9.41       8.95       9.42       9.17       9.17
+                                               ratio                                                              1.12x
+mark CPU per cycle, ms                         rr          73.26      73.94      64.53      74.19      74.12      73.94
+                                               b0p        119.96     132.51     126.30     129.05     126.83     126.83
+                                               ratio                                                              1.72x
+mark CPU per million lookups, ms               rr         148.36     149.73     131.75     150.23     149.46     149.46
+                                               b0p        157.95     173.37     164.19     167.76     165.94     165.94
+                                               ratio                                                              1.11x
+GC pause p50, us                               rr            328        328        328        393        393        328
+                                               b0p           229        229        229        229        262        229
+                                               ratio                                                              0.70x
+GC pause p99, us                               rr           1311       1573       1049       1573       1311       1311
+                                               b0p          1049       1049       1311        918        918       1049
+                                               ratio                                                              0.80x
+GC pause p100, us                              rr           7340       8389       3146       3146       3146       3146
+                                               b0p          5243       1835       1573       1573       1573       1573
+                                               ratio                                                              0.50x

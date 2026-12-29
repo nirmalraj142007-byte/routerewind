@@ -80,7 +80,7 @@ machine() {
 	"$state/rrtool" machine -out "$state/machine.tmp" >/dev/null && cat "$state/machine.tmp"
 	echo "mains=$(mains) battery=$(cat /sys/class/power_supply/BAT*/status 2>/dev/null) $(cat /sys/class/power_supply/BAT*/capacity 2>/dev/null)%"
 	echo "windows power: $(powershell "powercfg /getactivescheme; 'overlay on mains ' + (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes').ActiveOverlayAcPowerScheme" | paste -sd' ')"
-	echo "G-Mode: on, as the operator said before the run (WSL cannot read it)"
+	echo "G-Mode: ${GMODE:-not recorded} (what the operator set in GMODE; WSL cannot read it)"
 	echo "load average: $(cat /proc/loadavg)"
 	free -m
 	echo "boot: $(cat /proc/sys/kernel/random/boot_id), up $(cut -d' ' -f1 /proc/uptime) s"

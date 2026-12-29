@@ -10,6 +10,17 @@ with a 3-day lookback), then how many peers carried it within 60 s.
 Training: the three training hijacks rank 7, 1 and 2 at 60 s (DDR-13: 2,580,
 2,946 and 3,755). That is in-sample; two held-out incidents are the test.
 
+Best rank of a hijack row, with a bar of 10:
+
+| Incident | Role | Ranking | Best rank | |
+| --- | --- | --- | --- | --- |
+| 2018 Route 53 | blind run | v1 (DDR-13) | 2,580 of 2,861 (first reported as 2,585 of 2,866, see the [erratum](results/detector.md#erratum-2026-12-18)) | missed |
+| 2021 Vodafone | held out | v2.3 | 4 | met |
+| 2017 DV-LINK | held out | v2.3 | 25 | missed |
+
+Two incidents are a test, not a detection rate. On 2017 the older v1 did
+better than v2.3: it ranked a hijack row first.
+
 Limits:
 
 - **Ordinary days are noisy.** On each of three ordinary days, 51-64

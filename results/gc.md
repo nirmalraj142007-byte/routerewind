@@ -1,5 +1,91 @@
 # GC study: the index against B0' (R47)
 
+`local`: WSL2, i5-13450HX, 7.6 GiB RAM, Go 1.27.5, GOMAXPROCS=16, on mains, G-Mode off, Balanced plan, 2026-12-29.
+28 days (the first 28 from 2026-11-07), 4,085,727 events. Five runs of `rrtool gcstudy -size 28d -struct rr,b0p -dur
+60s`, one process each. Runs 1, 3 and 5 measured rr first; runs 2 and 4 measured B0' first. All five are shown, none
+was left out or repeated. Written by hand from `results/raw/gc/2026-12-29-final-summary-local.txt`, which sums up the
+five files `2026-12-29-final-run*-local.txt`.
+
+**In short.**
+
+- **At equal load, rr's pauses are longer than those of B0'.** Pause p99 is 1.31 ms against 1.05 ms (medians of 5),
+  1.25× as long, and longer in 4 of 5 runs, whichever structure went first. The median pause (0.33 against 0.23 ms)
+  and the longest one (3.15 against 1.57 ms) are longer in all 5 runs.
+- **One collection is cheaper for rr:** 2.2× in wall time and 3.5× in mark CPU.
+- **Total GC cost at equal load is about the same:** 1.11× less mark CPU, not the 5× predicted (P4, **missed**).
+
+## Equal load: both serve 2.0 M lookups/s for 60 s
+
+| | | run 1 | run 2 | run 3 | run 4 | run 5 | median |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Pause p99**, ms | rr | 1.31 | 1.57 | 1.05 | 1.57 | 1.31 | **1.31** |
+|  | B0' | 1.05 | 1.05 | 1.31 | 0.92 | 0.92 | **1.05** |
+| Longest pause, ms | rr | 7.34 | 8.39 | 3.15 | 3.15 | 3.15 | **3.15** |
+|  | B0' | 5.24 | 1.83 | 1.57 | 1.57 | 1.57 | **1.57** |
+| Pause p50, ms | rr | 0.33 | 0.33 | 0.33 | 0.39 | 0.39 | **0.33** |
+|  | B0' | 0.23 | 0.23 | 0.23 | 0.23 | 0.26 | **0.23** |
+| GC cycles in 60 s | rr | 243 | 243 | 245 | 243 | 242 | **243** |
+|  | B0' | 158 | 157 | 156 | 156 | 157 | **157** |
+| Mark CPU in 60 s, s | rr | 17.80 | 17.97 | 15.81 | 18.03 | 17.94 | **17.94** |
+|  | B0' | 18.95 | 20.80 | 19.70 | 20.13 | 19.91 | **19.91** |
+| GC share of CPU, % | rr | 2.02 | 2.03 | 1.80 | 2.04 | 2.04 | **2.03** |
+|  | B0' | 2.05 | 2.24 | 2.13 | 2.18 | 2.15 | **2.15** |
+
+## Full speed: 16 goroutines, as fast as they can, for 60 s
+
+Each lookup allocates a 256-byte response. The two do not serve the same load here: rr answers 2.3× as many lookups.
+
+| | | run 1 | run 2 | run 3 | run 4 | run 5 | median |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Lookups, millions/s | rr | 16.98 | 16.83 | 15.27 | 16.61 | 17.12 | **16.83** |
+|  | B0' | 7.27 | 6.77 | 7.17 | 7.43 | 7.35 | **7.27** |
+| **Pause p99**, ms | rr | 0.46 | 0.46 | 1.57 | 0.46 | 0.46 | **0.46** |
+|  | B0' | 0.66 | 0.66 | 0.52 | 0.66 | 0.52 | **0.66** |
+| Longest pause, ms | rr | 3.67 | 2.62 | 12.58 | 3.15 | 3.67 | **3.67** |
+|  | B0' | 0.79 | 1.83 | 1.83 | 3.15 | 1.83 | **1.83** |
+| GC share of CPU, % | rr | 4.29 | 4.27 | 4.22 | 4.18 | 4.29 | **4.27** |
+|  | B0' | 3.57 | 3.37 | 3.54 | 3.53 | 3.61 | **3.54** |
+| Mark CPU per million lookups, ms | rr | 33.97 | 34.12 | 35.19 | 34.07 | 33.70 | **34.07** |
+|  | B0' | 74.21 | 74.96 | 74.67 | 71.73 | 74.28 | **74.28** |
+
+At full speed rr's pause p99 is the shorter one in 4 of 5 runs, but its longest pause is longer in 4 of 5 (equal in
+run 4).
+
+## Idle: forced collections
+
+| | | run 1 | run 2 | run 3 | run 4 | run 5 | median |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Scannable heap, MB | rr | 24.61 | 24.71 | 24.61 | 24.71 | 24.61 | **24.61** |
+|  | B0' | 137.43 | 137.30 | 137.43 | 137.30 | 137.43 | **137.43** |
+| Forced `runtime.GC()`, median, ms | rr | 3.29 | 3.37 | 3.28 | 3.55 | 3.28 | **3.29** |
+|  | B0' | 7.47 | 7.26 | 6.72 | 6.99 | 7.84 | **7.26** |
+| Mark CPU per collection, ms | rr | 16.63 | 18.10 | 21.32 | 19.53 | 19.26 | **19.26** |
+|  | B0' | 58.54 | 66.90 | 62.04 | 67.18 | 68.28 | **66.9** |
+
+## What it shows
+
+Under the same load the total GC cost is about the same, because Go starts a collection when the heap has doubled: the
+index's heap is smaller, so it is collected 1.5 times as often (243 cycles against 157). "Pointer-free arrays save GC
+CPU" must not be claimed for a server at default GOGC, and neither must "shorter pauses". What can be claimed is
+cheaper collections and a smaller heap.
+
+## Limits
+
+- **Why rr pauses longer was not investigated.**
+- Pause figures are upper edges of the runtime's histogram buckets, so nearby runs show the same value and small
+  differences are not resolved. There are two pauses per cycle: at equal load a run's p99 rests on about 490 pauses
+  (rr) or 310 (B0').
+- The index is not pointer-free as a whole: its arrays are, but bart's prefix table is a tree of nodes, and nearly all
+  of the 24.6 MB is that table.
+- The equal-load phase leaves most CPUs idle, and the runtime marks on idle CPUs: 8.2 s (rr) and 9.2 s (B0') of the
+  mark CPU is such idle time (medians).
+- One laptop under WSL2. In-process lookups, no HTTP.
+
+## Earlier result: Phase 19 (2026-12-22)
+
+Kept as reported then. It was one run, and it overstated the gap in equal-load pause p99: 2.10 against 0.92 ms (2.3×),
+where the five runs above give 1.31 against 1.05 ms (1.25×). Whether G-Mode was on that day was not recorded.
+
 `local`: WSL2, i5-13450HX, 7.6 GiB RAM, Go 1.27.5, GOMAXPROCS=16, on mains, 2026-12-22. One run per phase.
 Generated by hand from `results/raw/gc/2026-12-22-local.txt` (method, control and per-second samples there), which
 `go run ./cmd/rrtool gcstudy -size 28d -struct rr,b0p -dur 60s` writes. 28 days, 4,085,727 events.

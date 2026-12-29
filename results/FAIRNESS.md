@@ -6,6 +6,9 @@ Pre-benchmark review of the Phase 8 baselines against `docs/blueprint.md` §10
 human outside reviewer of §10, so the circularity audit must not mark any row
 "reviewed" on the strength of this file.
 
+**The circularity audit (V34) is at the end:** [Circularity audit](#circularity-audit-v34-2026-12-29). What comes before
+it is the review of the baselines, kept as written, with dated status notes.
+
 **Verdict: not ready to benchmark.** 3 PASS, 9 FAIL. The B0' lookup structure
 itself is fair and correct. Most failures are a missing harness; the real
 defects are in B2b's memory layout and in how memory is measured.
@@ -95,6 +98,9 @@ Evidence: `results/raw/bench/2026-12-07-pinned-local.txt` (raw, `-count=10`),
 latency-pinned`: one warm-up, then 5 runs with `taskset -c 0-11`,
 `GOMAXPROCS=12`). All are `local`. The machine record differs from 2026-12-05
 in one line only: power was on mains (`online=1`), not on battery.
+
+Every p99 in the two tables below is the p99 of 64-lookup batch averages, local,
+with no HTTP.
 
 **B2** (per-event copy-on-write, 1d and 3d only, R43). The memory guard did
 not refuse at either size, so both are measured, not extrapolated. At 7d it
@@ -337,3 +343,99 @@ the upper median when a day has an even number of dumps (`snapshot.go:170`).
 14. **Append a dated note to `results/PREDICTIONS.md`** (without editing the
     predictions) saying that P1 was not blind and that `BenchmarkLookup` already
     existed.
+
+## Circularity audit (V34, 2026-12-29)
+
+For each headline number: who or what says it is right? A number is circular when the project is its own judge.
+
+This audit is itself self-graded. The project's AI assistant (Claude), which also wrote code in this repository, made
+it by reading the code and the raw files. **No outside reviewer has replied, so no row is marked "reviewed".**
+
+**Classes** (blueprint §10)
+
+- **External:** compared with something published or recorded by others.
+- **Self-graded:** the reference, the rule or the baseline is the project's own.
+- **Local-only:** a direct measurement on one laptop. There is no reference to be circular with, but nobody else has
+  repeated it.
+- **Cloud:** measured on Cloud Run, us-central1.
+
+"Local" below means the i5-13450HX laptop under WSL2. The final run of 2026-12-29 ran with G-Mode off, Balanced plan.
+
+| # | Headline number | Result | Class | Where | Judged against | Main weakness |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Hijack start, 2018 | +0 s from Isolario's 11:05:41; +41 s from Cloudflare and Oracle, who give 11:05 | **External** | local | three published timelines | Rests on one of 32 peers (AS6939). The time was known before the prediction (A1) |
+| 2 | Hijack end, 2018 | +402 s from 12:55; -78 s from 13:03 | **External** | local | the same three | The sources disagree by 8 min. P10 (≤ 300 s against 12:55) **missed** |
+| 3 | What snapshots showed | 10:00 and 14:00 dumps: Amazon; 12:00 dump: AS10297; CAIDA's daily file: Amazon | **External** | local | RouteViews dumps, CAIDA's file | CAIDA's file is from 14:00, after the hijack ended, so it could not show it. Same collector as the index |
+| 4 | 2-hourly snapshots off by | up to 58.3 min | **External** dump times, **self-graded** start and end | local | the index's own start and end | Would change with the end time: the sources put it 402 s earlier or 78 s later |
+| 5 | Replay agreement | 99.96% overall; 3 of 336 dumps below 99.9% (R38 **missed**) | **External** | local | the collector's own table dumps | Tests the parser and the reducer, not the index (A2) |
+| 6 | Oracle mismatches | 0 of 10,100,000 | **Self-graded** | local | the project's brute-force oracle | The oracle reads the same reducer output, so it cannot see an error made before the index (A3) |
+| 7 | Speed against B0' | 5.2× (mean time per lookup), 3.5× (p99 of 64-lookup batch averages, no HTTP), 28 days | **Self-graded**, not reviewed | local | the project's own map of slices | B0' was written and tuned by the project (A9) |
+| 8 | Memory against B0' | 1.76× less, 28 days | **Self-graded**, not reviewed | local | same | same |
+| 9 | Against B2b (checkpoints) | no k reaches the index's memory at 28 days; k = 1M: 1.60× the memory | **Self-graded**, not reviewed | local | the project's own B2b on bart | same |
+| 10 | Against B2 (copy-on-write) | 19.8× the index's memory at 3 days | **Self-graded**, not reviewed | local | the project's own B2 on bart | Its size depends on which day the window starts: 239 MB for 2026-11-07, 706 MB for 2026-11-28, one day each |
+| 11 | Staleness of snapshots | daily 0.57%, 2-hourly 0.41% of queries | **Self-graded** | local | the index's own answers | The index is the reference, and the query mix is the project's (A4, A10) |
+| 12 | Staleness inside the hijack | daily 100%, 2-hourly 46.8% | **Self-graded** | local | the index's own answers | The queries are picked where snapshots must fail |
+| 13 | Detector v1 on 2018 (blind) | 2,580 of 2,861 (first reported as 2,585 of 2,866, erratum); bar 10, **missed** | **Self-graded** ranking, external ground truth | local | published hijack prefixes | "Blind" means the ranking was frozen, not that the hijack was unknown (A1) |
+| 14 | Detector v2.3 on 2018, 2008, 2020 (training) | 7, 1, 2 | **Self-graded** | local | published reports | In-sample: v2.3 was designed on these. Not evidence |
+| 15 | Detector v2.3, held out | 2021: 4, met; 2017: 25, **missed** | **Self-graded** ranking, external ground truth | local | published reports | Two incidents, chosen by the project (A11) |
+| 16 | Lookup at 28 days | p50 321.8 ns; p99 617.8 ns | **Local-only** | local | the targets in R31 | p99 of 64-lookup batch averages, no HTTP, one run (A5) |
+| 17 | Bulk | 4.31 M pairs/s, 8 workers | **Local-only** | local | the target in P8 | Excludes HTTP and JSON. Served from one vCPU it is far slower (row 23) |
+| 18 | Index size | 95.5 MB; 23.4 bytes per event | **Local-only** | local | the Go runtime's heap count | bytes/event falls as the window grows (56 at 1 day), so it means nothing without the size |
+| 19 | Allocations | lookup 0; bulk 109,326 per 10,000 pairs; detector 172 over 28 days | **Local-only** | local | the Go runtime's count | None found: the same in every run, to within one |
+| 20 | GC at equal load | mark CPU 1.11× less; pause p99 1.31 against 1.05 ms, **longer for rr** | **Local-only**; the ratio is **self-graded** | local | B0' | P4 (≥ 5×) **missed**. Pauses are histogram bucket edges |
+| 21 | Decode speed-up | 2.75× at 4 workers, 3.42× at 8 | **Local-only** | local | one worker, same code | P14 **missed** |
+| 22 | Served lookup p99, steady | 40.74 ms by Cloud Run's log (**missed**, target 25); 0.37 ms by the server's own timer | **Cloud** | us-central1 | Google's request log; own timer | The two differ 110 times over, and the "met" is on the project's own timer (A12) |
+| 23 | Served bulk p99, 10,000 pairs | 301.87 ms own timer, 1,267.76 ms Cloud Run's log (**missed**, target 250) | **Cloud** | us-central1 | same | Missed on both |
+| 24 | Cold start p99 | 4.54 s | **Cloud** | us-central1 | k6's clock | 10 samples from one evening: the p99 is the largest one |
+| 25 | Peak memory during swaps | 461 MiB (limit 850) | **Cloud** | us-central1 | Google's Cloud Monitoring | Sampled once a minute; a short peak can be missed |
+| 26 | Failure tests F1–F7 | F1, F2, F4, F7 pass in the cloud; F3, F5 pass locally; F6 passes locally and **fails** in the cloud | **Self-graded** | both | the project's own assertions | F5 failed before it passed (both runs are in its log). F7's two console charts are not in the repository yet |
+
+### Weaknesses found
+
+A1, A6 and A8 were not written down anywhere before this audit.
+
+- **A1. More was known in advance than the files say.** The Day-2 report of 2026-11-29 (`af35613`) already held the
+  hijack's first announcement (11:05:41), its five /24s and what the 10:00, 12:00 and 14:00 dumps showed. P10 and P11
+  were committed on 2026-12-03, and the detector's v1 ranking on 2026-12-13. So P10 and P11 were not blind, and the
+  "blind" run was blind only in that the ranking was fixed before it ran. It then failed, so it was not tuned to pass.
+- **A2. Replay agreement flatters.** The replayed state is replaced by the dump every 2 hours, so it shows at most 2
+  hours of drift. Most routes do not change in 2 hours, so 99.96% is mostly routes that never moved. Both sides are
+  read by the same parser. It checks per-peer routes in the reducer, not the index's answers. RouteViews records no
+  session drops, so after one the index can be wrong for up to about 2 hours (`results/replay-investigation.md`).
+- **A3. The oracle starts halfway.** It shares no code with the index (a test enforces it) but takes the same reducer
+  output and the same parser. The 2-byte AS-path bug fixed on 2026-12-18 was below both, so index and oracle would have
+  agreed on the wrong answer. "0 mismatches" means the index is faithful to the reducer, not to the Internet. The
+  queries are also drawn from the prefixes the data announces, and the data is IPv4 only, so IPv6 is covered by
+  synthetic tests alone.
+- **A4. The staleness control proves little.** Ingest replaces its state with every dump, so index and dump agree at
+  the dump's own second by construction.
+- **A5. Local timing is one laptop's.** The 20 runs of a structure follow each other instead of alternating, so a slow
+  drift would hit one structure only. The p99 comes from one run and is an average over 64 lookups. The CPU clock was
+  not fixed, though the blueprint's definition of "local" asks for it.
+- **A6. The index that is served is bigger than the one measured.** The pinned 28 days hold 4,085,727 events. The
+  served window held 5,582,771 on 2026-12-25 (generation 75, `results/coldstart.md`), 37% more. No local 28-day figure
+  has been measured at that size.
+- **A7. The reports are written by hand.** `make results`, which should regenerate every number from the raw files
+  (R49), does not exist yet. The query files are not in git; only their checksums are.
+- **A8. Eight predictions (P1 and P9 to P15) had no outcome in `results/PREDICTIONS.md`** until today. Among them are
+  misses: P1, P9's rank, the end half of P10, P13's latencies on Cloud Run's log, P14 and the first half of P15. The
+  numbers were in other reports, but not beside the predictions.
+- **A9. The baselines have no outside review.** The review above is by an AI. One idea in it was never tried: separate
+  IPv4 maps keyed by `uint64`, which could make B0' faster. Before timing, the baselines are checked against the index;
+  their check against the oracle is a separate run.
+- **A10. The query mix is not real traffic.** 70/20/10 is the project's choice. It has almost no misses, which favours
+  B0': on the miss-heavy mix rr is 11.1× faster, not 5.2×.
+- **A11. The detector's evidence is thin.** The 2017 and 2021 incidents, the scoring rule and the bar are all the
+  project's. They were fixed before the held-out runs. On 2017 the older v1 ranks a hijack row first and v2.3 ranks it
+  25th. The triage categories of the 28-day list are proposals nobody has checked.
+- **A12. Handler time leaves out the wait.** R32 is met only on the server's own timer. The targets named that timer
+  before the run, but a user sees the other number.
+
+### What can be claimed
+
+- **With outside support:** the 2018 start and end times against published timelines, what the snapshots showed, and
+  agreement with the collector's own dumps, each with the limits above.
+- **As measured, with "local" or "cloud" beside it:** rows 16 to 25.
+- **Only as "against our own baseline" or "against our own oracle":** rows 6 to 12.
+- **Not claimable:** that the detector finds hijacks reliably, that the index saves GC CPU at equal load, or that it
+  pauses less than B0'.

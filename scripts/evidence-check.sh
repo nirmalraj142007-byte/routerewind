@@ -157,15 +157,8 @@ if [ -z "$p" ] || [ -z "$b" ] || [ "$p" = "$b" ] || ! git merge-base --is-ancest
 	gaps+=("results/PREDICTIONS.md committed before the first file of $bench")
 fi
 v V33 "predictions, committed before the first result"
-file results/FAIRNESS.md
-v V34 "fairness review (see the note below)"
-
-cat <<'EOT'
-
-Note on V34: results/FAIRNESS.md is the review of the baselines. The audit table
-itself (each headline number as externally anchored, self-graded, local or
-cloud) is generated into the README later (blueprint §10) and is not written yet.
-EOT
+file results/FAIRNESS.md '^## Circularity audit'
+v V34 "circularity audit"
 
 # miss <what> <file> <text that file must still hold>
 miss() {
@@ -181,9 +174,14 @@ miss "R32  Cloud Run request latency, point lookups: steady p99 40.74 ms (target
 miss "R33  bulk of 10,000 pairs, server p99: 301.87 ms handler time (target 250)" results/load.md "**R33** (bulk p99 ≤ 250 ms): **MISSED**"
 miss "R38  replay agreement at every dump: 3 of 336 dumps below 99.9% (99.96% overall)" results/replay.md "**At every dump (R38 as written): FAIL**"
 miss "R61  F6 on Cloud Run: goroutines not back to baseline within 1 s (met locally)" results/raw/fail/F6-2026-12-28-cloud.log "FAIL: goroutines back to"
-miss "P9   blind detector under DDR-13: best hijack rank 2585 of 2866 (bar: 10)" results/detector.md "R = 2585 of 2866. FAIL"
+miss "P9   blind detector v1 on 2018: best hijack rank 2580 of 2861 (first reported as 2585 of 2866, erratum); bar 10" results/detector.md "**R = 2,580 of 2,861**"
+miss "     ranking v2.3, held out: 2021 rank 4 (met), 2017 rank 25 (missed); bar 10" results/detector.md "v2.3 meets the bar on 1 of 2 held-out incidents"
+miss "P10  hijack end: +402 s against 12:55 (predicted at most 300)" results/incident.md "**+402 s**"
 miss "P14  decode speed-up: 2.75x at 4 workers (predicted 3x), 3.42x at 8 (predicted 5x)" results/raw/concurrency/2026-12-10-speedup-local.txt "3.42×"
-miss "P3, P4, P7  memory, GC and B2 predictions, scored on the Phase 19 runs" results/PREDICTIONS.md "**Both missed.**"
+miss "P15  daily snapshot differs on 0.57% of the query mix (predicted < 0.1%)" results/staleness.md "**0.5678%**"
+miss "P1   events in 28 days: 4,085,727 (predicted 5-30M)" results/PREDICTIONS.md "**Missed:** E = 4,085,727"
+miss "P3, P4, P7  memory, GC and B2 predictions, final run: 1.76x, 1.11x and 19.8x" results/PREDICTIONS.md "mark CPU is **1.11×** less"
+miss "GC   pauses at equal load are longer for rr than for B0': p99 1.31 against 1.05 ms" results/gc.md "rr's pauses are longer than those of B0'"
 
 echo
 if [ "$missing" -gt 0 ]; then

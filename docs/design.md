@@ -260,8 +260,10 @@ and B3 daily (`b3daily`).
   On the pinned window (from 2026-11-07, measured 2026-12-07) it is 26.9 MB at
   3 days (1,167,270 prefixes) and 27.3 MB at 7 days (1,183,956 prefixes).
   At 28 days it is 27.8 MB (1,207,450 prefixes, measured 2026-12-22), and the
-  time-aware lookup p99 is 573.5 ns (one unpinned run): both far inside the
-  limits below.
+  time-aware lookup p99 is 573.5 ns (one unpinned run; 617.8 ns in the final
+  run of 2026-12-29): both far inside the limits below.
+- **Every lookup p99 in this section** is the p99 of 64-lookup batch averages,
+  local, with no HTTP. It smooths out single slow lookups.
 - **Time-aware lookup p99**, by the median of five runs of
   `rrtool latency -size 1d -n 1000000` (headline mix, p99 of 64-lookup batch
   means). The runs were pinned with `taskset -c 0-11` and `GOMAXPROCS=12`,
@@ -294,7 +296,8 @@ and B3 daily (`b3daily`).
   1,004.6 ns at 3 days and 764.0 ns at 7 days, and for B0' of 3,471.6 ns and
   2,974.4 ns. Both sizes stay within both limits.
   The decision is reopened if the final `-count=20` run at 28 days (R31)
-  breaks either limit.
+  breaks either limit. It did not (2026-12-29): p99 617.8 ns, on 64-lookup
+  batch averages, local, no HTTP.
 - **Phase 10 (2026-12-08): Lookup v2 over the prefix forest (DDR-10).**
   `bart.Lookup` then a walk of `parent[]`; still 0 allocs/op. The same
   five-run pinned series at 7 days (`…-2026-12-08-latency-7d-pinned-summary-local.txt`)

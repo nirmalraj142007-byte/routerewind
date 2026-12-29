@@ -35,6 +35,11 @@ jobs:
       - name: rankings unchanged since registration (DDR-13, DDR-14 v2.3)
         run: scripts/check-ranking.sh
 
+      # Once the evidence-freeze tag exists, nothing under results/raw may
+      # change. fetch-depth: 0 above brings the tags too.
+      - name: raw evidence unchanged since the freeze
+        run: scripts/freeze-check.sh
+
       - name: go vet
         run: go vet ./...
 

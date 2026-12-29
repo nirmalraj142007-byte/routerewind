@@ -1,4 +1,4 @@
-.PHONY: fail-F1 fail-F2 fail-F3 fail-F4 fail-F5 fail-F6 fail-F7 fail-all fuzz-long replay oracle long-run bench-ingest web build test test-real race-count up down check vuln fuzz-short bench latency-pinned fetch fetch-incident fetch-day2 fetch-pinned fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
+.PHONY: final-run evidence-check freeze-check fail-F1 fail-F2 fail-F3 fail-F4 fail-F5 fail-F6 fail-F7 fail-all fuzz-long replay oracle long-run bench-ingest web build test test-real race-count up down check vuln fuzz-short bench latency-pinned fetch fetch-incident fetch-day2 fetch-pinned fetch-verify sample gcp-bootstrap deploy upload-sample smoke killswitch stop-check
 
 web:
 	cd web && npm ci && npm run build
@@ -159,15 +159,31 @@ CPUS ?= 0-11
 PROCS ?= 12
 BENCH_RAW = results/raw/bench/$(BENCH_DATE)-$(LABEL)-local.txt
 BENCH_STAT = results/raw/bench/$(BENCH_DATE)-$(LABEL)-benchstat.txt
+# Records that every run rewrites. The final run gives its own names, so that no
+# earlier raw file changes (scripts/final-run.sh).
+BENCH_MACHINE ?= results/raw/machine.txt
+BENCH_SUMS ?= results/raw/bench/queries-sha256.txt
 
 bench:
 	mkdir -p results/raw/bench $(RR_BENCH_DIR)
 	go run ./cmd/rrtool benchprep -sizes $(SIZES) -from $(BENCH_FROM) -out $(RR_BENCH_DIR)
-	go run ./cmd/rrtool machine -out results/raw/machine.txt > $(BENCH_RAW)
+	go run ./cmd/rrtool machine -out $(BENCH_MACHINE) > $(BENCH_RAW)
 	GOMEMLIMIT=$(BENCH_MEMLIMIT) RR_BENCH_DIR=$(abspath $(RR_BENCH_DIR)) RR_BENCH_SIZES=$(SIZES) go test -v -run='^$$' -bench='$(BENCH)' -benchmem -count=$(COUNT) -timeout 0 ./bench >> $(BENCH_RAW)
 	go run ./cmd/rrtool machine | sed "s/^/# GOMEMLIMIT=$(BENCH_MEMLIMIT); machine at the end: /" >> $(BENCH_RAW)
 	scripts/benchstat.sh $(BENCH_RAW) $(SIZES) > $(BENCH_STAT)
-	scripts/query-sums.sh $(RR_BENCH_DIR) $(BENCH_FROM) > results/raw/bench/queries-sha256.txt
+	scripts/query-sums.sh $(RR_BENCH_DIR) $(BENCH_FROM) > $(BENCH_SUMS)
+
+# The final controlled run (blueprint §10, Day 24), unattended and resumable.
+final-run:
+	scripts/final-run.sh
+
+# Is there raw evidence for each of V1-V34? And has results/raw changed since
+# the evidence-freeze tag (also a CI step)?
+evidence-check:
+	scripts/evidence-check.sh
+
+freeze-check:
+	scripts/freeze-check.sh
 
 # DDR-2 latency series: a warm-up run, then RUNS pinned runs and their median p99.
 latency-pinned:

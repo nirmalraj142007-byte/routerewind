@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/netip"
 	"slices"
+	"strings"
 
 	"github.com/gaissmai/bart"
 
@@ -48,6 +49,20 @@ func Structures() []Structure {
 				return a.Prefix, ms.Origins(a.Set), a.Found
 			}, nil
 		}},
+		{Name: "b0map32", Exact: true, Note: "B0' with one uint32-keyed map per IPv4 prefix length (audit A9)", build: func(in *Input, _ bool) (any, Lookup, error) {
+			m := baseline.NewMap32(in.Base, in.End, in.Changes, in.Sets)
+			return m, func(ip netip.Addr, t int64) (netip.Prefix, []uint32, bool) {
+				a, _ := m.Lookup(ip, t)
+				return a.Prefix, m.Origins(a.Set), a.Found
+			}, nil
+		}},
+		{Name: "b0trie", Exact: true, Note: "rr's bart trie and parent links over one plain slice per prefix; no peer counts (audit A9)", build: func(in *Input, _ bool) (any, Lookup, error) {
+			tr := baseline.NewTrie(in.Base, in.End, in.Changes, in.Sets)
+			return tr, func(ip netip.Addr, t int64) (netip.Prefix, []uint32, bool) {
+				a, _ := tr.Lookup(ip, t)
+				return a.Prefix, tr.Origins(a.Set), a.Found
+			}, nil
+		}},
 	}
 	for _, k := range []int{1_000, 10_000, 100_000, 1_000_000} {
 		ss = append(ss, Structure{Name: fmt.Sprintf("b2b-k%d", k), Exact: true, Guarded: true, build: func(in *Input, guard bool) (any, Lookup, error) {
@@ -85,6 +100,35 @@ func Structures() []Structure {
 		}},
 	)
 	return ss
+}
+
+// Select returns the named structures, comma-separated, in the order given; an
+// empty list means all of them. A session that interleaves structures gives
+// each process another order.
+func Select(names string) ([]Structure, error) {
+	all := Structures()
+	if names == "" {
+		return all, nil
+	}
+	var out []Structure
+	for n := range strings.SplitSeq(names, ",") {
+		i := slices.IndexFunc(all, func(s Structure) bool { return s.Name == strings.TrimSpace(n) })
+		if i < 0 {
+			return nil, fmt.Errorf("bench: unknown structure %q", n)
+		}
+		out = append(out, all[i])
+	}
+	return out, nil
+}
+
+// Reference answers qs with an index that is built for it and then dropped:
+// what Check compares the others with when the index does not run first.
+func Reference(in *Input, qs []oracle.Query) ([]Answer, error) {
+	_, l, err := buildIndex(in, false)
+	if err != nil {
+		return nil, err
+	}
+	return Record(l, qs), nil
 }
 
 // guardBudget is the budget B2 and B2b are built with: the default (60% of

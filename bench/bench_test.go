@@ -21,6 +21,8 @@ import (
 // does not run at a size, and a B2 the memory guard refuses are reported as
 // skipped sub-benchmarks with the reason.
 //
+// RR_BENCH_STRUCTS (e.g. b0trie,rr) picks the structures and their order.
+//
 //	RR_BENCH_DIR=data/bench go test -run='^$' -bench=. -benchmem -count=10 -timeout 0 ./bench
 
 const (
@@ -46,6 +48,16 @@ func benchEnv(b testing.TB) (string, []int) {
 		b.Fatal(err)
 	}
 	return dir, sizes
+}
+
+const envStructs = "RR_BENCH_STRUCTS"
+
+func structures(b *testing.B) []Structure {
+	ss, err := Select(os.Getenv(envStructs))
+	if err != nil {
+		b.Fatal(err)
+	}
+	return ss
 }
 
 // selected reports whether -bench can match a structure's sub-benchmark at a
@@ -116,8 +128,15 @@ func benchLookup(b *testing.B, mix string) {
 // the index, and times it; each is freed before the next is built.
 func lookupSize(b *testing.B, dir string, in *Input, qs []oracle.Query, days int) {
 	events := Events(in)
+	ss := structures(b)
 	var want []Answer
-	for _, s := range Structures() {
+	if os.Getenv(envStructs) != "" { // the index may come later, or not at all
+		var err error
+		if want, err = Reference(in, qs[:min(check, len(qs))]); err != nil {
+			b.Fatal(err)
+		}
+	}
+	for _, s := range ss {
 		if !selected(s, days) {
 			continue
 		}
@@ -199,7 +218,7 @@ func BenchmarkBuild(b *testing.B) {
 		if err != nil {
 			b.Fatal(err)
 		}
-		for _, s := range Structures() {
+		for _, s := range structures(b) {
 			if !selected(s, days) {
 				continue
 			}

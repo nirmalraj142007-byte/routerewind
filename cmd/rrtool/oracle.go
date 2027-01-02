@@ -96,7 +96,7 @@ func parseOracleFlags(args []string) (oracleOpts, error) {
 }
 
 // runOracle checks the index of one real day against the oracle, then B0',
-// B2b (k = 1,000 and 10,000) and B2 against the same answers. All are built
+// B0-map32, B0-trie, B2b (k = 1,000 and 10,000) and B2 against the same answers. All are built
 // from the same Changes; nothing else is shared.
 func runOracle(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger) error {
 	o, err := parseOracleFlags(args)
@@ -182,6 +182,8 @@ func runOracle(ctx context.Context, args []string, stdout io.Writer, log *slog.L
 		build func() (answerer, error)
 	}{
 		{"B0'", func() (answerer, error) { return baseline.NewMapSlices(base, end, changes, sets), nil }},
+		{"B0-map32", func() (answerer, error) { return baseline.NewMap32(base, end, changes, sets), nil }},
+		{"B0-trie", func() (answerer, error) { return baseline.NewTrie(base, end, changes, sets), nil }},
 		{"B2b k=1000", func() (answerer, error) { return baseline.NewCheckpoint(base, end, changes, sets, 1_000), nil }},
 		{"B2b k=10000", func() (answerer, error) { return baseline.NewCheckpoint(base, end, changes, sets, 10_000), nil }},
 		{"B2", func() (answerer, error) { return baseline.NewPerEvent(base, end, changes, sets, 0) }},

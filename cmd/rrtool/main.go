@@ -69,6 +69,8 @@ func run(ctx context.Context, args []string, stdout io.Writer, log *slog.Logger)
 		return runReplay(ctx, args[1:], stdout, log)
 	case "oracle":
 		return runOracle(ctx, args[1:], stdout, log)
+	case "oracle-bench":
+		return runOracleBench(ctx, args[1:], stdout, log)
 	case "build":
 		return runBuild(ctx, args[1:], stdout, log)
 	case "benchprep":

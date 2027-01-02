@@ -51,6 +51,12 @@ func TestOracle_RealFixture(t *testing.T) {
 		ms := NewMapSlices(base, end, changes, sets)
 		check(t, func(q oracle.Query) (oracle.Answer, error) { return ms.Lookup(q.IP, q.T) })
 	})
+	for _, v := range variants {
+		t.Run(v.name, func(t *testing.T) {
+			s := v.build(base, end, changes, sets)
+			check(t, func(q oracle.Query) (oracle.Answer, error) { return s.Lookup(q.IP, q.T) })
+		})
+	}
 	t.Run("B2", func(t *testing.T) {
 		pe, err := NewPerEvent(base, end, changes, sets, 1<<40)
 		if err != nil {

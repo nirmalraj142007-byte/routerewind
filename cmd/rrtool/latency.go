@@ -25,6 +25,7 @@ type latencyOpts struct {
 	dir, out, mix string
 	label         string
 	days          int
+	structs       string
 	n, warmup     int
 	maxTime       time.Duration
 }
@@ -45,6 +46,7 @@ func parseLatencyFlags(args []string) (latencyOpts, error) {
 	fs.StringVar(&o.mix, "mix", bench.MixHeadline, "query mix: headline (pre-registered 70/20/10) or miss (supplementary)")
 	size := fs.String("size", "7d", "input size")
 	fs.StringVar(&o.label, "label", "", "added to the output file name, e.g. pinned-run1")
+	fs.StringVar(&o.structs, "struct", "", "structures, comma-separated, timed in this order (default all)")
 	fs.IntVar(&o.n, "n", bench.Queries, "timed lookups per structure")
 	fs.IntVar(&o.warmup, "warmup", 100_000, "untimed lookups per structure first")
 	fs.DurationVar(&o.maxTime, "max-time", time.Minute, "stop timing a structure after this long even if fewer than -n lookups ran (the count is reported)")
@@ -83,6 +85,10 @@ func runLatency(ctx context.Context, args []string, stdout io.Writer, log *slog.
 	if err != nil {
 		return err
 	}
+	structs, err := bench.Select(o.structs)
+	if err != nil {
+		return fmt.Errorf("latency: %w", err)
+	}
 	in, err := bench.LoadStream(o.dir, o.days)
 	if err != nil {
 		return fmt.Errorf("latency: %w", err)
@@ -102,8 +108,14 @@ func runLatency(ctx context.Context, args []string, stdout io.Writer, log *slog.
 	}
 
 	var rows []latencyRow
+	cq := qs[:min(10_000, len(qs))]
 	var want []bench.Answer
-	for _, s := range bench.Structures() {
+	if o.structs != "" { // the index may come later, or not at all
+		if want, err = bench.Reference(in, cq); err != nil {
+			return fmt.Errorf("latency: %w", err)
+		}
+	}
+	for _, s := range structs {
 		if err := ctx.Err(); err != nil {
 			return fmt.Errorf("latency: %w", err)
 		}
@@ -128,7 +140,6 @@ func runLatency(ctx context.Context, args []string, stdout io.Writer, log *slog.
 		if err != nil {
 			return fmt.Errorf("latency: %w", err)
 		}
-		cq := qs[:min(10_000, len(qs))]
 		switch {
 		case s.Name == "rr":
 			want = bench.Record(built.Lookup, cq)
@@ -249,6 +260,9 @@ func renderLatency(o latencyOpts, in *bench.Input, nq int, seed int64, events, p
 	p("- set table (one copy inside every structure's MB): %s MB\n", mb(setBytes))
 	p("- bart LPM table alone for the %d prefixes (DDR-2 input; HeapAlloc delta of building only the LPM): %s MB\n", prefixes, mb(lpmBytes))
 
+	if !slices.ContainsFunc(rows, func(r latencyRow) bool { return strings.HasPrefix(r.name, "b2b-") }) {
+		return sb.String()
+	}
 	p("\nB2b frontier (memory vs latency) against rr (%s MB):\n", mb(rr))
 	reaches := false
 	for _, r := range rows {

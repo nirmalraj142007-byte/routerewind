@@ -12,8 +12,9 @@ for f in "$@"; do
 	n=$((n + 1))
 	echo "run$n: $(basename "$f") (order: $(awk '/^\(1\) forced collections/ { print $(NF-2) " then " $(NF-1); exit }' "$f"))"
 done
-echo "median: the middle run (the mean of the middle two if the count is even). The last line of a row pair is the ratio of the medians, b0p / rr."
-awk '
+other="$(awk '/^\(1\) forced collections/ { print $(NF-2) == "rr" ? $(NF-1) : $(NF-2); exit }' "$1")" # what rr is compared with
+echo "median: the middle run (the mean of the middle two if the count is even). The last line of a row pair is the ratio of the medians, $other / rr."
+awk -v other="$other" '
 	FNR == 1 { run++; section = "" }
 	/^\([123]\) [^:]*  / && !/per second/ {
 		section = $0; sub(/  +.*/, "", section)
@@ -43,7 +44,7 @@ awk '
 				printf " %10s\n", "median"
 				continue
 			}
-			split("rr b0p", s, " ")
+			split("rr " other, s, " ")
 			for (k = 1; k <= 2; k++) {
 				printf "%-46s %-6s", k == 1 ? label[r] : "", s[k]
 				for (i = 1; i <= run; i++) printf " %10s", val[key, s[k], i]

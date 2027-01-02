@@ -131,3 +131,34 @@ P1–P15 are unchanged. A third correction to how they were registered, found wh
 - **(c) P10 and P11 were not blind either.** They were committed here on 2026-12-03 (`a1c00c7`), but
   `results/day2-data.md` had held the first AS10297 announcement (11:05:41) and what the 10:00, 12:00 and 14:00 dumps
   showed since 2026-11-29 (`af35613`).
+
+## Addendum 2027-01-02: two stronger baselines, registered before measuring
+
+P1–P15 are unchanged. This closes weakness A9 of the circularity audit (`results/FAIRNESS.md`): B0' was never tuned as
+far as it could be. When this note is committed, neither variant below has been written or timed.
+**Whatever comes out is reported.**
+
+| Variant | What it is |
+| --- | --- |
+| **B0-map32** (`b0map32`), the untried idea | B0' with cheaper keys: for IPv4, one Go map per prefix length, keyed by the address as a `uint32`, instead of one map keyed by `netip.Prefix`. It still tries every length present, longest first. (The idea was a `uint64` key of address and length; one map per length makes the length part of the key needless.) IPv6 stays as in B0'. |
+| **B0-trie** (`b0trie`) | The same bart trie as rr finds the prefix; its timeline is a plain Go slice, binary-searched. If the prefix is not announced at that time, a parent link leads to the next shorter one, as in rr. |
+
+Both cut their slices from one exactly sized array and use the same set table as every structure. Like B0', they return
+prefix, origins and times, but not rr's peer count and gap flag, so rr does slightly more work.
+
+**Expected at 28 days, headline mix:**
+
+| | Mean time per lookup, against rr | Memory (rr: 95.5 MB) |
+| --- | --- | --- |
+| B0-map32 | 1.5–3× slower | 85–110 MB |
+| B0-trie | 0.85–1.05×: **as fast as rr, or faster** | about 100 MB |
+
+If so, rr's speed-up over B0' comes from the trie, which is bart's, and not from rr's flat arrays.
+
+**Method, fixed now.** One session on the laptop: rr, B0', B0-map32 and B0-trie, 20 rounds. Each round is a fresh
+process that builds and times each structure once; the order rotates, so each structure runs 5 times in each position.
+Then 5 runs of the latency tool, also rotated, and one reading of what the garbage collector must scan. Headline mix
+and the miss-heavy mix. A round is repeated only if the laptop slept or lost mains power, never for its numbers.
+
+**Rule, fixed now.** If a variant's median time per lookup on the headline mix is below rr's, or within 10% of it, that
+variant replaces B0' as the main comparison.

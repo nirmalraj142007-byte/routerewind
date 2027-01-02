@@ -1,0 +1,101 @@
+baseline-session: 2027-01-02T11:28:06Z session started, pid 223873: 20 rounds, 5 latency runs per mix, size 28d
+baseline-session: 2027-01-02T11:28:11Z inputs match results/raw/bench/queries-sha256.txt
+--- machine at the start · 2027-01-02T11:29:11Z · commit cb46aa5eccd1fe0e4bae5386099953155eee0d96
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+mains=1 battery=100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)overlay on mains ded574b5-45a0-4f42-8737-46345c09c238
+G-Mode: off, as the operator set for this session (WSL cannot read it)
+load average: 0.31 1.90 1.70 1/864 224423
+               total        used        free      shared  buff/cache   available
+Mem:            7783        3552         723         167        3867        4231
+Swap:           2048         527        1520
+baseline-session: 2027-01-02T11:29:38Z VALID round1, 26 s
+baseline-session: 2027-01-02T11:30:02Z VALID round2, 24 s
+baseline-session: 2027-01-02T11:30:27Z VALID round3, 25 s
+baseline-session: 2027-01-02T11:30:51Z VALID round4, 24 s
+baseline-session: 2027-01-02T11:31:16Z VALID round5, 25 s
+baseline-session: 2027-01-02T11:31:40Z VALID round6, 24 s
+baseline-session: 2027-01-02T11:32:05Z VALID round7, 25 s
+baseline-session: 2027-01-02T11:32:30Z VALID round8, 25 s
+baseline-session: 2027-01-02T11:32:55Z VALID round9, 25 s
+baseline-session: 2027-01-02T11:33:19Z VALID round10, 24 s
+baseline-session: 2027-01-02T11:33:44Z VALID round11, 25 s
+baseline-session: 2027-01-02T11:34:09Z VALID round12, 25 s
+baseline-session: 2027-01-02T11:34:34Z VALID round13, 25 s
+baseline-session: 2027-01-02T11:34:58Z VALID round14, 24 s
+baseline-session: 2027-01-02T11:35:23Z VALID round15, 25 s
+baseline-session: 2027-01-02T11:35:47Z VALID round16, 24 s
+baseline-session: 2027-01-02T11:36:12Z VALID round17, 25 s
+baseline-session: 2027-01-02T11:36:37Z VALID round18, 25 s
+baseline-session: 2027-01-02T11:37:01Z VALID round19, 24 s
+baseline-session: 2027-01-02T11:37:26Z VALID round20, 25 s
+baseline-session: 2027-01-02T11:37:26Z wrote results/raw/bench/2027-01-02-a9-28d-local.txt
+time=2027-01-02T11:37:30.732Z level=INFO msg=latency struct=rr MB=95.525856 p50=278.71875 p99=455.4375
+time=2027-01-02T11:37:33.847Z level=INFO msg=latency struct=b0p MB=168.2474 p50=1629.203125 p99=2690.625
+time=2027-01-02T11:37:35.145Z level=INFO msg=latency struct=b0map32 MB=108.202336 p50=355.328125 p99=561.5
+time=2027-01-02T11:37:36.420Z level=INFO msg=latency struct=b0trie MB=99.875728 p50=356.578125 p99=626.203125
+baseline-session: 2027-01-02T11:37:37Z VALID latency-run1, 11 s
+time=2027-01-02T11:37:43.986Z level=INFO msg=latency struct=b0p MB=168.247288 p50=1613.59375 p99=2914.390625
+time=2027-01-02T11:37:45.294Z level=INFO msg=latency struct=b0map32 MB=108.2436 p50=358.328125 p99=591.015625
+time=2027-01-02T11:37:46.578Z level=INFO msg=latency struct=b0trie MB=99.875024 p50=339.5625 p99=620.5
+time=2027-01-02T11:37:47.698Z level=INFO msg=latency struct=rr MB=95.525856 p50=274.6875 p99=494.21875
+baseline-session: 2027-01-02T11:37:49Z VALID latency-run2, 12 s
+time=2027-01-02T11:37:53.532Z level=INFO msg=latency struct=b0map32 MB=108.325312 p50=340.328125 p99=552.578125
+time=2027-01-02T11:37:54.763Z level=INFO msg=latency struct=b0trie MB=99.875664 p50=326.328125 p99=561.125
+time=2027-01-02T11:37:55.896Z level=INFO msg=latency struct=rr MB=95.525856 p50=282.53125 p99=477.421875
+time=2027-01-02T11:37:59.025Z level=INFO msg=latency struct=b0p MB=168.2474 p50=1655.71875 p99=2320.171875
+baseline-session: 2027-01-02T11:38:00Z VALID latency-run3, 11 s
+time=2027-01-02T11:38:04.972Z level=INFO msg=latency struct=b0trie MB=99.87576 p50=358.609375 p99=648.015625
+time=2027-01-02T11:38:06.176Z level=INFO msg=latency struct=rr MB=95.525952 p50=304.5 p99=594.96875
+time=2027-01-02T11:38:09.236Z level=INFO msg=latency struct=b0p MB=168.247288 p50=1603.625 p99=2400.90625
+time=2027-01-02T11:38:10.544Z level=INFO msg=latency struct=b0map32 MB=108.366784 p50=355.875 p99=571.625
+baseline-session: 2027-01-02T11:38:12Z VALID latency-run4, 12 s
+time=2027-01-02T11:38:16.673Z level=INFO msg=latency struct=rr MB=95.525664 p50=322.890625 p99=544.46875
+time=2027-01-02T11:38:19.743Z level=INFO msg=latency struct=b0p MB=168.2474 p50=1600.15625 p99=2250.078125
+time=2027-01-02T11:38:20.998Z level=INFO msg=latency struct=b0map32 MB=108.243328 p50=340.90625 p99=546.046875
+time=2027-01-02T11:38:22.220Z level=INFO msg=latency struct=b0trie MB=99.87496 p50=314.8125 p99=528.265625
+baseline-session: 2027-01-02T11:38:23Z VALID latency-run5, 11 s
+time=2027-01-02T11:38:27.785Z level=INFO msg=latency struct=rr MB=95.525856 p50=207.8125 p99=361.796875
+time=2027-01-02T11:38:31.634Z level=INFO msg=latency struct=b0p MB=168.2474 p50=2366.03125 p99=3201.046875
+time=2027-01-02T11:38:33.056Z level=INFO msg=latency struct=b0map32 MB=108.325312 p50=440.296875 p99=786.65625
+time=2027-01-02T11:38:34.159Z level=INFO msg=latency struct=b0trie MB=99.87544 p50=208.96875 p99=356.890625
+baseline-session: 2027-01-02T11:38:35Z VALID latency-miss-run1, 12 s
+time=2027-01-02T11:38:42.488Z level=INFO msg=latency struct=b0p MB=168.247288 p50=2262.96875 p99=2944.25
+time=2027-01-02T11:38:43.953Z level=INFO msg=latency struct=b0map32 MB=108.284576 p50=475.140625 p99=1166.125
+time=2027-01-02T11:38:45.069Z level=INFO msg=latency struct=b0trie MB=99.875008 p50=226.265625 p99=424.5625
+time=2027-01-02T11:38:46.118Z level=INFO msg=latency struct=rr MB=95.525856 p50=221.046875 p99=391.90625
+baseline-session: 2027-01-02T11:38:47Z VALID latency-miss-run2, 12 s
+time=2027-01-02T11:38:52.109Z level=INFO msg=latency struct=b0map32 MB=108.325328 p50=431.125 p99=679.59375
+time=2027-01-02T11:38:53.201Z level=INFO msg=latency struct=b0trie MB=99.875504 p50=185.453125 p99=339.78125
+time=2027-01-02T11:38:54.246Z level=INFO msg=latency struct=rr MB=95.525968 p50=208.234375 p99=392.359375
+time=2027-01-02T11:38:58.126Z level=INFO msg=latency struct=b0p MB=168.247288 p50=2290.171875 p99=3444.640625
+baseline-session: 2027-01-02T11:38:59Z VALID latency-miss-run3, 12 s
+time=2027-01-02T11:39:03.734Z level=INFO msg=latency struct=b0trie MB=99.875696 p50=251.84375 p99=556.5
+time=2027-01-02T11:39:04.756Z level=INFO msg=latency struct=rr MB=95.525856 p50=211.234375 p99=378.03125
+time=2027-01-02T11:39:08.667Z level=INFO msg=latency struct=b0p MB=168.2474 p50=2292.625 p99=3381.6875
+time=2027-01-02T11:39:10.063Z level=INFO msg=latency struct=b0map32 MB=108.243664 p50=434.875 p99=728.3125
+baseline-session: 2027-01-02T11:39:11Z VALID latency-miss-run4, 12 s
+time=2027-01-02T11:39:15.820Z level=INFO msg=latency struct=rr MB=95.525856 p50=210.15625 p99=373.5625
+time=2027-01-02T11:39:19.721Z level=INFO msg=latency struct=b0p MB=168.2474 p50=2306.578125 p99=3057.765625
+time=2027-01-02T11:39:21.104Z level=INFO msg=latency struct=b0map32 MB=108.243344 p50=439.765625 p99=665.953125
+time=2027-01-02T11:39:22.215Z level=INFO msg=latency struct=b0trie MB=99.875632 p50=216 p99=389.8125
+baseline-session: 2027-01-02T11:39:24Z VALID latency-miss-run5, 13 s
+time=2027-01-02T11:39:26.836Z level=INFO msg="gcstudy: forced" struct=rr median_ms=3.5785245000000003 p90_ms=3.887909
+time=2027-01-02T11:39:46.847Z level=INFO msg="gcstudy: load done" struct=rr
+time=2027-01-02T11:39:50.240Z level=INFO msg="gcstudy: forced" struct=b0p median_ms=7.189814999999999 p90_ms=8.589586
+time=2027-01-02T11:40:10.255Z level=INFO msg="gcstudy: load done" struct=b0p
+time=2027-01-02T11:40:13.241Z level=INFO msg="gcstudy: forced" struct=b0map32 median_ms=3.9291064999999996 p90_ms=4.840401
+time=2027-01-02T11:40:33.240Z level=INFO msg="gcstudy: load done" struct=b0map32
+time=2027-01-02T11:40:36.110Z level=INFO msg="gcstudy: forced" struct=b0trie median_ms=5.244182 p90_ms=5.839559
+time=2027-01-02T11:40:56.118Z level=INFO msg="gcstudy: load done" struct=b0trie
+baseline-session: 2027-01-02T11:40:57Z VALID gc, 93 s
+--- machine at the end · 2027-01-02T11:40:57Z · commit cb46aa5eccd1fe0e4bae5386099953155eee0d96
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+mains=1 battery=100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)overlay on mains ded574b5-45a0-4f42-8737-46345c09c238
+G-Mode: off, as the operator set for this session (WSL cannot read it)
+load average: 10.32 4.54 2.64 1/876 226235
+               total        used        free      shared  buff/cache   available
+Mem:            7783        3719        1576         167        2846        4064
+Swap:           2048         680        1367
+baseline-session: 2027-01-02T11:40:58Z FINISHED

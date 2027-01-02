@@ -162,3 +162,20 @@ and the miss-heavy mix. A round is repeated only if the laptop slept or lost mai
 
 **Rule, fixed now.** If a variant's median time per lookup on the headline mix is below rr's, or within 10% of it, that
 variant replaces B0' as the main comparison.
+
+### Outcome (2027-01-02, the same day)
+
+| | Time against rr, headline mix | Memory |
+| --- | --- | --- |
+| B0-map32 | **Missed:** 1.23× slower (expected 1.5–3×); the baseline is better than expected | 108.3 MB, as expected |
+| B0-trie | **Missed:** 1.14× slower (expected 0.85–1.05×); rr is better than expected | 99.9 MB, as expected |
+
+**The rule.** Neither variant came within 10% of rr on the headline mix, so the rule as written keeps B0'. It is not
+followed here: a 1.14× gap is close, and on the miss-heavy mix B0-trie equals rr. **B0-trie becomes the main comparison**,
+which is the harder one for rr.
+
+**The guess about the trie was wrong too.** Most of rr's speed-up over B0' does not come from the trie: B0-map32 has no
+trie and is within 1.23×. It comes from B0's slow key and scattered events.
+
+**"What would embarrass me"** (within 1.2× of B0' on latency, memory *and* GC at once) was written about B0'. B0-trie is
+within 1.2× on mean lookup time and memory. It is not on GC: 2.2× the mark CPU for one forced collection, in one reading.

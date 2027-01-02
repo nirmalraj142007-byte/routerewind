@@ -12,6 +12,8 @@ five files `2026-12-29-final-run*-local.txt`.
   1.25× as long, and longer in 4 of 5 runs, whichever structure went first. The median pause (0.33 against 0.23 ms)
   and the longest one (3.15 against 1.57 ms) are longer in all 5 runs.
 - **One collection is cheaper for rr:** 2.2× in wall time and 3.5× in mark CPU.
+- **Against a stronger baseline** (rr's trie over plain slices, 2027-01-02, one reading): one collection costs rr 2.2×
+  less mark CPU, with 24.6 against 63.4 MB to scan. Equal load was not measured there (`results/scaling.md`).
 - **Total GC cost at equal load is about the same:** 1.11× less mark CPU, not the 5× predicted (P4, **missed**).
 
 ## Equal load: both serve 2.0 M lookups/s for 60 s

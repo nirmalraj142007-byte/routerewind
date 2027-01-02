@@ -1,0 +1,126 @@
+# local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+benchstat of results/raw/bench/2027-01-02-a9-28d-local.txt: median over the -count runs, ± 95% confidence interval
+rr memory (MB, bytes/event) includes the parent links and per-event peer counts
+
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+                                      │    local    │
+                                      │   sec/op    │
+Lookup/struct=rr/size=28d-16            295.7n ± 4%
+Lookup/struct=b0p/size=28d-16           1.696µ ± 3%
+Lookup/struct=b0map32/size=28d-16       364.7n ± 1%
+Lookup/struct=b0trie/size=28d-16        335.9n ± 3%
+LookupMiss/struct=rr/size=28d-16        216.7n ± 3%
+LookupMiss/struct=b0p/size=28d-16       2.409µ ± 4%
+LookupMiss/struct=b0map32/size=28d-16   458.8n ± 3%
+LookupMiss/struct=b0trie/size=28d-16    219.5n ± 5%
+geomean                                 488.3n
+
+                                      │    local     │
+                                      │      B       │
+Lookup/struct=rr/size=28d-16            91.10Mi ± 0%
+Lookup/struct=b0p/size=28d-16           160.4Mi ± 0%
+Lookup/struct=b0map32/size=28d-16       103.3Mi ± 0%
+Lookup/struct=b0trie/size=28d-16        95.25Mi ± 0%
+LookupMiss/struct=rr/size=28d-16        91.10Mi ± 0%
+LookupMiss/struct=b0p/size=28d-16       160.4Mi ± 0%
+LookupMiss/struct=b0map32/size=28d-16   103.3Mi ± 0%
+LookupMiss/struct=b0trie/size=28d-16    95.25Mi ± 0%
+geomean                                 109.5Mi
+
+                                      │    local    │
+                                      │ bytes/event │
+Lookup/struct=rr/size=28d-16             23.38 ± 0%
+Lookup/struct=b0p/size=28d-16            41.18 ± 0%
+Lookup/struct=b0map32/size=28d-16        26.51 ± 0%
+Lookup/struct=b0trie/size=28d-16         24.45 ± 0%
+LookupMiss/struct=rr/size=28d-16         23.38 ± 0%
+LookupMiss/struct=b0p/size=28d-16        41.18 ± 0%
+LookupMiss/struct=b0map32/size=28d-16    26.51 ± 0%
+LookupMiss/struct=b0trie/size=28d-16     24.44 ± 0%
+geomean                                  28.10
+
+                                      │    local     │
+                                      │     B/op     │
+Lookup/struct=rr/size=28d-16            0.000 ± 0%
+Lookup/struct=b0p/size=28d-16           0.000 ± 0%
+Lookup/struct=b0map32/size=28d-16       0.000 ± 0%
+Lookup/struct=b0trie/size=28d-16        0.000 ± 0%
+LookupMiss/struct=rr/size=28d-16        0.000 ± 0%
+LookupMiss/struct=b0p/size=28d-16       0.000 ± 0%
+LookupMiss/struct=b0map32/size=28d-16   0.000 ± 0%
+LookupMiss/struct=b0trie/size=28d-16    0.000 ± 0%
+geomean                                            ¹
+¹ summaries must be >0 to compute geomean
+
+                                      │    local     │
+                                      │  allocs/op   │
+Lookup/struct=rr/size=28d-16            0.000 ± 0%
+Lookup/struct=b0p/size=28d-16           0.000 ± 0%
+Lookup/struct=b0map32/size=28d-16       0.000 ± 0%
+Lookup/struct=b0trie/size=28d-16        0.000 ± 0%
+LookupMiss/struct=rr/size=28d-16        0.000 ± 0%
+LookupMiss/struct=b0p/size=28d-16       0.000 ± 0%
+LookupMiss/struct=b0map32/size=28d-16   0.000 ± 0%
+LookupMiss/struct=b0trie/size=28d-16    0.000 ± 0%
+geomean                                            ¹
+¹ summaries must be >0 to compute geomean
+
+== BenchmarkLookup, size=28d, headline 70/20/10 mix: each structure vs rr ==
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+                   │     rr      │                  b0p                  │               b0map32               │               b0trie                │
+                   │   sec/op    │    sec/op     vs base                 │   sec/op     vs base                │   sec/op     vs base                │
+Lookup/size=28d-16   295.7n ± 4%   1696.0n ± 3%  +473.55% (p=0.000 n=20)   364.7n ± 1%  +23.33% (p=0.000 n=20)   335.9n ± 3%  +13.59% (p=0.000 n=20)
+
+                   │      rr      │                  b0p                  │                b0map32                │               b0trie                │
+                   │      B       │       B        vs base                │       B        vs base                │      B        vs base               │
+Lookup/size=28d-16   91.10Mi ± 0%   160.41Mi ± 0%  +76.07% (p=0.000 n=20)   103.28Mi ± 0%  +13.37% (p=0.000 n=20)   95.25Mi ± 0%  +4.55% (p=0.000 n=20)
+
+                   │     rr      │                 b0p                 │               b0map32               │               b0trie               │
+                   │ bytes/event │ bytes/event  vs base                │ bytes/event  vs base                │ bytes/event  vs base               │
+Lookup/size=28d-16    23.38 ± 0%    41.18 ± 0%  +76.13% (p=0.000 n=20)    26.51 ± 0%  +13.39% (p=0.000 n=20)    24.45 ± 0%  +4.58% (p=0.000 n=20)
+
+                   │     rr     │              b0p               │            b0map32             │             b0trie             │
+                   │    B/op    │    B/op     vs base            │    B/op     vs base            │    B/op     vs base            │
+Lookup/size=28d-16   0.000 ± 0%   0.000 ± 0%  ~ (p=1.000 n=20) ¹   0.000 ± 0%  ~ (p=1.000 n=20) ¹   0.000 ± 0%  ~ (p=1.000 n=20) ¹
+¹ all samples are equal
+
+                   │     rr     │              b0p               │            b0map32             │             b0trie             │
+                   │ allocs/op  │ allocs/op   vs base            │ allocs/op   vs base            │ allocs/op   vs base            │
+Lookup/size=28d-16   0.000 ± 0%   0.000 ± 0%  ~ (p=1.000 n=20) ¹   0.000 ± 0%  ~ (p=1.000 n=20) ¹   0.000 ± 0%  ~ (p=1.000 n=20) ¹
+¹ all samples are equal
+
+== BenchmarkLookupMiss, size=28d, SUPPLEMENTARY miss-heavy mix (half misses), not the headline: each structure vs rr ==
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+                       │     rr      │                  b0p                   │               b0map32                │            b0trie             │
+                       │   sec/op    │    sec/op     vs base                  │   sec/op     vs base                 │   sec/op     vs base          │
+LookupMiss/size=28d-16   216.7n ± 3%   2409.0n ± 4%  +1011.68% (p=0.000 n=20)   458.8n ± 3%  +111.72% (p=0.000 n=20)   219.5n ± 5%  ~ (p=0.570 n=20)
+
+                       │      rr      │                  b0p                  │                b0map32                │               b0trie                │
+                       │      B       │       B        vs base                │       B        vs base                │      B        vs base               │
+LookupMiss/size=28d-16   91.10Mi ± 0%   160.41Mi ± 0%  +76.07% (p=0.000 n=20)   103.28Mi ± 0%  +13.37% (p=0.000 n=20)   95.25Mi ± 0%  +4.55% (p=0.000 n=20)
+
+                       │     rr      │                 b0p                 │               b0map32               │               b0trie               │
+                       │ bytes/event │ bytes/event  vs base                │ bytes/event  vs base                │ bytes/event  vs base               │
+LookupMiss/size=28d-16    23.38 ± 0%    41.18 ± 0%  +76.13% (p=0.000 n=20)    26.51 ± 0%  +13.39% (p=0.000 n=20)    24.44 ± 0%  +4.53% (p=0.000 n=20)
+
+                       │     rr     │              b0p               │            b0map32             │             b0trie             │
+                       │    B/op    │    B/op     vs base            │    B/op     vs base            │    B/op     vs base            │
+LookupMiss/size=28d-16   0.000 ± 0%   0.000 ± 0%  ~ (p=1.000 n=20) ¹   0.000 ± 0%  ~ (p=1.000 n=20) ¹   0.000 ± 0%  ~ (p=1.000 n=20) ¹
+¹ all samples are equal
+
+                       │     rr     │              b0p               │            b0map32             │             b0trie             │
+                       │ allocs/op  │ allocs/op   vs base            │ allocs/op   vs base            │ allocs/op   vs base            │
+LookupMiss/size=28d-16   0.000 ± 0%   0.000 ± 0%  ~ (p=1.000 n=20) ¹   0.000 ± 0%  ~ (p=1.000 n=20) ¹   0.000 ± 0%  ~ (p=1.000 n=20) ¹
+¹ all samples are equal
+
+== BenchmarkBuild, size=28d, build time: each structure vs rr ==
+no results at size=28d (see the skip messages in results/raw/bench/2027-01-02-a9-28d-local.txt)

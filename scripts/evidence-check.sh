@@ -85,7 +85,14 @@ code TestProp_DetectMatchesBrute TestBruteDetect TestAdversarialSlash8
 file 'results/raw/detector/incident-2018-*.json'
 v V5 "detector against brute force, adversarial /8"
 final BenchmarkLookup b0p "$every"
-v V6 "baseline B0', final run"
+for s in rr b0p b0map32 b0trie; do # audit A9: 20 interleaved rounds
+	n=$(grep -chE "^BenchmarkLookup/struct=$s/size=28d-[0-9]+[[:space:]]+[0-9]+[[:space:]]" "$bench"/*-a9-28d-local.txt | sort -n | tail -1)
+	[ "${n:-0}" -ge 20 ] || gaps+=("$bench/*-a9-28d-local.txt: 20 rounds of $s (has ${n:-0})")
+	file 'results/raw/oracle/*-bench-28d-local.txt' "struct=$s .* mismatches=0\$"
+done
+file "$bench/*-latency-28d-a9-run5-local.txt" '^b0trie '
+file 'results/raw/gc/*-a9-28d-local.txt' 'scannable heap'
+v V6 "baseline B0' (final run) and two stronger ones (A9)"
 final BenchmarkLookup "b2b-k1000 b2b-k10000 b2b-k100000 b2b-k1000000" "$every"
 v V7 "baseline B2b at 4 values of k, final run"
 final BenchmarkLookup b2 "1 3"
@@ -181,6 +188,8 @@ miss "P14  decode speed-up: 2.75x at 4 workers (predicted 3x), 3.42x at 8 (predi
 miss "P15  daily snapshot differs on 0.57% of the query mix (predicted < 0.1%)" results/staleness.md "**0.5678%**"
 miss "P1   events in 28 days: 4,085,727 (predicted 5-30M)" results/PREDICTIONS.md "**Missed:** E = 4,085,727"
 miss "P3, P4, P7  memory, GC and B2 predictions, final run: 1.76x, 1.11x and 19.8x" results/PREDICTIONS.md "mark CPU is **1.11×** less"
+miss "A9   rr against B0-trie: 1.14x faster on the headline mix, no difference on misses (against B0' it was 5.2x)" results/scaling.md "**335.9 ns (1.14×)**"
+miss "A9   both expected times of the new baselines missed: 1.23x (expected 1.5-3x) and 1.14x (expected 0.85-1.05x)" results/PREDICTIONS.md "**Missed:** 1.14× slower"
 miss "GC   pauses at equal load are longer for rr than for B0': p99 1.31 against 1.05 ms" results/gc.md "rr's pauses are longer than those of B0'"
 
 echo

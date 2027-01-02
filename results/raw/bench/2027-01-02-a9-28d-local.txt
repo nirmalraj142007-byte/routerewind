@@ -1,0 +1,281 @@
+# local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+# round 1 of 20 · 2027-01-02T11:29:38Z · order rr,b0p,b0map32,b0trie
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=rr/size=28d-16         	 4393666	       270.2 ns/op	        95.54 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16        	  731010	      1714 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0map32/size=28d-16    	 3239282	       364.1 ns/op	       108.4 MB	        26.54 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0trie/size=28d-16     	 3588892	       336.2 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16     	 5977952	       211.5 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16    	  478264	      2327 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16         	 2784394	       429.7 ns/op	       108.2 MB	        26.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16          	 6074950	       208.4 ns/op	        99.88 MB	        24.44 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 2 of 20 · 2027-01-02T11:30:02Z · order b0p,b0map32,b0trie,rr
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=b0p/size=28d-16         	  718279	      1805 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0map32/size=28d-16     	 3422744	       360.7 ns/op	       108.3 MB	        26.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0trie/size=28d-16      	 3606688	       317.2 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16          	 4156908	       280.0 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16     	  560390	      2494 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16 	 2780745	       438.4 ns/op	       108.3 MB	        26.51 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16  	 5939696	       201.4 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16      	 5849973	       212.3 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 3 of 20 · 2027-01-02T11:30:27Z · order b0map32,b0trie,rr,b0p
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=b0map32/size=28d-16         	 3495603	       361.2 ns/op	       108.4 MB	        26.52 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0trie/size=28d-16          	 3762765	       338.9 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16              	 4064623	       304.1 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16             	  727160	      1683 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16     	 2746758	       439.1 ns/op	       108.2 MB	        26.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16      	 5574999	       219.4 ns/op	        99.88 MB	        24.44 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16          	 6046581	       205.2 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16         	  449562	      2308 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 4 of 20 · 2027-01-02T11:30:51Z · order b0trie,rr,b0p,b0map32
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=b0trie/size=28d-16         	 3878364	       324.9 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16             	 3761232	       307.2 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16            	  724880	      1660 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0map32/size=28d-16        	 3409398	       348.0 ns/op	       108.4 MB	        26.52 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16     	 5267427	       228.9 ns/op	        99.88 MB	        24.44 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16         	 5367403	       217.5 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16        	  475779	      2324 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16    	 2656744	       451.1 ns/op	       108.4 MB	        26.54 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 5 of 20 · 2027-01-02T11:31:16Z · order rr,b0p,b0map32,b0trie
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=rr/size=28d-16         	 3609595	       303.3 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16        	  683331	      1764 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0map32/size=28d-16    	 3389605	       364.4 ns/op	       108.2 MB	        26.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0trie/size=28d-16     	 3700794	       340.2 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16     	 5085084	       224.1 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16    	  481348	      2271 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16         	 2580813	       473.4 ns/op	       108.3 MB	        26.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16          	 4940515	       226.4 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 6 of 20 · 2027-01-02T11:31:40Z · order b0p,b0map32,b0trie,rr
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=b0p/size=28d-16         	  698061	      1711 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0map32/size=28d-16     	 3319110	       370.1 ns/op	       108.2 MB	        26.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0trie/size=28d-16      	 3461949	       347.1 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16          	 3698512	       325.5 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16     	  503850	      2601 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16 	 2571784	       465.4 ns/op	       108.2 MB	        26.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16  	 5364565	       210.0 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16      	 5938378	       202.4 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 7 of 20 · 2027-01-02T11:32:05Z · order b0map32,b0trie,rr,b0p
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=b0map32/size=28d-16         	 3195182	       371.1 ns/op	       108.2 MB	        26.47 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0trie/size=28d-16          	 3473364	       354.3 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16              	 4291428	       281.9 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16             	  735961	      1712 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16     	 2526236	       472.0 ns/op	       108.3 MB	        26.51 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16      	 5203869	       232.6 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16          	 4962526	       243.9 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16         	  477572	      2597 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 8 of 20 · 2027-01-02T11:32:30Z · order b0trie,rr,b0p,b0map32
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=b0trie/size=28d-16         	 4057395	       302.5 ns/op	        99.88 MB	        24.44 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16             	 3791224	       310.0 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16            	  745174	      1655 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0map32/size=28d-16        	 3489004	       356.5 ns/op	       108.3 MB	        26.51 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16     	 6124680	       205.8 ns/op	        99.88 MB	        24.44 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16         	 4475860	       226.8 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16        	  506769	      2660 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16    	 2649394	       458.9 ns/op	       108.3 MB	        26.51 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 9 of 20 · 2027-01-02T11:32:55Z · order rr,b0p,b0map32,b0trie
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=rr/size=28d-16         	 4064904	       294.7 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16        	  799245	      1741 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0map32/size=28d-16    	 3286906	       359.4 ns/op	       108.1 MB	        26.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0trie/size=28d-16     	 3456972	       323.8 ns/op	        99.88 MB	        24.44 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16     	 5994562	       203.6 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16    	  524324	      2451 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16         	 2672865	       454.9 ns/op	       108.2 MB	        26.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16          	 5648990	       222.6 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 10 of 20 · 2027-01-02T11:33:19Z · order b0p,b0map32,b0trie,rr
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=b0p/size=28d-16         	  740220	      1639 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0map32/size=28d-16     	 3382478	       378.2 ns/op	       108.4 MB	        26.52 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0trie/size=28d-16      	 3698224	       353.7 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16          	 3978490	       305.5 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16     	  565024	      2348 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16 	 2512324	       462.6 ns/op	       108.3 MB	        26.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16  	 5751768	       208.7 ns/op	        99.88 MB	        24.44 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16      	 5884872	       201.8 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 11 of 20 · 2027-01-02T11:33:44Z · order b0map32,b0trie,rr,b0p
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=b0map32/size=28d-16         	 3416731	       368.6 ns/op	       108.3 MB	        26.51 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0trie/size=28d-16          	 3727405	       319.2 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16              	 3887486	       286.5 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16             	  817273	      1637 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16     	 2510612	       484.0 ns/op	       108.4 MB	        26.53 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16      	 5027727	       225.7 ns/op	        99.88 MB	        24.44 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16          	 4675285	       230.7 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16         	  535348	      2471 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 12 of 20 · 2027-01-02T11:34:09Z · order b0trie,rr,b0p,b0map32
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=b0trie/size=28d-16         	 3414012	       337.5 ns/op	        99.88 MB	        24.44 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16             	 4197194	       283.8 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16            	  736766	      1709 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0map32/size=28d-16        	 3404257	       374.4 ns/op	       108.2 MB	        26.48 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16     	 5741454	       219.6 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16         	 5648452	       230.5 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16        	  377070	      2732 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16    	 2597193	       458.7 ns/op	       108.3 MB	        26.51 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 13 of 20 · 2027-01-02T11:34:34Z · order rr,b0p,b0map32,b0trie
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=rr/size=28d-16         	 4123561	       309.5 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16        	  787594	      1721 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0map32/size=28d-16    	 3098380	       361.0 ns/op	       108.3 MB	        26.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0trie/size=28d-16     	 3858979	       319.2 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16     	 5081064	       225.7 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16    	  471446	      2507 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16         	 2599818	       458.3 ns/op	       108.4 MB	        26.53 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16          	 6042325	       204.3 ns/op	        99.88 MB	        24.44 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 14 of 20 · 2027-01-02T11:34:58Z · order b0p,b0map32,b0trie,rr
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=b0p/size=28d-16         	  796785	      1552 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0map32/size=28d-16     	 3201140	       372.8 ns/op	       108.2 MB	        26.48 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0trie/size=28d-16      	 3616159	       335.6 ns/op	        99.88 MB	        24.44 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16          	 4269042	       293.4 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16     	  469862	      2771 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16 	 2433098	       479.8 ns/op	       108.2 MB	        26.49 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16  	 4899969	       235.6 ns/op	        99.88 MB	        24.44 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16      	 5060800	       218.5 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 15 of 20 · 2027-01-02T11:35:23Z · order b0map32,b0trie,rr,b0p
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=b0map32/size=28d-16         	 3283524	       363.1 ns/op	       108.4 MB	        26.53 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0trie/size=28d-16          	 3374702	       351.3 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16              	 3964046	       300.1 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16             	  758414	      1583 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16     	 2691056	       469.1 ns/op	       108.4 MB	        26.52 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16      	 5460484	       223.5 ns/op	        99.88 MB	        24.44 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16          	 5963762	       209.6 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16         	  544586	      2299 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 16 of 20 · 2027-01-02T11:35:47Z · order b0trie,rr,b0p,b0map32
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=b0trie/size=28d-16         	 3564006	       354.2 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16             	 4154493	       291.5 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16            	  782482	      1629 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0map32/size=28d-16        	 3297471	       373.8 ns/op	       108.3 MB	        26.50 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16     	 4825758	       242.1 ns/op	        99.87 MB	        24.44 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16         	 5308713	       211.8 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16        	  541335	      2408 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16    	 2551975	       455.6 ns/op	       108.3 MB	        26.50 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 17 of 20 · 2027-01-02T11:36:12Z · order rr,b0p,b0map32,b0trie
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=rr/size=28d-16         	 4376899	       281.5 ns/op	        95.54 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16        	  790742	      1761 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0map32/size=28d-16    	 3115812	       365.0 ns/op	       108.4 MB	        26.53 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0trie/size=28d-16     	 3687798	       326.2 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16     	 5547231	       204.5 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16    	  456855	      2410 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16         	 2760310	       444.4 ns/op	       108.3 MB	        26.51 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16          	 5844988	       211.7 ns/op	        99.88 MB	        24.44 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 18 of 20 · 2027-01-02T11:36:37Z · order b0p,b0map32,b0trie,rr
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=b0p/size=28d-16         	  760915	      1815 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0map32/size=28d-16     	 3424682	       366.4 ns/op	       108.4 MB	        26.52 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0trie/size=28d-16      	 3573174	       329.1 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16          	 4123335	       310.2 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16     	  514633	      2385 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16 	 2537109	       471.5 ns/op	       108.4 MB	        26.52 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16  	 5195365	       218.6 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16      	 5179197	       215.9 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 19 of 20 · 2027-01-02T11:37:01Z · order b0map32,b0trie,rr,b0p
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=b0map32/size=28d-16         	 3448920	       365.8 ns/op	       108.3 MB	        26.51 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0trie/size=28d-16          	 3823516	       340.5 ns/op	        99.88 MB	        24.44 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16              	 4344336	       296.7 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16             	  749163	      1571 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16     	 2355904	       489.1 ns/op	       108.5 MB	        26.55 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16      	 5153478	       232.4 ns/op	        99.88 MB	        24.44 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16          	 5269166	       219.0 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16         	  498937	      2328 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+PASS
+# round 20 of 20 · 2027-01-02T11:37:26Z · order b0trie,rr,b0p,b0map32
+goos: linux
+goarch: amd64
+pkg: github.com/nirmalraj142007-byte/routerewind/bench
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkLookup/struct=b0trie/size=28d-16         	 3496482	       327.6 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=rr/size=28d-16             	 4231328	       283.9 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0p/size=28d-16            	  804706	      1563 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookup/struct=b0map32/size=28d-16        	 3523876	       352.1 ns/op	       108.4 MB	        26.52 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0trie/size=28d-16     	 5612595	       200.0 ns/op	        99.88 MB	        24.45 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=rr/size=28d-16         	 5283711	       221.5 ns/op	        95.53 MB	        23.38 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0p/size=28d-16        	  558400	      2369 ns/op	       168.2 MB	        41.18 bytes/event	       0 B/op	       0 allocs/op
+BenchmarkLookupMiss/struct=b0map32/size=28d-16    	 2640568	       448.3 ns/op	       108.3 MB	        26.50 bytes/event	       0 B/op	       0 allocs/op
+PASS

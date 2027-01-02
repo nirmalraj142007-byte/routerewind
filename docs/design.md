@@ -213,8 +213,10 @@ results can be quoted.
 ## Benchmark rules (Phase 9)
 
 These hold for every structure in `bench/` and `rrtool latency`: the index
-(`rr`), B0' (`b0p`), B2b at k = 1k, 10k, 100k and 1M (`b2b-k…`), B2 (`b2`)
-and B3 daily (`b3daily`).
+(`rr`), B0' (`b0p`), its two stronger forms of 2027-01-02, B0-map32
+(`b0map32`) and B0-trie (`b0trie`), B2b at k = 1k, 10k, 100k and 1M
+(`b2b-k…`), B2 (`b2`) and B3 daily (`b3daily`). B0-trie is the main comparison
+for rr's speed and memory (`results/scaling.md`).
 
 - **One input.** `rrtool benchprep` reduces the first N days from one start
   day (RIB init, alignment, resync at every dump, flush) into one Change

@@ -1,0 +1,122 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+gcstudy · size=28d · window [2026-11-07T00:00:00Z, 2026-12-05T00:00:00Z) · collector route-views2 · 17 peers · E=4085727 events
+method: each structure is built, its input is dropped, and it alone stays live beside the 1M saved queries (headline mix, seed=42), which are held without pointers. GOGC=100 (default), no memory limit.
+(1) runtime.GC() timed 20 times on the idle process. Wall time: all 16 Ps mark in parallel. Mark CPU is the assist + dedicated + idle mark time per collection.
+(2) GOMAXPROCS goroutines look up for 20s as fast as they can, each lookup allocating a 256-byte response; runtime/metrics read every second.
+CPU figures are differences of /cpu/classes counters from just before the load to the last reading; the runtime updates them at the end of each GC cycle. Pause quantiles are upper bucket edges of /gc/pauses:seconds, which counts every stop-the-world pause (two per cycle).
+control: with only the queries live, runtime.GC() takes 0.48 ms (median), 0.64 ms p90, 0.88 ms mark CPU; 5713 objects, 2.35 MB scannable.
+
+(1) forced collections, idle                             rr          b0p      b0map32       b0trie
+structure, MB (metrics.MeasureBytes)                   95.5        168.2        108.3         99.9
+live heap, MB (queries included)                      131.1        203.9        144.0        135.7
+live heap objects                                    291822       655073        15167       292740
+scannable heap, MB (/gc/scan/heap)                    24.61       137.36        77.90        63.35
+runtime.GC() median, ms                                3.58         7.19         3.93         5.24
+runtime.GC() p90, ms                                   3.89         8.59         4.84         5.84
+mark CPU per collection, ms                           18.72        64.68        24.18        41.80
+
+(2) as fast as possible                                  rr          b0p      b0map32       b0trie
+lookups, millions/s                                   16.23         6.80        17.40        16.50
+GC cycles                                               592          166          562          514
+GC share of CPU, % (gc/total / total)                  4.15         3.48         4.83         6.20
+GC CPU, s                                             13.28        11.10        15.42        19.82
+mark CPU, s (assist + dedicated + idle)               11.22        10.52        13.47        18.17
+mark assist CPU, s                                    0.102        0.065        0.079        0.082
+idle mark CPU, s (on otherwise idle Ps)                1.15         0.22         1.04         1.67
+mark CPU per cycle, ms                                18.96        63.38        23.97        35.35
+mark CPU per million lookups, ms                      34.56        77.38        38.70        55.05
+GC pause p50, us                                        197          262          197          197
+GC pause p99, us                                        524          655          459          524
+GC pause p100, us                                      2621         4194         2097         2621
+
+(2) rr: per second
+   s Mlookups/s  cycles  GC CPU%   assist ms pause p99 us
+   1      14.25      24     3.93       19.23          524
+   2      16.68      31     4.30        3.38          459
+   3      15.69      29     4.15        4.05         1049
+   4      15.54      29     4.19        4.88          459
+   5      16.54      32     4.35        4.24          459
+   6      16.11      29     4.14       10.02          918
+   7      16.30      31     4.34        5.41          524
+   8      16.19      29     4.18        3.84         2621
+   9      16.08      29     4.01        3.86          393
+  10      16.08      28     4.17        4.55          459
+  11      16.11      29     3.94        3.25          393
+  12      17.12      32     4.29        3.62          786
+  13      16.75      30     4.14        4.26          459
+  14      16.42      30     4.02        3.66          918
+  15      17.23      32     4.46        3.46          393
+  16      16.10      28     3.90        3.55          655
+  17      16.20      28     3.72        4.25          786
+  18      16.22      29     4.12        4.09          655
+  19      16.34      32     4.36        4.72          459
+  20      16.66      31     4.37        3.36          328
+
+(2) b0p: per second
+   s Mlookups/s  cycles  GC CPU%   assist ms pause p99 us
+   1       6.83       9     3.90        2.66         4194
+   2       6.84       8     3.39        3.45          524
+   3       6.84       8     3.41        3.40          655
+   4       6.50       8     3.59        2.47          786
+   5       6.87       8     3.51        2.83          655
+   6       6.49       8     3.36        2.82          393
+   7       7.11       8     3.26        2.01          524
+   8       6.55       8     3.62        2.92          459
+   9       7.12       9     3.50        3.11          459
+  10       6.73       9     3.61        3.01          524
+  11       7.11       8     3.47        2.93          393
+  12       6.81       8     3.52        3.74          524
+  13       6.23       8     3.13        2.65          524
+  14       6.58       8     3.43        3.21          524
+  15       7.09       9     3.53        2.72          459
+  16       6.08       7     3.12        5.95          524
+  17       7.14       9     3.71        4.22          459
+  18       6.67       8     3.35        2.56          459
+  19       7.15       9     3.67        2.93          524
+  20       7.18       9     3.44        5.38          524
+
+(2) b0map32: per second
+   s Mlookups/s  cycles  GC CPU%   assist ms pause p99 us
+   1      17.35      27     4.72        3.07          524
+   2      16.55      27     4.83        4.40          459
+   3      17.07      28     4.80        3.87          655
+   4      17.62      29     5.14        4.50          459
+   5      17.62      28     4.84        2.93          393
+   6      17.66      29     4.93        3.16          786
+   7      17.46      26     4.27        2.63          393
+   8      17.65      28     4.57        3.27          393
+   9      16.81      27     4.94        4.56          524
+  10      17.00      27     4.69        3.80         2097
+  11      17.52      30     4.88        3.28          459
+  12      17.56      29     5.02        3.16          786
+  13      16.54      26     4.73        4.24          328
+  14      17.57      28     4.63        3.00          393
+  15      18.05      29     5.01        6.97          459
+  16      17.66      30     4.98        3.26          459
+  17      17.43      28     4.95        8.04          459
+  18      17.48      28     4.63        3.88          459
+  19      17.67      29     4.82        3.61          328
+  20      17.78      29     5.28        3.37          459
+
+(2) b0trie: per second
+   s Mlookups/s  cycles  GC CPU%   assist ms pause p99 us
+   1      16.04      25     6.23        3.85          459
+   2      16.37      24     5.69        2.61          328
+   3      17.21      28     6.65        3.04          393
+   4      16.24      24     5.77        3.60          459
+   5      16.97      27     6.31        2.67          393
+   6      16.58      25     6.06        7.73          524
+   7      16.24      26     6.34        3.44          524
+   8      16.39      27     6.51        4.88          459
+   9      16.35      26     6.21        2.82          328
+  10      16.34      26     6.00        3.72          459
+  11      16.49      25     5.99        3.53          393
+  12      16.04      25     6.05        3.86          786
+  13      17.16      28     6.63        6.32         2621
+  14      17.00      24     5.83        3.10          393
+  15      17.27      27     6.50        5.09          524
+  16      16.41      25     6.22        5.25          655
+  17      15.58      23     5.99        4.36         1311
+  18      16.50      27     6.60        3.83          655
+  19      16.40      26     6.26        3.76          393
+  20      16.43      26     6.15        4.13          328

@@ -1,0 +1,6 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+oracle-bench · size=28d · window [2026-11-07T00:00:00Z, 2026-12-05T00:00:00Z) · E=4085727 · n=100000 (86596 found): differential seed=1, then saved headline and miss-heavy queries · compared: prefix, origins, found
+local · struct=rr · n=100000 · mismatches=0
+local · struct=b0p · n=100000 · mismatches=0
+local · struct=b0map32 · n=100000 · mismatches=0
+local · struct=b0trie · n=100000 · mismatches=0

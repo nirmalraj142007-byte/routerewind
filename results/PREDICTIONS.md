@@ -179,3 +179,25 @@ trie and is within 1.23×. It comes from B0's slow key and scattered events.
 
 **"What would embarrass me"** (within 1.2× of B0' on latency, memory *and* GC at once) was written about B0'. B0-trie is
 within 1.2× on mean lookup time and memory. It is not on GC: 2.2× the mark CPU for one forced collection, in one reading.
+
+## Addendum 2027-01-02 (b): GC at equal load, rr against B0-trie, registered before measuring
+
+Known when this was written: one forced collection costs rr 2.2× less mark CPU than B0-trie (18.7 against 41.8 ms) and
+rr has 2.6× less to scan, in one reading. At full speed, in one 20 s run, rr's mark CPU per lookup was 1.6× less. Never
+measured: both at the same load.
+
+**Method.** As the study against B0' (`results/gc.md`): `rrtool gcstudy -size 28d -dur 60s`, 2.0 M lookups/s on 16
+goroutines, 5 runs, one process each. Runs 1, 3 and 5 take rr first, runs 2 and 4 B0-trie. A run is repeated only if the
+laptop slept or lost mains power.
+
+**Expected, medians of 5 at equal load:**
+
+| | Expected |
+| --- | --- |
+| Mark CPU | rr **1.3×** less (1.1–1.6×): the heaps are nearly equal in size, so both are collected about as often, but much marking runs on idle CPUs, which blurs the difference |
+| GC share of all CPU | about 2.0% against 2.6% |
+| Pause p99 | no clear difference (rr at 0.8–1.25× of B0-trie's) |
+
+**Rule.** rr's GC advantage under load is called **small** if the mark CPU ratio is below 1.25×, if the GC shares differ
+by less than 1 percentage point, or if rr is not lower in all 5 runs. If it is small, only this is claimed: less memory
+to scan, and a flat layout that loads from disk without rebuilding. By my own numbers above, I expect "small".

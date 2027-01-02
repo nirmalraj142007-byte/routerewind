@@ -139,7 +139,9 @@ final BenchmarkDetect - "$every"
 v V21 "allocations: lookup, bulk, detector"
 file 'results/raw/gc/*final*' 'GC pause p99'
 file 'results/raw/gc/*final-summary*' 'median'
-v V22 "GC study against B0', final run"
+file 'results/raw/gc/*-b0trie-28d-summary-local.txt' '^summary of 5 runs'
+file 'results/raw/gc/*-b0trie-28d-summary-local.txt' '^.3. equal load'
+v V22 "GC study against B0' (final run) and B0-trie"
 file 'results/raw/coldstart/*-cloud.jsonl'
 v V23 "cold starts by phase"
 file 'results/raw/k6/*mixed*'
@@ -188,8 +190,9 @@ miss "P14  decode speed-up: 2.75x at 4 workers (predicted 3x), 3.42x at 8 (predi
 miss "P15  daily snapshot differs on 0.57% of the query mix (predicted < 0.1%)" results/staleness.md "**0.5678%**"
 miss "P1   events in 28 days: 4,085,727 (predicted 5-30M)" results/PREDICTIONS.md "**Missed:** E = 4,085,727"
 miss "P3, P4, P7  memory, GC and B2 predictions, final run: 1.76x, 1.11x and 19.8x" results/PREDICTIONS.md "mark CPU is **1.11×** less"
-miss "A9   rr against B0-trie: 1.14x faster on the headline mix, no difference on misses (against B0' it was 5.2x)" results/scaling.md "**335.9 ns (1.14×)**"
+miss "A9   rr against B0-trie: only 1.14x faster on the headline mix, no difference on misses" results/scaling.md "**335.9 ns (1.14×)**"
 miss "A9   both expected times of the new baselines missed: 1.23x (expected 1.5-3x) and 1.14x (expected 0.85-1.05x)" results/PREDICTIONS.md "**Missed:** 1.14× slower"
+miss "GC   prediction (b): 1.81x less mark CPU than B0-trie (expected 1.1-1.6x); pauses and throughput no better" results/gc.md "**It does not make anything faster.**"
 miss "GC   pauses at equal load are longer for rr than for B0': p99 1.31 against 1.05 ms" results/gc.md "rr's pauses are longer than those of B0'"
 
 echo

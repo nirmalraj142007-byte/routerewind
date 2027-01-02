@@ -1,0 +1,45 @@
+gc-session: 2027-01-02T12:06:47Z session started, pid 229314: 5 runs, 60s a phase, size 28d
+--- machine at the start · 2027-01-02T12:06:50Z · commit 00dbdd2da3b8a291efb56aede1e0308aba08813b
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+mains=1 battery=100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)
+G-Mode: off, as the operator set for this session (WSL cannot read it)
+load average: 1.16 0.43 0.80 1/879 229438
+               total        used        free      shared  buff/cache   available
+Mem:            7783        3594        2028         221        2572        4188
+Swap:           2048         723        1324
+time=2027-01-02T12:07:23.513Z level=INFO msg="gcstudy: forced" struct=rr median_ms=3.3947789999999998 p90_ms=3.987589
+time=2027-01-02T12:09:23.534Z level=INFO msg="gcstudy: load done" struct=rr
+time=2027-01-02T12:09:26.761Z level=INFO msg="gcstudy: forced" struct=b0trie median_ms=5.461067999999999 p90_ms=5.853828
+time=2027-01-02T12:11:26.793Z level=INFO msg="gcstudy: load done" struct=b0trie
+gc-session: 2027-01-02T12:11:28Z VALID run 1 (rr,b0trie), 248 s
+time=2027-01-02T12:12:01.422Z level=INFO msg="gcstudy: forced" struct=b0trie median_ms=4.8115000000000006 p90_ms=5.278446
+time=2027-01-02T12:14:01.448Z level=INFO msg="gcstudy: load done" struct=b0trie
+time=2027-01-02T12:14:04.519Z level=INFO msg="gcstudy: forced" struct=rr median_ms=3.694834 p90_ms=3.892797
+time=2027-01-02T12:16:04.537Z level=INFO msg="gcstudy: load done" struct=rr
+gc-session: 2027-01-02T12:16:05Z VALID run 2 (b0trie,rr), 247 s
+time=2027-01-02T12:16:38.852Z level=INFO msg="gcstudy: forced" struct=rr median_ms=3.4019635 p90_ms=3.740445
+time=2027-01-02T12:18:38.872Z level=INFO msg="gcstudy: load done" struct=rr
+time=2027-01-02T12:18:41.807Z level=INFO msg="gcstudy: forced" struct=b0trie median_ms=4.912069 p90_ms=5.400604
+time=2027-01-02T12:20:41.834Z level=INFO msg="gcstudy: load done" struct=b0trie
+gc-session: 2027-01-02T12:20:43Z VALID run 3 (rr,b0trie), 248 s
+time=2027-01-02T12:21:16.140Z level=INFO msg="gcstudy: forced" struct=b0trie median_ms=4.652476500000001 p90_ms=5.227014
+time=2027-01-02T12:23:16.169Z level=INFO msg="gcstudy: load done" struct=b0trie
+time=2027-01-02T12:23:18.911Z level=INFO msg="gcstudy: forced" struct=rr median_ms=3.6401785 p90_ms=4.001174
+time=2027-01-02T12:25:18.930Z level=INFO msg="gcstudy: load done" struct=rr
+gc-session: 2027-01-02T12:25:20Z VALID run 4 (b0trie,rr), 247 s
+time=2027-01-02T12:25:53.027Z level=INFO msg="gcstudy: forced" struct=rr median_ms=3.4933335000000003 p90_ms=4.03632
+time=2027-01-02T12:27:53.040Z level=INFO msg="gcstudy: load done" struct=rr
+time=2027-01-02T12:27:56.039Z level=INFO msg="gcstudy: forced" struct=b0trie median_ms=5.206703 p90_ms=5.81375
+time=2027-01-02T12:29:56.057Z level=INFO msg="gcstudy: load done" struct=b0trie
+gc-session: 2027-01-02T12:29:57Z VALID run 5 (rr,b0trie), 247 s
+--- machine at the end · 2027-01-02T12:29:57Z · commit 00dbdd2da3b8a291efb56aede1e0308aba08813b
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+mains=1 battery=100%
+windows power: Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)
+G-Mode: off, as the operator set for this session (WSL cannot read it)
+load average: 6.34 7.82 6.33 1/870 230347
+               total        used        free      shared  buff/cache   available
+Mem:            7783        3693        1778         221        2724        4089
+Swap:           2048         716        1331
+gc-session: 2027-01-02T12:29:58Z FINISHED

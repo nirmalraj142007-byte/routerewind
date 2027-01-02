@@ -1,4 +1,21 @@
-# routerewind
+# RouteRewind
+
+**Which network announced this IP address at that moment?** RouteRewind answers from RouteViews BGP data, to the
+second, for any time in a 28-day window. It is written in Go, with a web console and an HTTP API ([docs/api.md](docs/api.md)).
+
+- **Exact answers.** It keeps every origin change instead of periodic snapshots. For the 2018 Route 53 hijack it gives
+  11:05:41 to 13:01:42 UTC; CAIDA's daily snapshot file shows only Amazon ([results/incident.md](results/incident.md)).
+- **Checked for correctness.** 0 wrong answers in 10,100,000 queries against a separate brute-force implementation
+  ([results/oracle.txt](results/oracle.txt)). Replayed state agrees with the collector's own table dumps on 99.96% of
+  routes; 3 of 336 dumps fall below the 99.9% target ([results/replay.md](results/replay.md)).
+- **Running live.** One service on Google Cloud Run, with new data every 6 hours and no restart to load it. A cold start
+  took at most 4.54 s in 10 tries ([results/coldstart.md](results/coldstart.md)). In the load test the steady p99 of a
+  lookup was 40.74 ms in Cloud Run's log, over its 25 ms target ([results/load.md](results/load.md)).
+
+**Limits.** IPv4 only, from one collector with 17 listed peers. The oracle reads the same parsed data, so it cannot see a
+parsing error. The speed baselines were written by this project and nobody outside has reviewed them
+([results/FAIRNESS.md](results/FAIRNESS.md)). Speed and memory figures are in [results/scaling.md](results/scaling.md)
+and [results/gc.md](results/gc.md).
 
 ## Detector ranking v2 (draft, Phase 17B)
 

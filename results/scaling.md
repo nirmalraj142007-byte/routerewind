@@ -9,8 +9,8 @@ plan, 2026-12-29. Written by hand from the final run, `results/raw/bench/2026-12
 
 ## The main comparison: rr against a trie over plain slices (2027-01-02)
 
-Until 2027-01-02 rr's speed was compared with B0', and "5.2× faster" was the headline. B0' turned out to be slow for a
-reason that has little to do with the design: its map key. Two stronger baselines were registered before they were
+Until 2027-01-02 rr was compared with B0' only. B0' turned out to be slow for a reason that has little to do with the
+design: its map key. That comparison is no longer used as a claim; its numbers stay in the tables. Two stronger baselines were registered before they were
 written (`PREDICTIONS.md`, addendum 2027-01-02) and then measured beside rr and B0':
 
 - **B0-trie:** rr's own bart trie and parent links, with an ordinary Go slice of events per prefix.
@@ -30,20 +30,26 @@ operator reports it), Balanced plan. p50 and p99 are medians of 5 runs of `rrtoo
 | Heap the garbage collector must scan | 24.6 MB | **63.4 MB (2.6×)** | 77.9 MB (3.2×) | 137.4 MB (5.6×) |
 | Mark CPU of one forced collection | 18.7 ms | **41.8 ms (2.2×)** | 24.2 ms (1.3×) | 64.7 ms (3.5×) |
 | Lookups/s, 16 goroutines at full speed | 16.2 M | **16.5 M** | 17.4 M | 6.8 M |
+| GC mark CPU at equal load (5 runs, `gc.md`) | 17.5 s | **31.8 s (1.81×)** | not measured | see `gc.md` |
 
 - **Most of the gap to B0' was B0' itself.** Cheaper keys and events kept side by side take it from 1,696 to 365 ns
   with no trie at all. How much each of the two changes gives was not measured.
 - **The trie matters most on misses,** where a map has to try every prefix length: 2.1× against B0-map32.
 - **rr's flat arrays make a lookup 14% faster on the headline mix and no faster on misses.** At full speed on 16
   goroutines rr is not ahead at all: both variants answered slightly more lookups per second.
-- **rr's real advantage is the garbage collector's work and the layout, not speed.** It leaves 2.6× less to scan than
-  B0-trie. Its arrays are also what a segment file holds, so a server loads the timelines as they are; slices would
-  have to be rebuilt. That second point is by design and was not timed against a variant.
+- **rr's advantage is less work for the garbage collector, and the layout.** It leaves 2.6× less to scan than B0-trie,
+  and at equal load it needs 1.81× less mark CPU, 2.0% against 3.5% of all CPU time (`gc.md`). That does not make pauses
+  shorter or throughput higher.
+- **The layout:** rr's arrays are what a segment file holds, so a server reads the timelines and parent links into place
+  without rebuilding them. Only the bart table is rebuilt (164 ms at the median on Cloud Run, `coldstart.md`). This is by
+  design; loading was not timed against a variant.
 - rr's 95.5 MB includes each prefix and a peer count per event, which the variants leave out. rr also does slightly
   more work per lookup, returning the peer count and the gap flag.
 
-**Limits.** The last three rows are one reading each: one process, rr first, 20 s of load. GC at equal load was not
-measured for the variants. Only 28 days was measured. Compare times inside this session only: rr was 11% faster here
+**Limits.** **B0-trie and B0-map32 were measured only at 28 days,** so nothing is known about how they compare at other
+sizes. **Nobody outside this project has reviewed any of the baselines;** the project wrote them all. The rows for heap
+to scan, one forced collection and full speed are one reading each: one process, rr first, 20 s of load (`gc.md` has five
+runs for B0-trie). GC at equal load was not measured for B0-map32. Compare times inside this session only: rr was 11% faster here
 than in the final run below. The session script was first tried at 1 day, outside `results/`, so rough 1-day timings
 were seen before this session; the variants were not changed after that.
 
@@ -57,20 +63,21 @@ and on one day, start and end times included (`…/2026-11-07-baselines-local.tx
 Median time per lookup of 20 runs (headline mix, in process, no HTTP) and retained memory. **B3 daily is not exact**:
 it answers from one snapshot a day.
 
-| days | events | rr | B0' | B2b k=1k | B2b k=1M | B2 | B3 daily (not exact) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1,202,840 | 276 ns, 67.5 MB | 1,632 ns, 144.6 MB | 2.26 µs, 90.8 MB | 525 µs, 65.8 MB | 798 ns, 239.0 MB | **177 ns, 27.5 MB** |
-| 3 | 1,399,534 | 302 ns, 69.4 MB | 1,653 ns, 146.2 MB | 2.69 µs, 164.4 MB | 746 µs, 69.0 MB | 1,315 ns, 1,375.0 MB | 329 ns, 81.3 MB |
-| 7 | 1,729,694 | 327 ns, 73.2 MB | 1,771 ns, 149.0 MB | 3.30 µs, 307.3 MB | 1,381 µs, 74.5 MB | not run (R43) | 428 ns, 188.7 MB |
-| 14 | 2,418,914 | 324 ns, 79.9 MB | 1,735 ns, 154.7 MB | 3.42 µs, 560.4 MB | 1,520 µs, 100.7 MB | not run (R43) | 474 ns, 377.3 MB |
-| 28 | 4,085,727 | 331 ns, 95.5 MB | 1,709 ns, 168.2 MB | 3.86 µs, 1,123.0 MB | 1,714 µs, 153.2 MB | not run (R43) | 610 ns, 755.6 MB |
+B0-trie was measured at 28 days only, in the session of 2027-01-02, where rr took 296 ns.
+
+| days | events | rr | B0-trie (other session) | B0' | B2b k=1k | B2b k=1M | B2 | B3 daily (not exact) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1,202,840 | 276 ns, 67.5 MB | not measured | 1,632 ns, 144.6 MB | 2.26 µs, 90.8 MB | 525 µs, 65.8 MB | 798 ns, 239.0 MB | **177 ns, 27.5 MB** |
+| 3 | 1,399,534 | 302 ns, 69.4 MB | not measured | 1,653 ns, 146.2 MB | 2.69 µs, 164.4 MB | 746 µs, 69.0 MB | 1,315 ns, 1,375.0 MB | 329 ns, 81.3 MB |
+| 7 | 1,729,694 | 327 ns, 73.2 MB | not measured | 1,771 ns, 149.0 MB | 3.30 µs, 307.3 MB | 1,381 µs, 74.5 MB | not run (R43) | 428 ns, 188.7 MB |
+| 14 | 2,418,914 | 324 ns, 79.9 MB | not measured | 1,735 ns, 154.7 MB | 3.42 µs, 560.4 MB | 1,520 µs, 100.7 MB | not run (R43) | 474 ns, 377.3 MB |
+| 28 | 4,085,727 | 331 ns, 95.5 MB | 336 ns, 99.9 MB | 1,709 ns, 168.2 MB | 3.86 µs, 1,123.0 MB | 1,714 µs, 153.2 MB | not run (R43) | 610 ns, 755.6 MB |
 
 - **rr grows slowly:** 28 times the days cost 20% more time per lookup and 41% more memory.
-- **rr against B0':** 5.9× faster at 1 day, 5.2× at 28. Both binary-search a prefix's own timeline, so both are nearly
-  flat. The difference comes from finding the prefix, and most of it from B0's slow map key: see the main comparison
+- **B0' is not a fair measure of rr's speed.** Most of its distance from rr is its slow map key: see the main comparison
   above, where better baselines come within 1.14× and 1.23×.
-- **Memory against B0'** falls from 2.14× to 1.76×, and will go on falling: between 1 and 28 days each added event cost
-  the index 9.7 bytes and B0' 8.2. The saving is per prefix, not per event.
+- **The memory saving is per prefix, not per event:** between 1 and 28 days each added event cost the index 9.7 bytes
+  and B0' 8.2, so the saving shrinks as the window grows.
 - **B3 daily beats rr at 1 day,** in time (0.64×) and memory (0.41×), but it is not exact: it cannot see a change
   between two snapshots. It gives a different origin for 0.57% of the 28-day headline queries (`results/staleness.md`).
   From 3 days on it is slower and larger than rr, since it keeps one table per day.
@@ -86,6 +93,7 @@ smoothed out. The true per-lookup p99 is not measured.
 | | p50 | p99 (64-lookup batch averages) | Memory | Target (R31) |
 | --- | --- | --- | --- | --- |
 | rr | 321.8 ns | 617.8 ns | 95.5 MB | p50 ≤ 1 µs, p99 ≤ 5 µs: **met**, for p99 on batch averages |
+| B0-trie (other session, where rr had 282.5 and 494.2 ns) | 339.6 ns | 620.5 ns | 99.9 MB | |
 | B0' | 1,513.6 ns | 2,150.8 ns | 168.2 MB | |
 | B3 daily (not exact) | 558.0 ns | 807.5 ns | 755.6 MB | |
 
@@ -114,7 +122,7 @@ The detector takes 23.6 ms over 1 day and 70.6 ms over 28 (medians of 20).
 
 ## Earlier results: Phase 19 (2026-12-22)
 
-Kept as reported then (10 runs per size). The final run is within 8% of it on rr's median time and identical on memory.
+Kept as reported then (10 runs per size). Its comparison with B0' is superseded by the main comparison above. The final run is within 8% of it on rr's median time and identical on memory.
 Whether G-Mode was on that day was not recorded. The 28-day tail latency then: rr p50 311.5 ns and p99 573.5 ns, B0'
 1,479.4 and 1,997.6 ns (p99 of 64-lookup batch averages, local, no HTTP).
 

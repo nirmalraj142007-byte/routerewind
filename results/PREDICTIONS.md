@@ -201,3 +201,15 @@ laptop slept or lost mains power.
 **Rule.** rr's GC advantage under load is called **small** if the mark CPU ratio is below 1.25×, if the GC shares differ
 by less than 1 percentage point, or if rr is not lower in all 5 runs. If it is small, only this is claimed: less memory
 to scan, and a flat layout that loads from disk without rebuilding. By my own numbers above, I expect "small".
+
+### Outcome (b) (2027-01-02, the same day)
+
+| Medians of 5 at equal load | Measured | |
+| --- | --- | --- |
+| Mark CPU | 17.53 against 31.79 s: **1.81×** less for rr | **Missed:** larger than expected (1.1–1.6×) |
+| GC share of all CPU | 1.99% against 3.47% | rr as expected, B0-trie higher (2.6% expected) |
+| Pause p99 | 1.31 against 1.31 ms | As expected: no difference |
+
+**The rule.** The ratio is above 1.25×, the shares differ by 1.48 percentage points, and rr is lower in all 5 runs, so the
+advantage is **not small** by the rule, against my expectation. It may be claimed as less GC work, not as speed: pauses are
+equal and B0-trie is not slower at full speed (`results/gc.md`).

@@ -369,8 +369,8 @@ it by reading the code and the raw files. **No outside reviewer has replied, so 
 | 4 | 2-hourly snapshots off by | up to 58.3 min | **External** dump times, **self-graded** start and end | local | the index's own start and end | Would change with the end time: the sources put it 402 s earlier or 78 s later |
 | 5 | Replay agreement | 99.96% overall; 3 of 336 dumps below 99.9% (R38 **missed**) | **External** | local | the collector's own table dumps | Tests the parser and the reducer, not the index (A2) |
 | 6 | Oracle mismatches | 0 of 10,100,000 | **Self-graded** | local | the project's brute-force oracle | The oracle reads the same reducer output, so it cannot see an error made before the index (A3) |
-| 7 | Speed, **main comparison: B0-trie** (since 2027-01-02) | 1.14× faster (mean time per lookup), 1.26× (p99 of 64-lookup batch averages, no HTTP); **no difference on the miss-heavy mix**; 28 days | **Self-graded**, not reviewed | local | the project's own bart trie over plain slices | Written by the project (A9). B0-map32: 1.23×. The earlier headline, 5.2× against B0', mostly measured B0's slow map key |
-| 8 | Memory, same comparison | 1.05× less, 28 days | **Self-graded**, not reviewed | local | same | Small. B0-map32: 1.13×. Against B0' it was 1.76× |
+| 7 | Speed, **main comparison: B0-trie** (since 2027-01-02) | 1.14× faster (mean time per lookup), 1.26× (p99 of 64-lookup batch averages, no HTTP); **no difference on the miss-heavy mix**; 28 days | **Self-graded**, not reviewed | local | the project's own bart trie over plain slices | Written by the project (A9) and measured at 28 days only. B0-map32: 1.23×. The earlier comparison with B0' mostly measured B0's slow map key and is withdrawn as a claim |
+| 8 | Memory, same comparison | 1.05× less, 28 days | **Self-graded**, not reviewed | local | same | Small. B0-map32: 1.13× |
 | 9 | Against B2b (checkpoints) | no k reaches the index's memory at 28 days; k = 1M: 1.60× the memory | **Self-graded**, not reviewed | local | the project's own B2b on bart | same |
 | 10 | Against B2 (copy-on-write) | 19.8× the index's memory at 3 days | **Self-graded**, not reviewed | local | the project's own B2 on bart | Its size depends on which day the window starts: 239 MB for 2026-11-07, 706 MB for 2026-11-28, one day each |
 | 11 | Staleness of snapshots | daily 0.57%, 2-hourly 0.41% of queries | **Self-graded** | local | the index's own answers | The index is the reference, and the query mix is the project's (A4, A10) |
@@ -382,7 +382,7 @@ it by reading the code and the raw files. **No outside reviewer has replied, so 
 | 17 | Bulk | 4.31 M pairs/s, 8 workers | **Local-only** | local | the target in P8 | Excludes HTTP and JSON. Served from one vCPU it is far slower (row 23) |
 | 18 | Index size | 95.5 MB; 23.4 bytes per event | **Local-only** | local | the Go runtime's heap count | bytes/event falls as the window grows (56 at 1 day), so it means nothing without the size |
 | 19 | Allocations | lookup 0; bulk 109,326 per 10,000 pairs; detector 172 over 28 days | **Local-only** | local | the Go runtime's count | None found: the same in every run, to within one |
-| 20 | GC at equal load | mark CPU 1.11× less; pause p99 1.31 against 1.05 ms, **longer for rr** | **Local-only**; the ratio is **self-graded** | local | B0' | P4 (≥ 5×) **missed**. Pauses are histogram bucket edges. Not measured at equal load against B0-trie; one forced collection costs rr 2.2× less mark CPU than B0-trie (one reading) |
+| 20 | GC at equal load, against B0-trie (since 2027-01-02) | mark CPU 1.81× less (2.0% against 3.5% of all CPU), in all 5 runs; pause p99 **the same**, 1.31 ms | **Local-only**; the ratio is **self-graded**, not reviewed | local | B0-trie | Two thirds of the saving ran on idle CPUs; no gain in throughput. 28 days only. Against B0': 1.11× less and **longer** pauses, P4 (≥ 5×) **missed** |
 | 21 | Decode speed-up | 2.75× at 4 workers, 3.42× at 8 | **Local-only** | local | one worker, same code | P14 **missed** |
 | 22 | Served lookup p99, steady | 40.74 ms by Cloud Run's log (**missed**, target 25); 0.37 ms by the server's own timer | **Cloud** | us-central1 | Google's request log; own timer | The two differ 110 times over, and the "met" is on the project's own timer (A12) |
 | 23 | Served bulk p99, 10,000 pairs | 301.87 ms own timer, 1,267.76 ms Cloud Run's log (**missed**, target 250) | **Cloud** | us-central1 | same | Missed on both |
@@ -427,11 +427,13 @@ A1, A6 and A8 were not written down anywhere before this audit.
   they were written, checked against the oracle (0 mismatches in 100,000 queries each at 28 days) and timed in turns
   with rr and B0'. With a cheaper key and no trie (B0-map32) the gap is 1.23× instead of 5.7×; with rr's own trie over
   plain slices (B0-trie) it is 1.14×, and nothing on the miss-heavy mix. B0-trie is now the main comparison
-  (`results/scaling.md`). rr's advantage that remains is mainly less work for the garbage collector and a layout that
-  goes to disk as it is. **Still open:** the same project wrote these baselines too, and nobody outside has reviewed them.
-- **A10. The query mix is not real traffic.** 70/20/10 is the project's choice. It has almost no misses, which favours
-  B0': on the miss-heavy mix rr is 11.1× faster, not 5.2×. Against B0-trie the mix flatters rr instead: its 1.14×
-  on the headline mix disappears on the miss-heavy one.
+  (`results/scaling.md`). rr's advantage that remains is less work for the garbage collector, 1.81× less mark CPU at
+  equal load (`results/gc.md`), and a layout that loads from disk without rebuilding the timelines.
+  **Still open:** the same project wrote these baselines too, and **nobody outside has reviewed them**. They were
+  **measured only at 28 days**; how rr compares with B0-trie at 1 to 14 days is not known.
+- **A10. The query mix is not real traffic.** 70/20/10 is the project's choice. It has almost no misses, which flatters
+  rr against B0-trie: its 1.14× on the headline mix disappears on the miss-heavy one. Against the map baselines it works
+  the other way, since they are slowest on misses (`results/scaling.md`).
 - **A11. The detector's evidence is thin.** The 2017 and 2021 incidents, the scoring rule and the bar are all the
   project's. They were fixed before the held-out runs. On 2017 the older v1 ranks a hijack row first and v2.3 ranks it
   25th. The triage categories of the 28-day list are proposals nobody has checked.
@@ -444,6 +446,7 @@ A1, A6 and A8 were not written down anywhere before this audit.
   agreement with the collector's own dumps, each with the limits above.
 - **As measured, with "local" or "cloud" beside it:** rows 16 to 25.
 - **Only as "against our own baseline" or "against our own oracle":** rows 6 to 12.
-- **Not claimable:** "5× faster than a map of slices" without saying that better baselines come within 1.14× and 1.23×;
-  that the detector finds hijacks reliably, that the index saves GC CPU at equal load, or that it
-  pauses less than B0'.
+- **Against B0-trie, at 28 days, unreviewed:** 1.14× faster on the headline mix and equal on misses; 2.6× less memory to
+  scan; 1.81× less GC mark CPU at equal load.
+- **Not claimable:** any speed-up over B0' as a measure of the design, since a better map key closes most of it; that rr
+  has shorter GC pauses or more throughput than B0-trie; that the detector finds hijacks reliably.

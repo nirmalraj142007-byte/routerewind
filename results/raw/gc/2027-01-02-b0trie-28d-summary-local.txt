@@ -1,0 +1,108 @@
+local · 13th Gen Intel(R) Core(TM) i5-13450HX · 7.6 GiB RAM · Go 1.27.5 · GOMAXPROCS=16 · power=mains
+gcstudy · size=28d · window [2026-11-07T00:00:00Z, 2026-12-05T00:00:00Z) · collector route-views2 · 17 peers · E=4085727 events
+summary of 5 runs of rrtool gcstudy, one process each; every run is listed, none is left out
+run1: 2027-01-02-b0trie-28d-run1-rr-first-local.txt (order: rr then b0trie)
+run2: 2027-01-02-b0trie-28d-run2-b0trie-first-local.txt (order: b0trie then rr)
+run3: 2027-01-02-b0trie-28d-run3-rr-first-local.txt (order: rr then b0trie)
+run4: 2027-01-02-b0trie-28d-run4-b0trie-first-local.txt (order: b0trie then rr)
+run5: 2027-01-02-b0trie-28d-run5-rr-first-local.txt (order: rr then b0trie)
+median: the middle run (the mean of the middle two if the count is even). The last line of a row pair is the ratio of the medians, b0trie / rr.
+
+(1) forced collections, idle                   struct       run1       run2       run3       run4       run5     median
+structure, MB (metrics.MeasureBytes)           rr           95.5       95.5       95.5       95.5       95.5       95.5
+                                               b0trie       99.9       99.9       99.9       99.9       99.9       99.9
+                                               ratio                                                              1.05x
+live heap, MB (queries included)               rr          131.1      131.6      131.1      131.5      131.0      131.1
+                                               b0trie      135.9      135.4      135.9      135.4      135.9      135.9
+                                               ratio                                                              1.04x
+live heap objects                              rr         291829     293054     291827     292897     291807     291829
+                                               b0trie     292919     291828     292953     291825     293014     292919
+                                               ratio                                                              1.00x
+scannable heap, MB (/gc/scan/heap)             rr          24.61      24.74      24.61      24.73      24.61      24.61
+                                               b0trie      63.36      63.24      63.37      63.25      63.37      63.36
+                                               ratio                                                              2.57x
+runtime.GC() median, ms                        rr           3.39       3.69       3.40       3.64       3.49       3.49
+                                               b0trie       5.46       4.81       4.91       4.65       5.21       4.91
+                                               ratio                                                              1.41x
+runtime.GC() p90, ms                           rr           3.99       3.89       3.74       4.00       4.04       3.99
+                                               b0trie       5.85       5.28       5.40       5.23       5.81        5.4
+                                               ratio                                                              1.35x
+mark CPU per collection, ms                    rr          17.63      18.57      14.97      17.64      16.32      17.63
+                                               b0trie      41.54      40.18      41.26      34.53      42.14      41.26
+                                               ratio                                                              2.34x
+
+(2) as fast as possible                        struct       run1       run2       run3       run4       run5     median
+lookups, millions/s                            rr          16.77      16.33      17.15      16.59      16.97      16.77
+                                               b0trie      16.89      17.59      17.15      17.57      17.09      17.15
+                                               ratio                                                              1.02x
+GC cycles                                      rr           1807       1746       1875       1797       1829       1807
+                                               b0trie       1537       1634       1553       1618       1571       1571
+                                               ratio                                                              0.87x
+GC share of CPU, % (gc/total / total)          rr           4.23       4.14       4.29       4.23       4.23       4.23
+                                               b0trie       6.11       6.34       6.08       6.28       6.18       6.18
+                                               ratio                                                              1.46x
+GC CPU, s                                      rr          40.60      39.73      41.19      40.61      40.60       40.6
+                                               b0trie      58.62      60.84      58.41      60.29      59.31      59.31
+                                               ratio                                                              1.46x
+mark CPU, s (assist + dedicated + idle)        rr          34.30      33.77      34.74      34.33      34.00       34.3
+                                               b0trie      53.38      55.34      53.15      54.55      54.18      54.18
+                                               ratio                                                              1.58x
+mark assist CPU, s                             rr          0.268      0.260      0.276      0.246      0.254       0.26
+                                               b0trie      0.225      0.285      0.223      0.273      0.204      0.225
+                                               ratio                                                              0.87x
+idle mark CPU, s (on otherwise idle Ps)        rr           3.31       2.48       3.73       2.56       3.48       3.31
+                                               b0trie       4.80       4.45       5.05       4.43       4.85        4.8
+                                               ratio                                                              1.45x
+mark CPU per cycle, ms                         rr          18.98      19.34      18.53      19.10      18.59      18.98
+                                               b0trie      34.73      33.87      34.22      33.72      34.49      34.22
+                                               ratio                                                              1.80x
+mark CPU per million lookups, ms               rr          34.10      34.47      33.75      34.48      33.40       34.1
+                                               b0trie      52.65      52.42      51.64      51.73      52.83      52.42
+                                               ratio                                                              1.54x
+GC pause p50, us                               rr            197        197        197        197        197        197
+                                               b0trie        197        197        197        197        197        197
+                                               ratio                                                              1.00x
+GC pause p99, us                               rr            524        459        459        459        524        459
+                                               b0trie        459        459        459        524        459        459
+                                               ratio                                                              1.00x
+GC pause p100, us                              rr           3146       1311       3146       2621       3670       3146
+                                               b0trie       3146       3670       3146       2621       3670       3146
+                                               ratio                                                              1.00x
+
+(3) equal load, 2.0M lookups/s                 struct       run1       run2       run3       run4       run5     median
+lookups, millions/s                            rr           2.00       2.00       2.00       2.00       2.00          2
+                                               b0trie       2.00       2.00       2.00       2.00       2.00          2
+                                               ratio                                                              1.00x
+GC cycles                                      rr            246        242        242        243        244        243
+                                               b0trie        244        245        244        246        243        244
+                                               ratio                                                              1.00x
+GC share of CPU, % (gc/total / total)          rr           1.68       2.10       1.99       1.99       1.95       1.99
+                                               b0trie       3.44       3.47       3.65       3.41       3.62       3.47
+                                               ratio                                                              1.74x
+GC CPU, s                                      rr          16.10      20.09      19.00      19.09      18.73         19
+                                               b0trie      32.94      33.28      35.05      32.74      34.67      33.28
+                                               ratio                                                              1.75x
+mark CPU, s (assist + dedicated + idle)        rr          14.80      18.60      17.53      17.69      17.19      17.53
+                                               b0trie      31.56      31.79      33.56      31.38      33.26      31.79
+                                               ratio                                                              1.81x
+mark assist CPU, s                             rr          0.099      0.128      0.096      0.100      0.107        0.1
+                                               b0trie      0.145      0.132      0.126      0.202      0.117      0.132
+                                               ratio                                                              1.32x
+idle mark CPU, s (on otherwise idle Ps)        rr           7.22       8.80       8.19       8.36       8.19       8.19
+                                               b0trie      17.54      17.64      18.66      17.37      18.28      17.64
+                                               ratio                                                              2.15x
+mark CPU per cycle, ms                         rr          60.15      76.86      72.43      72.78      70.46      72.43
+                                               b0trie     129.36     129.74     137.56     127.56     136.88     129.74
+                                               ratio                                                              1.79x
+mark CPU per million lookups, ms               rr         123.30     154.99     146.07     147.38     143.28     146.07
+                                               b0trie     263.03     264.89     279.69     261.49     277.19     264.89
+                                               ratio                                                              1.81x
+GC pause p50, us                               rr            262        328        328        328        393        328
+                                               b0trie        328        328        328        328        328        328
+                                               ratio                                                              1.00x
+GC pause p99, us                               rr           1049       1311       1049       1573       1311       1311
+                                               b0trie       1049       1311       1573       1311       1311       1311
+                                               ratio                                                              1.00x
+GC pause p100, us                              rr           1311       1835       8389       6291       1573       1835
+                                               b0trie       1573       6291       8389       5243       4194       5243
+                                               ratio                                                              2.86x

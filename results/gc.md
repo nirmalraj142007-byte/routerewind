@@ -1,4 +1,47 @@
-# GC study: the index against B0' (R47)
+# GC study: the index against B0-trie and B0' (R47)
+
+## Main comparison: rr against B0-trie at equal load (2027-01-02)
+
+**rr needs 1.81× less mark CPU than B0-trie for the same load, in all 5 runs.** B0-trie is rr's own bart trie over plain Go
+slices, the strongest baseline so far (`results/scaling.md`). In shares of all CPU time that is 2.0% against 3.5%.
+
+**It does not make anything faster.** Pauses at equal load are the same, and at full speed B0-trie answers as many lookups
+as rr or slightly more, in all 5 runs.
+
+Medians of 5 runs, 28 days, 2.0 M lookups/s on 16 goroutines for 60 s:
+
+| Equal load | rr | B0-trie | B0-trie / rr | Every run agrees? |
+| --- | --- | --- | --- | --- |
+| **Mark CPU in 60 s** | 17.53 s (14.80 to 18.60) | 31.79 s (31.38 to 33.56) | **1.81×** | yes |
+| of it on otherwise idle CPUs | 8.19 s | 17.64 s | 2.15× | yes |
+| **GC share of all CPU** | 1.99% | 3.47% | 1.74× | yes |
+| GC cycles | 243 | 244 | 1.00× | |
+| **Pause p99** | 1.31 ms | 1.31 ms | 1.00× | no: shorter in 1, equal in 3, longer in 1 |
+| Longest pause | 1.84 ms | 5.24 ms | 2.86× | no: shorter in 3, equal in 1, longer in 1 |
+
+| Other phases | rr | B0-trie | B0-trie / rr |
+| --- | --- | --- | --- |
+| Heap to scan | 24.6 MB | 63.4 MB | 2.57× |
+| Mark CPU of one forced collection | 17.6 ms | 41.3 ms | 2.34× |
+| Full speed: lookups per second | 16.77 M | 17.15 M | 1.02× |
+| Full speed: mark CPU per million lookups | 34.1 ms | 52.4 ms | 1.54× |
+
+- **Why:** the two heaps are nearly the same size (131 and 136 MB with the queries), so both are collected equally often,
+  and each collection has less to scan in rr. Against B0' the heap sizes differ, which hid this.
+- **The prediction was too low:** 1.3× (1.1–1.6×) was expected. By the rule set beforehand the advantage is not "small"
+  (`PREDICTIONS.md`, addendum 2027-01-02 (b)).
+- **How much it matters:** 1.5% of 16 CPUs here, and about two thirds of the difference in mark CPU ran on CPUs that had
+  nothing else to do. On a server with one busy CPU that idle time does not exist; that case was not measured.
+
+**Limits.** 28 days only, one laptop under WSL2, in-process lookups with no HTTP. Nobody outside this project has reviewed
+the baseline. Pause figures are upper edges of histogram buckets.
+
+`local`, same laptop, Go 1.27.5, GOMAXPROCS=16, default GOGC, on mains, G-Mode off (as the operator reports it), Balanced
+plan. Five processes of `rrtool gcstudy -size 28d -dur 60s`, runs 1, 3 and 5 with rr first, 2 and 4 with B0-trie first;
+none was invalid or repeated. Raw: `results/raw/gc/2027-01-02-b0trie-28d-summary-local.txt`, its five run files and the
+session log.
+
+## Against B0' (2026-12-29)
 
 `local`: WSL2, i5-13450HX, 7.6 GiB RAM, Go 1.27.5, GOMAXPROCS=16, on mains, G-Mode off, Balanced plan, 2026-12-29.
 28 days (the first 28 from 2026-11-07), 4,085,727 events. Five runs of `rrtool gcstudy -size 28d -struct rr,b0p -dur
@@ -12,8 +55,6 @@ five files `2026-12-29-final-run*-local.txt`.
   1.25× as long, and longer in 4 of 5 runs, whichever structure went first. The median pause (0.33 against 0.23 ms)
   and the longest one (3.15 against 1.57 ms) are longer in all 5 runs.
 - **One collection is cheaper for rr:** 2.2× in wall time and 3.5× in mark CPU.
-- **Against a stronger baseline** (rr's trie over plain slices, 2027-01-02, one reading): one collection costs rr 2.2×
-  less mark CPU, with 24.6 against 63.4 MB to scan. Equal load was not measured there (`results/scaling.md`).
 - **Total GC cost at equal load is about the same:** 1.11× less mark CPU, not the 5× predicted (P4, **missed**).
 
 ## Equal load: both serve 2.0 M lookups/s for 60 s
@@ -67,9 +108,10 @@ run 4).
 ## What it shows
 
 Under the same load the total GC cost is about the same, because Go starts a collection when the heap has doubled: the
-index's heap is smaller, so it is collected 1.5 times as often (243 cycles against 157). "Pointer-free arrays save GC
-CPU" must not be claimed for a server at default GOGC, and neither must "shorter pauses". What can be claimed is
-cheaper collections and a smaller heap.
+index's heap is smaller, so it is collected 1.5 times as often (243 cycles against 157). Against B0', "pointer-free
+arrays save GC CPU" must not be claimed for a server at default GOGC, and neither must "shorter pauses". What can be
+claimed is cheaper collections and a smaller heap. Against B0-trie, whose heap is about as large as rr's, GC CPU is saved
+(see the top of this file); shorter pauses are not.
 
 ## Limits
 
